@@ -264,7 +264,7 @@ const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase(
 const fmtT=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 
 /* ========= estado e salvamento ========= */
-const KEY='diario-misterios-v1';
+const VISITA=location.hash==='#visita';const KEY=VISITA?'diario-misterios-visita':'diario-misterios-v1';
 function genSecrets(){const o={};['loja','floresta','biblioteca','torre','lago','caverna','observatorio'].forEach(k=>o[k]=2+rnd(8));return o}
 function fresh(){return{v:1,player:null,secrets:genSecrets(),pages:{},points:0,solves:{},log:[],notes:[],chats:{},mazeLevel:0,finished:false,quizSeen:[],selos:{},settings:{key:'',model:'gemini-flash-latest',sound:true},created:Date.now()}}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);const f=fresh();return Object.assign(f,o,{settings:Object.assign(f.settings,o.settings||{})})}}catch(e){}return fresh()}
@@ -330,7 +330,7 @@ const PAGE_IDS=LOCS.filter(l=>l.id!=='cofre'&&!l.selo).map(l=>l.id);
 const RANKS=[[0,'Novato'],[150,'Aprendiz de Detetive'],[400,'Detetive'],[750,'Investigador Sênior'],[1100,'Mestre dos Mistérios']];
 const rank=()=>RANKS.filter(r=>S.points>=r[0]).pop()[1];
 const nPages=()=>PAGE_IDS.filter(k=>S.pages[k]).length;
-const isOpen=l=>nPages()>=l.need;
+const isOpen=l=>VISITA||nPages()>=l.need;
 
 /* ========= coruja (personagem original) ========= */
 const OWL=`<ellipse cx="32" cy="40" rx="20" ry="21" fill="#5b4b8a"/><ellipse cx="32" cy="45" rx="12" ry="13" fill="#8f7fc2"/><path d="M14 22 L19 10 L25 20Z M50 22 L45 10 L39 20Z" fill="#5b4b8a"/><circle cx="24" cy="30" r="9" fill="#f4f0ff"/><circle cx="40" cy="30" r="9" fill="#f4f0ff"/><circle cx="24" cy="30" r="4.5" fill="#1a1230"/><circle cx="40" cy="30" r="4.5" fill="#1a1230"/><circle cx="25.5" cy="28.5" r="1.5" fill="#fff"/><circle cx="41.5" cy="28.5" r="1.5" fill="#fff"/><path d="M29 36 L35 36 L32 41Z" fill="#ffd166"/><path d="M24 60 v3 M28 60 v3 M36 60 v3 M40 60 v3" stroke="#ffd166" stroke-width="2"/>`;
@@ -1159,7 +1159,7 @@ const LOCS2=[
   intros:['O Farol está apagado. Oito cristais de luz guardam oito palavras. Juntas, elas formam a frase que acende o Farol.'],facts:[]}];
 const LOC2=Object.fromEntries(LOCS2.map(l=>[l.id,l]));
 const FRASE_FAROL=['O','CORAJOSO','RESPIRA','PENSA','E','SÓ','DEPOIS','DECIDE'];
-const isOpen2=l=>n2()>=l.need;
+const isOpen2=l=>VISITA||n2()>=l.need;
 const isDone2=l=>l.id==='farol'?L2().finished:!!L2().crystals[l.id];
 const ICONS2={
  escola:`<rect x="-30" y="-10" width="60" height="38" fill="#e9d8b8"/><path d="M-36 -10 L0 -34 L36 -10Z" fill="#c0504d"/><rect x="-6" y="-48" width="12" height="16" fill="#e9d8b8"/><path d="M-9 -48 L0 -56 L9 -48Z" fill="#c0504d"/><circle cy="-40" r="3.5" fill="#ffd27a"/><rect x="-7" y="10" width="14" height="18" fill="#6b4a3a"/><rect x="-24" y="-2" width="10" height="9" fill="#7fb2ff"/><rect x="14" y="-2" width="10" height="9" fill="#7fb2ff"/>`,
@@ -1690,6 +1690,7 @@ function openSettings(){
 $('#bJournal').onclick=()=>S.player?openJournal('pages'):onboarding();
 $('#bChat').onclick=()=>openChat();
 $('#bSet').onclick=openSettings;
+if(VISITA){if(!S.player)S.player={name:'Visitante',nick:'Visitante',age:9,color:'#ff9e7a',animal:'',inst:'',topics:['Matemática','Universo','Música','Inglês']};L2().unlocked=true;L2().visited=true;if(!S.vmode){S.level=2;S.vmode=1}save();$('.brand').insertAdjacentHTML('beforeend','<span style="font:800 13px Nunito,sans-serif;background:var(--pink);color:#2a0711;border-radius:999px;padding:4px 10px">Modo visita</span>');setTimeout(()=>toast('Modo visita: tudo liberado e separado do jogo dele.'),800)}
 drawMap();renderAll();
 if(!S.player)onboarding();
 setTimeout(aiWarm,4000);
