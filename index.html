@@ -320,6 +320,16 @@ details summary{cursor:pointer;margin:.3em 0}
 #trB{background:#efe6d2;border-color:#c9b98f}#trB .tlab,#trB .tnone{color:#5a4a3a}#trB .tadv{color:#8a5a00}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .vsb{margin-top:8px;font-size:15px;line-height:1.45;color:var(--muted)}.vsb b{color:var(--ink)}.vsbn{display:inline-block;margin-left:6px;font-size:12px;opacity:.75}.vsbb{margin-left:8px;font:inherit;font-size:13px;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:2px 10px;cursor:pointer}
+.xbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.xb{display:flex;align-items:center;gap:8px;background:var(--bg2);border:1.5px solid var(--line);border-radius:14px;padding:6px 12px 6px 8px;color:var(--ink);font:inherit;cursor:pointer;text-align:left;min-height:46px}
+.xb:hover{border-color:var(--lamp)}.xb.hot{border-color:var(--lamp)}.xb.lock{opacity:.7}.xb svg{flex:none}
+.xb b{display:block;font-size:15px;line-height:1.2}.xb small{display:block;font-size:12px;color:var(--muted);line-height:1.25}
+.tbclock{font-size:28px}.tbbar{height:10px;background:var(--bg2);border-radius:99px;overflow:hidden;margin-top:6px}.tbbar i{display:block;height:100%;background:var(--lamp);transition:width .25s linear}
+.tbfam{margin:12px 0;padding:10px 14px;border:1px solid var(--line);border-radius:14px;max-width:360px}.tbfam div{display:flex;justify-content:space-between;padding:3px 0}.tbfam .me{color:var(--lamp)}
+.repc{background:var(--bg2);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;margin:12px 0}
+.repg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}.repg>div{border:1px solid var(--line);border-radius:12px;padding:8px 10px}.repg small{display:block;color:var(--muted);font-size:12px}.repg b{font-size:22px}
+.rbars{display:flex;gap:8px;align-items:flex-end;height:90px;max-width:360px}.rb{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}.rb i{display:block;width:100%;background:var(--lamp);border-radius:6px 6px 2px 2px;min-height:0}.rb small{font-size:11px;color:var(--muted)}
+.replist{margin:.5em 0 0;padding-left:1.2em}.replist li{margin:.25em 0}
 </style>
 </head>
 <body>
@@ -343,7 +353,7 @@ details summary{cursor:pointer;margin:.3em 0}
       <p id="heroText">Sete páginas do Diário dos Mistérios foram arrancadas e escondidas pela cidade. São 12 etapas em sequência: resolva os enigmas, recupere as páginas, abra o Cofre do Sétimo Símbolo e, no fim, vença o Eclipso na Lua.</p>
     </div>
     <div class="mapwrap"><svg id="map" viewBox="0 0 1000 560" role="img" aria-label="Mapa do Vale Sussurro"></svg></div>
-    <div class="owlsay"><svg viewBox="0 0 64 64" aria-hidden="true" id="owlSmall"></svg><div><b>Ônix, a coruja guardiã</b><div id="owlLine">Clique num lugar aceso do mapa para começar.</div><div id="vsb" class="vsb"></div></div></div>
+    <div class="owlsay"><svg viewBox="0 0 64 64" aria-hidden="true" id="owlSmall"></svg><div><b>Ônix, a coruja guardiã</b><div id="owlLine">Clique num lugar aceso do mapa para começar.</div><div id="vsb" class="vsb"></div><div id="xbar" class="xbar"></div></div></div>
     <div class="cards" id="cards"></div>
   </section>
 </main>
@@ -557,7 +567,7 @@ function openLoc(id){
 
 /* ========= recompensa ========= */
 function solved(id,pts){
- const l=LOC[id];S.points+=pts;S.solves[id]=(S.solves[id]||0)+1;
+ const l=LOC[id];S.points+=pts;actAdd('w');S.solves[id]=(S.solves[id]||0)+1;
  const first=id!=='cofre'&&!S.pages[id];
  if(first){S.pages[id]={at:Date.now()};addLog(`Recuperou a página "${l.name}" (número secreto ${S.secrets[id]}).`)}
  else addLog(`Resolveu de novo o enigma de ${l.name} (+${pts} pontos).`);
@@ -747,11 +757,11 @@ function puzBiblioteca(custom){
  const show=()=>{const q=qs[n];CUR={loc:'biblioteca',desc:`Respondendo a pergunta ${n+1} de 8 do quiz: "${q.q}". Não diga a resposta, só dê dicas.`};
   $('#qz',b).innerHTML=`<div class="row" style="justify-content:space-between"><span class="muted">Pergunta ${n+1} de ${qs.length}</span><b style="color:var(--ok)">${right} acerto${right!==1?'s':''}</b></div>
    <h3 style="font-size:clamp(24px,3.4vw,32px);margin-top:10px">${esc(q.q)}</h3><div class="opts">${shuffle(q.opts).map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div><div id="after"></div>`;
-  $$('.opt',b).forEach(o=>o.onclick=()=>{if(o.parentNode.dataset.done)return;o.parentNode.dataset.done=1;const ok=o.dataset.o===q.a;if(ok){right++;sfx.ok()}else sfx.bad();
+  $$('.opt',b).forEach(o=>o.onclick=()=>{if(o.parentNode.dataset.done)return;o.parentNode.dataset.done=1;const ok=o.dataset.o===q.a;if(ok){right++;sfx.ok()}else sfx.bad();track(ok,q,'biblioteca');
    $$('.opt',b).forEach(x=>{if(x.dataset.o===q.a)x.classList.add('right');else if(x===o)x.classList.add('wrong')});
    $('#after',b).innerHTML=`<div class="fact"><b>${ok?'Acertou!':'Quase!'}</b> ${esc(q.fact)}</div><div class="row" style="margin-top:12px"><button class="btn main" id="nq">${n+1<qs.length?'Próxima':'Ver resultado'}</button></div>`;
    $('#nq',b).onclick=()=>{n++;n<qs.length?show():end()};$('#nq',b).focus()})};
- const end=()=>{const need=Math.ceil(qs.length*.75);
+ const end=()=>{const need=Math.ceil(qs.length*.75);if(right===qs.length)markPerfect('biblioteca');
   if(right>=need){addLog(`Acertou ${right} de ${qs.length} no quiz da Biblioteca.`);solved('biblioteca',LOC.biblioteca.pts+right*5);return}
   $('#qz',b).innerHTML=`<p class="big">${right}/${qs.length}</p><p>O livro precisa de pelo menos ${need} acertos para devolver a página. Cada tentativa traz perguntas novas!</p><div class="row"><button class="btn main" id="rt">Tentar de novo</button>${S.settings.key?'<button class="btn lamp" id="ai">Perguntas novas com IA</button>':''}</div>`;
   $('#rt',b).onclick=()=>puzBiblioteca();if($('#ai',b))$('#ai',b).onclick=aiQuiz};
@@ -810,7 +820,7 @@ function puzTorre(){
   $('#tw',b).innerHTML=`<p class="muted" style="margin-top:0">Parte 1 de 2 · Engrenagem ${si+1} de 3</p><h3 style="font-size:30px">Qual é o próximo número?</h3>
    <div class="seq">${q.show.map(n=>`<span>${n}</span>`).join('')}<span class="q">?</span></div>
    <div class="row"><input type="number" id="sa" inputmode="numeric" style="width:160px;font-size:22px"><button class="btn main" id="sc">Girar engrenagem</button><button class="btn" id="sh">Dica</button></div><div class="fb" id="fb"></div>`;
-  const chk=()=>{if(+$('#sa',b).value===q.a&&$('#sa',b).value!==''){fbk($('#fb',b),true,'Clique-claque! A engrenagem girou.');si++;setTimeout(()=>si<3?stage1():stage2(),700)}else fbk($('#fb',b),false,'A engrenagem travou. Olhe a diferença entre os números.')};
+  const chk=()=>{if(+$('#sa',b).value===q.a&&$('#sa',b).value!==''){actAdd('ok');fbk($('#fb',b),true,'Clique-claque! A engrenagem girou.');si++;setTimeout(()=>si<3?stage1():stage2(),700)}else{track(false,{q:'Qual é o próximo número? '+q.show.join(', ')+', ?',a:String(q.a),opts:numOpts(q.a,5),fact:'A regra: '+q.h},'torre');fbk($('#fb',b),false,'A engrenagem travou. Olhe a diferença entre os números.')}};
   $('#sc',b).onclick=chk;$('#sa',b).onkeydown=e=>{if(e.key==='Enter')chk()};$('#sh',b).onclick=()=>fbk($('#fb',b),true,'Dica: '+q.h);$('#sa',b).focus()};
  const stage2=()=>{const base=magicBase(),fixed=new Set([4,...shuffle([0,1,2,3,5,6,7,8]).slice(0,2)]);const v=base.map((n,i)=>fixed.has(i)?n:0);let sel=null;
   CUR={loc:'torre',desc:'Quadrado mágico 3x3 com os números de 1 a 9, cada um uma vez; toda linha, coluna e diagonal precisa somar 15. Alguns números já vêm prontos. Não dê a resposta inteira.'};
@@ -1008,7 +1018,7 @@ function puzUniverso(){
   const round=()=>{const q=qs[n];CUR={loc:'universo',desc:`Planetário, etapa 3: verdadeiro ou falso: "${q[0]}". Não diga a resposta.`};
    w.innerHTML=`<p class="muted" style="margin-top:0">Etapa 3 de 3 · Verdadeiro ou falso? · ${n+1} de 5 · acertos: ${ok}</p><h3 style="font-size:28px">${esc(q[0])}</h3>
     <div class="row" style="margin-top:12px"><button class="btn main" data-v="1">Verdadeiro</button><button class="btn main" data-v="0">Falso</button></div><div id="af"></div>`;
-   $$('[data-v]',b).forEach(x=>x.onclick=()=>{const right=(x.dataset.v==='1')===q[1];if(right){ok++;sfx.ok()}else sfx.bad();$$('[data-v]',b).forEach(y=>y.disabled=true);
+   $$('[data-v]',b).forEach(x=>x.onclick=()=>{const right=(x.dataset.v==='1')===q[1];if(right){ok++;sfx.ok()}else sfx.bad();track(right,vfQ(q),'universo');$$('[data-v]',b).forEach(y=>y.disabled=true);
     $('#af',b).innerHTML=`<div class="fact"><b>${right?'Acertou!':'Não é bem assim!'}</b> ${esc(q[2])}</div><button class="btn main" id="nx" style="margin-top:10px">${n<4?'Próxima':'Ver resultado'}</button>`;
     $('#nx',b).onclick=()=>{n++;if(n<5)round();else if(ok>=4)seloWon('universo','universo',LOC.universo.pts);else{w.innerHTML=`<p class="big">${ok}/5</p><p>Precisa de 4 acertos. O céu muda de pergunta a cada tentativa!</p><button class="btn main" id="rt">Tentar de novo</button>`;$('#rt',b).onclick=st3}}})};
   round()};
@@ -1024,7 +1034,7 @@ const LANGS={
 const simpl=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
 function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
 const sim=(a,b)=>{a=simpl(a);b=simpl(b);if(!a||!b)return 0;if(a===b||a.includes(b))return 1;return 1-lev(a,b)/Math.max(a.length,b.length)};
-function speak(text,code,rate=.85){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=code;u.rate=rate;const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.toLowerCase().startsWith(code.slice(0,2)));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function speak(text,code,rate=.85){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=code;u.rate=rate;const v=femVoice(code);if(v)u.voice=v;if(!v||!FEM_V.test(v.name))u.pitch=1.25;speechSynthesis.speak(u)}catch(e){}}
 function puzIdiomas(){
  const b=openPanel('Ponte dos Idiomas',`<p style="margin-top:0">Lumi, a arara guardiã, abre a ponte para quem pronuncia bem 5 palavras mágicas. Escolha a língua:</p>
   <div class="row"><button class="btn main" data-l="ingles">Inglês ${S.selos.ingles?'✓':''}</button><button class="btn main" data-l="espanhol">Espanhol ${S.selos.espanhol?'✓':''}</button></div>
@@ -1063,9 +1073,10 @@ function idiomaRound(lk,done){
 
 /* ========= Diário ========= */
 let jTab='pages';
-function openJournal(tab){jTab=tab||jTab;const b=openPanel('Meu Diário',`<div class="tabs">${[['pages','Páginas'],['presentes','Presentes valiosos'],['eu','Eu'],['notes','Anotações'],['log','Descobertas'],['chats','Conversas']].map(([k,t])=>`<button data-t="${k}" class="${jTab===k?'on':''}">${t}</button>`).join('')}</div><div id="jb"></div>`);
+function openJournal(tab){jTab=tab||jTab;const b=openPanel('Meu Diário',`<div class="tabs">${[['pages','Páginas'],['presentes','Presentes valiosos'],['medalhas','Medalhas'],['eu','Eu'],['notes','Anotações'],['log','Descobertas'],['chats','Conversas']].map(([k,t])=>`<button data-t="${k}" class="${jTab===k?'on':''}">${t}</button>`).join('')}</div><div id="jb"></div>`);
  $('.tabs',b).onclick=e=>{const t=e.target.closest('button');if(t)openJournal(t.dataset.t)};const jb=$('#jb',b);
  if(jTab==='eu')jb.innerHTML=euHTML();
+ if(jTab==='medalhas')jb.innerHTML=medalsHTML();
  if(jTab==='jogos'){jb.innerHTML=gamesHTML();jb.onclick=e=>{const g=e.target.closest('[data-g]');if(g){const G=GAMES.find(x=>x[0]===g.dataset.g);if(G)G[3]()}}}
  if(jTab==='presentes'){jb.innerHTML=giftsHTML2();jb.onclick=e=>{const c=e.target.closest('[data-chat]');if(c)return openChat(c.dataset.chat);if(e.target.closest('#gat'))openAtelie();else if(e.target.closest('#gre')||e.target.closest('#gx'))puzEclipso();else if(e.target.closest('#gp'))puzPaciencia(false)}}
  if(jTab==='pages')jb.innerHTML=crystalsHTML()+`<p class="muted" style="margin-top:${lv2Open()?'18px':'0'}">${nPages()} de 7 páginas recuperadas · ${S.points} pontos · nível ${esc(rank())}</p><h3 style="font-size:24px">Selos de talento</h3><div class="selos">${Object.entries(SELO_INFO).map(([k,[n,c]])=>`<div class="selo ${S.selos[k]?'':'miss'}">${medal(S.selos[k]?c:'#2f6150')}<div><b>${n}</b><br><small>${S.selos[k]?'Conquistado em '+fmtT(S.selos[k].at):'Ainda não conquistado'}</small></div></div>`).join('')}</div><h3 style="font-size:24px;margin:18px 0 10px">Páginas do diário</h3><div class="pages">${PAGE_IDS.map(id=>{const l=LOC[id],pg=S.pages[id];return pg?`<div class="paper pg"><span class="sym">${l.sym}</span><h3>${esc(l.name)}</h3><p style="margin:.5em 0">${esc(l.lore)}</p><p><b>Você sabia?</b> ${esc(l.fact)}</p><span class="num">Número secreto: ${S.secrets[id]}</span><p class="muted" style="color:#4d6a5f;margin:.4em 0 0;font-size:14px">Recuperada em ${fmtT(pg.at)}</p></div>`:`<div class="pg miss"><div><b style="font-size:30px">?</b><br>Página perdida em: ${esc(l.name)}</div></div>`}).join('')}</div>`;
@@ -1338,7 +1349,7 @@ function goLoc(id){(S.level===2&&lv2Open()?openLoc2:openLoc)(id)}
 let mapLv=0;
 function renderAll(){renderRegions();const two=S.level===2&&lv2Open();if(!two)S.level=1;document.documentElement.dataset.level=two?'2':'1';
  const sig=two?2:'1'+!!S.vaultOpen+!!S.bossWon;if(mapLv!==sig){mapLv=sig;two?drawMap2():drawMap()}
- renderTop();renderTopLv(two);if(two){renderNodes2();renderCards2();guideLine2()}else{renderNodes();renderCards();owlLine()}try{renderFab()}catch(e){}}
+ renderTop();renderTopLv(two);if(two){renderNodes2();renderCards2();guideLine2()}else{renderNodes();renderCards();owlLine()}try{renderFab()}catch(e){}try{renderXbar();checkMedals()}catch(e){}}
 $('main').addEventListener('click',e=>{const b=e.target.closest('.reg');if(!b)return;const lv=+b.dataset.lv;
  if(lv===3){sfx.bad();toast('O Módulo 3 (acolhimento e identificação) está sendo preparado. Em breve!');return}
  if(lv===2&&!lv2Open()){sfx.bad();toast('O Monte Aurora aparece quando você vencer o chefão do Vale Sussurro.');return}
@@ -1358,7 +1369,7 @@ function openLoc2(id){const l=LOC2[id];if(!S.player)return onboarding();
  CUR={loc:id,desc:`Está no Monte Aurora, na entrada de ${l.name} (${l.type}).`};
  $('#go',b).onclick=()=>PUZ2[id]();$('#askHelp',b).onclick=()=>openChat('ita')}
 const crystalSVG=c=>`<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 8 L92 40 L76 108 L44 108 L28 40Z" fill="${c}" stroke="#fff" stroke-opacity=".7" stroke-width="2"/><path d="M60 8 L60 108 M28 40 L92 40 M44 108 L60 40 L76 108" stroke="#fff" stroke-opacity=".35" stroke-width="2" fill="none"/></svg>`;
-function crystalWon(id,pts){const l=LOC2[id],st=L2();S.points+=pts;st.solves[id]=(st.solves[id]||0)+1;const first=!st.crystals[id];
+function crystalWon(id,pts){const l=LOC2[id],st=L2();S.points+=pts;actAdd('w');st.solves[id]=(st.solves[id]||0)+1;const first=!st.crystals[id];
  if(first){st.crystals[id]={at:Date.now()};addLog(`Monte Aurora: conquistou o cristal de ${l.name} (palavra "${l.word}").`)}else addLog(`Monte Aurora: treinou de novo em ${l.name} (+${pts}).`);
  save();sfx.win();renderAll();
  const b=openPanel(first?pick(['Cristal de luz conquistado!','O Farol ficou um pouco mais claro!','Mais um cristal brilhando!']):pick(['Treino concluído!','Muito bem, de novo!','Ita sorriu devagarinho.']),`<div class="two"><div class="paper pg" style="text-align:center"><div class="crystal">${crystalSVG(l.color)}</div><h3>${esc(l.name)}</h3>${first?`<p>Este cristal guarda a palavra <b style="font-size:24px">${esc(l.word)}</b>. Guarde bem: o Farol vai precisar dela.</p>`:''}<p><b>Você sabia?</b> ${esc(factOf(l))}</p></div>
@@ -1368,10 +1379,10 @@ const toQ=a=>({q:a[0],a:a[1][0],opts:a[1],fact:a[2]});
 function quizRun(w,qs,need,loc,onPass,retry){let n=0,right=0,lock=false;
  const show=()=>{const q=qs[n];lock=false;CUR={loc,desc:`Pergunta ${n+1} de ${qs.length}: "${q.q}". Não diga a resposta, ajude a pensar.`};
   w.innerHTML=`<div class="row" style="justify-content:space-between"><span class="muted">Pergunta ${n+1} de ${qs.length}</span><b style="color:var(--ok)">${right} acerto${right!==1?'s':''}</b></div><h3 style="font-size:clamp(22px,3vw,30px);margin-top:10px">${esc(q.q)}</h3><div class="opts">${shuffle(q.opts).map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div><div id="af"></div>`;
-  $$('.opt',w).forEach(o=>o.onclick=()=>{if(lock)return;lock=true;const ok=o.dataset.o===q.a;if(ok){right++;sfx.ok()}else sfx.bad();$$('.opt',w).forEach(x=>{if(x.dataset.o===q.a)x.classList.add('right');else if(x===o)x.classList.add('wrong')});
+  $$('.opt',w).forEach(o=>o.onclick=()=>{if(lock)return;lock=true;const ok=o.dataset.o===q.a;if(ok){right++;sfx.ok()}else sfx.bad();track(ok,q,loc);$$('.opt',w).forEach(x=>{if(x.dataset.o===q.a)x.classList.add('right');else if(x===o)x.classList.add('wrong')});
    $('#af',w).innerHTML=`<div class="fact"><b>${ok?pick(['Acertou!','Isso mesmo!','Na mosca!']):pick(['Quase!','Ainda não, mas agora você sabe!','Boa tentativa!'])}</b> ${esc(q.fact||'')}</div><div class="row" style="margin-top:12px"><button class="btn main" id="nq">${n+1<qs.length?'Próxima':'Ver resultado'}</button></div>`;
    $('#nq',w).onclick=()=>{n++;n<qs.length?show():end()}})};
- const end=()=>{if(right>=need)onPass(right);else{w.innerHTML=`<p class="big">${right}/${qs.length}</p><p>Precisa de ${need} acertos. Respire, e vamos de novo com perguntas novas!</p><button class="btn main" id="rt">Tentar de novo</button>`;$('#rt',w).onclick=retry}};
+ const end=()=>{if(right===qs.length)markPerfect(loc);if(right>=need)onPass(right);else{w.innerHTML=`<p class="big">${right}/${qs.length}</p><p>Precisa de ${need} acertos. Respire, e vamos de novo com perguntas novas!</p><button class="btn main" id="rt">Tentar de novo</button>`;$('#rt',w).onclick=retry}};
  show()}
 const uniq=a=>{const s=new Set();return a.filter(x=>{const k=x.q+'|'+x.a;return !s.has(k)&&s.add(k)})};
 
@@ -1683,7 +1694,7 @@ function puzFogueira(){const b=openPanel('Círculo da Fogueira','<div id="fw"></
  const emo=(k=0,list=rotN('emo',EMO,4))=>{const e=list[k];CUR={loc:'fogueira',desc:`Reconhecendo emoções. Situação: "${e[0]}". Ajude a criança a pensar no que sentiria, sem dar a resposta.`};
   const opts=shuffle([e[1],...shuffle(EMOS.filter(x=>x!==e[1])).slice(0,3)]);
   w.innerHTML=`<p class="muted" style="margin-top:0">Parte 1 · Que emoção é essa? · ${k+1} de 4</p><h3 style="font-size:26px">${esc(e[0])}</h3><p>Que emoção essa pessoa provavelmente está sentindo?</p><div class="opts">${opts.map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join('')}</div><div id="af"></div>`;
-  $$('.opt',b).forEach(x=>x.onclick=()=>{if(w.querySelector('.right'))return;const ok=x.dataset.o===e[1];$$('.opt',b).forEach(y=>{if(y.dataset.o===e[1])y.classList.add('right');else if(y===x)y.classList.add('wrong')});ok?sfx.ok():tone(400,.1);
+  $$('.opt',b).forEach(x=>x.onclick=()=>{if(w.querySelector('.right'))return;const ok=x.dataset.o===e[1];$$('.opt',b).forEach(y=>{if(y.dataset.o===e[1])y.classList.add('right');else if(y===x)y.classList.add('wrong')});ok?sfx.ok():tone(400,.1);track(ok,{q:e[0]+' Que emoção é essa?',a:e[1],opts,fact:e[2]},'fogueira');
    $('#af',b).innerHTML=`<div class="fact"><b>${e[1]}.</b> ${esc(e[2])}${ok?'':' (Pessoas diferentes podem sentir coisas diferentes, e tudo bem.)'}</div><button class="btn main" id="nx" style="margin-top:10px">Continuar</button>`;$('#nx',b).onclick=()=>k<3?emo(k+1,list):dil()})};
  const dil=(k=0,list=rotN('dil',DIL,3))=>{const d=list[k];CUR={loc:'fogueira',desc:`Situação para pensar e decidir: "${d.s}". Ajude a criança a pensar nas consequências de cada escolha, sem dar sermão.`};
   w.innerHTML=`<p class="muted" style="margin-top:0">Parte 2 · E agora, o que eu faço? · ${k+1} de 3</p><h3 style="font-size:24px">${esc(d.s)}</h3><p>O que você faria? Pense um pouco antes de escolher.</p><div class="choices">${shuffle(d.c.map((c,i)=>[c,i])).map(([c,i])=>`<button class="opt" data-i="${i}">${esc(c[0])}</button>`).join('')}</div><div id="af"></div>`;
@@ -1692,7 +1703,7 @@ function puzFogueira(){const b=openPanel('Círculo da Fogueira','<div id="fw"></
    $('#nx',b).onclick=()=>{const v=$('#rf',b).value.trim();if(v){L2().reflex.unshift({t:Date.now(),s:d.s,text:v});L2().reflex=L2().reflex.slice(0,30);save()}k<2?dil(k+1,list):fop()}})};
  const fop=(k=0,list=rotN('fatop',FATOP,5),ok=0)=>{const f=list[k];CUR={loc:'fogueira',desc:`Pensamento crítico: decidir se "${f[0]}" é fato ou opinião.`};
   w.innerHTML=`<p class="muted" style="margin-top:0">Parte 3 · Fato ou opinião? · ${k+1} de 5</p><h3 style="font-size:28px">"${esc(f[0])}"</h3><p class="muted">Fato dá para comprovar. Opinião é o que alguém pensa ou sente.</p><div class="row"><button class="btn main" data-v="1">Fato</button><button class="btn main" data-v="0">Opinião</button></div><div id="af"></div>`;
-  $$('[data-v]',b).forEach(x=>x.onclick=()=>{$$('[data-v]',b).forEach(y=>y.disabled=true);const r=+x.dataset.v===f[1];if(r){ok++;sfx.ok()}else tone(400,.1);
+  $$('[data-v]',b).forEach(x=>x.onclick=()=>{$$('[data-v]',b).forEach(y=>y.disabled=true);const r=+x.dataset.v===f[1];if(r){ok++;sfx.ok()}else tone(400,.1);track(r,fopQ(f),'fogueira');
    $('#af',b).innerHTML=`<div class="fact"><b>${f[1]?'É fato.':'É opinião.'}</b> ${esc(f[2])}</div><button class="btn main" id="nx" style="margin-top:10px">Continuar</button>`;$('#nx',b).onclick=()=>k<4?fop(k+1,list,ok):(L2().plan?forcas():plano())})};
  const plano=()=>{const sel=new Set();CUR={loc:'fogueira',desc:'Montando um plano pessoal para lidar com a frustração.'};
   w.innerHTML=`<p class="muted" style="margin-top:0">Parte 4 · Meu plano anti-frustração</p><h3 style="font-size:26px">Quando algo der errado e a frustração chegar, o que vai ajudar você?</h3>${corCalma()?`<div class="fact">No Prisma das Cores você contou que <b>${esc(corCalma())}</b> te traz calma e <b>${esc(corCoragem())}</b> te dá coragem. Que tal usar as suas cores no plano?</div>`:''}<p>Escolha 3 ideias:</p><div class="chk" id="es">${[...(corCalma()?[`Imaginar a minha cor da calma (${corCalma()})`,`Lembrar da minha cor da coragem (${corCoragem()})`]:[]),...ESTRATEGIAS].map(e=>`<button data-e="${esc(e)}">${esc(e)}</button>`).join('')}</div>
@@ -1794,7 +1805,7 @@ const HELP={
  paciencia:'Paciência. Leve todas as cartas para as 4 casas de cima, do Ás até o Rei, cada naipe na sua casa. Nas 7 colunas, uma carta pode ir em cima de outra que seja 1 número maior e de cor diferente (um 6 vermelho vai em cima de um 7 preto). Só um Rei pode ocupar uma coluna vazia. Toque no monte para virar uma carta nova; quando ele acabar, toque de novo para recomeçar o monte. Toque numa carta para escolher e depois toque onde quer colocar; tocar duas vezes na mesma carta manda ela sozinha para o melhor lugar. Desfazer volta a jogada. Todo embaralhamento deste jogo tem solução.',
  atelie:'Ateliê da Ita. Escolha chapéu, casco, cores, óculos e acessório. Os itens com cadeado abrem quando você conquista cristais no Monte Aurora. Ao salvar, a Ita vira o ícone do rádio flutuante.'};
 const placeName=k=>({eclipso:'Lua do Eclipso (chefão do Vale)',paciencia:'Paciência da Aurora (desafio final do Monte Aurora)',atelie:'Ateliê da Ita'})[k]||LOC[k]?.name||LOC2[k]?.name||k;
-const MANUAL=()=>`O jogo tem módulos, e cada módulo é uma trilha de 12 etapas em sequência: só abre a próxima quando termina a anterior. Módulo 1, Vale Sussurro (curiosidade e raciocínio): Loja, Coreto, Floresta, Biblioteca, Ponte dos Idiomas, Lago, Torre, Observatório, Caverna, Planetário, Cofre e, por último, o chefão Eclipso no xadrez. Módulo 2, Monte Aurora (razão, emoção e paciência): Escola, Museu, Oficina do X, Padaria, Estação dos Idiomas, Anfiteatro, Cascata das Notas, Prisma das Cores, Jardim da Calma, Círculo da Fogueira, Farol e Paciência; dez etapas dão cristais com palavras. Módulo 3 (acolhimento e identificação) vem em breve. No Diário há a página Presentes valiosos, com os personagens ganhos e os jogos especiais (xadrez e paciência). O botão Menu tem o cartão de detetive, o ranking, renovar desafios e salvar progresso. Há um botão "?" no topo de cada desafio que explica as regras.
+const MANUAL=()=>`Extras no mapa: Enigma do dia (3 perguntas por dia; cada dia seguido aumenta a chama), Revisão relâmpago (as perguntas erradas voltam a partir do dia seguinte, valendo pontos em dobro), Modo Turbo (60 segundos de perguntas dos lugares já vencidos; libera depois de 3 etapas) e Medalhas (aba no Diário). O jogo tem módulos, e cada módulo é uma trilha de 12 etapas em sequência: só abre a próxima quando termina a anterior. Módulo 1, Vale Sussurro (curiosidade e raciocínio): Loja, Coreto, Floresta, Biblioteca, Ponte dos Idiomas, Lago, Torre, Observatório, Caverna, Planetário, Cofre e, por último, o chefão Eclipso no xadrez. Módulo 2, Monte Aurora (razão, emoção e paciência): Escola, Museu, Oficina do X, Padaria, Estação dos Idiomas, Anfiteatro, Cascata das Notas, Prisma das Cores, Jardim da Calma, Círculo da Fogueira, Farol e Paciência; dez etapas dão cristais com palavras. Módulo 3 (acolhimento e identificação) vem em breve. No Diário há a página Presentes valiosos, com os personagens ganhos e os jogos especiais (xadrez e paciência). O botão Menu tem o cartão de detetive, o ranking, renovar desafios e salvar progresso. Há um botão "?" no topo de cada desafio que explica as regras.
 ${Object.entries(HELP).map(([k,v])=>`- ${placeName(k)}: ${v}`).join('\n')}`;
 
 /* ----- Rostos dos personagens ----- */
@@ -1887,7 +1898,7 @@ function coachFire(kind){const now=Date.now(),loc=CUR?.loc;if(!loc||!$('#ov').cl
  const who=kind==='bagunca'?'ford':coachWho(loc);const L=COACH_LINES[kind==='bagunca'?'bagunca':'dificil'];
  COACH.note=kind==='bagunca'?'Você percebeu que a criança estava clicando muito rápido, meio no chute. Ajude com bom humor a desacelerar e ler com atenção.':'Você percebeu que a criança errou algumas vezes seguidas neste desafio. Explique de um jeito simples e dê uma pista, sem dar a resposta.';
  setTimeout(()=>{if(S.player)showSay(who,rot1('co_'+kind+who,L[who]||L.onix||L.ford),true)},700)}
-function coachMiss(){if(!CUR||!$('#ov').classList.contains('on'))return;const now=Date.now();COACH.miss=COACH.miss.filter(m=>now-m.t<180000&&m.loc===CUR.loc);COACH.miss.push({t:now,loc:CUR.loc});
+function coachMiss(){if(!CUR||CUR.loc==='turbo'||!$('#ov').classList.contains('on'))return;const now=Date.now();COACH.miss=COACH.miss.filter(m=>now-m.t<180000&&m.loc===CUR.loc);COACH.miss.push({t:now,loc:CUR.loc});
  if(COACH.miss.length>=3)coachFire(CUR.loc!=='cascata'&&COACH.miss.slice(-3).every(m=>now-m.t<6000)?'bagunca':'dificil')}
 const CLICKY=['biblioteca','escola','museu','universo','lago','loja','fogueira','observatorio','oficina','torre','cofre','estacao','idiomas'];
 document.addEventListener('pointerdown',e=>{if(!CUR||!CLICKY.includes(CUR.loc)||!e.target.closest('#pBody'))return;const now=Date.now();COACH.clicks=COACH.clicks.filter(t=>now-t<4000);COACH.clicks.push(now);if(COACH.clicks.length>=14)coachFire('bagunca')},true);
@@ -1904,7 +1915,7 @@ $('#pHelp').onclick=()=>showHelp();
 /* ----- Tempo de jogo ----- */
 let lastAct=Date.now();['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{lastAct=Date.now()},{passive:true,capture:true}));
 if(!S.time){S.time={total:0,lv1:0,lv2:0};if(S.player&&!VISITA)S.timeLegacy=true}
-let tick=0;setInterval(()=>{if(document.visibilityState!=='visible'||Date.now()-lastAct>60000||!S.player)return;const T=S.time;T.total+=5000;T[S.level===2?'lv2':'lv1']+=5000;tick++;if(tick%6===0)save();if(tick%120===0)rankSubmit()},5000);
+let tick=0;setInterval(()=>{if(document.visibilityState!=='visible'||Date.now()-lastAct>60000||!S.player)return;const T=S.time;T.total+=5000;T[S.level===2?'lv2':'lv1']+=5000;actAdd('s',5000);if(CUR&&CUR.loc){S.locT=S.locT||{};S.locT[CUR.loc]=(S.locT[CUR.loc]||0)+5000}tick++;if(tick%6===0)save();if(tick%120===0)rankSubmit()},5000);
 const fmtDur=ms=>{const s=Math.floor((ms||0)/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=n=>String(n).padStart(2,'0');return h?`${h}:${p(m)}:${p(x)}`:`${p(m)}:${p(x)}`};
 function speedBonus(lv){if(S.timeLegacy)return 0;const min=(S.time?.['lv'+lv]||0)/60000;return Math.max(0,Math.round(400-min))}
 
@@ -2025,7 +2036,7 @@ function puzEclipso(){const LVN=['Aprendiz','Desafiante','Mestre'];let lv=S.ches
  $('#cud',b).onclick=()=>{if(thinking||!hist.length)return;let h=hist.pop();if(h.s.turn==='b'&&hist.length)h=hist.pop();s=h.s;last=h.last;sel=null;over=false;ply=Math.max(0,ply-2);$('#cfb',b).textContent='';draw()};
  $('#chn',b).onclick=()=>{if(thinking||over||s.turn!=='w')return;const m=bestMove(s,2,0);if(m){sel=null;draw(m);fbk($('#cfb',b),true,'Que tal mover a peça marcada para a casa marcada?')}};
  draw()}
-function bossWin(lv){const pts=[150,220,300][lv];const first=!S.bossWon;S.chessWins=(S.chessWins||0)+1;
+function bossWin(lv){const pts=[150,220,300][lv];if(lv===2)S.chessMaster=true;const first=!S.bossWon;S.chessWins=(S.chessWins||0)+1;
  if(first){const bonus=speedBonus(1);S.bossWon=true;S.finished=true;S.vaultOpen=true;S.gifts.eclipso={at:Date.now()};S.points+=pts+bonus;S.lastBonus=bonus;addLog(`Venceu o Eclipso no xadrez (nível ${['Aprendiz','Desafiante','Mestre'][lv]}) e libertou o Vale Sussurro!`);save();ending(true)}
  else{const p2=Math.round(pts/3);S.points+=p2;addLog(`Venceu o Eclipso de novo no xadrez (+${p2}).`);save();sfx.win();renderAll();
   const b=openPanel('Vitória no xadrez!',`<div class="two"><div style="display:grid;place-items:center">${eclipsoSVG('style="width:min(100%,220px)"')}</div><div><p class="big">+${p2}</p><p>O Eclipso resmungou e pediu revanche. Você já tem <b>${S.chessWins}</b> vitórias contra ele!</p><div class="row"><button class="btn main" id="toMap">Voltar ao mapa</button><button class="btn" id="again">Jogar de novo</button></div></div></div>`);$('#toMap',b).onclick=closePanel;$('#again',b).onclick=puzEclipso}}
@@ -2271,7 +2282,7 @@ function puzCores(){const b=openPanel('Prisma das Cores','<div id="pw"></div>');
   draw()};
  const luz=(k=0,list=rotN('luz',LUZQ,4).map(toQ),ok=0)=>{const q=list[k];CUR={loc:'cores',desc:`Pergunta sobre luz e cores: "${q.q}". Não diga a resposta.`};
   w.innerHTML=`<p class="muted" style="margin-top:0">Parte 3 · Luz e espectro · ${k+1} de 4</p><h3 style="font-size:24px">${esc(q.q)}</h3><div class="opts">${shuffle(q.opts).map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div><div id="af"></div>`;
-  $$('.opt',w).forEach(o=>o.onclick=()=>{if(w.querySelector('.right'))return;const r=o.dataset.o===q.a;r?(ok++,sfx.ok()):(erros++,sfx.bad());$$('.opt',w).forEach(x=>{if(x.dataset.o===q.a)x.classList.add('right');else if(x===o)x.classList.add('wrong')});
+  $$('.opt',w).forEach(o=>o.onclick=()=>{if(w.querySelector('.right'))return;const r=o.dataset.o===q.a;r?(ok++,sfx.ok()):(erros++,sfx.bad());track(r,q,'cores');$$('.opt',w).forEach(x=>{if(x.dataset.o===q.a)x.classList.add('right');else if(x===o)x.classList.add('wrong')});
    $('#af',w).innerHTML=`<div class="fact">${esc(q.fact)}</div><button class="btn main" id="nx" style="margin-top:10px">Continuar</button>`;$('#nx',w).onclick=()=>k<3?luz(k+1,list,ok):(ok>=2?sente():(fbk($('#af',w),false,'Vamos tentar mais uma rodada de perguntas.'),setTimeout(()=>luz(),1500)))})};
  const sente=()=>{const map=Object.assign({},(L2().cores||{}).map||{});let calma=(L2().cores||{}).calma||'',coragem=(L2().cores||{}).coragem||'';CUR={loc:'cores',desc:'Contando o que cada cor faz sentir. Aqui não existe resposta certa: acolha o que a criança disser.'};
   const draw=()=>{w.innerHTML=`<p class="muted" style="margin-top:0">Parte 4 · O que as cores fazem você sentir</p>
@@ -2589,6 +2600,178 @@ HELP.cascata='Cascata das Notas (Tetris musical). Cada bloco que cai toca uma no
 HELP.cores='Prisma das Cores. Parte 1: misture 2 ou 3 tintas no pote para fazer a cor pedida (4 cores). Parte 2: toque nas cores do arco-íris na ordem, de fora para dentro: vermelho, laranja, amarelo, verde, azul, anil e violeta. Parte 3: 4 perguntas sobre luz; precisa acertar 2. Parte 4: conte o que cada cor faz você sentir e escolha sua cor da calma e da coragem. Aqui não tem resposta errada, e tudo fica guardado no Diário.';
 HELP.biblioteca='Quiz. O livro faz 8 perguntas de curiosidades, cada uma com 4 opções. Acertando 6 ou mais, a página é sua. As perguntas mudam a cada vez: as que você já viu só voltam depois que todas as outras passarem.';
 
+/* ================================================================
+   EXTRAS: Enigma do dia, Revisão relâmpago, Modo Turbo, Medalhas,
+   Relatório para os pais, voz feminina
+   ================================================================ */
+const dayKey=(t=Date.now())=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function actAdd(k,v=1){if(!S.player)return;S.act=S.act||{};const d=dayKey();const a=S.act[d]=S.act[d]||{s:0,ok:0,e:0,w:0};a[k]=(a[k]||0)+v;
+ const ks=Object.keys(S.act).sort();if(ks.length>45)ks.slice(0,ks.length-45).forEach(x=>delete S.act[x])}
+const srcName=k=>({turbo:'Modo Turbo',enigma:'Enigma do dia',revisao:'Revisão relâmpago'})[k]||placeName(k);
+function logMiss(q,loc){S.miss=S.miss||[];S.missBy=S.missBy||{};S.missBy[loc]=(S.missBy[loc]||0)+1;
+ const m=S.miss.find(x=>x.q===q.q&&x.a===q.a);if(m){m.n++;m.t=Date.now();m.loc=loc}
+ else S.miss.push({q:q.q,a:q.a,opts:q.opts.slice(0,4),fact:q.fact||'',loc,t:Date.now(),n:1});
+ if(S.miss.length>80)S.miss=S.miss.slice(-80)}
+function track(ok,q,loc){try{actAdd(ok?'ok':'e');if(!ok&&q&&q.q&&q.a!=null&&q.opts&&q.opts.length>1)logMiss(q,loc)}catch(e){}}
+function markPerfect(loc){S.perfect=S.perfect||{};S.perfect[loc]=(S.perfect[loc]||0)+1}
+
+/* ----- geradores de perguntas rápidas ----- */
+const vfQ=v=>({q:'Verdadeiro ou falso? '+v[0],a:v[1]?'Verdadeiro':'Falso',opts:['Verdadeiro','Falso'],fact:v[2]});
+const fopQ=f=>({q:'Fato ou opinião? "'+f[0]+'"',a:f[1]?'Fato':'Opinião',opts:['Fato','Opinião'],fact:f[2]});
+function numOpts(a,spread){const s=new Set([a]);let g=0;while(s.size<4&&g++<60){const d=1+rnd(spread);const v=rnd(2)?a+d:a-d;if(v>=0)s.add(v)}let k=1;while(s.size<4)s.add(a+10*k++);return[...s].map(String)}
+function seqMC(t){const q=seqQ(t);const d=Math.abs(q.show[4]-q.show[3])||2;return{q:'Qual é o próximo número? '+q.show.join(', ')+', ?',a:String(q.a),opts:numOpts(q.a,Math.max(3,Math.min(d,12))),fact:'A regra: '+q.h}}
+function mathMC(){const k=rnd(4);let q,a,f;
+ if(k===0){const x=3+rnd(8),y=3+rnd(8);a=x*y;q=`Quanto é ${x} × ${y}?`;f=`${x} × ${y} = ${a}.`}
+ else if(k===1){const x=25+rnd(70),y=15+rnd(60);a=x+y;q=`Quanto é ${x} + ${y}?`;f=`Some as dezenas e depois as unidades: ${x} + ${y} = ${a}.`}
+ else if(k===2){const y=2+rnd(8),r=2+rnd(9),x=y*r;a=r;q=`Quanto é ${x} ÷ ${y}?`;f=`${y} × ${r} = ${x}, então ${x} ÷ ${y} = ${r}.`}
+ else{const x=60+rnd(140),y=12+rnd(48);a=x-y;q=`Quanto é ${x} − ${y}?`;f=`${x} − ${y} = ${a}. Confira somando: ${a} + ${y} = ${x}.`}
+ return{q,a:String(a),opts:numOpts(a,k===0?6:9),fact:f}}
+function langMC(){const k=pick(['ingles','espanhol'].filter(x=>LANGS[x]));const L=LANGS[k];const w=rot1('tb_'+k,L.palavras);
+ const others=shuffle([...new Set(L.palavras.filter(x=>x[1]!==w[1]).map(x=>x[1]))]).slice(0,3);
+ return{q:`O que quer dizer "${w[0]}" em ${k==='ingles'?'inglês':'espanhol'}?`,a:w[1],opts:[w[1],...others],fact:`"${w[0]}" quer dizer "${w[1]}".`}}
+
+/* ----- mini-quiz genérico ----- */
+function miniRun(b,{loc,label,qs,onAnswer,onEnd}){let n=0,right=0,lock=false;const w=$('#mq',b);
+ const show=()=>{const q=qs[n];lock=false;CUR={loc,desc:`${label}: "${q.q}". Não diga a resposta, ajude a pensar.`};
+  w.innerHTML=`<div class="row" style="justify-content:space-between"><span class="muted">${label} · ${n+1} de ${qs.length}</span><b style="color:var(--ok)">${right} acerto${right!==1?'s':''}</b></div>${q.src?`<p class="muted" style="margin:.4em 0 0">${esc(q.src)}</p>`:''}<h3 style="font-size:clamp(22px,3vw,30px);margin-top:10px">${esc(q.q)}</h3><div class="opts">${shuffle(q.opts).map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div><div id="af"></div>`;
+  $$('.opt',w).forEach(o=>o.onclick=()=>{if(lock)return;lock=true;const ok=o.dataset.o===q.a;if(ok){right++;sfx.ok()}else sfx.bad();try{onAnswer&&onAnswer(ok,q)}catch(e){}
+   $$('.opt',w).forEach(x=>{if(x.dataset.o===q.a)x.classList.add('right');else if(x===o)x.classList.add('wrong')});
+   $('#af',w).innerHTML=`<div class="fact"><b>${ok?pick(['Acertou!','Isso mesmo!','Na mosca!']):pick(['Quase! Agora você sabe.','Ainda não, mas guardou mais uma pista.'])}</b> ${esc(q.fact||'')}</div><div class="row" style="margin-top:12px"><button class="btn main" id="nq">${n+1<qs.length?'Próxima':'Ver resultado'}</button></div>`;
+   $('#nq',w).onclick=()=>{n++;n<qs.length?show():onEnd(right)};$('#nq',w).focus()})};
+ show()}
+
+/* ----- ícones ----- */
+const flameSVG=(n,sz=140)=>{const k=Math.min(1,.55+Math.min(n||0,30)/60);return`<svg viewBox="0 0 100 120" style="width:${sz}px;height:${Math.round(sz*1.2)}px" aria-hidden="true"><g transform="translate(50 116) scale(${k}) translate(-50 -116)"><path d="M50 8C62 34 86 48 86 80a36 36 0 0 1-72 0c0-20 10-30 18-40 2 12 8 18 14 20C44 44 42 26 50 8Z" fill="${n?'#ff8a3d':'#5d6b66'}"/><path d="M50 56c8 14 18 20 18 34a18 18 0 0 1-36 0c0-10 6-16 10-22 2 8 6 10 8 10-2-8-2-14 0-22Z" fill="${n?'#ffd166':'#8a9892'}"/></g>${n&&sz>=60?`<text x="50" y="100" text-anchor="middle" font-size="22" font-weight="800" fill="#4a2600">${n}</text>`:''}</svg>`};
+const boltSVG=(c='#ffd166')=>`<svg viewBox="0 0 24 24" style="width:22px;height:26px" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="${c}"/></svg>`;
+const clockSVG=(c='#8fd3ff')=>`<svg viewBox="0 0 24 24" style="width:22px;height:26px" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="${c}" stroke-width="2.4"/><path d="M12 13V9M12 13l3 2M10 2h4" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+
+/* ----- 1. Enigma do dia ----- */
+const dailyState=()=>S.daily=S.daily||{last:null,streak:0,best:0,days:0};
+const dailyDone=()=>dailyState().last===dayKey();
+const streakOf=s=>{const d=s&&s.daily;if(!d)return 0;return(d.last===dayKey()||d.last===dayKey(Date.now()-864e5))?d.streak:0};
+function dailyQs(){
+ const A=[()=>toQ(rot1('dq_quiz',QUIZ)),()=>vfQ(rot1('dq_vf',VF)),()=>toQ(rot1('dq_hist',HIST))];
+ const B=[()=>seqMC(rnd(9)),mathMC];
+ const C=[()=>toQ(rot1('dq_port',PORT)),()=>fopQ(rot1('dq_fop',FATOP)),()=>toQ(rot1('dq_luz',LUZQ))];
+ return[pick(A)(),pick(B)(),pick(C)()].map((q,i)=>Object.assign(q,{src:['Conhecimento','Lógica','Palavras e ideias'][i]}))}
+function puzDaily(){const d=dailyState();const b=openPanel('Enigma do dia','<div id="mq"></div>');CUR={loc:'enigma',desc:'Enigma do dia: três perguntas rápidas.'};
+ if(dailyDone()){$('#mq',b).innerHTML=`<div class="two"><div style="display:grid;place-items:center">${flameSVG(d.streak)}</div><div><p style="font-size:19px;margin-top:0">Você já resolveu o enigma de hoje! Sua chama está com <b>${d.streak}</b> dia${d.streak>1?'s':''} seguido${d.streak>1?'s':''}.</p><p class="muted">Volte amanhã para a chama continuar acesa. Melhor sequência: ${d.best} dia${d.best>1?'s':''}.</p><div class="row"><button class="btn main" id="dm">Voltar ao mapa</button></div></div></div>`;$('#dm',b).onclick=closePanel;return}
+ const cs=streakOf(S);
+ $('#mq',b).innerHTML=`<div class="two"><div style="display:grid;place-items:center">${flameSVG(cs)}</div><div><p style="margin-top:0;font-size:19px">Três perguntas rápidas: uma de conhecimento, uma de lógica e uma de palavras. Resolva todo dia para a chama crescer!</p><p>${cs?`Sua chama está com <b>${cs}</b> dia${cs>1?'s':''}. Não deixe apagar!`:'Sua chama está apagada. Acenda hoje!'}</p><div class="row"><button class="btn main" id="dgo">Começar</button></div></div></div>`;
+ $('#dgo',b).onclick=()=>miniRun(b,{loc:'enigma',label:'Enigma do dia',qs:dailyQs(),onAnswer:(ok,q)=>track(ok,q,'enigma'),onEnd:right=>{
+  const y=dayKey(Date.now()-864e5);d.streak=d.last===y?d.streak+1:1;d.last=dayKey();d.best=Math.max(d.best||0,d.streak);d.days=(d.days||0)+1;
+  const pts=right*10+Math.min(d.streak,7)*5;S.points+=pts;actAdd('w');addLog(`Enigma do dia: ${right} de 3 (+${pts}). Chama de ${d.streak} dia${d.streak>1?'s':''}.`);save();sfx.win();checkMedals();
+  $('#mq',b).innerHTML=`<div class="two"><div style="display:grid;place-items:center">${flameSVG(d.streak)}</div><div><p class="big">+${pts}</p><p>${right} de 3 acertos. Sua chama está com <b>${d.streak}</b> dia${d.streak>1?'s':''} seguido${d.streak>1?'s':''}${d.streak===d.best&&d.streak>1?'. É o seu recorde!':'.'}</p><p class="muted">Amanhã tem enigma novo.</p><div class="row"><button class="btn main" id="dm">Voltar ao mapa</button></div></div></div>`;$('#dm',b).onclick=closePanel}})}
+
+/* ----- 2. Revisão relâmpago ----- */
+const revDue=()=>{const t=dayKey();return(S.miss||[]).filter(m=>dayKey(m.t)!==t)};
+function puzRevisao(){const due=revDue();const b=openPanel('Revisão relâmpago','<div id="mq"></div>');CUR={loc:'revisao',desc:'Revisão relâmpago: perguntas que a criança errou antes.'};
+ if(!due.length){const n=(S.miss||[]).length;$('#mq',b).innerHTML=`<p style="font-size:19px;margin-top:0">${n?`Você tem <b>${n}</b> pergunta${n>1?'s':''} guardada${n>1?'s':''} para revisar. Ela${n>1?'s':''} fica${n>1?'m':''} pronta${n>1?'s':''} a partir de amanhã: o cérebro aprende melhor quando a gente volta depois de um descanso!`:'Nenhum erro guardado para revisar. Quando você errar uma pergunta num desafio, ela vem para cá e volta outro dia, valendo pontos em dobro.'}</p><div class="row"><button class="btn main" id="dm">Voltar ao mapa</button></div>`;$('#dm',b).onclick=closePanel;return}
+ const qs=shuffle([...due].sort((x,y)=>(y.n-x.n)||(x.t-y.t)).slice(0,5)).map(m=>({q:m.q,a:m.a,opts:m.opts,fact:m.fact,src:'Você errou esta em: '+srcName(m.loc),_m:m}));let fixed=0;
+ $('#mq',b).innerHTML=`<div class="two"><div style="display:grid;place-items:center">${boltSVG().replace('width:22px;height:26px','width:120px;height:140px')}</div><div><p style="margin-top:0;font-size:19px">${qs.length} pergunta${qs.length>1?'s':''} que você errou antes. Cada acerto vale <b>pontos em dobro</b> e tira a pergunta da lista, porque agora você sabe!</p><div class="row"><button class="btn main" id="dgo">Começar</button></div></div></div>`;
+ $('#dgo',b).onclick=()=>miniRun(b,{loc:'revisao',label:'Revisão relâmpago',qs,onAnswer:(ok,q)=>{actAdd(ok?'ok':'e');if(ok){S.miss=(S.miss||[]).filter(m=>m!==q._m);S.revFixed=(S.revFixed||0)+1;fixed++}else{q._m.t=Date.now();q._m.n++}save()},onEnd:right=>{
+  const pts=right*20;S.points+=pts;actAdd('w');addLog(`Revisão relâmpago: ${right} de ${qs.length} (+${pts}).`);save();sfx.win();checkMedals();
+  $('#mq',b).innerHTML=`<p class="big">+${pts}</p><p>${right} de ${qs.length} acertos. ${fixed?`${fixed} pergunta${fixed>1?'s saíram':' saiu'} da lista: agora você sabe!`:''} ${right<qs.length?'As que ainda escaparam voltam outro dia.':''}</p><div class="row"><button class="btn main" id="dm">Voltar ao mapa</button></div>`;$('#dm',b).onclick=closePanel}})}
+
+/* ----- 3. Modo Turbo ----- */
+const turboOpen=()=>VISITA||nDone1()>=3;
+function turboPool(){const d1=id=>!!(LOC[id]&&isDone(LOC[id])),d2=id=>!!(LOC2[id]&&isDone2(LOC2[id]));const P=[mathMC];
+ if(d1('biblioteca'))P.push(()=>toQ(rot1('tq',QUIZ)));
+ if(d1('torre'))P.push(()=>seqMC(rnd(9)));
+ if(d1('universo'))P.push(()=>vfQ(rot1('tvf',VF)));
+ if(d1('idiomas'))P.push(langMC);
+ if(d2('escola'))P.push(()=>toQ(rot1('tport',PORT)));
+ if(d2('museu'))P.push(()=>toQ(rot1('thist',HIST)));
+ if(d2('cores'))P.push(()=>toQ(rot1('tluz',LUZQ)));
+ if(d2('fogueira'))P.push(()=>fopQ(rot1('tfop',FATOP)));
+ return P}
+function famHTML(){if(VISITA)return'';const rows=PERF.list.map(p=>{let t=null;if(p.id===PID)t=S.turbo;else{try{t=(JSON.parse(localStorage.getItem(keyOf(p.id))||'{}')||{}).turbo}catch(e){}}return{n:p.nick||p.name||'?',b:t?.best||0,me:p.id===PID}}).filter(r=>r.b>0).sort((a,b)=>b.b-a.b);
+ return rows.length?`<div class="tbfam"><b>Recordes da família</b>${rows.map((r,i)=>`<div class="${r.me?'me':''}"><span>${i+1}º ${esc(r.n)}</span><b>${r.b}</b></div>`).join('')}</div>`:''}
+function puzTurbo(){if(!turboOpen()){toast('O Modo Turbo libera depois de 3 etapas vencidas.');return}
+ const P=turboPool(),T=S.turbo=S.turbo||{best:0,runs:0};const b=openPanel('Modo Turbo','<div id="tb"></div>');const w=$('#tb',b);CUR={loc:'turbo',desc:'Modo Turbo: perguntas rápidas contra o relógio.'};
+ w.innerHTML=`<div class="two"><div style="display:grid;place-items:center">${clockSVG().replace('width:22px;height:26px','width:120px;height:140px')}</div><div><p style="margin-top:0;font-size:19px">60 segundos para acertar o máximo que conseguir! As perguntas vêm dos lugares que você já venceu (${P.length} tipo${P.length>1?'s':''} de desafio). Errar não tira ponto, mas custa tempo.</p><p>Seu recorde: <b>${T.best}</b> acerto${T.best!==1?'s':''}. Cada acerto vale 2 pontos, e recorde novo ganha bônus.</p>${famHTML()}<div class="row"><button class="btn main" id="tgo">Começar!</button></div></div></div>`;
+ $('#tgo',w).onclick=()=>{let right=0,wrong=0,lock=false,done=false;const end=Date.now()+60000;const tl=()=>Math.max(0,Math.ceil((end-Date.now())/1000));
+  const fin=()=>{if(done)return;done=true;clearInterval(timer);cleanup=null;const rec=right>T.best;const pts=right*2+(rec&&T.runs?15:0);T.runs++;if(rec)T.best=right;T.last=right;T.at=Date.now();S.points+=pts;actAdd('w');
+   addLog(`Modo Turbo: ${right} acerto${right!==1?'s':''} em 60 segundos (+${pts}).`);save();sfx.win();checkMedals();
+   w.innerHTML=`<p class="big">${right}</p><p>${rec&&right?'<b>Recorde novo!</b> ':''}acerto${right!==1?'s':''} em 60 segundos${wrong?` (e ${wrong} erro${wrong>1?'s':''}, que vão para a Revisão relâmpago)`:''}. <b>+${pts}</b> pontos.</p>${famHTML()}<div class="row"><button class="btn main" id="tag">Correr de novo</button><button class="btn" id="tmap">Voltar ao mapa</button></div>`;
+   $('#tag',w).onclick=puzTurbo;$('#tmap',w).onclick=closePanel};
+  const next=()=>{if(done)return;if(Date.now()>=end)return fin();let q;try{q=pick(P)()}catch(e){q=mathMC()}lock=false;
+   w.innerHTML=`<div class="row" style="justify-content:space-between"><b class="tbclock" id="tclk">${tl()}s</b><b style="color:var(--ok);font-size:20px">${right} acerto${right!==1?'s':''}</b></div><div class="tbbar"><i id="tbar" style="width:${tl()/60*100}%"></i></div><h3 style="font-size:clamp(22px,3vw,30px);margin-top:12px">${esc(q.q)}</h3><div class="opts">${shuffle(q.opts).map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+   $$('.opt',w).forEach(o=>o.onclick=()=>{if(lock||done)return;lock=true;const ok=o.dataset.o===q.a;if(ok){right++;sfx.ok()}else{wrong++;sfx.bad()}track(ok,q,'turbo');
+    $$('.opt',w).forEach(x=>{if(x.dataset.o===q.a)x.classList.add('right');else if(x===o)x.classList.add('wrong')});setTimeout(next,ok?250:900)})};
+  const timer=setInterval(()=>{const c=document.getElementById('tclk');if(c)c.textContent=tl()+'s';const br=document.getElementById('tbar');if(br)br.style.width=(tl()/60*100)+'%';if(Date.now()>=end&&!lock)fin()},250);
+  cleanup=()=>{clearInterval(timer);done=true};next()}}
+
+/* ----- 4. Medalhas ----- */
+const MEDALS=[
+ ['p1','Primeira pista','Recuperou a primeira página do Diário.',()=>nPages()>=1],
+ ['p7','Diário completo','Recuperou as 7 páginas.',()=>nPages()>=7],
+ ['vale','Herói do Vale','Venceu o Eclipso e libertou o Vale Sussurro.',()=>!!S.bossWon],
+ ['mestre','Mestre do xadrez','Venceu o Eclipso no nível Mestre.',()=>!!S.chessMaster],
+ ['cr1','Primeira luz','Conquistou o primeiro cristal do Monte Aurora.',()=>!!S.l2&&n2()>=1],
+ ['aurora','Guardião da Aurora','Concluiu o Monte Aurora.',()=>!!S.l2&&!!L2().finished],
+ ['pac','Paciência de monge','Venceu a Paciência 3 vezes.',()=>!!S.l2&&(L2().solWins||0)>=3],
+ ['gab','Gabarito','Acertou todas as perguntas de um quiz.',()=>Object.keys(S.perfect||{}).length>=1],
+ ['c10','Curioso','Descobriu 10 curiosidades.',()=>(S.curDesc||[]).length>=10],
+ ['c40','Enciclopédia ambulante','Descobriu 40 curiosidades.',()=>(S.curDesc||[]).length>=40],
+ ['call','Sabe-tudo','Descobriu todas as curiosidades.',()=>(S.curDesc||[]).length>=CURIOS.length],
+ ['d3','Chama acesa','Resolveu o Enigma do dia 3 dias seguidos.',()=>(S.daily?.best||0)>=3],
+ ['d7','Semana de fogo','Resolveu o Enigma do dia 7 dias seguidos.',()=>(S.daily?.best||0)>=7],
+ ['d30','Lenda do enigma','Resolveu o Enigma do dia 30 dias seguidos.',()=>(S.daily?.best||0)>=30],
+ ['rev','Aprende com os erros','Acertou 10 perguntas na Revisão relâmpago.',()=>(S.revFixed||0)>=10],
+ ['tb10','Turbo','Fez 10 acertos no Modo Turbo.',()=>(S.turbo?.best||0)>=10],
+ ['tb20','Supersônico','Fez 20 acertos no Modo Turbo.',()=>(S.turbo?.best||0)>=20],
+ ['k1','Mil pontos','Chegou a 1.000 pontos.',()=>S.points>=1000],
+ ['k3','Três mil pontos','Chegou a 3.000 pontos.',()=>S.points>=3000]];
+function checkMedals(){if(!S.player||PICKING)return;S.medals=S.medals||{};const nw=[];
+ for(const[id,n,,t]of MEDALS){if(S.medals[id])continue;let ok=false;try{ok=t()}catch(e){}if(ok){S.medals[id]={at:Date.now()};nw.push(n)}}
+ if(nw.length){save();sfx.pick();toast(nw.length===1?`Medalha nova: ${nw[0]}! Veja no Diário.`:`${nw.length} medalhas novas! Veja no Diário.`)}}
+function medalsHTML(){S.medals=S.medals||{};const got=MEDALS.filter(m=>S.medals[m[0]]).length;
+ return`<p class="muted" style="margin-top:0">${got} de ${MEDALS.length} medalhas conquistadas.</p><div class="selos">${MEDALS.map(([id,n,d])=>{const g=S.medals[id];return`<div class="selo ${g?'':'miss'}">${medal(g?'#f2b84b':'#2f6150')}<div><b>${esc(n)}</b><br><small>${esc(d)}${g?' · '+fmtT(g.at):''}</small></div></div>`}).join('')}</div>`}
+
+/* ----- barra de extras no mapa ----- */
+function renderXbar(){const el=$('#xbar');if(!el)return;if(!S.player){el.innerHTML='';return}
+ const done=dailyDone(),cs=streakOf(S),due=revDue().length,nm=(S.miss||[]).length,tOk=turboOpen();
+ el.innerHTML=`<button class="xb ${done?'':'hot'}" id="xbD" type="button">${flameSVG(cs,22)}<span><b>Enigma do dia</b><small>${done?'Feito hoje · chama de '+cs:(cs?'Chama de '+cs+' dia'+(cs>1?'s':'')+': não deixe apagar!':'3 perguntas rápidas')}</small></span></button>`
+  +`<button class="xb ${due?'hot':''}" id="xbR" type="button">${boltSVG(due?'#ffd166':'#5d6b66')}<span><b>Revisão relâmpago</b><small>${due?due+' pergunta'+(due>1?'s':'')+' · pontos em dobro':(nm?'Pronta amanhã':'Nenhum erro guardado')}</small></span></button>`
+  +`<button class="xb ${tOk?'':'lock'}" id="xbT" type="button">${clockSVG(tOk?'#8fd3ff':'#5d6b66')}<span><b>Modo Turbo</b><small>${tOk?'Recorde: '+(S.turbo?.best||0)+' · 60 segundos':'Libera após 3 etapas'}</small></span></button>`;
+ $('#xbD').onclick=puzDaily;$('#xbR').onclick=puzRevisao;$('#xbT').onclick=puzTurbo}
+
+/* ----- 5. Relatório para os pais ----- */
+function openReport(){const days=[...Array(7)].map((_,i)=>dayKey(Date.now()-(6-i)*864e5));const WD=['D','S','T','Q','Q','S','S'];
+ const list=VISITA?[{id:'_v'}]:PERF.list;
+ const card=p=>{let s=(VISITA||p.id===PID)?S:null;if(!s){try{s=JSON.parse(localStorage.getItem(keyOf(p.id))||'null')}catch(e){}}if(!s||!s.player)return'';
+  const act=s.act||{},wk=days.map(d=>act[d]||{}),sum=k=>wk.reduce((a,x)=>a+(x[k]||0),0);const min=Math.round(sum('s')/60000),ok=sum('ok'),er=sum('e'),wins=sum('w');const mx=Math.max(1,...wk.map(x=>x.s||0));
+  const bars=wk.map((x,i)=>`<div class="rb" title="${Math.round((x.s||0)/60000)} min"><i style="height:${Math.max(x.s?6:0,Math.round((x.s||0)/mx*100))}%"></i><small>${WD[new Date(days[i]+'T12:00').getDay()]}</small></div>`).join('');
+  const pg=Object.keys(s.pages||{}).filter(k=>PAGE_IDS.includes(k)).length,cr=Object.keys(s.l2?.crystals||{}).length,md=Object.keys(s.medals||{}).length,cd=(s.curDesc||[]).length;
+  const tops=Object.entries(s.locT||{}).filter(([k])=>k!=='extra').sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,v])=>`${esc(srcName(k))} (${Math.max(1,Math.round(v/60000))} min)`).join(' · ');
+  const att=Object.entries(s.missBy||{}).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>`${esc(srcName(k))} (${v} erro${v>1?'s':''})`).join(' · ');
+  const pend=(s.miss||[]).slice(-8).reverse().map(m=>`<li>${esc(m.q)} <span class="muted">→ ${esc(m.a)}${m.n>1?` · errou ${m.n}x`:''}</span></li>`).join('');
+  const st=streakOf(s),best=s.daily?.best||0;
+  return`<div class="repc"><div class="row" style="justify-content:space-between;align-items:baseline;gap:8px"><h3 style="margin:0">${esc(s.player.name||p.nick||'Jogador')}</h3><span class="muted">${s.points||0} pontos · tempo total ${fmtDur(s.time?.total)}</span></div>
+   <div class="repg"><div><small>Tempo nos últimos 7 dias</small><b>${min} min</b></div><div><small>Acertos / erros (7 dias)</small><b>${ok} / ${er}</b>${ok+er?`<small>${Math.round(ok/(ok+er)*100)}% de acerto</small>`:''}</div><div><small>Vitórias (7 dias)</small><b>${wins}</b></div><div><small>Enigma do dia</small><b>${st} dia${st!==1?'s':''}</b><small>recorde: ${best}</small></div></div>
+   <div class="rbars">${bars}</div>
+   <p style="margin:.6em 0"><b>Progresso:</b> Vale Sussurro ${pg}/7 páginas${s.bossWon?' e Eclipso vencido':''} · Monte Aurora ${cr}/${NCRIS} cristais${s.l2?.finished?' (concluído)':''} · ${md}/${MEDALS.length} medalhas · ${cd}/${CURIOS.length} curiosidades · Turbo: recorde ${s.turbo?.best||0}</p>
+   ${tops?`<p style="margin:.4em 0"><b>Onde passa mais tempo:</b> ${tops}</p>`:''}
+   ${att?`<p style="margin:.4em 0"><b>Onde mais erra:</b> ${att}</p>`:''}
+   ${pend?`<details><summary>Perguntas que ainda escapam (${(s.miss||[]).length})</summary><ul class="replist">${pend}</ul></details>`:''}</div>`};
+ const html=list.map(card).join('')||'<p class="muted">Nenhum jogador neste navegador ainda.</p>';
+ const b=openPanel('Relatório dos jogadores',`<p class="muted" style="margin-top:0">Resumo de cada jogador deste navegador. Os números da semana começam a contar a partir desta versão do jogo.</p>${html}<div class="row" style="margin-top:12px"><button class="btn" id="rbk">← Voltar aos Ajustes</button></div>`);
+ $('#rbk',b).onclick=openSettings}
+
+/* ----- voz feminina em todas as leituras ----- */
+const FEM_V=/(female|feminin|mulher|luciana|francisca|thalita|vit[oó]ria|maria|fernanda|raquel|joana|camila|let[ií]cia|helena|j[uú]lia|catarina|in[eê]s|samantha|karen|victoria|zira|susan|serena|moira|tessa|fiona|allison|\bava\b|\bkate\b|aria|jenny|paulina|m[oó]nica|laura|luc[ií]a|elvira|dalia|sabina|paloma|am[eé]lie|audrey|aur[eé]lie|marie|julie|denise|hortense|elsa|google português do brasil|google us english|google uk english female|google español|google français)/i;
+const MASC_V=/(\bmale\b|daniel|felipe|ricardo|ant[oô]nio|duarte|cristiano|\btom\b|\balex\b|\bfred\b|jorge|diego|juan|carlos|enrique|pablo|thomas|nicolas|\bdavid\b|\bmark\b|george|james|rishi|reed|eddy|grandpa|rocko|ralph|albert|bruce|aaron|arthur|oliver|\bguy\b|jacques|henri|\bpaul\b|google uk english male)/i;
+let VOX={};
+function femVoice(code){const vs=speechSynthesis.getVoices();if(!vs.length)return null;const lc=code.toLowerCase(),l2=lc.slice(0,2);if(VOX[lc]!==undefined&&VOX[lc]!==null)return VOX[lc];
+ const nl=v=>(v.lang||'').toLowerCase().replace('_','-');const sc=v=>(FEM_V.test(v.name)?5:0)-(MASC_V.test(v.name)?8:0)+(nl(v)===lc?2:0)+(/natural|neural|online|premium|enhanced/i.test(v.name)?1:0);
+ const c=vs.filter(v=>nl(v).startsWith(l2)).sort((a,b)=>sc(b)-sc(a));const best=c.find(v=>sc(v)>=5)||null;VOX[lc]=best;return best||c.find(v=>!MASC_V.test(v.name))||null}
+try{speechSynthesis.onvoiceschanged=()=>{VOX={}};speechSynthesis.getVoices()}catch(e){}
+
+HELP.enigma='Enigma do dia. Três perguntas rápidas (conhecimento, lógica e palavras), uma vez por dia. Cada dia seguido aumenta a chama e dá pontos extras. Se pular um dia, a chama recomeça do 1.';
+HELP.revisao='Revisão relâmpago. As perguntas que você errou nos desafios ficam guardadas e voltam a partir do dia seguinte. Cada acerto vale pontos em dobro e tira a pergunta da lista.';
+HELP.turbo='Modo Turbo. Você tem 60 segundos para acertar o máximo de perguntas. Elas vêm dos lugares que você já venceu. Errar não tira ponto, mas gasta tempo. Cada acerto vale 2 pontos e recorde novo ganha bônus.';
+
 function renovar(){S.aiPool={};S.quizSeen=[];for(const k in RUM)delete RUM[k];COACH.per={};save();renderAll();
  if(S.settings.key){Object.keys(AIGEN).filter(k=>lv2Open()||!L2KEYS.includes(k)).forEach((k,i)=>setTimeout(()=>aiFill(k),i*2500));toast('Desafios renovados! A IA está criando perguntas e textos novos.')}
  else toast('Desafios renovados! As perguntas foram embaralhadas de novo.')}
@@ -2625,7 +2808,7 @@ function openSettings(){const st=S.settings;
   <h3 style="margin-top:14px">Níveis</h3><button class="btn" id="ul2">${lv2Open()?'Monte Aurora liberado ✓':'Liberar o Monte Aurora agora'}</button>
   <h3 style="margin-top:14px;color:var(--bad)">Master reset</h3><p class="muted" style="margin:.2em 0 .5em">Apaga tudo deste navegador (todos os jogadores, progresso, presentes, chave da API) e volta o jogo como novo. Para confirmar, digite <b>${RESET_FRASE}</b>.</p>
   <div class="row" style="gap:8px;flex-wrap:nowrap"><input type="text" id="mr" autocomplete="off" placeholder="${RESET_FRASE}"><button class="btn ghost" id="mrb" style="border-color:var(--bad);color:var(--bad);white-space:nowrap" disabled>Apagar tudo</button></div>
- </div></div><div class="row" style="margin-top:12px"><button class="btn" id="bkm">← Voltar ao Menu</button></div>`);
+ </div></div><div class="row" style="margin-top:12px"><button class="btn" id="bkm">← Voltar ao Menu</button><button class="btn lamp" id="rep">Relatório dos jogadores</button></div>`);
  $('#gs',b).onclick=()=>{st.key=$('#gk',b).value.trim();st.model=$('#gm',b).value.trim()||'gemini-flash-latest';save();shareKey();fbk($('#gfb',b),true,'Chave salva para todos os jogadores deste navegador.');setTimeout(aiWarm,1000)};
  $('#gt',b).onclick=async()=>{st.key=$('#gk',b).value.trim();st.model=$('#gm',b).value.trim()||'gemini-flash-latest';save();shareKey();$('#gfb',b).className='fb';$('#gfb',b).textContent='Testando…';
   try{const t=await gemini('Responda em português, numa frase curta e alegre.',[{role:'user',parts:[{text:'Diga olá para um jovem detetive.'}]}]);fbk($('#gfb',b),true,'Funcionou! '+t.slice(0,90));$('#usage',b).innerHTML=usageHTML()}catch(e){fbk($('#gfb',b),false,'Não funcionou: '+errMsg(e))}};
@@ -2634,7 +2817,7 @@ function openSettings(){const st=S.settings;
  $('#ul2',b).onclick=e=>{if(lv2Open())return;const t=e.currentTarget;if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Clique de novo para liberar';return}L2().unlocked=true;save();t.textContent='Monte Aurora liberado ✓';toast('Monte Aurora liberado! Escolha no topo do mapa.');renderAll()};
  $('#mr',b).oninput=e=>{$('#mrb',b).disabled=normTxt(e.target.value)!==RESET_FRASE};
  $('#mrb',b).onclick=()=>{if(normTxt($('#mr',b).value)!==RESET_FRASE)return;try{if(VISITA)localStorage.removeItem(KEY);else{Object.keys(localStorage).filter(k=>k.startsWith('diario-misterios')&&k!=='diario-misterios-visita').forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('dm-pid');sessionStorage.removeItem('dm-new')}}catch(e){}S=fresh();location.hash=VISITA?'#visita':'';location.reload()};
- $('#bkm',b).onclick=openMenu}
+ $('#bkm',b).onclick=openMenu;$('#rep',b).onclick=openReport}
 
 /* ----- Presentes valiosos (com jogos especiais) ----- */
 function giftsHTML2(){const fin=!!L2().finished;
