@@ -108,7 +108,8 @@ small,.muted{color:var(--muted)}
 .crys{display:grid;gap:8px;margin:12px auto;width:min(100%,380px)}
 .crys button{aspect-ratio:1;border:0;background:#13312a;clip-path:polygon(50% 0,92% 25%,92% 75%,50% 100%,8% 75%,8% 25%);transition:background .2s,filter .2s}
 .crys button.lit{background:linear-gradient(160deg,#c8f4ff,#7fd8ff 45%,#3d7fd9);filter:drop-shadow(0 0 10px #7fd8ff)}
-.crys button.hint{outline:4px solid var(--pink)}
+.crys button.hint{background:radial-gradient(circle,#fff 0 13%,#ff4f9a 14% 30%,transparent 31%),linear-gradient(160deg,#fff1a8,#ffc247 55%,#ff9d2e);animation:hintPulse .7s ease-in-out infinite alternate}
+@keyframes hintPulse{from{transform:scale(.94)}to{transform:scale(1.08);filter:drop-shadow(0 0 14px #ffc247) brightness(1.2)}}
 .slots{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
 .slot{width:96px;background:var(--bg2);border:2px solid var(--line);border-radius:14px;padding:8px;text-align:center}
 .slot .eq{font-weight:900;font-size:16px;color:var(--sky);white-space:nowrap}
@@ -797,7 +798,7 @@ function puzCaverna(){
  $('#cg',b).onclick=e=>{const c=e.target.closest('button');if(!c)return;const i=+c.dataset.i;tog(i);sol.has(i)?sol.delete(i):sol.add(i);moves++;tone(500+rnd(400),.08,'triangle',.04);draw();
   if(lit.every(Boolean)){fbk($('#fb',b),true,`Todos acesos em ${moves} movimentos!`);setTimeout(()=>solved('caverna',LOC.caverna.pts+Math.max(0,30-moves*2)),800)}};
  $('#rs',b).onclick=()=>{start.forEach((v,i)=>lit[i]=v);sol.clear();startSol.forEach(i=>sol.add(i));moves=0;draw()};
- $('#hn',b).onclick=()=>{const i=[...sol][0];if(i==null)return;draw();$(`#cg button[data-i="${i}"]`,b).classList.add('hint');fbk($('#fb',b),true,'Experimente tocar no cristal marcado.')};
+ $('#hn',b).onclick=()=>{const i=[...sol][0];if(i==null)return;draw();$(`#cg button[data-i="${i}"]`,b).classList.add('hint');fbk($('#fb',b),true,`Experimente tocar no cristal dourado que está piscando: linha ${Math.floor(i/N)+1}, coluna ${i%N+1}.`)};
 }
 
 /* ========= ENIGMA 5: Torre — sequências + quadrado mágico ========= */
