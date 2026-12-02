@@ -319,6 +319,7 @@ details summary{cursor:pointer;margin:.3em 0}
 .tray .tadv{font-size:14px;margin-left:8px;color:var(--lamp);font-family:Nunito,sans-serif}
 #trB{background:#efe6d2;border-color:#c9b98f}#trB .tlab,#trB .tnone{color:#5a4a3a}#trB .tadv{color:#8a5a00}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.vsb{margin-top:8px;font-size:15px;line-height:1.45;color:var(--muted)}.vsb b{color:var(--ink)}.vsbn{display:inline-block;margin-left:6px;font-size:12px;opacity:.75}.vsbb{margin-left:8px;font:inherit;font-size:13px;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:2px 10px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -339,10 +340,10 @@ details summary{cursor:pointer;margin:.3em 0}
   <section class="band">
     <div class="hero">
       <h1 id="heroTitle">O segredo do Vale Sussurro</h1>
-      <p id="heroText">Sete páginas do Diário dos Mistérios foram arrancadas e escondidas pela cidade. Resolva os enigmas de cada lugar, recupere as páginas e abra o Cofre do Sétimo Símbolo.</p>
+      <p id="heroText">Sete páginas do Diário dos Mistérios foram arrancadas e escondidas pela cidade. São 12 etapas em sequência: resolva os enigmas, recupere as páginas, abra o Cofre do Sétimo Símbolo e, no fim, vença o Eclipso na Lua.</p>
     </div>
     <div class="mapwrap"><svg id="map" viewBox="0 0 1000 560" role="img" aria-label="Mapa do Vale Sussurro"></svg></div>
-    <div class="owlsay"><svg viewBox="0 0 64 64" aria-hidden="true" id="owlSmall"></svg><div><b>Ônix, a coruja guardiã</b><div id="owlLine">Clique num lugar aceso do mapa para começar.</div></div></div>
+    <div class="owlsay"><svg viewBox="0 0 64 64" aria-hidden="true" id="owlSmall"></svg><div><b>Ônix, a coruja guardiã</b><div id="owlLine">Clique num lugar aceso do mapa para começar.</div><div id="vsb" class="vsb"></div></div></div>
     <div class="cards" id="cards"></div>
   </section>
 </main>
@@ -519,12 +520,12 @@ $('#cards').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)
 function owlLine(){
  const n=nPages(),nick=S.player?.nick||'detetive';let t;
  if(!S.player)t='Olá! Vamos criar seu cartão de detetive.';
- else if(S.vaultOpen&&!S.bossWon)t=pick([`A lua escureceu, ${nick}! O Eclipso desafiou você para um duelo de xadrez. Toque na lua do mapa.`,'Huu-huu… o Eclipso é barulhento, mas não é invencível. Pense antes de cada jogada!','Para libertar o Vale, falta vencer o Eclipso no xadrez. Comece pelo nível Aprendiz.']);
- else if(S.finished)t=pick([`Você venceu o Eclipso, ${nick}! Uma nova região apareceu no horizonte: o Monte Aurora.`,'Os lugares do Vale continuam aqui para treinar. E lá no Monte Aurora, alguém espera por você.','Huu-huu! Dizem que no Monte Aurora mora uma tartaruga de mil anos…']);
- else if(isOpen(LOC.cofre)&&!isDone(LOC.cofre))t=pick(['Todas as páginas! O Cofre do Sétimo Símbolo está esperando por você.','Sete páginas, sete números. Hora de abrir o cofre!']);
+ else if(S.vaultOpen&&!S.bossWon)t=rot1('owlL1',[`A lua escureceu, ${nick}! O Eclipso desafiou você para um duelo de xadrez. Toque na lua do mapa.`,'Huu-huu… o Eclipso é barulhento, mas não é invencível. Pense antes de cada jogada!','Para libertar o Vale, falta vencer o Eclipso no xadrez. Comece pelo nível Aprendiz.']);
+ else if(S.finished)t=rot1('owlL2',[`Você venceu o Eclipso, ${nick}! Uma nova região apareceu no horizonte: o Monte Aurora.`,'Os lugares do Vale continuam aqui para treinar. E lá no Monte Aurora, alguém espera por você.','Huu-huu! Dizem que no Monte Aurora mora uma tartaruga de mil anos…']);
+ else if(isOpen(LOC.cofre)&&!isDone(LOC.cofre))t=rot1('owlL3',['Todas as páginas! O Cofre do Sétimo Símbolo está esperando por você.','Sete páginas, sete números. Hora de abrir o cofre!']);
  else{const nx=nextStage(SEQ1,LOC,isDone,isOpen);
-  t=pick([`Etapa ${nDone1()+1} de 12: ${nx?nx.name:'continue explorando'}. ${n} de 7 páginas já recuperadas.`,`Huu-huu, ${nick}! Senti um mistério vindo de ${nx?nx.name:'algum lugar'}.`,`Detetive bom descansa também. Quando quiser, ${nx?nx.name:'o Vale'} espera por você.`,`Dica de coruja: se travar num enigma, chame alguém pelo rádio. Próxima parada: ${nx?nx.name:'o Vale'}.`])}
- $('#owlLine').textContent=t;
+  t=rot1('owlL4',[`Etapa ${nDone1()+1} de 12: ${nx?nx.name:'continue explorando'}. ${n} de 7 páginas já recuperadas.`,`Huu-huu, ${nick}! Senti um mistério vindo de ${nx?nx.name:'algum lugar'}.`,`Detetive bom descansa também. Quando quiser, ${nx?nx.name:'o Vale'} espera por você.`,`Dica de coruja: se travar num enigma, chame alguém pelo rádio. Próxima parada: ${nx?nx.name:'o Vale'}.`])}
+ $('#owlLine').textContent=t;renderVsb();
 }
 function renderTop(){
  $('#sPages').textContent=nPages()+'/7';$('#sPts').textContent=S.points;$('#sRank').textContent=rank();
@@ -583,7 +584,7 @@ const CAESAR=[
 const KEYQ={1:'quantas luas tem a Terra',2:'quantas asas tem um passarinho',3:'quantos lados tem um triângulo',4:'quantas patas tem um gato',5:'quantos dedos tem uma mão',6:'quantas patas tem um inseto',7:'quantos dias tem uma semana',8:'quantas patas tem uma aranha'};
 const shiftS=(s,k)=>s.replace(/[A-Z]/g,c=>String.fromCharCode((c.charCodeAt(0)-65+k+260)%26+65));
 function puzLoja(){
- const [msg,word]=aiTake('caesar')||pick(CAESAR),k=1+rnd(8),enc=shiftS(msg,k);
+ const [msg,word]=aiTake('caesar')||rot1('caesar',CAESAR),k=1+rnd(8),enc=shiftS(msg,k);
  CUR={loc:'loja',desc:`Decifrando uma mensagem com Cifra de César. A chave é a resposta de: "${KEYQ[k]}?". Depois de decifrar, precisa digitar a palavra secreta da mensagem.`};
  const b=openPanel('Loja de Curiosidades · Cifra de César',`
   <p style="margin-top:0">Cada letra do bilhete foi <b>empurrada</b> algumas casas no alfabeto. Descubra quantas casas e volte cada letra.</p>
@@ -740,7 +741,7 @@ const QUIZ=[
 function puzBiblioteca(custom){
  let pool=QUIZ.map((q,i)=>({q:q[0],a:q[1][0],opts:q[1],fact:q[2],i}));
  let qs;
- if(custom)qs=custom;else{const fresh=pool.filter(p=>!S.quizSeen.includes(p.i));if(fresh.length<8){S.quizSeen=[];qs=shuffle(pool).slice(0,8)}else qs=shuffle(fresh).slice(0,8);S.quizSeen.push(...qs.map(q=>q.i).filter(i=>i!=null));save()}
+ if(custom)qs=custom;else qs=rotN('quiz',pool,8);
  let n=0,right=0;
  const b=openPanel('Biblioteca · O livro das perguntas','<div id="qz"></div>');
  const show=()=>{const q=qs[n];CUR={loc:'biblioteca',desc:`Respondendo a pergunta ${n+1} de 8 do quiz: "${q.q}". Não diga a resposta, só dê dicas.`};
@@ -790,17 +791,20 @@ function puzCaverna(){
 }
 
 /* ========= ENIGMA 5: Torre — sequências + quadrado mágico ========= */
-function seqQ(){const t=rnd(6);let s=[],h;
+function seqQ(t=rnd(9)){let s=[],h;
  if(t===0){const a=1+rnd(9),d=2+rnd(8);for(let i=0;i<6;i++)s.push(a+d*i);h='Some sempre o mesmo número.'}
  else if(t===1){const a=1+rnd(3);for(let i=0;i<6;i++)s.push(a*2**i);h='Cada número é o dobro do anterior.'}
  else if(t===2){const a=1+rnd(4);for(let i=0;i<6;i++)s.push((a+i)**2);h='São números quadrados: 2×2, 3×3, 4×4…'}
  else if(t===3){s=[1+rnd(2),2+rnd(2)];while(s.length<6)s.push(s[s.length-1]+s[s.length-2]);h='Some os dois números anteriores.'}
  else if(t===4){let x=10+rnd(20);s=[x];for(let i=1;i<6;i++){x+=i%2?5:-2;s.push(x)}h='Alterna: sobe 5, desce 2…'}
+ else if(t===6){let x=1+rnd(5);s=[x];for(let i=1;i<6;i++){x+=i;s.push(x)}h='A diferença cresce: soma 1, depois 2, depois 3…'}
+ else if(t===7){const a=1+rnd(2);for(let i=0;i<6;i++)s.push(a*3**i);h='Cada número é o triplo do anterior.'}
+ else if(t===8){const a=1+rnd(3);for(let i=0;i<6;i++)s.push(a*2**(5-i));h='Cada número é a metade do anterior.'}
  else{const a=60+rnd(40),d=3+rnd(6);for(let i=0;i<6;i++)s.push(a-d*i);h='Diminui sempre o mesmo tanto.'}
  return{show:s.slice(0,5),a:s[5],h}}
 function magicBase(){let m=[[2,7,6],[9,5,1],[4,3,8]];const r=rnd(4);for(let i=0;i<r;i++)m=m[0].map((_,c)=>m.map(row=>row[c]).reverse());if(rnd(2))m=m.map(row=>[...row].reverse());return m.flat()}
 function puzTorre(){
- const seqs=[seqQ(),seqQ(),seqQ()];let si=0;
+ const seqs=rotN('torre',[0,1,2,3,4,5,6,7,8],3).map(t=>seqQ(t));let si=0;
  const b=openPanel('Torre do Relógio',`<div id="tw"></div>`);
  const stage1=()=>{const q=seqs[si];CUR={loc:'torre',desc:`Sequência numérica ${si+1}/3: ${q.show.join(', ')}, ? — precisa descobrir o próximo número. Não dê a resposta.`};
   $('#tw',b).innerHTML=`<p class="muted" style="margin-top:0">Parte 1 de 2 · Engrenagem ${si+1} de 3</p><h3 style="font-size:30px">Qual é o próximo número?</h3>
@@ -836,7 +840,7 @@ const MIRROR=[
 const ATB_WORDS=['ENIGMA','CORUJA','NEBLINA','LANTERNA','SEGREDO','ESTRELA','RELIQUIA','MISTERIO'];
 const atbash=s=>s.replace(/[A-Z]/g,c=>String.fromCharCode(155-c.charCodeAt(0)));
 function puzLago(){
- const[m,q,opts]=aiTake('mirror')||pick(MIRROR),w=aiTake('atbash')||pick(ATB_WORDS);
+ const[m,q,opts]=aiTake('mirror')||rot1('mirror',MIRROR),w=aiTake('atbash')||rot1('atb',ATB_WORDS);
  const b=openPanel('Lago Espelhado','<div id="lw"></div>');
  const s1=()=>{CUR={loc:'lago',desc:`Lendo uma frase escrita de trás para frente no reflexo do lago e respondendo: "${q}".`};
   $('#lw',b).innerHTML=`<p class="muted" style="margin-top:0">Parte 1 de 2 · O reflexo</p><p>No reflexo da água, a frase aparece <b>de trás para frente</b>. Comece pela última letra e vá voltando.</p>
@@ -862,7 +866,7 @@ function conta(v){const f=[];
  if(v<=12){f.push(`${v*2} ÷ 2`)}
  return v===1?pick(['3 − 2','5 − 4','10 ÷ 10']):pick(f)}
 function puzObservatorio(){
- const w=aiTake('obs')||pick(OBS_WORDS),eqs=[...w].map(c=>conta(c.charCodeAt(0)-64));
+ const w=aiTake('obs')||rot1('obs',OBS_WORDS),eqs=[...w].map(c=>conta(c.charCodeAt(0)-64));
  CUR={loc:'observatorio',desc:`Código numérico: cada letra virou um número (A=1, B=2... Z=26) e cada número foi escondido numa conta: ${eqs.join(' | ')}. Ajude com as contas, sem dizer a palavra.`};
  const b=openPanel('Observatório da Colina',`<p style="margin-top:0">O painel do telescópio trocou cada letra por um número: <b>A=1, B=2, C=3… Z=26</b>. E pior: cada número virou uma conta! Resolva a conta, descubra a letra e escreva no espaço.</p>
   <div class="slots" id="sl">${eqs.map((e,i)=>`<div class="slot"><div class="eq">${esc(e)}</div><input type="text" maxlength="1" data-i="${i}" aria-label="Letra ${i+1}" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>`).join('')}</div>
@@ -1000,7 +1004,7 @@ function puzUniverso(){
    const chk=()=>{const v=parseFloat(String($('#ga',b).value).replace(',','.'));if(v===g.a){fbk($('#fb',b),true,'Certinho!');r++;setTimeout(()=>r<3?round():st3(),900)}else fbk($('#fb',b),false,'A balança não concorda. Tente de novo!')};
    $('#gc',b).onclick=chk;$('#ga',b).onkeydown=e=>{if(e.key==='Enter')chk()};$('#gh',b).onclick=()=>fbk($('#fb',b),true,'Dica: '+g.h);$('#ga',b).focus()};
   round()};
- const st3=()=>{const qs=shuffle([...aiTakeN('vf',5),...shuffle(VF)].slice(0,5));let n=0,ok=0;
+ const st3=()=>{const qs=(a=>shuffle([...a,...rotN('vf',VF,5-a.length)]))(aiTakeN('vf',5).slice(0,5));let n=0,ok=0;
   const round=()=>{const q=qs[n];CUR={loc:'universo',desc:`Planetário, etapa 3: verdadeiro ou falso: "${q[0]}". Não diga a resposta.`};
    w.innerHTML=`<p class="muted" style="margin-top:0">Etapa 3 de 3 · Verdadeiro ou falso? · ${n+1} de 5 · acertos: ${ok}</p><h3 style="font-size:28px">${esc(q[0])}</h3>
     <div class="row" style="margin-top:12px"><button class="btn main" data-v="1">Verdadeiro</button><button class="btn main" data-v="0">Falso</button></div><div id="af"></div>`;
@@ -1029,7 +1033,7 @@ function puzIdiomas(){
 }
 function idiomaRound(lk,done){
  const L=LANGS[lk],SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- const ai=aiTake('lang_'+lk),list=ai?[...ai.p,...ai.f]:[...shuffle(L.palavras).slice(0,3),...shuffle(L.frases).slice(0,2)];let i=0,keys=0,tries=0,rec=null,alive=true;
+ const ai=aiTake('lang_'+lk),list=ai?[...ai.p,...ai.f]:[...rotN('lp_'+lk,L.palavras,3),...rotN('lf_'+lk,L.frases,2)];let i=0,keys=0,tries=0,rec=null,alive=true;
  const b=openPanel(`${done?'Estação dos Idiomas':'Ponte dos Idiomas'} · ${L.nome}`,'<div id="iw"></div>');const w=$('#iw',b);
  cleanup=()=>{alive=false;try{rec&&rec.abort()}catch(e){}try{speechSynthesis.cancel()}catch(e){}};
  const show=()=>{const[t,pt]=list[i];tries=0;
@@ -1040,7 +1044,7 @@ function idiomaRound(lk,done){
    <div class="row" style="margin-top:12px"><button class="btn main mic" id="mic">Falar no microfone</button><button class="btn ghost" id="skip">Trocar palavra</button></div>
    <div class="fb" id="fb"></div><p class="muted" id="heard"></p><div id="adult"></div>`;
   $('#hear',b).onclick=()=>speak(t,L.code);$('#slow',b).onclick=()=>speak(t,L.code,.55);setTimeout(()=>alive&&speak(t,L.code),400);
-  $('#skip',b).onclick=()=>{const pool=(i<3?L.palavras:L.frases).filter(x=>!list.includes(x));if(pool.length)list[i]=pick(pool);show()};
+  $('#skip',b).onclick=()=>{const pool=(i<3?L.palavras:L.frases).filter(x=>!list.includes(x));if(pool.length)list[i]=rot1((i<3?'lp_':'lf_')+lk,pool);show()};
   const win=()=>{keys++;sfx.pick();fbk($('#fb',b),true,`Perfeito! Chave ${keys} de 5 conquistada.`);addLog(`Pronunciou "${t}" em ${L.nome}.`);
    setTimeout(()=>{if(!alive)return;i++;if(i<5)show();else done?done():seloWon('idiomas',lk,LOC.idiomas.pts)},1300)};
   const adultBtn=msg=>{$('#adult',b).innerHTML=`<div class="fact"><b>Sem microfone?</b> ${msg}<div class="row" style="margin-top:8px"><button class="btn main" id="ok18">Um adulto ouviu e aprovou</button></div></div>`;$('#ok18',b).onclick=win};
@@ -1105,7 +1109,7 @@ ${COACH.note?'OBSERVAÇÃO PARA VOCÊ: '+COACH.note+'\n':''}
 O QUE A CRIANÇA JÁ FEZ NO JOGO (use para conversar sobre a aventura dela):
 - Páginas recuperadas (${pages.length}/7): ${pages.join(', ')||'nenhuma ainda'}.
 - Selos de talento: ${Object.keys(S.selos).map(k=>SELO_INFO[k]?.[0]).filter(Boolean).join(', ')||'nenhum ainda'}.
-- Monte Aurora (nível 2): ${lv2Open()?n2()+' de 8 cristais'+(L2().finished?', Farol aceso':''):'ainda trancado'}. Região atual: ${S.level===2?'Monte Aurora':'Vale Sussurro'}.
+- Monte Aurora (nível 2): ${lv2Open()?n2()+' de '+NCRIS+' cristais'+(L2().finished?', Farol aceso':''):'ainda trancado'}. Região atual: ${S.level===2?'Monte Aurora':'Vale Sussurro'}.
 - Plano anti-frustração que ela mesma criou: ${L2().plan?L2().plan.ideias.join('; ')+'. Frase de coragem: '+L2().plan.frase:'ainda não criado'} (se ela falar de frustração, lembre com carinho do plano dela).
 - Forças que ela reconhece em si: ${L2().strengths.join(', ')||'ainda não escolheu'}.
 - Pontos: ${S.points}. Nível: ${rank()}. ${S.bossWon?'Ela já abriu o cofre e venceu o Eclipso, o chefão do Vale, no xadrez!':S.vaultOpen?'Ela abriu o cofre e agora precisa vencer o Eclipso numa partida de xadrez.':''} Cores: ${L2().cores?`a cor da calma dela é ${L2().cores.calma} e a da coragem é ${L2().cores.coragem}`:'ainda não escolheu'}. Presentes ganhos: ${[hasIta()&&'a professora Ita',hasEcl()&&'o rival Eclipso'].filter(Boolean).join(', ')||'nenhum ainda'}.
@@ -1239,9 +1243,9 @@ const EXTRA={
   facts:['Existem mais de 7 mil línguas faladas no mundo.','O inglês tem muitas palavras que vieram do francês, como "restaurant" e "ballet".','Em espanhol, a pergunta começa com um ponto de interrogação de cabeça para baixo: ¿','O português é falado no Brasil, em Portugal, em Angola, em Moçambique e em outros países.'],
   rumor:['Lumi sabe xingar em latim (mas não xinga).','A ponte entende sotaque.','Cada tábua guarda uma palavra.']}};
 const RUM={};
-const rumorOf=l=>RUM[l.id]??=pick((EXTRA[l.id]?.rumor||l.rumor||[l.type]));
-const introOf=l=>pick([l.intro,...(l.intros||[]),...(EXTRA[l.id]?.intros||[])].filter(Boolean));
-function factOf(l){if(Math.random()<.35){const c=aiTakeN('curio',1,true)[0];if(c)return c}return pick([l.fact,...(l.facts||[]),...(EXTRA[l.id]?.facts||[])].filter(Boolean))}
+const rumorOf=l=>RUM[l.id]??=rot1('ru_'+l.id,(EXTRA[l.id]?.rumor||l.rumor||[l.type]));
+const introOf=l=>rot1('in_'+l.id,[l.intro,...(l.intros||[]),...(EXTRA[l.id]?.intros||[])].filter(Boolean));
+function factOf(l){if(Math.random()<.3){const c=aiTakeN('curio',1,true)[0];if(c)return c}const own=[l.fact,...(l.facts||[]),...(EXTRA[l.id]?.facts||[])].filter(Boolean);if(!own.length||Math.random()<.4)return curio();return rot1('fa_'+l.id,own)}
 
 /* ================================================================
    NÍVEL 2 · MONTE AURORA (região do amanhecer, guiada por Ita)
@@ -1316,16 +1320,16 @@ function renderCards2(){$('#cards').innerHTML=LOCS2.map((l,ix)=>{const done=isDo
  RUM[l.id+'2']??=pick(RUM2[l.id]||['']);
  return `<button class="card ${done?'done':open?'':'locked'}" data-id="${l.id}"><h3>${esc(l.name)}</h3><span class="tag">Etapa ${ix+1} de 12 · ${FASES2[l.id]}</span><span class="tag">${esc(l.type)}</span><span class="tag" style="font-style:italic">${esc(RUM[l.id+'2'])}</span><span class="st">${esc(st)}</span></button>`}).join('')}
 function guideLine2(){const nick=S.player?.nick||'viajante';let t;const nx=nextStage(SEQ2,LOC2,isDone2,isOpen2);
- if(L2().finished)t=pick([`O Farol está aceso, ${nick}. Pode voltar quando quiser: cada lugar tem desafios novos.`,'Devagar e sempre, você chegou ao topo. Que tal um respiro no Jardim da Calma?']);
- else if(nx){const i=SEQ2.indexOf(nx.id)+1;t=pick([`Etapa ${i} de 12 · ${FASES2[nx.id]}: ${nx.name}.`,`Sem pressa, ${nick}. O próximo passo é ${nx.name}.`,`Lembre: quem vai com calma enxerga mais longe. Agora: ${nx.name}.`])}
+ if(L2().finished)t=rot1('guid1',[`O Farol está aceso, ${nick}. Pode voltar quando quiser: cada lugar tem desafios novos.`,'Devagar e sempre, você chegou ao topo. Que tal um respiro no Jardim da Calma?']);
+ else if(nx){const i=SEQ2.indexOf(nx.id)+1;t=rot1('guid2',[`Etapa ${i} de 12 · ${FASES2[nx.id]}: ${nx.name}.`,`Sem pressa, ${nick}. O próximo passo é ${nx.name}.`,`Lembre: quem vai com calma enxerga mais longe. Agora: ${nx.name}.`])}
  else t='Escolha um lugar no mapa.';
- $('#owlLine').textContent=t}
+ $('#owlLine').textContent=t;renderVsb()}
 function renderTopLv(two){
  const b=$('#sPages');b.nextElementSibling.textContent=two?'cristais':'páginas';if(two)b.textContent=n2()+'/'+NCRIS;
  $('.owlsay b').textContent=two?'Ita, a professora dos mil anos':'Ônix, a coruja guardiã';$('#owlSmall').innerHTML=two?itaInner(itaLook()):OWL;
  const p=S.player;
  $('#heroTitle').textContent=two?`${p?p.nick+', o':'O'} Farol da Aurora espera por você`:(p?`${p.nick}, o segredo do Vale Sussurro espera por você`:'O segredo do Vale Sussurro');
- $('#heroText').textContent=two?'No alto do Monte Aurora, onde o sol nasce primeiro, o Farol se apagou. Dez cristais de luz guardam dez palavras, em 12 etapas: primeiro a razão, depois os sentidos, as emoções e, por fim, a paciência. Aqui a pressa não ajuda: quem vai com calma enxerga mais longe.':'Sete páginas do Diário dos Mistérios foram arrancadas e escondidas pela cidade. Resolva os enigmas de cada lugar, recupere as páginas e abra o Cofre do Sétimo Símbolo.'}
+ $('#heroText').textContent=two?'No alto do Monte Aurora, onde o sol nasce primeiro, o Farol se apagou. Dez cristais de luz guardam dez palavras, em 12 etapas: primeiro a razão, depois os sentidos, as emoções e, por fim, a paciência. Aqui a pressa não ajuda: quem vai com calma enxerga mais longe.':'Sete páginas do Diário dos Mistérios foram arrancadas e escondidas pela cidade. São 12 etapas em sequência: resolva os enigmas, recupere as páginas, abra o Cofre do Sétimo Símbolo e, no fim, vença o Eclipso na Lua.'}
 function renderRegions(){let r=$('#regions');if(!r){$('#heroText').insertAdjacentHTML('afterend','<div class="regions" id="regions"></div>');r=$('#regions')}
  const o=lv2Open();
  r.innerHTML=`<button class="reg ${S.level!==2?'on':''}" data-lv="1">Vale Sussurro<small>Módulo 1 · ${nDone1()}/12 etapas</small></button>
@@ -1348,7 +1352,7 @@ function intro2(){const b=openPanel('Bem-vindo ao Monte Aurora',`<div class="two
 function openLoc2(id){const l=LOC2[id];if(!S.player)return onboarding();
  if(!isOpen2(l)){sfx.bad();toast(l.id==='farol'&&isDone2(LOC2.fogueira)?`O Farol precisa dos ${NCRIS} cristais. Você tem ${n2()}.`:`Ainda fechado! Primeiro complete: ${prevName(SEQ2,LOC2,id)}.`);return}
  const done=isDone2(l);
- const b=openPanel(l.name,`<div class="two"><div><p style="font-size:19px;margin-top:0">${esc(pick(l.intros))}</p><p class="muted">Desafio: <b style="color:var(--ink)">${esc(l.type)}</b>${done?' · já conquistado: jogue de novo para treinar e ganhar pontos':''}</p>
+ const b=openPanel(l.name,`<div class="two"><div><p style="font-size:19px;margin-top:0">${esc(rot1('in2_'+id,l.intros))}</p><p class="muted">Desafio: <b style="color:var(--ink)">${esc(l.type)}</b>${done?' · já conquistado: jogue de novo para treinar e ganhar pontos':''}</p>
   <div class="row" style="margin-top:14px"><button class="btn main" id="go">${done?'Jogar de novo':'Começar'}</button><button class="btn" id="askHelp">Conversar com a Ita</button></div></div>
   <div style="display:grid;place-items:center"><svg viewBox="-60 -70 120 120" style="width:min(100%,240px)">${ICONS2[id]}</svg></div></div>`);
  CUR={loc:id,desc:`Está no Monte Aurora, na entrada de ${l.name} (${l.type}).`};
@@ -1369,7 +1373,7 @@ function quizRun(w,qs,need,loc,onPass,retry){let n=0,right=0,lock=false;
    $('#nq',w).onclick=()=>{n++;n<qs.length?show():end()}})};
  const end=()=>{if(right>=need)onPass(right);else{w.innerHTML=`<p class="big">${right}/${qs.length}</p><p>Precisa de ${need} acertos. Respire, e vamos de novo com perguntas novas!</p><button class="btn main" id="rt">Tentar de novo</button>`;$('#rt',w).onclick=retry}};
  show()}
-const uniq=a=>{const s=new Set();return a.filter(x=>!s.has(x.q)&&s.add(x.q))};
+const uniq=a=>{const s=new Set();return a.filter(x=>{const k=x.q+'|'+x.a;return !s.has(k)&&s.add(k)})};
 
 /* ----- 1. Escola das Palavras ----- */
 const PORT=[
@@ -1404,7 +1408,7 @@ const PORT=[
  ['Qual é o plural de "animal"?',['animais','animals','animales','animaus'],'Palavras terminadas em -al trocam por -ais.'],
  ['Qual destas palavras é um adjetivo?',['bonito','correr','mesa','ontem'],'Adjetivo dá qualidade a alguma coisa: bonito.']];
 function puzEscola(){const b=openPanel('Escola das Palavras','<div id="ew"></div>');
- const qs=uniq([...aiTakeN('l2_portugues',4),...shuffle(PORT).map(toQ)]).slice(0,10);
+ const qs=(a=>uniq([...a,...rotN('port',PORT,10-a.length).map(toQ),...shuffle(PORT).map(toQ)]).slice(0,10))(aiTakeN('l2_portugues',4));
  quizRun($('#ew',b),qs,7,'escola',r=>crystalWon('escola',LOC2.escola.pts+r*3),puzEscola)}
 
 /* ----- 2. Anfiteatro das Vozes (leitura em voz alta) ----- */
@@ -1424,7 +1428,7 @@ const PARAGRAFOS=[
 const NUMW={'0':'zero','1':'um','2':'dois','3':'tres','4':'quatro','5':'cinco','6':'seis','7':'sete','8':'oito','9':'nove','10':'dez','11':'onze','12':'doze','13':'treze','14':'catorze','15':'quinze','16':'dezesseis','20':'vinte','30':'trinta','100':'cem','1000':'mil'};
 const wsim=(a,b)=>a===b||(b.length>=3&&a.length>=2&&1-lev(a,b)/Math.max(a.length,b.length)>=.72);
 function puzLeitura(){
- const par=aiTake('l2_leitura')||pick(PARAGRAFOS);const sents=(par.match(/[^.!?]+[.!?]+/g)||[par]).map(s=>s.trim());
+ const par=aiTake('l2_leitura')||rot1('parag',PARAGRAFOS);const sents=(par.match(/[^.!?]+[.!?]+/g)||[par]).map(s=>s.trim());
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let si=0,rec=null,alive=true,speeds=[];
  const b=openPanel('Anfiteatro das Vozes','<div id="rw"></div>');const w=$('#rw',b);
  cleanup=()=>{alive=false;try{rec&&rec.abort()}catch(e){}try{speechSynthesis.cancel()}catch(e){}};
@@ -1490,9 +1494,9 @@ const HIST=[
  ['O que era um quilombo?',['Comunidade de pessoas que fugiam da escravidão','Um tipo de navio','Uma escola de música','Um castelo'],'Palmares foi o maior quilombo do Brasil.']];
 const EVENTOS=[['Invenção da escrita na Mesopotâmia',-3200,'por volta de 3200 a.C.'],['Construção das grandes pirâmides do Egito',-2500,'por volta de 2500 a.C.'],['Primeiros Jogos Olímpicos na Grécia',-776,'776 a.C.'],['Gutenberg cria a prensa de imprimir livros',1450,'por volta de 1450'],['Colombo chega à América',1492,'1492'],['Portugueses chegam ao Brasil',1500,'1500'],['Independência do Brasil',1822,'1822'],['Lei Áurea acaba com a escravidão no Brasil',1888,'1888'],['Santos Dumont voa com o 14-Bis',1906,'1906'],['Inauguração de Brasília',1960,'1960'],['O ser humano pisa na Lua',1969,'1969']];
 function puzMuseu(){const b=openPanel('Museu do Tempo','<div id="mw2"></div>');const w=$('#mw2',b);
- const qs=uniq([...aiTakeN('l2_historia',3),...shuffle(HIST).map(toQ)]).slice(0,6);
+ const qs=(a=>uniq([...a,...rotN('hist',HIST,6-a.length).map(toQ),...shuffle(HIST).map(toQ)]).slice(0,6))(aiTakeN('l2_historia',3));
  quizRun(w,qs,4,'museu',()=>linha(),puzMuseu);
- const linha=()=>{const ev=shuffle(EVENTOS).slice(0,5),ord=[...ev].sort((a,c)=>a[1]-c[1]);let k=0;
+ const linha=()=>{const ev=rotN('ev',EVENTOS,5),ord=[...ev].sort((a,c)=>a[1]-c[1]);let k=0;
   CUR={loc:'museu',desc:`Linha do tempo: colocar em ordem do mais antigo ao mais recente: ${ev.map(e=>e[0]).join('; ')}. Não diga a ordem, ajude a pensar.`};
   w.innerHTML=`<p class="muted" style="margin-top:0">Parte 2 · Linha do tempo</p><h3 style="font-size:28px">Toque nos acontecimentos do mais antigo para o mais recente.</h3><div class="orbit" id="tl" style="flex-direction:column;align-items:stretch"></div><div class="choices" id="evs">${shuffle(ev).map(e=>`<button class="opt" data-y="${e[1]}">${esc(e[0])}</button>`).join('')}</div><div class="fb" id="fb"></div>`;
   $('#evs',b).onclick=e=>{const x=e.target.closest('[data-y]');if(!x)return;const y=+x.dataset.y;
@@ -1676,17 +1680,17 @@ const ESTRATEGIAS=['Respirar fundo cinco vezes','Contar até dez bem devagar','D
 const FRASES_CORAGEM=['Errar faz parte de aprender.','Devagar também chega.','Eu consigo tentar de novo.','Eu sou maior que esse problema.','Respirar primeiro, decidir depois.'];
 const FORCAS=['Curioso','Persistente','Criativo','Gentil','Engraçado','Corajoso','Bom em matemática','Bom amigo','Musical','Honesto','Observador','Organizado','Esportivo','Bom ouvinte'];
 function puzFogueira(){const b=openPanel('Círculo da Fogueira','<div id="fw"></div>');const w=$('#fw',b);let good=0;
- const emo=(k=0,list=shuffle(EMO).slice(0,4))=>{const e=list[k];CUR={loc:'fogueira',desc:`Reconhecendo emoções. Situação: "${e[0]}". Ajude a criança a pensar no que sentiria, sem dar a resposta.`};
+ const emo=(k=0,list=rotN('emo',EMO,4))=>{const e=list[k];CUR={loc:'fogueira',desc:`Reconhecendo emoções. Situação: "${e[0]}". Ajude a criança a pensar no que sentiria, sem dar a resposta.`};
   const opts=shuffle([e[1],...shuffle(EMOS.filter(x=>x!==e[1])).slice(0,3)]);
   w.innerHTML=`<p class="muted" style="margin-top:0">Parte 1 · Que emoção é essa? · ${k+1} de 4</p><h3 style="font-size:26px">${esc(e[0])}</h3><p>Que emoção essa pessoa provavelmente está sentindo?</p><div class="opts">${opts.map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join('')}</div><div id="af"></div>`;
   $$('.opt',b).forEach(x=>x.onclick=()=>{if(w.querySelector('.right'))return;const ok=x.dataset.o===e[1];$$('.opt',b).forEach(y=>{if(y.dataset.o===e[1])y.classList.add('right');else if(y===x)y.classList.add('wrong')});ok?sfx.ok():tone(400,.1);
    $('#af',b).innerHTML=`<div class="fact"><b>${e[1]}.</b> ${esc(e[2])}${ok?'':' (Pessoas diferentes podem sentir coisas diferentes, e tudo bem.)'}</div><button class="btn main" id="nx" style="margin-top:10px">Continuar</button>`;$('#nx',b).onclick=()=>k<3?emo(k+1,list):dil()})};
- const dil=(k=0,list=shuffle(DIL).slice(0,3))=>{const d=list[k];CUR={loc:'fogueira',desc:`Situação para pensar e decidir: "${d.s}". Ajude a criança a pensar nas consequências de cada escolha, sem dar sermão.`};
+ const dil=(k=0,list=rotN('dil',DIL,3))=>{const d=list[k];CUR={loc:'fogueira',desc:`Situação para pensar e decidir: "${d.s}". Ajude a criança a pensar nas consequências de cada escolha, sem dar sermão.`};
   w.innerHTML=`<p class="muted" style="margin-top:0">Parte 2 · E agora, o que eu faço? · ${k+1} de 3</p><h3 style="font-size:24px">${esc(d.s)}</h3><p>O que você faria? Pense um pouco antes de escolher.</p><div class="choices">${shuffle(d.c.map((c,i)=>[c,i])).map(([c,i])=>`<button class="opt" data-i="${i}">${esc(c[0])}</button>`).join('')}</div><div id="af"></div>`;
   $$('.opt',b).forEach(x=>x.onclick=()=>{const c=d.c[+x.dataset.i];$$('.opt',b).forEach(y=>y.classList.remove('right','wrong'));x.classList.add(c[1]?'right':'wrong');if(c[1]){good++;sfx.ok()}else tone(400,.1);
    $('#af',b).innerHTML=`<div class="fact"><b>${c[1]?pick(['Boa escolha.','Escolha sábia.','Isso mostra força por dentro.']):'Vamos pensar juntos?'}</b> ${esc(c[2])}${c[1]?'':' Quer escolher de novo?'}</div><label for="rf">Se quiser, escreva por que escolheu (fica no seu Diário):</label><textarea id="rf" maxlength="400" placeholder="(opcional)"></textarea><button class="btn main" id="nx" style="margin-top:10px">Continuar</button>`;
    $('#nx',b).onclick=()=>{const v=$('#rf',b).value.trim();if(v){L2().reflex.unshift({t:Date.now(),s:d.s,text:v});L2().reflex=L2().reflex.slice(0,30);save()}k<2?dil(k+1,list):fop()}})};
- const fop=(k=0,list=shuffle(FATOP).slice(0,5),ok=0)=>{const f=list[k];CUR={loc:'fogueira',desc:`Pensamento crítico: decidir se "${f[0]}" é fato ou opinião.`};
+ const fop=(k=0,list=rotN('fatop',FATOP,5),ok=0)=>{const f=list[k];CUR={loc:'fogueira',desc:`Pensamento crítico: decidir se "${f[0]}" é fato ou opinião.`};
   w.innerHTML=`<p class="muted" style="margin-top:0">Parte 3 · Fato ou opinião? · ${k+1} de 5</p><h3 style="font-size:28px">"${esc(f[0])}"</h3><p class="muted">Fato dá para comprovar. Opinião é o que alguém pensa ou sente.</p><div class="row"><button class="btn main" data-v="1">Fato</button><button class="btn main" data-v="0">Opinião</button></div><div id="af"></div>`;
   $$('[data-v]',b).forEach(x=>x.onclick=()=>{$$('[data-v]',b).forEach(y=>y.disabled=true);const r=+x.dataset.v===f[1];if(r){ok++;sfx.ok()}else tone(400,.1);
    $('#af',b).innerHTML=`<div class="fact"><b>${f[1]?'É fato.':'É opinião.'}</b> ${esc(f[2])}</div><button class="btn main" id="nx" style="margin-top:10px">Continuar</button>`;$('#nx',b).onclick=()=>k<4?fop(k+1,list,ok):(L2().plan?forcas():plano())})};
@@ -1882,7 +1886,7 @@ function coachFire(kind){const now=Date.now(),loc=CUR?.loc;if(!loc||!$('#ov').cl
  COACH.per[k]=(COACH.per[k]||0)+1;COACH.last=now;COACH.miss=[];COACH.clicks=[];
  const who=kind==='bagunca'?'ford':coachWho(loc);const L=COACH_LINES[kind==='bagunca'?'bagunca':'dificil'];
  COACH.note=kind==='bagunca'?'Você percebeu que a criança estava clicando muito rápido, meio no chute. Ajude com bom humor a desacelerar e ler com atenção.':'Você percebeu que a criança errou algumas vezes seguidas neste desafio. Explique de um jeito simples e dê uma pista, sem dar a resposta.';
- setTimeout(()=>{if(S.player)showSay(who,pick(L[who]||L.onix||L.ford),true)},700)}
+ setTimeout(()=>{if(S.player)showSay(who,rot1('co_'+kind+who,L[who]||L.onix||L.ford),true)},700)}
 function coachMiss(){if(!CUR||!$('#ov').classList.contains('on'))return;const now=Date.now();COACH.miss=COACH.miss.filter(m=>now-m.t<180000&&m.loc===CUR.loc);COACH.miss.push({t:now,loc:CUR.loc});
  if(COACH.miss.length>=3)coachFire(CUR.loc!=='cascata'&&COACH.miss.slice(-3).every(m=>now-m.t<6000)?'bagunca':'dificil')}
 const CLICKY=['biblioteca','escola','museu','universo','lago','loja','fogueira','observatorio','oficina','torre','cofre','estacao','idiomas'];
@@ -1892,7 +1896,7 @@ document.addEventListener('pointerdown',e=>{if(!CUR||!CLICKY.includes(CUR.loc)||
 /* ----- Botão "?" com as regras do desafio ----- */
 $('#pClose').insertAdjacentHTML('beforebegin','<button class="x" id="pHelp" aria-label="Como funciona?" title="Como funciona?">?</button>');
 function showHelp(force){const old=$('#helpBox');if(old&&!force){old.remove();return}if(old)old.remove();const k=CUR?.loc;const who=helperId();
- const t=HELP[k]||'Escolha um lugar no mapa e toque nele para começar. Cada lugar tem um tipo de enigma diferente. No Diário você encontra suas páginas, recompensas e presentes.';
+ const t=HELP[k]||'Escolha um lugar no mapa e toque nele para começar. Cada lugar tem um tipo de enigma diferente. No Diário você encontra suas páginas, cristais e presentes.';
  $('#pBody').insertAdjacentHTML('afterbegin',`<div class="fact helpbox" id="helpBox"><div class="row" style="flex-wrap:nowrap;align-items:flex-start;gap:12px">${faceHTML(who,54)}<div><b>${esc(CH[who]?.name||'Ônix')} explica: ${esc(k?placeName(k):'como jogar')}</b><p style="margin:.3em 0 .6em">${esc(t)}</p><div class="row" style="gap:8px"><button class="btn" id="hq">Perguntar no rádio</button><button class="btn ghost" id="hc">Entendi</button></div></div></div></div>`);
  $('#hc').onclick=()=>$('#helpBox').remove();$('#hq').onclick=()=>openChat(who);$('#ov').scrollTop=0}
 $('#pHelp').onclick=()=>showHelp();
@@ -2247,7 +2251,7 @@ const SENTIMENTOS=['alegria','calma','energia','coragem','carinho','curiosidade'
 const COR_EMO=[['vermelho','#e53935'],['laranja','#ff9800'],['amarelo','#fdd835'],['verde','#43a047'],['azul','#1e88e5'],['roxo','#8e24aa']];
 const corHex=n=>(COR_EMO.find(c=>c[0]===n)||[0,'#6fe3c9'])[1];
 function puzCores(){const b=openPanel('Prisma das Cores','<div id="pw"></div>');const w=$('#pw',b);let erros=0;
- const mix=(k=0,list=shuffle(MISTURAS).slice(0,4))=>{const alvo=list[k];let pote=[];CUR={loc:'cores',desc:`Misturando tintas para fazer a cor ${alvo[0]}. Ajude a pensar em quais cores primárias juntar, sem dizer a receita.`};
+ const mix=(k=0,list=rotN('mist',MISTURAS,4))=>{const alvo=list[k];let pote=[];CUR={loc:'cores',desc:`Misturando tintas para fazer a cor ${alvo[0]}. Ajude a pensar em quais cores primárias juntar, sem dizer a receita.`};
   const draw=(res)=>{w.innerHTML=`<p class="muted" style="margin-top:0">Parte 1 · Misturando tintas · ${k+1} de 4</p><h3 style="font-size:28px">Faça a cor <span style="background:${alvo[1]};color:#111;border-radius:10px;padding:2px 12px">${alvo[0]}</span></h3>
    <div class="row" style="align-items:center;gap:18px"><div class="pote" style="background:${res?res[1]:pote.length?blend(pote):'transparent'}">${pote.length?pote.join(' + '):'pote vazio'}</div><div class="tintas">${Object.entries(TINTAS).map(([n,c])=>`<button data-t="${n}" style="--c:${c}">${n}</button>`).join('')}</div></div>
    <div class="row" style="margin-top:12px"><button class="btn main" id="mx">Misturar</button><button class="btn ghost" id="lp">Esvaziar o pote</button></div><div class="fb" id="mfb"></div>`;
@@ -2265,7 +2269,7 @@ function puzCores(){const b=openPanel('Prisma das Cores','<div id="pw"></div>');
    <div class="tintas">${pool.map(([n,c,i])=>`<button data-i="${i}" style="--c:${c}" ${i<got?'disabled':''}>${n}</button>`).join('')}</div><div class="fb" id="afb"></div>`;
    $('.tintas',b).onclick=e=>{const t=e.target.closest('[data-i]');if(!t||t.disabled)return;if(+t.dataset.i===got){got++;tone(400+got*70,.1);if(got===7){draw();fbk($('#afb',b),true,'Arco-íris completo! A luz branca do Sol carrega todas essas cores escondidas.');setTimeout(luz,1800);return}draw()}else{erros++;sfx.bad();fbk($('#afb',b),false,`Ainda não. Depois do ${ARCO[Math.max(0,got-1)][0]}${got?'':''} vem outra cor. Pense no arco que você vê no céu.`)}}};
   draw()};
- const luz=(k=0,list=shuffle(LUZQ).slice(0,4).map(toQ),ok=0)=>{const q=list[k];CUR={loc:'cores',desc:`Pergunta sobre luz e cores: "${q.q}". Não diga a resposta.`};
+ const luz=(k=0,list=rotN('luz',LUZQ,4).map(toQ),ok=0)=>{const q=list[k];CUR={loc:'cores',desc:`Pergunta sobre luz e cores: "${q.q}". Não diga a resposta.`};
   w.innerHTML=`<p class="muted" style="margin-top:0">Parte 3 · Luz e espectro · ${k+1} de 4</p><h3 style="font-size:24px">${esc(q.q)}</h3><div class="opts">${shuffle(q.opts).map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div><div id="af"></div>`;
   $$('.opt',w).forEach(o=>o.onclick=()=>{if(w.querySelector('.right'))return;const r=o.dataset.o===q.a;r?(ok++,sfx.ok()):(erros++,sfx.bad());$$('.opt',w).forEach(x=>{if(x.dataset.o===q.a)x.classList.add('right');else if(x===o)x.classList.add('wrong')});
    $('#af',w).innerHTML=`<div class="fact">${esc(q.fact)}</div><button class="btn main" id="nx" style="margin-top:10px">Continuar</button>`;$('#nx',w).onclick=()=>k<3?luz(k+1,list,ok):(ok>=2?sente():(fbk($('#af',w),false,'Vamos tentar mais uma rodada de perguntas.'),setTimeout(()=>luz(),1500)))})};
@@ -2286,6 +2290,305 @@ function coresHTML(){const c=L2().cores;if(!c)return'<p class="muted">Aparece aq
  return `<div class="coremo">${COR_EMO.filter(([n])=>c.map[n]).map(([n,h])=>`<div class="ce"><span class="sw" style="background:${h}"></span><b>${n}</b><span>${esc(c.map[n])}</span></div>`).join('')}</div><p>Minha cor da calma: <b style="color:${corHex(c.calma)}">${esc(c.calma)}</b> · Minha cor da coragem: <b style="color:${corHex(c.coragem)}">${esc(c.coragem)}</b></p>`}
 
 /* ----- Renovar desafios e master reset ----- */
+/* ================================================================
+   ROTAÇÃO SEM REPETIÇÃO + BANCOS AMPLIADOS + "VOCÊ SABIA?"
+   ================================================================ */
+const hk=x=>{const t=typeof x==='string'?x:JSON.stringify(x);let h=7;for(let i=0;i<Math.min(t.length,90);i++)h=(h*31+t.charCodeAt(i))|0;return(h>>>0).toString(36)};
+function rotN(key,arr,n=1){arr=(arr||[]).filter(x=>x!=null&&x!=='');n=Math.max(0,Math.min(n,arr.length));if(!n)return[];
+ const R=S.rot||(S.rot={});let seen=R[key]||[];const H=arr.map(hk),idx=arr.map((x,i)=>i);
+ let out=shuffle(idx.filter(i=>!seen.includes(H[i]))).slice(0,n);
+ if(out.length<n){const recent=new Set(seen.slice(-Math.floor(arr.length/2)));seen=[];
+  const rest=shuffle(idx.filter(i=>!out.includes(i))).sort((a,b)=>recent.has(H[a])-recent.has(H[b]));out=out.concat(rest.slice(0,n-out.length))}
+ const hs=new Set(H);R[key]=seen.filter(h=>hs.has(h)).concat(out.map(i=>H[i])).slice(-500);
+ if(S.player&&!PICKING)save();return out.map(i=>arr[i])}
+const rot1=(key,arr)=>rotN(key,arr,1)[0];
+
+/* ----- mais conteúdo para cada desafio ----- */
+CAESAR.push(
+ ['OS GOLFINHOS DORMEM COM METADE DO CEREBRO DE CADA VEZ. PALAVRA SECRETA: ONDA','ONDA'],
+ ['A GIRAFA TEM SETE OSSOS NO PESCOCO, IGUALZINHO A NOS. PALAVRA SECRETA: SAVANA','SAVANA'],
+ ['O CAMELO GUARDA GORDURA NA CORCOVA, E NAO AGUA. PALAVRA SECRETA: DESERTO','DESERTO'],
+ ['A TORRE EIFFEL FICA UM POUCO MAIS ALTA NO VERAO POR CAUSA DO CALOR. PALAVRA SECRETA: METAL','METAL'],
+ ['NOS CAVALOS MARINHOS E O PAI QUEM CARREGA OS FILHOTES. PALAVRA SECRETA: RECIFE','RECIFE'],
+ ['AS FORMIGAS NAO TEM PULMOES. ELAS RESPIRAM POR FURINHOS NO CORPO. PALAVRA SECRETA: TUNEL','TUNEL'],
+ ['OS GATOS NAO SENTEM O GOSTO DO DOCE. PALAVRA SECRETA: BIGODE','BIGODE'],
+ ['VISTO DE UM AVIAO, O ARCO IRIS PODE SER UM CIRCULO INTEIRO. PALAVRA SECRETA: PRISMA','PRISMA'],
+ ['NO CODIGO MORSE, A LETRA S SAO TRES PONTINHOS. PALAVRA SECRETA: SINAL','SINAL'],
+ ['O MONTE EVEREST CRESCE UM POUQUINHO TODO ANO. PALAVRA SECRETA: MONTANHA','MONTANHA'],
+ ['O FILHOTE DE CANGURU NASCE DO TAMANHO DE UM FEIJAO. PALAVRA SECRETA: BOLSA','BOLSA'],
+ ['OS PINGUINS NAO VOAM NO AR, MAS VOAM DEBAIXO DA AGUA. PALAVRA SECRETA: GELO','GELO'],
+ ['O OLHO DO AVESTRUZ E MAIOR QUE O CEREBRO DELE. PALAVRA SECRETA: PENA','PENA'],
+ ['UMA COLHER DE CHA DE ESTRELA DE NEUTRONS PESARIA BILHOES DE TONELADAS. PALAVRA SECRETA: GRAVIDADE','GRAVIDADE']);
+MIRROR.push(
+ ['O CORACAO DO CAMARAO FICA NA CABECA','Onde fica o coração do camarão?',['Na cabeça','No rabo','Nas patas','Ele não tem coração']],
+ ['OS ELEFANTES NAO CONSEGUEM PULAR','O que os elefantes não conseguem fazer?',['Pular','Nadar','Correr','Dormir']],
+ ['AS BORBOLETAS SENTEM O GOSTO COM OS PES','Com o que as borboletas sentem o gosto?',['Com os pés','Com as asas','Com as antenas','Com os olhos']],
+ ['O MAIOR VULCAO CONHECIDO FICA EM MARTE','Onde fica o maior vulcão conhecido?',['Em Marte','Na Terra','Na Lua','Em Júpiter']],
+ ['OS TUBAROES EXISTEM DESDE ANTES DAS ARVORES','O que existe há mais tempo na Terra?',['Os tubarões','As árvores','Os dinossauros','As flores']],
+ ['A ZEBRA TEM A PELE ESCURA POR BAIXO DAS LISTRAS','De que cor é a pele da zebra, por baixo do pelo?',['Escura','Branca','Rosa','Listrada']],
+ ['O PINGUIM IMPERADOR ESQUENTA O OVO EM CIMA DOS PES','Onde o pinguim-imperador esquenta o ovo?',['Em cima dos pés','Num ninho de galhos','Dentro da água','Embaixo da areia']],
+ ['O SOM ANDA MAIS RAPIDO NA AGUA DO QUE NO AR','Onde o som anda mais rápido?',['Na água','No ar','No espaço','É igual em todo lugar']],
+ ['A PREGUICA DESCE DA ARVORE UMA VEZ POR SEMANA PARA FAZER COCO','Por que a preguiça desce da árvore uma vez por semana?',['Para fazer cocô','Para nadar','Para dormir','Para caçar']],
+ ['O URSO POLAR TEM A PELE PRETA DEBAIXO DO PELO BRANCO','De que cor é a pele do urso-polar?',['Preta','Branca','Rosa','Azul']]);
+ATB_WORDS.push('DETETIVE','BUSSOLA','LUPA','PEGADA','ALCAPAO','CODIGO','SUSPEITO','TESOURO','PERGAMINHO','CHARADA','DISFARCE','SOMBRA','LABIRINTO','PASSAGEM','RELOGIO','MAPA');
+OBS_WORDS.push('NEBULOSA','METEORO','SATURNO','JUPITER','MERCURIO','URANO','NETUNO','VENUS','MARTE','FOGUETE','CRATERA','SATELITE','GRAVIDADE','TELESCOPIO','LUA','AURORA');
+VF.push(
+ ['Marte tem duas luas pequenas, chamadas Fobos e Deimos.',true,'Elas são tão pequenas e tortinhas que parecem batatas espaciais.'],
+ ['O Sol gira em volta da Terra.',false,'É o contrário: a Terra gira em volta do Sol. Antigamente muita gente achava que era o Sol que girava!'],
+ ['Mercúrio é o planeta mais próximo do Sol.',true,'Mesmo assim, ele não é o mais quente: esse título é de Vênus.'],
+ ['Na Lua, você pularia mais alto do que na Terra.',true,'A gravidade da Lua é cerca de 6 vezes mais fraca que a da Terra.'],
+ ['Todas as estrelas têm o mesmo tamanho.',false,'Existem estrelas bem menores que o Sol e outras centenas de vezes maiores.'],
+ ['Plutão hoje é chamado de planeta-anão.',true,'Desde 2006 os astrônomos o classificam como planeta-anão.'],
+ ['A cor de uma estrela dá pistas sobre a temperatura dela.',true,'Estrelas azuladas são as mais quentes; as avermelhadas, as mais frias.'],
+ ['Os astronautas flutuam na Estação Espacial porque lá não existe gravidade.',false,'Existe gravidade sim! Eles flutuam porque a estação e eles estão caindo juntos em volta da Terra, sem parar.'],
+ ['Um ano em Netuno dura mais de 160 anos da Terra.',true,'Netuno está tão longe que leva uns 165 anos para dar uma volta no Sol.'],
+ ['A Lua mostra sempre o mesmo lado para a Terra.',true,'Ela gira em volta de si no mesmo tempo em que dá a volta na Terra.'],
+ ['Cometas são bolas de fogo.',false,'Cometas são feitos de gelo, poeira e rocha. A cauda aparece quando o Sol esquenta o gelo.'],
+ ['Júpiter tem uma tempestade maior que a Terra inteira.',true,'É a Grande Mancha Vermelha, uma tempestade que já dura séculos.'],
+ ['De dia, as estrelas somem do céu.',false,'Elas continuam lá! A luz do Sol é tão forte que esconde o brilho delas.'],
+ ['O eclipse solar acontece quando a Lua passa na frente do Sol.',true,'E atenção: nunca olhe para o Sol diretamente, nem no eclipse. Só com óculos especiais.']);
+PARAGRAFOS.push(
+ 'O beija-flor é o único pássaro que consegue voar para trás. Ele bate as asas tão depressa que elas fazem um zumbido. Para ter energia, visita muitas flores por dia. Enquanto bebe o néctar, leva pólen de uma flor para outra e ajuda novas plantas a nascer.',
+ 'Os vulcões são aberturas na casca da Terra. Lá embaixo, as rochas são tão quentes que derretem e viram magma. Quando o magma sai pela abertura, passa a se chamar lava. Depois que esfria, a lava vira rocha de novo e às vezes forma ilhas inteiras.',
+ 'Ada Lovelace viveu na Inglaterra há quase duzentos anos. Ela adorava matemática e imaginou que uma máquina poderia seguir uma lista de instruções. Por isso, muita gente diz que ela escreveu o primeiro programa de computador. E ela nem chegou a ver um computador de verdade!',
+ 'Quando erramos, o cérebro aprende. Cada tentativa abre uma trilha nova entre os neurônios. Se a gente tenta de novo, a trilha fica mais forte, como um caminho na grama que vira estrada. Por isso, errar faz parte de ficar bom em qualquer coisa.',
+ 'O Rio Amazonas é o rio com mais água do mundo. Ele nasce nas montanhas do Peru e atravessa a floresta até chegar ao oceano Atlântico. Em alguns lugares, é tão largo que não dá para ver a outra margem. Nele vivem botos cor-de-rosa e peixes enormes.',
+ 'Os astronautas da Estação Espacial veem o Sol nascer cerca de dezesseis vezes por dia. Isso acontece porque a estação dá uma volta na Terra a cada hora e meia. Lá em cima, eles dormem em sacos presos na parede, para não sair flutuando. Até a água forma bolhas no ar!',
+ 'O origami é a arte de dobrar papel, e veio do Japão. Com uma única folha, sem cola e sem tesoura, dá para fazer um sapo, um barco ou um pássaro. A dobradura mais famosa é o tsuru, uma ave que é símbolo de paz. Para dobrar bem, é preciso calma em cada passo.',
+ 'Ser corajoso não é não ter medo. Coragem é sentir medo e, mesmo assim, fazer o que é certo. Às vezes isso é falar a verdade, pedir desculpas ou ajudar alguém que está sozinho. O medo avisa do perigo, mas é você quem decide o próximo passo.',
+ 'Os dinossauros viveram na Terra por mais de cento e cinquenta milhões de anos. Alguns eram do tamanho de uma galinha, e outros eram mais compridos que um ônibus. Os cientistas descobrem como eles eram estudando fósseis, que são ossos e marcas que viraram pedra. E sabe de uma coisa? As aves de hoje são parentes dos dinossauros.',
+ 'Os detetives de verdade observam os detalhes que ninguém nota. Uma pegada na lama, um copo fora do lugar, uma porta que range. Depois, eles juntam as pistas e testam cada ideia antes de dar a resposta. Pensar com calma é o maior superpoder de um detetive.');
+EMO.push(
+ ['Você terminou um quebra-cabeça de mil peças depois de vários dias.','Orgulho','Orgulho é a sensação boa de ter conseguido algo difícil com o seu esforço.'],
+ ['Seu melhor amigo vai se mudar para outra cidade.','Tristeza','A tristeza aparece quando nos afastamos de algo que amamos. Ela mostra o quanto aquilo importa.'],
+ ['Seu irmão desligou o videogame bem na hora em que você ia passar de fase.','Raiva','A raiva aparece quando algo parece injusto. Ela pede para respirar antes de agir.'],
+ ['Amanhã é o primeiro dia de aula e você fica pensando em tudo o que pode dar errado.','Ansiedade','A ansiedade é a preocupação com o que ainda vai acontecer. Respirar devagar lembra o corpo de que agora está tudo bem.'],
+ ['Você estragou sem querer o desenho de um colega, e ele ainda não percebeu.','Culpa','A culpa aparece quando achamos que fizemos algo errado. Ela ajuda a gente a consertar e pedir desculpas.'],
+ ['Seu primo ganhou uma bicicleta nova e você queria muito uma igual.','Inveja','Inveja é querer o que o outro tem. Perceber isso ajuda a pensar no que você deseja de verdade, sem torcer contra ninguém.'],
+ ['Todo mundo vai apresentar um trabalho e você acha que o seu é pior que o dos outros.','Insegurança','Insegurança é duvidar de si mesmo. Lembrar do que você já conseguiu antes ajuda a ficar mais firme.'],
+ ['O cachorro grande do vizinho latiu e correu na sua direção.','Medo','O medo protege a gente do perigo. Ele acelera o coração para o corpo ficar pronto.'],
+ ['Você estudou, mas errou de novo a mesma conta de divisão.','Frustração','Frustração é quando algo não sai como queremos, mesmo tentando. Uma pausa e um jeito novo de tentar ajudam muito.'],
+ ['Chegou o dia da viagem de férias que você esperou o ano todo.','Alegria','A alegria aparece quando algo bom acontece. Vale guardar esse momento na memória.']);
+DIL.push(
+ {s:'Você quebrou sem querer o vaso preferido da sua mãe. Ninguém viu.',c:[
+  ['Esconder os cacos e fingir que não sabe de nada',0,'Esconder parece mais fácil agora, mas o segredo pesa, e a confiança fica arranhada se ela descobrir.'],
+  ['Contar a verdade e pedir desculpas',1,'Falar a verdade quando é difícil é uma das maiores coragens que existem. E mostra que dá para confiar em você.'],
+  ['Dizer que foi o cachorro',0,'Culpar outro (mesmo o cachorro!) é injusto, e uma mentira costuma puxar outra.'],
+  ['Oferecer ajuda para tentar consertar',1,'Tentar consertar o que aconteceu é atitude de quem assume a responsabilidade.']]},
+ {s:'Um colega da sua sala está sempre sozinho no recreio.',c:[
+  ['Chamar ele para brincar com o seu grupo',1,'Um convite simples pode mudar o dia inteiro de alguém.'],
+  ['Não fazer nada, porque não é problema seu',0,'Ficar de fora dói, mesmo quando a pessoa não fala nada. Pequenas atitudes fazem diferença.'],
+  ['Perguntar do que ele gosta de brincar',1,'Mostrar interesse é um jeito gentil de começar uma amizade.'],
+  ['Comentar com os amigos que ele é esquisito',0,'Falar mal de alguém deixa a pessoa ainda mais sozinha e pode virar bullying.']]},
+ {s:'Você achou uma nota de cinquenta reais caída no chão da escola.',c:[
+  ['Guardar para você sem falar nada',0,'O dinheiro tem dono, e essa pessoa pode estar muito preocupada procurando.'],
+  ['Entregar para a professora ou para a coordenação',1,'Assim o dono tem a chance de recuperar o que perdeu. Honestidade vale mais que cinquenta reais.'],
+  ['Perguntar quem perdeu e pedir para a pessoa dizer o valor',1,'Ideia de detetive: só o verdadeiro dono sabe dizer quanto era.'],
+  ['Gastar na cantina com os amigos',0,'Pode parecer divertido na hora, mas é usar algo que não é seu.']]},
+ {s:'Seu amigo fez um desenho e pergunta o que você achou. Você não gostou muito.',c:[
+  ['Dizer que está horrível',0,'A verdade dita sem cuidado machuca e não ajuda a pessoa a melhorar.'],
+  ['Elogiar algo de que gostou de verdade e dar uma ideia com carinho',1,'Dá para ser sincero e gentil ao mesmo tempo. Isso é habilidade de gente grande!'],
+  ['Rir do desenho junto com outros colegas',0,'Rir de alguém dá vergonha e faz a pessoa parar de tentar.'],
+  ['Perguntar o que ele quis desenhar e ouvir a ideia',1,'Entender a ideia do outro mostra respeito, e muitas vezes a gente passa a gostar mais.']]},
+ {s:'Você está jogando videogame e sua mãe pede para desligar e ajudar a pôr a mesa.',c:[
+  ['Fingir que não ouviu',0,'Fingir que não ouviu costuma irritar todo mundo, e a conversa fica pior depois.'],
+  ['Pedir dois minutos para salvar o jogo e depois ir ajudar',1,'Combinar um tempo curto e cumprir é um jeito justo e responsável de resolver.'],
+  ['Ir ajudar logo e voltar ao jogo depois',1,'Ajudar em casa é parte de viver em família, e o jogo continua lá esperando.'],
+  ['Gritar que nunca pode fazer nada',0,'A raiva é compreensível, mas gritar não resolve e machuca quem está perto.']]});
+FATOP.push(
+ ['O Brasil é o maior país da América do Sul.',1,'Dá para conferir no mapa e medir: é um fato.'],
+ ['O verão é a melhor estação do ano.',0,'Cada pessoa tem a sua estação preferida: é uma opinião.'],
+ ['A baleia-azul é o maior animal que já existiu.',1,'Os cientistas mediram e compararam com fósseis: é um fato.'],
+ ['Futebol é mais divertido que vôlei.',0,'Divertido para quem? Depende do gosto de cada um: é opinião.'],
+ ['Uma semana tem sete dias.',1,'Qualquer um pode conferir no calendário: é um fato.'],
+ ['Brócolis é horrível.',0,'Tem gente que adora brócolis! Gosto é opinião.'],
+ ['A água congela a zero grau Celsius.',1,'Dá para testar com um termômetro: é um fato.'],
+ ['Um vídeo diz: este suco é o mais saudável do planeta!',0,'Propagandas exageram. "O mais saudável do planeta" é opinião de quem quer vender.'],
+ ['Os gatos são os animais mais fofos do mundo.',0,'Fofura depende de quem olha: é opinião.'],
+ ['Santos Dumont voou com o 14-Bis em 1906.',1,'Está registrado em documentos e fotos da época: é um fato.'],
+ ['Ler antes de dormir é o melhor jeito de terminar o dia.',0,'Para muita gente é ótimo, mas "o melhor" é opinião.']);
+LUZQ.push(
+ ['Por que o céu é azul durante o dia?',['O ar espalha mais a luz azul do Sol','O céu reflete a cor do mar','O ar é pintado de azul','A Lua deixa o céu azul'],'A luz azul se espalha mais nas partículas do ar e chega aos nossos olhos de todos os lados.'],
+ ['Por que o pôr do sol fica alaranjado?',['A luz atravessa mais ar e o azul se espalha pelo caminho','O Sol esfria no fim do dia','As nuvens pintam o Sol','O Sol chega mais perto'],'No fim da tarde, a luz faz um caminho mais longo pelo ar: o azul se perde e sobram o laranja e o vermelho.'],
+ ['Quais são as cores primárias da LUZ, usadas nas telas?',['Vermelho, verde e azul','Vermelho, amarelo e azul','Preto, branco e cinza','Rosa, roxo e laranja'],'As telas misturam pontinhos vermelhos, verdes e azuis (RGB) para formar todas as cores.'],
+ ['Juntando luz vermelha, verde e azul, na mesma força, que cor aparece?',['Branco','Preto','Marrom','Cinza-escuro'],'Com a luz é diferente das tintas: somando as três cores de luz, aparece o branco.'],
+ ['Por que uma camiseta vermelha parece vermelha?',['Ela devolve a luz vermelha e absorve as outras','Ela produz luz vermelha','Ela esquenta e fica vermelha','A luz do Sol é vermelha'],'Os objetos absorvem algumas cores da luz e devolvem outras. A cor que volta para o olho é a que vemos.'],
+ ['Qual luz invisível pode queimar a pele no sol forte?',['Ultravioleta','Infravermelha','Luz verde','Luz da Lua'],'A luz ultravioleta não aparece aos nossos olhos, mas queima a pele. Por isso usamos protetor solar.'],
+ ['Qual destes animais enxerga a luz ultravioleta, que nós não vemos?',['A abelha','A minhoca','A vaca','O ser humano'],'Muitas flores têm desenhos ultravioleta que só as abelhas veem: são como placas apontando para o néctar.'],
+ ['Num dia de chuva com sol, onde o Sol precisa estar para você ver o arco-íris?',['Atrás de você','Na sua frente','Em cima da sua cabeça','Ao lado do arco-íris'],'O arco-íris aparece do lado oposto ao Sol: de costas para o Sol e de frente para a chuva.'],
+ ['O que é mais rápido: a luz ou o som?',['A luz, muito mais','O som','Os dois são iguais','Depende do dia'],'Por isso a gente vê o relâmpago antes de ouvir o trovão.']);
+MISTURAS.push(['vinho','#7b1f2e',['vermelho','preto']],['azul-marinho','#1f2f5e',['azul','preto']],['lilás','#c8a2e8',['vermelho','azul','branco']],['pêssego','#ffc499',['vermelho','amarelo','branco']],['verde-claro','#9ccc65',['amarelo','azul','branco']]);
+HIST.push(
+ ['Qual povo construiu Machu Picchu, nas montanhas do Peru?',['Os incas','Os egípcios','Os vikings','Os romanos'],'Os incas construíram a cidade no alto dos Andes, há mais de 500 anos.'],
+ ['Que muralha enorme foi construída na China para proteger o império?',['A Grande Muralha','O Muro de Berlim','A Muralha de Adriano','A Muralha do Sol'],'A Grande Muralha foi construída e reconstruída por muitos séculos e tem milhares de quilômetros.'],
+ ['Quem eram os vikings?',['Navegadores e guerreiros do norte da Europa','Faraós do Egito','Um povo da Amazônia','Cavaleiros do Japão'],'Os vikings vinham da Escandinávia e chegaram à América do Norte quase 500 anos antes de Colombo.'],
+ ['O que era o Coliseu, em Roma?',['Um grande anfiteatro para espetáculos','O palácio do imperador','Uma biblioteca','Um porto'],'Dezenas de milhares de pessoas cabiam lá para assistir aos espetáculos.'],
+ ['Em que ano foi proclamada a República no Brasil?',['1889','1500','1822','1960'],'Em 15 de novembro de 1889, o Brasil deixou de ter imperador.'],
+ ['Quem foi o último imperador do Brasil?',['Dom Pedro II','Dom Pedro I','Tiradentes','Santos Dumont'],'Dom Pedro II governou por quase 50 anos e adorava ciência e livros.'],
+ ['Quem assinou a Lei Áurea, que aboliu a escravidão no Brasil?',['A Princesa Isabel','Dom Pedro I','Pedro Álvares Cabral','Tiradentes'],'A Princesa Isabel assinou a lei em 13 de maio de 1888, depois de muita luta de pessoas escravizadas e abolicionistas.'],
+ ['Que objeto os antigos navegadores usavam para achar o norte?',['A bússola','O relógio','O telescópio','A ampulheta'],'A agulha da bússola é um ímã que aponta para o norte.'],
+ ['Quem é considerada a primeira programadora da história?',['Ada Lovelace','Marie Curie','Cleópatra','Frida Kahlo'],'Ada Lovelace escreveu instruções para uma máquina de calcular, no século 19.'],
+ ['Qual cientista ganhou dois prêmios Nobel estudando a radioatividade?',['Marie Curie','Albert Einstein','Isaac Newton','Galileu Galilei'],'Marie Curie ganhou o Nobel de Física e, depois, o de Química.'],
+ ['Quem apontou uma luneta para o céu e descobriu luas em Júpiter, em 1610?',['Galileu Galilei','Santos Dumont','Cristóvão Colombo','Leonardo da Vinci'],'Galileu viu as quatro maiores luas de Júpiter.'],
+ ['Qual é a pintura mais famosa de Leonardo da Vinci?',['A Mona Lisa','A Noite Estrelada','O Grito','Abaporu'],'A Mona Lisa fica no Museu do Louvre, em Paris.']);
+EVENTOS.push(['Coliseu de Roma é inaugurado',80,'ano 80'],['Vikings chegam à América do Norte',1000,'por volta do ano 1000'],['Galileu vê as luas de Júpiter',1610,'1610'],['Invenção do telefone',1876,'1876'],['Proclamação da República no Brasil',1889,'1889'],['Primeira Copa do Mundo de futebol, no Uruguai',1930,'1930'],['Lançamento do primeiro satélite artificial',1957,'1957'],['Brasil ganha a sua primeira Copa do Mundo',1958,'1958']);
+PORT.push(
+ ['Qual é a forma certa?',['exceção','excessão','esseção','ecessão'],'Exceção se escreve com xc e ç.'],
+ ['"Os meninos corre no parque." Qual é a forma certa?',['Os meninos correm no parque','Os menino correm no parque','Os meninos corremos no parque','Os meninos corre nos parque'],'Meninos é plural, então o verbo também vai para o plural: correm.'],
+ ['Qual é o plural de "cidadão"?',['cidadãos','cidadões','cidadães','cidadãoes'],'Cidadão faz o plural com -ãos: cidadãos.'],
+ ['Qual é o plural de "flor"?',['flores','flors','floris','flôres'],'Palavras terminadas em r ganham -es: flor, flores.'],
+ ['Qual destas palavras é um substantivo?',['coragem','correr','bonito','devagar'],'Substantivo dá nome às coisas, pessoas e sentimentos: coragem.'],
+ ['Qual é o aumentativo de "casa"?',['casarão','casinha','caseiro','casado'],'Casarão é uma casa grande. Casinha é o diminutivo.'],
+ ['Qual é o coletivo de abelhas?',['enxame','cardume','alcateia','rebanho'],'Enxame é um grupo de abelhas. Cardume é de peixes; alcateia, de lobos.'],
+ ['Qual é o coletivo de estrelas?',['constelação','arquipélago','biblioteca','manada'],'Um grupo de estrelas forma uma constelação. Arquipélago é um grupo de ilhas.'],
+ ['Qual é o antônimo de "cedo"?',['tarde','logo','rápido','agora'],'Cedo é o contrário de tarde.'],
+ ['Qual destas palavras tem acento agudo (´)?',['café','avô','pão','você'],'Café tem acento agudo. Avô e você têm acento circunflexo (^), e pão tem til.'],
+ ['Qual sinal se usa no fim de uma pergunta?',['?','!','.',','],'O ponto de interrogação (?) fecha as perguntas.'],
+ ['Quantas sílabas tem a palavra "borboleta"?',['4','3','5','2'],'Bor-bo-le-ta: quatro sílabas.'],
+ ['Qual destas palavras está no diminutivo?',['pezinho','pezão','pezudo','pedal'],'O -inho indica diminutivo: pezinho é um pé pequeno.'],
+ ['"Mas" ou "mais"? Eu queria ir, ___ choveu.',['mas','mais','maz','mau'],'"Mas" indica oposição, como "porém". "Mais" é de quantidade.'],
+ ['"Mas" ou "mais"? Quero ___ um pedaço de bolo.',['mais','mas','maz','mau'],'"Mais" indica quantidade: quero mais um pedaço.'],
+ ['"Mal" ou "mau"? O lobo ___ assustou a vovó.',['mau','mal','mao','maul'],'"Mau" é o contrário de "bom". "Mal" é o contrário de "bem".'],
+ ['"Por que" ou "porque"? ___ você chegou tarde?',['Por que','Porque','Porquê','Purque'],'Na pergunta, usamos "por que" separado. Na resposta: "porque" junto.']);
+QUIZ.push(
+ ['Qual é o maior órgão do corpo humano?',['A pele','O coração','O fígado','O cérebro'],'A pele cobre o corpo todo e protege a gente de germes, sol e frio.'],
+ ['Quantos dentes de leite uma criança costuma ter?',['20','32','12','28'],'Depois eles caem e nascem os permanentes: os adultos costumam ter 32.'],
+ ['Quantas patas tem um inseto?',['6','8','4','10'],'Todo inseto tem 6 patas. A aranha tem 8, por isso não é inseto.'],
+ ['Quanto é 7 × 8?',['56','54','48','64'],'Truque: 5, 6, 7, 8 → 56 = 7 × 8.'],
+ ['Quanto é 1.000 dividido por 8?',['125','100','150','80'],'8 × 125 = 1.000.'],
+ ['Qual destas frações é a maior?',['1/2','1/3','1/4','1/8'],'Quanto mais pedaços o inteiro é dividido, menor é cada pedaço.'],
+ ['Qual é a montanha mais alta do mundo?',['Monte Everest','Pico da Neblina','Aconcágua','Kilimanjaro'],'O Everest tem cerca de 8.849 metros e fica entre o Nepal e a China.'],
+ ['Qual é o ponto mais alto do Brasil?',['Pico da Neblina','Pão de Açúcar','Corcovado','Pico da Bandeira'],'O Pico da Neblina, no Amazonas, tem quase 3 mil metros.'],
+ ['Qual é o maior peixe do mundo?',['Tubarão-baleia','Baleia-azul','Tubarão-branco','Peixe-boi'],'A baleia-azul é mamífero, não peixe! O maior peixe é o tubarão-baleia.'],
+ ['Qual metal é muito usado nos fios elétricos?',['Cobre','Ouro','Chumbo','Prata'],'O cobre conduz muito bem a eletricidade e é bem mais barato que o ouro.'],
+ ['Como se chama a transformação da lagarta em borboleta?',['Metamorfose','Fotossíntese','Evaporação','Hibernação'],'A lagarta fica num casulo (crisálida) e sai de lá com asas.'],
+ ['Qual número é X em algarismos romanos?',['10','5','50','100'],'I = 1, V = 5, X = 10, L = 50, C = 100.'],
+ ['Como se escreve 9 em algarismos romanos?',['IX','VIIII','XI','IIX'],'IX é 10 menos 1.'],
+ ['Qual osso protege o cérebro?',['O crânio','O fêmur','A costela','A clavícula'],'O crânio é como um capacete natural.'],
+ ['O que as abelhas produzem além do mel?',['Cera','Leite','Seda','Algodão'],'Com a cera elas constroem os favos hexagonais da colmeia.'],
+ ['Que animal constrói represas nos rios?',['Castor','Capivara','Lontra','Ornitorrinco'],'O castor rói troncos e monta represas com galhos e lama.'],
+ ['Quantos graus tem um ângulo reto?',['90','180','45','360'],'É o ângulo do canto de um quadrado.'],
+ ['Qual sentido é do nariz?',['Olfato','Paladar','Tato','Audição'],'O olfato também ajuda a sentir o gosto da comida!'],
+ ['Em que continente fica o Egito?',['África','Ásia','Europa','Oceania'],'O Egito fica no norte da África, onde corre o rio Nilo.'],
+ ['Quantos centímetros tem um metro?',['100','10','1.000','50'],'E um quilômetro tem 1.000 metros.'],
+ ['Qual é a capital da Argentina?',['Buenos Aires','Santiago','Montevidéu','Lima'],'Buenos Aires fica às margens do Rio da Prata.'],
+ ['Qual é o maior roedor do mundo?',['Capivara','Rato','Castor','Esquilo'],'A capivara vive aqui na América do Sul e adora ficar na água.'],
+ ['Quantos lados tem um pentágono?',['5','6','4','8'],'Penta quer dizer cinco. Hexa quer dizer seis.'],
+ ['Quanto é o dobro de 75?',['150','125','175','105'],'75 + 75 = 150.']);
+{const add=(k,p,f)=>{const L=LANGS[k];if(!L)return;for(const x of p)if(!L.palavras.some(y=>y[0]===x[0]))L.palavras.push(x);for(const x of f)if(!L.frases.some(y=>y[0]===x[0]))L.frases.push(x)};
+ add('ingles',[['book','livro'],['friend','amigo'],['water','água'],['sun','sol'],['tree','árvore'],['dog','cachorro'],['house','casa'],['light','luz'],['door','porta'],['dragon','dragão'],['treasure','tesouro'],['rainbow','arco-íris']],
+  [['Good morning','Bom dia'],['Thank you very much','Muito obrigado'],['I am a detective','Eu sou um detetive'],['The door is open','A porta está aberta'],['What is your name?','Qual é o seu nome?'],['I see a shooting star','Eu vejo uma estrela cadente']]);
+ add('espanhol',[['libro','livro'],['amigo','amigo'],['agua','água'],['sol','sol'],['árbol','árvore'],['perro','cachorro'],['casa','casa'],['luz','luz'],['puerta','porta'],['dragón','dragão'],['tesoro','tesouro'],['arcoíris','arco-íris']],
+  [['Buenos días','Bom dia'],['Muchas gracias','Muito obrigado'],['Soy un detective','Eu sou um detetive'],['La puerta está abierta','A porta está aberta'],['¿Cómo te llamas?','Como você se chama?'],['Veo una estrella fugaz','Eu vejo uma estrela cadente']]);
+ add('frances',[['livre','livro'],['ami','amigo'],['eau','água'],['soleil','sol'],['arbre','árvore'],['chien','cachorro'],['chat','gato'],['maison','casa'],['lumière','luz'],['porte','porta']],
+  [['Merci beaucoup','Muito obrigado'],['Je suis un détective','Eu sou um detetive'],['La porte est ouverte','A porta está aberta'],["J'aime la musique",'Eu gosto de música'],['Bonne nuit','Boa noite']]);
+ add('ingles2',[['patience','paciência'],['kindness','gentileza'],['lighthouse','farol'],['brave','corajoso'],['knowledge','conhecimento'],['together','juntos']],
+  [['Patience is a superpower','Paciência é um superpoder'],['I breathe before I decide','Eu respiro antes de decidir'],['Every mistake teaches me something','Cada erro me ensina algo'],['The lighthouse shines at night','O farol brilha à noite']]);
+ add('espanhol2',[['paciencia','paciência'],['amabilidad','gentileza'],['faro','farol'],['valiente','corajoso'],['conocimiento','conhecimento'],['juntos','juntos']],
+  [['La paciencia es un superpoder','Paciência é um superpoder'],['Respiro antes de decidir','Eu respiro antes de decidir'],['Cada error me enseña algo','Cada erro me ensina algo'],['El faro brilla de noche','O farol brilha à noite']]);}
+
+/* ----- "Você sabia?": curiosidades que giram sem repetir ----- */
+const CURIOS=[
+ 'O coração humano bate cerca de 100 mil vezes por dia.',
+ 'A Grande Muralha da China não dá para ver da Lua a olho nu: isso é um mito famoso!',
+ 'Os cavalos-marinhos nadam em pé.',
+ 'Um raio pode chegar a uns 30 mil graus Celsius.',
+ 'A palavra "dinossauro" quer dizer "lagarto terrível", em grego.',
+ 'As formigas conseguem carregar muitas vezes o próprio peso.',
+ 'A luz da Lua é, na verdade, luz do Sol refletida.',
+ 'Em Vênus, o Sol nasce no oeste e se põe no leste, porque o planeta gira ao contrário.',
+ 'Os flamingos conseguem dormir apoiados numa perna só.',
+ 'O Brasil tem uma das maiores variedades de plantas e animais do mundo.',
+ 'As impressões digitais de cada pessoa são únicas, até as de gêmeos idênticos.',
+ 'A Antártida é o maior deserto do mundo: lá quase não chove nem neva.',
+ 'A rótula do joelho dos bebês é mole, de cartilagem, e só vira osso aos poucos.',
+ 'Uma nuvem branca e fofinha pode pesar mais que cem elefantes: ela é feita de muitas gotinhas de água.',
+ 'O Sol é tão grande que caberia mais de um milhão de Terras dentro dele.',
+ 'Os golfinhos têm "nomes": cada um tem um assobio especial que os outros reconhecem.',
+ 'O corpo humano tem mais de 600 músculos.',
+ 'O número zero foi uma invenção importante, e matemáticos da Índia ajudaram a espalhá-lo pelo mundo.',
+ 'A vaca tem um estômago dividido em quatro partes, e isso ajuda a digerir o capim.',
+ 'A língua da girafa é escura, quase roxa, e pode medir uns 45 centímetros.',
+ 'Os gatos dormem boa parte do dia: muitas vezes mais de 12 horas.',
+ 'Na Lua não tem vento, por isso as pegadas dos astronautas podem durar milhões de anos.',
+ 'As plantas trocam gases com o ar por buraquinhos nas folhas, chamados estômatos.',
+ 'O cérebro usa cerca de um quinto de toda a energia do corpo.',
+ 'A girafa dorme poucas horas por dia, em cochilos curtinhos.',
+ 'O nosso alfabeto veio dos romanos, que se inspiraram nas letras dos gregos.',
+ 'Nas Olimpíadas da Grécia antiga, o vencedor ganhava uma coroa de folhas de oliveira.',
+ 'A Terra não é uma bola perfeita: ela é um pouquinho achatada nos polos.',
+ 'A preguiça é tão lenta que crescem algas no pelo dela, deixando-o meio esverdeado.',
+ 'O urso-polar tem a pele preta debaixo do pelo branco.',
+ 'O primeiro computador eletrônico ocupava uma sala inteira.',
+ 'O kiwi, uma ave da Nova Zelândia, não voa e tem as narinas na ponta do bico.',
+ 'A luz das estrelas leva anos para chegar até nós. Olhar o céu é olhar para o passado!',
+ 'O grafite do lápis e o diamante são feitos do mesmo elemento: o carbono.',
+ 'Uma colherzinha de terra boa pode ter bilhões de seres vivos minúsculos.',
+ 'A Floresta Amazônica se espalha por nove países.',
+ 'O Brasil é o quinto maior país do mundo em tamanho.',
+ 'A palavra "obrigado" vem da ideia de ficar "obrigado", ou seja, devendo um favor a quem ajudou.',
+ 'O xadrez nasceu há uns 1.500 anos, provavelmente na Índia, com o nome de chaturanga.',
+ 'No xadrez, o cavalo é a única peça que pula por cima das outras.',
+ 'Um baralho tem 52 cartas: 13 de cada naipe.',
+ 'O arco-íris tem sete cores famosas, mas entre elas existem infinitas cores.',
+ 'Isaac Newton mostrou, com um prisma, que a luz branca tem todas as cores dentro dela.',
+ 'Os nomes Dó, Ré, Mi vieram de um monge italiano chamado Guido d\'Arezzo, há quase mil anos.',
+ 'Mozart compôs as primeiras músicas quando tinha uns 5 anos.',
+ 'O violino tem quatro cordas; o violão comum tem seis.',
+ 'O beija-flor bate as asas dezenas de vezes por segundo.',
+ 'O camaleão consegue mexer cada olho para um lado ao mesmo tempo.',
+ 'As baleias-jubarte cantam músicas que podem durar horas.',
+ 'A água-viva não tem cérebro nem coração.',
+ 'O peixe-palhaço vive entre os tentáculos da anêmona, que não o queima.',
+ 'O ipê é uma árvore brasileira que fica toda florida de amarelo, roxo, rosa ou branco.',
+ 'O guaraná é uma planta da Amazônia, e o nome vem de uma língua indígena.',
+ 'Muitas palavras do português vieram do tupi, como pipoca, jabuti e capivara.',
+ 'O sabiá-laranjeira é a ave símbolo do Brasil.',
+ 'O corpo humano é formado por trilhões de células.',
+ 'Enquanto você dorme, o cérebro organiza o que aprendeu durante o dia.',
+ 'Respirar devagar, contando até quatro, ajuda o coração a se acalmar.',
+ 'Os chineses inventaram o papel há uns 2 mil anos.',
+ 'Os primeiros óculos foram feitos na Itália, há uns 700 anos.',
+ 'Leonardo da Vinci escrevia muitas anotações de trás para frente, como num espelho.',
+ 'Um ano-luz é a distância que a luz percorre em um ano: quase 10 trilhões de quilômetros.',
+ 'A Estação Espacial Internacional dá uma volta na Terra em cerca de uma hora e meia.',
+ 'Saturno é tão leve para o seu tamanho que, numa banheira gigante, ele boiaria.',
+ 'Marte é vermelho por causa da ferrugem que cobre o chão.',
+ 'Netuno tem os ventos mais rápidos do Sistema Solar.',
+ 'O formato de hexágono das colmeias gasta pouca cera e guarda muito mel.',
+ 'O número pi (3,14…) nunca termina e não repete um padrão.',
+ 'Somando todos os números de 1 a 100, o resultado é 5.050. Dizem que o matemático Gauss descobriu um atalho para isso ainda criança.',
+ 'Usar a letra x para o número desconhecido é um costume que se espalhou há uns 400 anos.',
+ 'Sherlock Holmes, o detetive mais famoso da ficção, foi inventado pelo escritor escocês Arthur Conan Doyle.',
+ 'As borboletas-monarca viajam milhares de quilômetros todo ano.',
+ 'O tatu-bola é brasileiro e se enrola numa bola quase perfeita para se proteger.',
+ 'A arara-azul-grande é a maior arara do mundo.',
+ 'Os polvos têm sangue azul.',
+ 'A Lua se afasta da Terra uns 4 centímetros por ano.',
+ 'O som viaja cerca de 4 vezes mais rápido na água do que no ar.',
+ 'Os tubarões perdem e trocam milhares de dentes durante a vida.',
+ 'O avestruz é a maior ave do mundo e pode correr a uns 70 quilômetros por hora.',
+ 'O sapo engole com a ajuda dos olhos: eles afundam e empurram a comida para baixo.',
+ 'Uma lesma tem milhares de dentinhos minúsculos na língua.',
+ 'As corujas não constroem ninhos: muitas usam buracos em árvores ou ninhos velhos de outras aves.',
+ 'A palavra "música" vem das Musas, deusas das artes na mitologia grega.',
+ 'Os egípcios antigos usavam um calendário de 365 dias, parecido com o nosso.',
+ 'A Torre Eiffel foi construída para uma grande feira em Paris, em 1889, e era para ser temporária.',
+ 'O Cristo Redentor, no Rio de Janeiro, recebe raios várias vezes por ano.',
+ 'O Pantanal é uma das maiores áreas alagadas do planeta.',
+ 'O pinguim-imperador consegue mergulhar a mais de 500 metros de profundidade.'];
+function curio(){const c=rot1('curio',CURIOS);if(c){S.curDesc=S.curDesc||[];const h=hk(c);if(!S.curDesc.includes(h)){S.curDesc.push(h)}}return c}
+const VSB={c:null,t:0,pid:null};
+function renderVsb(force){const el=$('#vsb');if(!el||!S.player)return el&&(el.innerHTML='');
+ if(force||!VSB.c||VSB.pid!==PID||Date.now()-VSB.t>25000){VSB.c=curio();VSB.t=Date.now();VSB.pid=PID}const c=VSB.c;const n=(S.curDesc||[]).length;
+ el.innerHTML=`<b>Você sabia?</b> ${esc(c)} <span class="vsbn">${n} de ${CURIOS.length} curiosidades descobertas</span><button class="vsbb" id="vsbN" type="button">outra</button>`;
+ $('#vsbN').onclick=e=>{e.stopPropagation();renderVsb(true)}}
+
+HELP.farol='Farol da Aurora. Precisa dos 10 cristais. Toque nas 10 palavras dos cristais na ordem certa para montar a frase e depois leia a frase em voz alta, com calma. Quando o Farol acender, ainda falta a última etapa: a Paciência da Aurora, que firma a luz.';
+HELP.cascata='Cascata das Notas (Tetris musical). Cada bloco que cai toca uma nota. Leve o bloco até a coluna da tecla certa (Dó, Ré, Mi, Fá, Sol, Lá, Si, Dó agudo) e solte. Nota certa fica colorida; nota errada vira pedra. Uma linha inteira só de notas certas vira uma escala. Fase 1: o bloco mostra o nome da nota (1 escala). Fase 2: só a cor (1 escala). Fase 3: só o som (2 escalas). Dica: compare com o Dó de referência; quanto mais aguda (fininha) a nota, mais para a direita ela fica.';
+HELP.cores='Prisma das Cores. Parte 1: misture 2 ou 3 tintas no pote para fazer a cor pedida (4 cores). Parte 2: toque nas cores do arco-íris na ordem, de fora para dentro: vermelho, laranja, amarelo, verde, azul, anil e violeta. Parte 3: 4 perguntas sobre luz; precisa acertar 2. Parte 4: conte o que cada cor faz você sentir e escolha sua cor da calma e da coragem. Aqui não tem resposta errada, e tudo fica guardado no Diário.';
+HELP.biblioteca='Quiz. O livro faz 8 perguntas de curiosidades, cada uma com 4 opções. Acertando 6 ou mais, a página é sua. As perguntas mudam a cada vez: as que você já viu só voltam depois que todas as outras passarem.';
+
 function renovar(){S.aiPool={};S.quizSeen=[];for(const k in RUM)delete RUM[k];COACH.per={};save();renderAll();
  if(S.settings.key){Object.keys(AIGEN).filter(k=>lv2Open()||!L2KEYS.includes(k)).forEach((k,i)=>setTimeout(()=>aiFill(k),i*2500));toast('Desafios renovados! A IA está criando perguntas e textos novos.')}
  else toast('Desafios renovados! As perguntas foram embaralhadas de novo.')}
