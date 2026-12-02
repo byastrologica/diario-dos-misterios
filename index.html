@@ -725,7 +725,7 @@ function puzObservatorio(){
  const w=pick(OBS_WORDS),eqs=[...w].map(c=>conta(c.charCodeAt(0)-64));
  CUR={loc:'observatorio',desc:`Código numérico: cada letra virou um número (A=1, B=2... Z=26) e cada número foi escondido numa conta: ${eqs.join(' | ')}. Ajude com as contas, sem dizer a palavra.`};
  const b=openPanel('Observatório da Colina',`<p style="margin-top:0">O painel do telescópio trocou cada letra por um número: <b>A=1, B=2, C=3… Z=26</b>. E pior: cada número virou uma conta! Resolva a conta, descubra a letra e escreva no espaço.</p>
-  <div class="slots" id="sl">${eqs.map((e,i)=>`<div class="slot"><div class="eq">${esc(e)}</div><input maxlength="1" data-i="${i}" aria-label="Letra ${i+1}" autocomplete="off"></div>`).join('')}</div>
+  <div class="slots" id="sl">${eqs.map((e,i)=>`<div class="slot"><div class="eq">${esc(e)}</div><input type="text" maxlength="1" data-i="${i}" aria-label="Letra ${i+1}" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>`).join('')}</div>
   <div class="row"><button class="btn" id="tb">Mostrar tabela A=1</button><button class="btn" id="oh">Dica</button></div>
   <div id="tab" hidden><div class="az">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map((c,i)=>`<div>${c}<b>${i+1}</b></div>`).join('')}</div></div><div class="fb" id="fb"></div>`);
  const ins=$$('#sl input',b);
