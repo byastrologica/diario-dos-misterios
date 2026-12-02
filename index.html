@@ -309,6 +309,11 @@ details summary{cursor:pointer;margin:.3em 0}
 .coremo{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:8px}
 .ce{display:flex;gap:10px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:8px 10px}.ce select{margin:0;flex:1;min-width:0}
 .sw{width:28px;height:28px;border-radius:50%;flex:none;border:2px solid rgba(255,255,255,.4)}
+.players{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:12px}
+.pcard{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 12px;border-radius:20px;border:2px solid var(--line);background:var(--bg2);color:var(--ink);text-align:center}
+.pcard:hover{border-color:var(--lamp)}.pcard b{font-size:19px}.pcard small{color:var(--muted)}
+.pav{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:34px;font-weight:900;color:#1b1430;background:var(--line)}
+.pcard.nova{border-style:dashed}.pcard.nova .pav{background:transparent;border:3px dashed var(--line);color:var(--muted)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -362,12 +367,21 @@ const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase(
 const fmtT=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 
 /* ========= estado e salvamento ========= */
-const VISITA=location.hash==='#visita';const KEY=VISITA?'diario-misterios-visita':'diario-misterios-v1';
+const VISITA=location.hash==='#visita';const PKEY='diario-misterios-perfis',CFGKEY='diario-misterios-cfg';
+let PERF=null;try{PERF=JSON.parse(localStorage.getItem(PKEY))}catch(e){}PERF=PERF&&Array.isArray(PERF.list)?PERF:{list:[]};
+if(!VISITA&&!PERF.list.length){try{const r=JSON.parse(localStorage.getItem('diario-misterios-v1'));if(r&&r.player)PERF.list.push({id:'p1',nick:r.player.nick,name:r.player.name,color:r.player.color,pts:r.points||0})}catch(e){}}
+const keyOf=id=>id==='p1'?'diario-misterios-v1':'diario-misterios-v1-'+id;
+let PID=null;if(!VISITA){try{PID=sessionStorage.getItem('dm-pid')}catch(e){}if(PID&&!PERF.list.some(p=>p.id===PID)&&PID!==sessionStorage.getItem('dm-new'))PID=null}
+const NEED_PICK=!VISITA&&!PID&&PERF.list.length>0;let PICKING=false;
+if(!VISITA&&!PID&&!PERF.list.length)PID='p1';
+const KEY=VISITA?'diario-misterios-visita':keyOf(PID||'p1');
 function genSecrets(){const o={};['loja','floresta','biblioteca','torre','lago','caverna','observatorio'].forEach(k=>o[k]=2+rnd(8));return o}
 function fresh(){return{v:1,player:null,secrets:genSecrets(),pages:{},points:0,solves:{},log:[],notes:[],chats:{},mazeLevel:0,finished:false,quizSeen:[],selos:{},settings:{key:'',model:'gemini-flash-latest',sound:true},created:Date.now()}}
-function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);const f=fresh();return Object.assign(f,o,{settings:Object.assign(f.settings,o.settings||{})})}}catch(e){}return fresh()}
+function load(){let out=fresh();try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);const f=fresh();out=Object.assign(f,o,{settings:Object.assign(f.settings,o.settings||{})})}}catch(e){}
+ try{const c=JSON.parse(localStorage.getItem(CFGKEY)||'null');if(c&&c.key&&!out.settings.key){out.settings.key=c.key;out.settings.model=c.model||out.settings.model}else if(out.settings.key&&!c)localStorage.setItem(CFGKEY,JSON.stringify({key:out.settings.key,model:out.settings.model}))}catch(e){}return out}
 let S=load();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ if(!VISITA&&PID&&S.player&&!PICKING){try{let e=PERF.list.find(p=>p.id===PID);if(!e){e={id:PID};PERF.list.push(e)}Object.assign(e,{nick:S.player.nick,name:S.player.name,color:S.player.color,pts:S.points});localStorage.setItem(PKEY,JSON.stringify(PERF))}catch(e){}}}
 function addLog(t){S.log.unshift({t:Date.now(),text:t});S.log=S.log.slice(0,200);save()}
 
 /* ========= som ========= */
@@ -520,8 +534,8 @@ let cleanup=null;let CUR=null;
 function openPanel(title,html){if(cleanup){cleanup();cleanup=null}$('#pTitle').textContent=title;$('#pBody').innerHTML=html;$('#ov').classList.add('on');$('#ov').scrollTop=0;return $('#pBody')}
 function closePanel(){if(cleanup){cleanup();cleanup=null}CUR=null;try{hideSay()}catch(e){}$('#ov').classList.remove('on');renderAll()}
 $('#pClose').onclick=closePanel;
-$('#ov').addEventListener('mousedown',e=>{if(e.target.id==='ov')closePanel()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#chat').classList.contains('on'))closeChat();else if($('#ov').classList.contains('on')&&S.player)closePanel()}});
+$('#ov').addEventListener('mousedown',e=>{if(e.target.id==='ov'&&!PICKING)closePanel()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#chat').classList.contains('on'))closeChat();else if($('#ov').classList.contains('on')&&S.player&&!PICKING)closePanel()}});
 
 function openLoc(id){
  const l=LOC[id];if(!S.player)return onboarding();
@@ -1887,7 +1901,7 @@ const fmtDur=ms=>{const s=Math.floor((ms||0)/1000),h=Math.floor(s/3600),m=Math.f
 function speedBonus(lv){if(S.timeLegacy)return 0;const min=(S.time?.['lv'+lv]||0)/60000;return Math.max(0,Math.round(400-min))}
 
 /* ----- Ranking global (estilo fliperama) ----- */
-const RANK_URL='';
+const RANK_URL='https://script.google.com/macros/s/AKfycbyxm3lCAffCZ0ZNVg8igj57c8PWvaG_qB1G7unSYz36g1Kx6UHycgyKpUA1YZJQcs8/exec';
 const BAD_X=['cu','pau','rola','puta','puto','fdp','sex','bunda','pinto','foda','lixo','burro','burra','idiota','merda','bosta','porra','nazi','gay','chato'],BAD_S=['caralh','bucet','xoxot','piroc','vagabund','arromb','fuder','foder','cacet','otari','imbecil','hitler','viad','merd','porr','bost','safad','desgrac'];
 function cleanName(n){n=String(n||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9 ]/g,'').replace(/\s+/g,' ').trim().slice(0,14);
  const low=n.toLowerCase().replace(/0/g,'o').replace(/1/g,'i').replace(/3/g,'e').replace(/4/g,'a').replace(/5/g,'s');
@@ -2280,14 +2294,14 @@ function openMenu(){if(!S.player)return onboarding();const st=S.settings;
   ${tile('m_sd',st.sound?'Sons: ligados':'Sons: desligados','Toque para trocar')}
   <div class="mtile"><b>Salvar progresso</b><small>Guardar ou trazer de outro computador</small><div class="row" style="gap:6px;margin-top:6px"><button class="btn lamp" id="ex" style="min-height:36px;padding:4px 12px">Baixar</button><label class="btn" style="margin:0;min-height:36px;padding:4px 12px">Carregar<input type="file" id="im" accept=".json,application/json" hidden></label></div></div>
   </div><div class="fb" id="mfb"></div>
-  <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn ghost" id="m_ad">Ajustes (área do adulto)</button></div>`);
+  <div class="row" style="margin-top:12px;justify-content:space-between">${VISITA?'<span></span>':'<button class="btn" id="m_tj">Trocar jogador</button>'}<button class="btn ghost" id="m_ad">Ajustes (área do adulto)</button></div>`);
  $('#m_ed',b).onclick=()=>onboarding(true);$('#m_rk',b).onclick=openRanking;$('#m_pr',b).onclick=()=>openJournal('presentes');
  $('#m_rv',b).onclick=e=>{const t=e.currentTarget;if(!t.dataset.sure){t.dataset.sure=1;t.querySelector('small').textContent='Toque de novo para renovar';return}renovar();t.querySelector('small').textContent='Renovado!';delete t.dataset.sure};
  $('#m_sd',b).onclick=e=>{st.sound=!st.sound;save();e.currentTarget.querySelector('b').textContent=st.sound?'Sons: ligados':'Sons: desligados';if(st.sound)sfx.ok()};
  $('#ex',b).onclick=()=>{const data=JSON.parse(JSON.stringify(S));data.settings.key='';const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`diario-dos-misterios-${(S.player?.name||'save').replace(/\W+/g,'')}-${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);fbk($('#mfb',b),true,'Arquivo baixado.')};
  $('#im',b).onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const o=JSON.parse(rd.result);if(!o||typeof o!=='object'||!o.secrets||!('pages' in o))throw 0;const key=S.settings.key;const f0=fresh();S=Object.assign(f0,o,{settings:Object.assign(f0.settings,o.settings||{},{key})});save();renderAll();fbk($('#mfb',b),true,'Progresso carregado!')}catch(err){fbk($('#mfb',b),false,'Esse arquivo não parece um salvamento do Diário.')}};rd.readAsText(f)};
- $('#m_ad',b).onclick=openSettings}
+ $('#m_ad',b).onclick=openSettings;const tj=$('#m_tj',b);if(tj)tj.onclick=trocarJogador}
 function openSettings(){const st=S.settings;
  const b=openPanel('Ajustes · área do adulto',`<div class="adgrid"><div>
   <h3>Chave do Gemini</h3><p class="muted" style="margin:.2em 0 .6em">Usada no chat e nos desafios criados pela IA. Crie grátis em <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--sky)">aistudio.google.com/apikey</a>. Fica só neste navegador.</p>
@@ -2297,17 +2311,17 @@ function openSettings(){const st=S.settings;
  </div><div>
   <h3>Ranking global</h3><label class="ck"><input type="checkbox" id="rko" ${st.rankOff?'':'checked'}> Participar (mostra só o nome de fliperama "${esc(rankName())}", pontos e tempo)</label>
   <h3 style="margin-top:14px">Níveis</h3><button class="btn" id="ul2">${lv2Open()?'Monte Aurora liberado ✓':'Liberar o Monte Aurora agora'}</button>
-  <h3 style="margin-top:14px;color:var(--bad)">Master reset</h3><p class="muted" style="margin:.2em 0 .5em">Apaga tudo deste navegador (progresso, presentes, chave da API) e volta o jogo como novo. Para confirmar, digite <b>${RESET_FRASE}</b>.</p>
+  <h3 style="margin-top:14px;color:var(--bad)">Master reset</h3><p class="muted" style="margin:.2em 0 .5em">Apaga tudo deste navegador (todos os jogadores, progresso, presentes, chave da API) e volta o jogo como novo. Para confirmar, digite <b>${RESET_FRASE}</b>.</p>
   <div class="row" style="gap:8px;flex-wrap:nowrap"><input type="text" id="mr" autocomplete="off" placeholder="${RESET_FRASE}"><button class="btn ghost" id="mrb" style="border-color:var(--bad);color:var(--bad);white-space:nowrap" disabled>Apagar tudo</button></div>
  </div></div><div class="row" style="margin-top:12px"><button class="btn" id="bkm">← Voltar ao Menu</button></div>`);
- $('#gs',b).onclick=()=>{st.key=$('#gk',b).value.trim();st.model=$('#gm',b).value.trim()||'gemini-flash-latest';save();fbk($('#gfb',b),true,'Chave salva.');setTimeout(aiWarm,1000)};
- $('#gt',b).onclick=async()=>{st.key=$('#gk',b).value.trim();st.model=$('#gm',b).value.trim()||'gemini-flash-latest';save();$('#gfb',b).className='fb';$('#gfb',b).textContent='Testando…';
+ $('#gs',b).onclick=()=>{st.key=$('#gk',b).value.trim();st.model=$('#gm',b).value.trim()||'gemini-flash-latest';save();shareKey();fbk($('#gfb',b),true,'Chave salva para todos os jogadores deste navegador.');setTimeout(aiWarm,1000)};
+ $('#gt',b).onclick=async()=>{st.key=$('#gk',b).value.trim();st.model=$('#gm',b).value.trim()||'gemini-flash-latest';save();shareKey();$('#gfb',b).className='fb';$('#gfb',b).textContent='Testando…';
   try{const t=await gemini('Responda em português, numa frase curta e alegre.',[{role:'user',parts:[{text:'Diga olá para um jovem detetive.'}]}]);fbk($('#gfb',b),true,'Funcionou! '+t.slice(0,90));$('#usage',b).innerHTML=usageHTML()}catch(e){fbk($('#gfb',b),false,'Não funcionou: '+errMsg(e))}};
  $('#ur',b).onclick=()=>{S.usage={calls:0,in:0,out:0,days:{}};save();$('#usage',b).innerHTML=usageHTML()};
  $('#rko',b).onchange=e=>{st.rankOff=!e.target.checked;save();if(!st.rankOff)rankSubmit(true)};
  $('#ul2',b).onclick=e=>{if(lv2Open())return;const t=e.currentTarget;if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Clique de novo para liberar';return}L2().unlocked=true;save();t.textContent='Monte Aurora liberado ✓';toast('Monte Aurora liberado! Escolha no topo do mapa.');renderAll()};
  $('#mr',b).oninput=e=>{$('#mrb',b).disabled=normTxt(e.target.value)!==RESET_FRASE};
- $('#mrb',b).onclick=()=>{if(normTxt($('#mr',b).value)!==RESET_FRASE)return;try{localStorage.removeItem(KEY)}catch(e){}S=fresh();location.hash=VISITA?'#visita':'';location.reload()};
+ $('#mrb',b).onclick=()=>{if(normTxt($('#mr',b).value)!==RESET_FRASE)return;try{if(VISITA)localStorage.removeItem(KEY);else{Object.keys(localStorage).filter(k=>k.startsWith('diario-misterios')&&k!=='diario-misterios-visita').forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('dm-pid');sessionStorage.removeItem('dm-new')}}catch(e){}S=fresh();location.hash=VISITA?'#visita':'';location.reload()};
  $('#bkm',b).onclick=openMenu}
 
 /* ----- Presentes valiosos (com jogos especiais) ----- */
@@ -2324,6 +2338,15 @@ function enterL2(){const go=()=>{if(!L2().visited){L2().visited=true;save();intr
 /* ========= Cadastro do detetive ========= */
 const COLORS=['#ff6b8b','#7fd8ff','#ffd166','#b9e769','#b9a4ff','#ff9f5a'];
 const TOPICS=['Matemática','Universo','Música','Inglês','Espanhol','Animais','Dinossauros','Corpo humano','Oceanos','Códigos secretos','Invenções','Geografia','Natureza'];
+function shareKey(){try{localStorage.setItem(CFGKEY,JSON.stringify({key:S.settings.key,model:S.settings.model}))}catch(e){}}
+function trocarJogador(){save();try{sessionStorage.removeItem('dm-pid');sessionStorage.removeItem('dm-new')}catch(e){}location.reload()}
+function pickPlayer(){PICKING=true;$('#pClose').style.visibility='hidden';$('#pHelp').style.visibility='hidden';
+ const list=PERF.list.slice(0,8);
+ const b=openPanel('Quem está jogando?',`<p class="muted" style="margin-top:0">Toque no seu cartão de detetive. Cada jogador tem o seu próprio progresso.</p>
+  <div class="players">${list.map(p=>`<button class="pcard" data-p="${esc(p.id)}"><span class="pav" style="background:${esc(p.color||'#ff6b8b')}">${esc((p.name||p.nick||'?')[0].toUpperCase())}</span><b>${esc(p.nick||'Detetive')}</b><small>${esc(p.name||'')}${p.pts!=null?' · '+p.pts+' pontos':''}</small></button>`).join('')}
+  ${list.length<8?'<button class="pcard nova" id="pnew"><span class="pav">+</span><b>Novo jogador</b><small>Criar um cartão de detetive</small></button>':''}</div>`);
+ $('.players',b).onclick=e=>{const c=e.target.closest('[data-p]');if(c){try{sessionStorage.setItem('dm-pid',c.dataset.p)}catch(x){}sfx.ok();location.reload()}};
+ const nb=$('#pnew',b);if(nb)nb.onclick=()=>{const id='p'+Date.now().toString(36);try{sessionStorage.setItem('dm-pid',id);sessionStorage.setItem('dm-new',id)}catch(x){}location.reload()}}
 function onboarding(edit){
  const p=S.player||{name:'',nick:'',age:9,color:COLORS[0],animal:'',topics:['Matemática','Espaço','Animais']};let col=p.color,tp=new Set(p.topics);
  const b=openPanel(edit?'Meu cartão de detetive':'Bem-vindo ao Vale Sussurro',`<div class="two"><div>
@@ -2379,7 +2402,8 @@ $('#bSet').onclick=openMenu;
 if(S.finished&&!S.bossWon&&!S.mig3){S.vaultOpen=true;L2().unlocked=true;S.finished=false}S.mig3=1;save();
 if(VISITA){if(!S.player)S.player={name:'Visitante',nick:'Visitante',age:9,color:'#ff9e7a',animal:'',inst:'',topics:['Matemática','Universo','Música','Inglês']};L2().unlocked=true;L2().visited=true;if(!S.vmode){S.level=2;S.vmode=1}save();$('.brand').insertAdjacentHTML('beforeend','<span style="font:800 13px Nunito,sans-serif;background:var(--pink);color:#2a0711;border-radius:999px;padding:4px 10px">Modo visita</span>');setTimeout(()=>toast('Modo visita: tudo liberado e separado do jogo dele.'),800)}
 drawMap();renderAll();renderFab();
-if(!S.player)onboarding();
+if(NEED_PICK)pickPlayer();
+else if(!S.player)onboarding();
 else if(S.level===2&&lv2Open()&&!hasIta())setTimeout(enterL2,900);
 setTimeout(aiWarm,4000);
 }
