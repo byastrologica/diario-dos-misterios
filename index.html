@@ -21,6 +21,7 @@ LAYOUT: barra do detetive, mapa grande, cartões dos lugares; enigmas, diário e
 --me:#ff6b8b}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;forced-color-adjust:none}
+[hidden]{display:none!important}
 html{forced-color-adjust:none}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
@@ -186,6 +187,29 @@ small,.muted{color:var(--muted)}
 .selo{display:flex;gap:12px;align-items:center;background:var(--bg2);border:2px solid var(--line);border-radius:16px;padding:12px}
 .selo.miss{opacity:.5;border-style:dashed}
 .selo svg{width:56px;height:56px;flex:none}
+:root[data-level="2"]{--bg:#1b1430;--bg2:#2a2047;--moss:#3b2e63;--line:#4d3d7a;--muted:#c4b8e3;--pink:#ff9e7a;--lamp:#ffd27a;--sky:#6fe3c9}
+:root[data-level="2"] .top{background:rgba(27,20,48,.92)}
+.regions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.reg{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;padding:8px 16px;border-radius:16px;border:2px solid var(--line);background:var(--bg2);font-weight:800;text-align:left}
+.reg small{font-weight:600;color:var(--muted)}.reg.on{border-color:var(--lamp);box-shadow:0 0 0 3px rgba(255,209,102,.25)}.reg.lock{opacity:.55}
+.bar{height:26px;border-radius:13px;background:#0a0716;border:2px solid var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--lamp)}
+.g10{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;width:min(100%,320px);touch-action:none;user-select:none}
+.g10 b{aspect-ratio:1;border-radius:4px;background:#0a0716;border:1px solid var(--line)}.g10 b.on{background:var(--sky)}
+.mem{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;max-width:560px}
+.mem button{aspect-ratio:3/4;border-radius:14px;border:2px solid var(--line);background:var(--moss);font-size:clamp(16px,3vw,26px);font-weight:900;color:transparent}
+.mem button.up,.mem button.ok{background:var(--paper);color:var(--paperInk)}.mem button.ok{border-color:var(--ok)}
+.breath{width:180px;height:180px;margin:20px auto;border-radius:50%;background:radial-gradient(circle at 35% 35%,#c9fff1,#6fe3c9 60%,#2f8f7f);transform:scale(.7);transition:transform 4s ease-in-out;display:grid;place-items:center;font-weight:900;font-size:22px;color:#0b2a24}
+.jar{position:relative;width:min(100%,300px);height:340px;margin:10px auto;border:4px solid #c4b8e3;border-radius:30px 30px 40px 40px;overflow:hidden;background:linear-gradient(#2a2047,#1b1430)}.jar canvas{position:absolute;inset:0;width:100%;height:100%}
+.read{font-size:clamp(20px,2.6vw,26px);line-height:1.8}.read .done{color:var(--ok)}.read .fut{opacity:.35}
+.read .cur{background:rgba(255,210,122,.1);border-radius:10px;padding:2px 4px}
+.read .w.ok{color:var(--ok)}.read .w.miss{color:var(--lamp);text-decoration:underline wavy}
+.read .pc{display:inline-block;margin-left:2px;padding:0 6px;border-radius:6px;background:var(--pink);color:#2a0711;font-weight:900;font-size:.85em;vertical-align:middle;cursor:help}
+.choices{display:grid;gap:10px;margin-top:12px}
+.crystal svg{width:120px;height:120px}
+.wordchips{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.wordchips button{min-height:48px;padding:8px 16px;border-radius:12px;border:2px solid var(--line);background:var(--bg2);font-weight:900;font-size:20px}
+.sentence{min-height:60px;font-size:clamp(22px,3vw,30px);font-weight:900;color:var(--lamp);background:#0a0716;border:2px dashed var(--line);border-radius:14px;padding:12px}
+.chk{display:flex;flex-wrap:wrap;gap:8px}.chk button{min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:var(--bg2);font-weight:800}.chk button.on{background:var(--sky);color:#06222e;border-color:var(--sky)}
+@media(max-width:700px){.mem{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:700px){.kb button{height:120px;font-size:13px}.mazebox{height:48vh}.mhud{gap:4px 14px;font-size:15px}.pbody{padding:12px}.two{grid-template-columns:minmax(0,1fr)}.strip,.az{grid-template-columns:repeat(9,minmax(0,1fr))}.top{gap:10px}.brand{font-size:21px}.stat b{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -366,23 +390,23 @@ function renderNodes(){
  if(S.finished)$$('.vdot',g).forEach(d=>d.setAttribute('fill','#ffd166'));
  else PAGE_IDS.forEach((k,i)=>{if(S.pages[k]){const d=$(`.vdot[data-i="${i}"]`,g);if(d)d.setAttribute('fill','#ff6b8b')}});
 }
-$('#map').addEventListener('click',e=>{const n=e.target.closest('.node');if(n)openLoc(n.dataset.id)});
-$('#map').addEventListener('keydown',e=>{const n=e.target.closest('.node');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openLoc(n.dataset.id)}});
+$('#map').addEventListener('click',e=>{const n=e.target.closest('.node');if(n)goLoc(n.dataset.id)});
+$('#map').addEventListener('keydown',e=>{const n=e.target.closest('.node');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();goLoc(n.dataset.id)}});
 
 function renderCards(){
  $('#cards').innerHTML=LOCS.map(l=>{const done=isDone(l),open=isOpen(l);
   const st=done?(l.selo?'Selo conquistado ✓':'Página recuperada ✓'):open?'Aberto — clique para explorar':`Precisa de ${l.need} página${l.need>1?'s':''}`;
-  return `<button class="card ${done?'done':open?'':'locked'}" data-id="${l.id}"><h3>${esc(l.name)}</h3><span class="tag">${esc(l.type)}</span><span class="st">${st}</span></button>`}).join('');
+  return `<button class="card ${done?'done':open?'':'locked'}" data-id="${l.id}"><h3>${esc(l.name)}</h3><span class="tag">${esc(l.type)}</span><span class="tag" style="font-style:italic">${esc(rumorOf(l))}</span><span class="st">${st}</span></button>`}).join('');
 }
-$('#cards').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openLoc(c.dataset.id)});
+$('#cards').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)goLoc(c.dataset.id)});
 
 function owlLine(){
- const n=nPages();let t;
+ const n=nPages(),nick=S.player?.nick||'detetive';let t;
  if(!S.player)t='Olá! Vamos criar seu cartão de detetive.';
- else if(S.finished)t=`Você abriu o cofre, ${S.player.nick}! Pode rejogar qualquer lugar para ganhar mais pontos.`;
- else if(n===7)t='Todas as páginas! O Cofre do Sétimo Símbolo está esperando por você.';
- else{const nx=LOCS.find(l=>isOpen(l)&&!S.pages[l.id]&&l.id!=='cofre');const lock=LOCS.find(l=>!isOpen(l));
-  t=`${n} de 7 páginas. ${nx?`Que tal investigar: ${nx.name}?`:''} ${lock?`Com ${lock.need} páginas, abre: ${lock.name}.`:''}`}
+ else if(S.finished)t=pick([`Você abriu o cofre, ${nick}! Uma nova região apareceu no horizonte: o Monte Aurora.`,'Os lugares do Vale continuam aqui para treinar. E lá no Monte Aurora, alguém espera por você.','Huu-huu! Dizem que no Monte Aurora mora uma tartaruga de mil anos…']);
+ else if(n===7)t=pick(['Todas as páginas! O Cofre do Sétimo Símbolo está esperando por você.','Sete páginas, sete números. Hora de abrir o cofre!']);
+ else{const nx=LOCS.find(l=>isOpen(l)&&!S.pages[l.id]&&l.id!=='cofre'),lock=LOCS.find(l=>!isOpen(l));
+  t=pick([`${n} de 7 páginas. ${nx?`Que tal investigar: ${nx.name}?`:''} ${lock?`Com ${lock.need} páginas, abre: ${lock.name}.`:''}`,`Huu-huu, ${nick}! Senti um mistério vindo de ${nx?nx.name:'algum lugar'}.`,`Detetive bom descansa também. Quando quiser, ${nx?nx.name:'o Vale'} espera por você.`,`Dica de coruja: se travar num enigma, chame alguém pelo rádio. ${n} de 7 páginas até agora!`])}
  $('#owlLine').textContent=t;
 }
 function renderTop(){
@@ -391,7 +415,6 @@ function renderTop(){
  document.documentElement.style.setProperty('--me',p?.color||'#ff6b8b');
  if(p)$('#heroTitle').textContent=`${p.nick}, o segredo do Vale Sussurro espera por você`;
 }
-function renderAll(){renderTop();renderNodes();renderCards();owlLine()}
 
 /* ========= painel ========= */
 let cleanup=null;let CUR=null;
@@ -405,7 +428,7 @@ function openLoc(id){
  const l=LOC[id];if(!S.player)return onboarding();
  if(!isOpen(l)){sfx.bad();toast(`Trancado! Precisa de ${l.need} página${l.need>1?'s':''}. Você tem ${nPages()}.`);return}
  const done=isDone(l);
- const b=openPanel(l.name,`<div class="two"><div><p style="font-size:19px;margin-top:0">${esc(l.intro)}</p>
+ const b=openPanel(l.name,`<div class="two"><div><p style="font-size:19px;margin-top:0">${esc(introOf(l))}</p>
   <p class="muted">Enigma: <b style="color:var(--ink)">${esc(l.type)}</b>${done?' · você já completou este lugar — jogue de novo para treinar e ganhar pontos':''}</p>
   <div class="row" style="margin-top:14px"><button class="btn main" id="go">${done?'Jogar de novo':'Começar o enigma'}</button><button class="btn" id="askHelp">Pedir ajuda pelo rádio</button></div></div>
   <div style="display:grid;place-items:center"><svg viewBox="-60 -70 120 120" style="width:min(100%,260px)">${ICONS[id]}</svg></div></div>`);
@@ -422,8 +445,8 @@ function solved(id,pts){
  else addLog(`Resolveu de novo o enigma de ${l.name} (+${pts} pontos).`);
  save();sfx.win();renderAll();
  if(id==='cofre')return;
- const b=openPanel(first?'Página recuperada!':'Enigma resolvido!',`
-  <div class="two"><div class="paper pg"><span class="sym">${l.sym}</span><h3>${esc(l.name)}</h3><p style="margin:.6em 0">${esc(l.lore)}</p><p><b>Você sabia?</b> ${esc(l.fact)}</p><span class="num">Número secreto: ${S.secrets[id]}</span></div>
+ const b=openPanel(first?pick(['Página recuperada!','Mais uma página voltou para o Diário!','O Vale sussurrou: página encontrada!']):pick(['Enigma resolvido!','Resolvido de novo!','Mente afiada!']),`
+  <div class="two"><div class="paper pg"><span class="sym">${l.sym}</span><h3>${esc(l.name)}</h3><p style="margin:.6em 0">${esc(l.lore)}</p><p><b>Você sabia?</b> ${esc(factOf(l))}</p><span class="num">Número secreto: ${S.secrets[id]}</span></div>
   <div><p class="big">+${pts}</p><p>pontos de mistério. Total: <b>${S.points}</b> · Nível: <b>${rank()}</b></p>
   ${first?`<p>A página foi guardada no seu Diário. Anote o símbolo <b style="color:var(--pink);font-size:22px">${l.sym}</b> e o número <b style="color:var(--lamp)">${S.secrets[id]}</b>: o cofre final vai precisar deles!</p>`:''}
   <div class="row"><button class="btn main" id="toMap">Voltar ao mapa</button><button class="btn" id="again">Jogar de novo</button></div></div></div>`);
@@ -760,7 +783,7 @@ function ending(){
   <p>Dentro do cofre havia só uma folha, com a letra da coruja: <i>"O maior mistério do Vale não está escondido em lugar nenhum. É a vontade de perguntar ${'“'}por quê?${'”'}, e essa você já tem."</i></p>
   <p><b>${S.points}</b> pontos · ${new Date().toLocaleDateString('pt-BR')}</p></div>
   <div class="row" style="margin-top:16px;justify-content:center"><button class="btn main" id="cm">Voltar ao mapa</button><button class="btn" id="ct">Contar para um personagem</button></div>`);
- $('#cm',b).onclick=closePanel;$('#ct',b).onclick=()=>{closePanel();openChat('dipper')};
+ $('#cm',b).onclick=closePanel;$('#ct',b).onclick=()=>{closePanel();openChat('dipper')};if(first)setTimeout(()=>toast('Uma nova região apareceu: Monte Aurora! Escolha lá em cima do mapa.'),1500);
 }
 const PUZ={musica:puzMusica,universo:puzUniverso,idiomas:puzIdiomas,loja:puzLoja,floresta:puzFloresta,biblioteca:()=>puzBiblioteca(),caverna:puzCaverna,torre:puzTorre,lago:puzLago,observatorio:puzObservatorio,cofre:puzCofre};
 
@@ -769,7 +792,7 @@ function seloWon(loc,key,pts){
  const l=LOC[loc],[nome,cor]=SELO_INFO[key];S.points+=pts;S.solves[loc]=(S.solves[loc]||0)+1;
  const first=!S.selos[key];if(first){S.selos[key]={at:Date.now()};addLog(`Conquistou o ${nome} em ${l.name}.`)}else addLog(`Treinou de novo em ${l.name} (+${pts} pontos).`);
  save();sfx.win();renderAll();
- const b=openPanel(first?'Selo conquistado!':'Treino concluído!',`<div class="two"><div class="paper pg" style="text-align:center">${medal(cor).replace('<svg ','<svg style="width:120px;height:120px" ')}<h3>${esc(nome)}</h3><p><b>Você sabia?</b> ${esc(l.fact)}</p></div>
+ const b=openPanel(first?pick(['Selo conquistado!','Um selo novo para a coleção!']):pick(['Treino concluído!','Treinou e ficou mais forte!','Mais um treino na conta!']),`<div class="two"><div class="paper pg" style="text-align:center">${medal(cor).replace('<svg ','<svg style="width:120px;height:120px" ')}<h3>${esc(nome)}</h3><p><b>Você sabia?</b> ${esc(factOf(l))}</p></div>
   <div><p class="big">+${pts}</p><p>pontos de mistério. Total: <b>${S.points}</b> · Nível: <b>${rank()}</b></p>${first?'<p>O selo foi guardado no seu Diário, na aba Páginas.</p>':''}
   <div class="row"><button class="btn main" id="toMap">Voltar ao mapa</button><button class="btn" id="again">Treinar de novo</button></div></div></div>`);
  $('#toMap',b).onclick=closePanel;$('#again',b).onclick=()=>PUZ[loc]();
@@ -887,10 +910,10 @@ function puzIdiomas(){
   <p class="muted">Funciona melhor no Chrome ou no Edge. Na primeira vez, o navegador pergunta se pode usar o microfone: clique em Permitir.</p>`);
  $$('[data-l]',b).forEach(x=>x.onclick=()=>idiomaRound(x.dataset.l));
 }
-function idiomaRound(lk){
+function idiomaRound(lk,done){
  const L=LANGS[lk],SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  const ai=aiTake('lang_'+lk),list=ai?[...ai.p,...ai.f]:[...shuffle(L.palavras).slice(0,3),...shuffle(L.frases).slice(0,2)];let i=0,keys=0,tries=0,rec=null,alive=true;
- const b=openPanel(`Ponte dos Idiomas · ${L.nome}`,'<div id="iw"></div>');const w=$('#iw',b);
+ const b=openPanel(`${done?'Estação dos Idiomas':'Ponte dos Idiomas'} · ${L.nome}`,'<div id="iw"></div>');const w=$('#iw',b);
  cleanup=()=>{alive=false;try{rec&&rec.abort()}catch(e){}try{speechSynthesis.cancel()}catch(e){}};
  const show=()=>{const[t,pt]=list[i];tries=0;
   CUR={loc:'idiomas',desc:`Treino de pronúncia em ${L.nome}: precisa falar no microfone "${t}" (significa "${pt}"). Ensine como se pronuncia, com sílabas aproximadas em português.`};
@@ -903,7 +926,7 @@ function idiomaRound(lk){
   $('#hear',b).onclick=()=>speak(t,L.code);$('#slow',b).onclick=()=>speak(t,L.code,.55);setTimeout(()=>alive&&speak(t,L.code),400);
   $('#skip',b).onclick=()=>{const pool=(i<3?L.palavras:L.frases).filter(x=>!list.includes(x));if(pool.length)list[i]=pick(pool);show()};
   const win=()=>{keys++;sfx.pick();fbk($('#fb',b),true,`Perfeito! Chave ${keys} de 5 conquistada.`);addLog(`Pronunciou "${t}" em ${L.nome}.`);
-   setTimeout(()=>{if(!alive)return;i++;if(i<5)show();else seloWon('idiomas',lk,LOC.idiomas.pts)},1300)};
+   setTimeout(()=>{if(!alive)return;i++;if(i<5)show();else done?done():seloWon('idiomas',lk,LOC.idiomas.pts)},1300)};
   const adultBtn=msg=>{$('#adult',b).innerHTML=`<div class="fact"><b>Sem microfone?</b> ${msg}<div class="row" style="margin-top:8px"><button class="btn main" id="ok18">Um adulto ouviu e aprovou</button></div></div>`;$('#ok18',b).onclick=win};
   if(!SR){$('#mic',b).disabled=true;adultBtn('Este navegador não reconhece voz. Use o Chrome ou o Edge, ou peça para um adulto ouvir você falar e aprovar.');return}
   $('#mic',b).onclick=()=>{try{rec&&rec.abort()}catch(e){}
@@ -920,9 +943,10 @@ function idiomaRound(lk){
 
 /* ========= Diário ========= */
 let jTab='pages';
-function openJournal(tab){jTab=tab||jTab;const b=openPanel('Meu Diário',`<div class="tabs">${[['pages','Páginas'],['notes','Anotações'],['log','Descobertas'],['chats','Conversas']].map(([k,t])=>`<button data-t="${k}" class="${jTab===k?'on':''}">${t}</button>`).join('')}</div><div id="jb"></div>`);
+function openJournal(tab){jTab=tab||jTab;const b=openPanel('Meu Diário',`<div class="tabs">${[['pages','Páginas'],['eu','Eu'],['notes','Anotações'],['log','Descobertas'],['chats','Conversas']].map(([k,t])=>`<button data-t="${k}" class="${jTab===k?'on':''}">${t}</button>`).join('')}</div><div id="jb"></div>`);
  $('.tabs',b).onclick=e=>{const t=e.target.closest('button');if(t)openJournal(t.dataset.t)};const jb=$('#jb',b);
- if(jTab==='pages')jb.innerHTML=`<p class="muted" style="margin-top:0">${nPages()} de 7 páginas recuperadas · ${S.points} pontos · nível ${esc(rank())}</p><h3 style="font-size:24px">Selos de talento</h3><div class="selos">${Object.entries(SELO_INFO).map(([k,[n,c]])=>`<div class="selo ${S.selos[k]?'':'miss'}">${medal(S.selos[k]?c:'#2f6150')}<div><b>${n}</b><br><small>${S.selos[k]?'Conquistado em '+fmtT(S.selos[k].at):'Ainda não conquistado'}</small></div></div>`).join('')}</div><h3 style="font-size:24px;margin:18px 0 10px">Páginas do diário</h3><div class="pages">${PAGE_IDS.map(id=>{const l=LOC[id],pg=S.pages[id];return pg?`<div class="paper pg"><span class="sym">${l.sym}</span><h3>${esc(l.name)}</h3><p style="margin:.5em 0">${esc(l.lore)}</p><p><b>Você sabia?</b> ${esc(l.fact)}</p><span class="num">Número secreto: ${S.secrets[id]}</span><p class="muted" style="color:#4d6a5f;margin:.4em 0 0;font-size:14px">Recuperada em ${fmtT(pg.at)}</p></div>`:`<div class="pg miss"><div><b style="font-size:30px">?</b><br>Página perdida em: ${esc(l.name)}</div></div>`}).join('')}</div>`;
+ if(jTab==='eu')jb.innerHTML=euHTML();
+ if(jTab==='pages')jb.innerHTML=crystalsHTML()+`<p class="muted" style="margin-top:${lv2Open()?'18px':'0'}">${nPages()} de 7 páginas recuperadas · ${S.points} pontos · nível ${esc(rank())}</p><h3 style="font-size:24px">Selos de talento</h3><div class="selos">${Object.entries(SELO_INFO).map(([k,[n,c]])=>`<div class="selo ${S.selos[k]?'':'miss'}">${medal(S.selos[k]?c:'#2f6150')}<div><b>${n}</b><br><small>${S.selos[k]?'Conquistado em '+fmtT(S.selos[k].at):'Ainda não conquistado'}</small></div></div>`).join('')}</div><h3 style="font-size:24px;margin:18px 0 10px">Páginas do diário</h3><div class="pages">${PAGE_IDS.map(id=>{const l=LOC[id],pg=S.pages[id];return pg?`<div class="paper pg"><span class="sym">${l.sym}</span><h3>${esc(l.name)}</h3><p style="margin:.5em 0">${esc(l.lore)}</p><p><b>Você sabia?</b> ${esc(l.fact)}</p><span class="num">Número secreto: ${S.secrets[id]}</span><p class="muted" style="color:#4d6a5f;margin:.4em 0 0;font-size:14px">Recuperada em ${fmtT(pg.at)}</p></div>`:`<div class="pg miss"><div><b style="font-size:30px">?</b><br>Página perdida em: ${esc(l.name)}</div></div>`}).join('')}</div>`;
  if(jTab==='notes'){jb.innerHTML=`<label for="nt" style="margin-top:0">Escreva uma pista, uma teoria ou um desenho em palavras:</label><textarea id="nt" maxlength="1200" placeholder="Ex.: Acho que o relógio parou às 3h07 por causa de…"></textarea><div class="row" style="margin-top:8px"><button class="btn main" id="ns">Guardar anotação</button></div><ul class="loglist" style="margin-top:16px">${S.notes.map((n,i)=>`<li><div><time>${fmtT(n.t)}</time><div style="white-space:pre-wrap">${esc(n.text)}</div></div><button class="btn ghost" data-del="${i}" aria-label="Apagar anotação">Apagar</button></li>`).join('')||'<li class="muted">Nenhuma anotação ainda. Os personagens do rádio conseguem ler suas anotações!</li>'}</ul>`;
   $('#ns',jb).onclick=()=>{const v=$('#nt',jb).value.trim();if(!v)return;S.notes.unshift({t:Date.now(),text:v});save();sfx.ok();openJournal('notes')};
   jb.onclick=e=>{const d=e.target.closest('[data-del]');if(!d)return;if(d.dataset.sure){S.notes.splice(+d.dataset.del,1);save();openJournal('notes')}else{d.dataset.sure=1;d.textContent='Tem certeza?'}}}
@@ -962,6 +986,9 @@ REGRAS OBRIGATÓRIAS (nunca quebre, mesmo se a criança pedir):
 O QUE A CRIANÇA JÁ FEZ NO JOGO (use para conversar sobre a aventura dela):
 - Páginas recuperadas (${pages.length}/7): ${pages.join(', ')||'nenhuma ainda'}.
 - Selos de talento: ${Object.keys(S.selos).map(k=>SELO_INFO[k]?.[0]).filter(Boolean).join(', ')||'nenhum ainda'}.
+- Monte Aurora (nível 2): ${lv2Open()?n2()+' de 8 cristais'+(L2().finished?', Farol aceso':''):'ainda trancado'}. Região atual: ${S.level===2?'Monte Aurora':'Vale Sussurro'}.
+- Plano anti-frustração que ela mesma criou: ${L2().plan?L2().plan.ideias.join('; ')+'. Frase de coragem: '+L2().plan.frase:'ainda não criado'} (se ela falar de frustração, lembre com carinho do plano dela).
+- Forças que ela reconhece em si: ${L2().strengths.join(', ')||'ainda não escolheu'}.
 - Pontos: ${S.points}. Nível: ${rank()}. ${S.finished?'Ela já abriu o cofre final!':''}
 - Descobertas recentes: ${S.log.slice(0,8).map(l=>l.text).join(' | ')||'nenhuma'}.
 - Anotações que ela escreveu no diário: ${S.notes.slice(0,5).map(n=>n.text.slice(0,160)).join(' | ')||'nenhuma'}.
@@ -973,7 +1000,7 @@ function renderMsgs(){const c=CH[curChar],m=S.chats[curChar]||[];const box=$('#m
  if(!m.length)add('bot',c.hello);m.forEach(x=>add(x.role==='user'?'me':'bot',x.text));
  if(busy){const d=document.createElement('div');d.className='msg bot';d.innerHTML='<span class="typing"><i></i><i></i><i></i></span>';box.appendChild(d)}
  box.scrollTop=box.scrollHeight}
-function openChat(id){if(!S.player)return onboarding();if(id)curChar=id;else if(CUR)curChar='onix';$('#chat').classList.add('on');renderRoster();renderMsgs();setTimeout(()=>$('#cIn').focus(),250)}
+function openChat(id){if(!S.player)return onboarding();if(id)curChar=id;else if(CUR)curChar=S.level===2?'ita':'onix';$('#chat').classList.add('on');renderRoster();renderMsgs();setTimeout(()=>$('#cIn').focus(),250)}
 function closeChat(){$('#chat').classList.remove('on')}
 $('#cClose').onclick=closeChat;
 $('#roster').onclick=e=>{const w=e.target.closest('.who');if(!w||busy)return;curChar=w.dataset.c;renderRoster();renderMsgs()};
@@ -1054,9 +1081,559 @@ async function aiFill(type){if(!S.settings.key||filling[type])return;const P=S.a
   const txt=await gemini(`Você cria conteúdo para um jogo educativo de enigmas para uma criança de ${p.age||9} anos, em português do Brasil. Use somente fatos verdadeiros e bem estabelecidos; se não tiver certeza de um fato, não use. Nada assustador, violento ou impróprio. Responda só com JSON válido.`,[{role:'user',parts:[{text:AIGEN[type].prompt(t)}]}],true);
   const j=JSON.parse(txt.replace(/^```(json)?|```$/g,'').trim());const items=AIGEN[type].parse(j).filter(Boolean);
   if(items.length){P[type]=[...(P[type]||[]),...shuffle(items)].slice(0,12);save()}}catch(e){}finally{filling[type]=false}}
-function aiTakeN(type,n){const P=S.aiPool=S.aiPool||{};const out=(P[type]||[]).splice(0,n);save();setTimeout(()=>aiFill(type),1500);if(out.length)setTimeout(()=>toast('✨ Desafio novinho, criado agora só para você!'),400);return out}
+function aiTakeN(type,n,quiet){const P=S.aiPool=S.aiPool||{};const out=(P[type]||[]).splice(0,n);save();setTimeout(()=>aiFill(type),1500);if(out.length&&!quiet)setTimeout(()=>toast('✨ Desafio novinho, criado agora só para você!'),400);return out}
 const aiTake=type=>aiTakeN(type,1)[0]||null;
-function aiWarm(){if(!S.settings.key||!S.player)return;Object.keys(AIGEN).forEach((k,i)=>setTimeout(()=>aiFill(k),i*6000))}
+function aiWarm(){if(!S.settings.key||!S.player)return;Object.keys(AIGEN).filter(k=>lv2Open()||!L2KEYS.includes(k)).forEach((k,i)=>setTimeout(()=>aiFill(k),i*6000))}
+
+/* ========= Textos que mudam a cada partida ========= */
+const EXTRA={
+ loja:{intros:['Um sino toca sozinho quando você entra. No balcão, um bilhete novo, escrito num código que ninguém da cidade sabe ler.','A dona da loja saiu "só por um minutinho" faz três dias. Deixou um recado cifrado preso num pote de vidro.','Hoje a vitrine amanheceu com as letras trocadas. Alguém mexeu no alfabeto de novo!'],
+  facts:['A primeira calculadora mecânica foi criada por Blaise Pascal quando ele tinha uns 19 anos.','O ioiô é um dos brinquedos mais antigos do mundo: já aparece desenhado em vasos da Grécia antiga.','Povos antigos já mascavam resina de árvore como se fosse chiclete, milhares de anos atrás.','Os botões de roupa existem há milhares de anos, mas no começo serviam só de enfeite.'],
+  rumor:['Dizem que um pote daqui brilha no escuro.','Ninguém nunca viu a dona abrir a porta.','Os bilhetes aparecem sempre às quintas.']},
+ floresta:{intros:['O vento está forte hoje, e os pinheiros cochicham mais alto. Parece que mudaram as trilhas de lugar durante a noite.','Uma coruja piscou três vezes na entrada da trilha. Na língua das corujas, isso quer dizer: cuidado com os portões de raízes.','Os vaga-lumes voltaram! Siga a luz deles, mas não confie em todos os caminhos.'],
+  facts:['Alguns pinheiros nos Estados Unidos vivem mais de 4 mil anos: estão entre os seres vivos mais velhos da Terra.','Os anéis dentro do tronco contam a idade da árvore: normalmente, cada anel é um ano.','Vaga-lumes fazem luz fria por uma reação química chamada bioluminescência.','Uma árvore grande pode soltar centenas de litros de água por dia pelas folhas.'],
+  rumor:['As trilhas mudam de lugar toda noite.','Tem vaga-lume que conta piada.','Um portão de raízes nunca dorme.']},
+ biblioteca:{intros:['O livro sem título acordou de mau humor. Disse que só abre a página para quem souber coisas que ninguém sabe.','Uma prateleira inteira caiu sozinha, e os livros se arrumaram em forma de ponto de interrogação.','Alguém deixou um marcador na página errada. O livro está pedindo ajuda para lembrar o que sabia.'],
+  facts:['A Biblioteca de Alexandria, no Egito antigo, guardava milhares de rolos de papiro.','Antes do papel, muitos livros eram escritos em pergaminho, uma pele de animal preparada para isso.','A Biblioteca Nacional, no Rio de Janeiro, é uma das maiores da América Latina.','Ler em voz alta ajuda o cérebro a lembrar melhor do que foi lido.'],
+  rumor:['Um livro aqui ronca de madrugada.','As perguntas mudam toda noite.','Tem uma página que ninguém consegue virar.']},
+ caverna:{intros:['Hoje os cristais estão tímidos: vários se apagaram quando ouviram passos.','Uma gota caiu do teto e fez plim! Todos os cristais piscaram ao mesmo tempo.','Os morcegos avisaram: os cristais trocaram de lugar. Só acende tudo quem pensar antes de tocar.'],
+  facts:['Estalactites crescem do teto para baixo e estalagmites do chão para cima, gota por gota.','Algumas estalactites crescem só cerca de um centímetro a cada cem anos.','Morcegos "enxergam" no escuro com ecos: isso se chama ecolocalização.','A caverna Son Doong, no Vietnã, é tão grande que tem uma floresta lá dentro.'],
+  rumor:['Os cristais têm memória.','Quem fala alto apaga um cristal.','Dizem que a parede tem um desenho escondido.']},
+ torre:{intros:['O ponteiro dos minutos tentou andar, mas a engrenagem rangeu e travou de novo.','Na escada da torre apareceram números riscados em giz. Alguém estava fazendo contas aqui.','O relógio bateu treze vezes. Isso não é normal, nem aqui no Vale.'],
+  facts:['Os primeiros relógios eram relógios de sol: a sombra mostrava a hora.','A ampulheta, ou relógio de areia, era usada em navios para medir o tempo.','Um dia em Júpiter dura menos de 10 horas.','Uma lenda chinesa conta que o primeiro quadrado mágico apareceu no casco de uma tartaruga.'],
+  rumor:['O relógio bateu treze vezes ontem.','Tem número escondido em cada degrau.','A engrenagem gosta de sequências.']},
+ lago:{intros:['A neblina desceu sobre o lago, e as letras no reflexo estão ainda mais tortas.','Um peixe pulou e espalhou palavras invertidas pela água.','O lago está tão calmo que dá para ler o reflexo da lua. Mas ele escreve tudo ao contrário.'],
+  facts:['Mais de dois terços da superfície da Terra são cobertos por água.','Os patos têm uma camada de óleo nas penas que não deixa a água entrar.','Muitos peixes dormem de olhos abertos, porque não têm pálpebras.','Uma gota de água pode passar milhares de anos no oceano antes de evaporar.'],
+  rumor:['O reflexo pisca sozinho.','Um sapo aqui sabe ler ao contrário.','A neblina guarda segredos.']},
+ observatorio:{intros:['O telescópio rodou sozinho a noite toda e parou num ponto do céu cheio de números.','A cúpula abriu sem ninguém mexer. No painel, as letras viraram contas outra vez.','Uma estrela cadente passou bem na frente da lente. O painel apitou: mensagem nova!'],
+  facts:['Galileu Galilei foi um dos primeiros a usar uma luneta para estudar o céu, há mais de 400 anos.','A Estação Espacial Internacional dá uma volta na Terra a cada 90 minutos, mais ou menos.','Caberiam mais de um milhão de Terras dentro do Sol.','Longe das luzes da cidade, dá para ver milhares de estrelas a olho nu.'],
+  rumor:['O telescópio se mexe sozinho.','Tem uma estrela que pisca em código.','O painel adora contas.']},
+ cofre:{intros:[],facts:[],rumor:['Sete encaixes, um segredo.','Dizem que a porta é mais velha que o Vale.']},
+ musica:{intros:['O piano do coreto tocou três notas e parou, como se esperasse uma resposta.','Hoje o vento trouxe uma melodia que ninguém conhece. O piano quer ver se você consegue repetir.','Um passarinho pousou no piano e cantou desafinado. O coreto precisa de um ouvido de verdade!'],
+  facts:['O piano tem 88 teclas: 52 brancas e 36 pretas.','A sanfona funciona com ar: o fole empurra o ar por palhetas que vibram.','Beethoven continuou compondo músicas mesmo depois de ficar surdo.','Já foram encontradas flautas feitas de osso com dezenas de milhares de anos.'],
+  rumor:['O piano toca sozinho à meia-noite.','Tem uma nota aqui que ninguém achou.','O coreto adora ecos.']},
+ universo:{intros:['A cúpula mostrou os planetas fora de ordem. Alguém bagunçou o Sistema Solar!','O projetor do Planetário pifou e só volta a funcionar com respostas certas.','Hoje a cúpula está mostrando o céu de outro planeta. Qual será?'],
+  facts:['Um dia em Vênus é mais longo do que um ano em Vênus.','O maior vulcão conhecido do Sistema Solar fica em Marte e se chama Monte Olimpo.','Se fosse possível ir de carro até a Lua, sem parar, a viagem levaria mais de 5 meses.','A luz da Lua que vemos é, na verdade, luz do Sol refletida.'],
+  rumor:['O projetor mostra planetas que não existem.','Tem um cometa preso na cúpula.','A balança daqui mente na Lua.']},
+ idiomas:{intros:['Lumi, a arara, acordou falando três línguas ao mesmo tempo. Ajude a organizar as palavras!','A ponte balança quando alguém pronuncia errado. Respire, ouça e fale devagar.','Hoje Lumi trouxe palavras novas de viagem. Ela só abre a ponte para quem repetir direitinho.'],
+  facts:['Existem mais de 7 mil línguas faladas no mundo.','O inglês tem muitas palavras que vieram do francês, como "restaurant" e "ballet".','Em espanhol, a pergunta começa com um ponto de interrogação de cabeça para baixo: ¿','O português é falado no Brasil, em Portugal, em Angola, em Moçambique e em outros países.'],
+  rumor:['Lumi sabe xingar em latim (mas não xinga).','A ponte entende sotaque.','Cada tábua guarda uma palavra.']}};
+const RUM={};
+const rumorOf=l=>RUM[l.id]??=pick((EXTRA[l.id]?.rumor||l.rumor||[l.type]));
+const introOf=l=>pick([l.intro,...(l.intros||[]),...(EXTRA[l.id]?.intros||[])].filter(Boolean));
+function factOf(l){if(Math.random()<.35){const c=aiTakeN('curio',1,true)[0];if(c)return c}return pick([l.fact,...(l.facts||[]),...(EXTRA[l.id]?.facts||[])].filter(Boolean))}
+
+/* ================================================================
+   NÍVEL 2 · MONTE AURORA (região do amanhecer, guiada por Ita)
+   ================================================================ */
+const ITA=`<ellipse cx="32" cy="40" rx="22" ry="15" fill="#6fae7f"/><path d="M12 40 Q32 8 52 40Z" fill="#4f8f63"/><path d="M22 34 l5 -8 h10 l5 8 l-5 8 h-10z M14 39 l5-5 M50 39 l-5-5" fill="none" stroke="#2f6b45" stroke-width="2"/><circle cx="55" cy="36" r="8" fill="#9fd3a8"/><circle cx="57" cy="34" r="1.8" fill="#1b1430"/><path d="M53 39 q3 2 6 0" stroke="#1b1430" stroke-width="1.4" fill="none"/><circle cx="57" cy="34" r="4" fill="none" stroke="#ffd27a" stroke-width="1.2"/><rect x="16" y="50" width="7" height="8" rx="3" fill="#9fd3a8"/><rect x="40" y="50" width="7" height="8" rx="3" fill="#9fd3a8"/>`;
+const L2=()=>{S.l2=S.l2||{};const d={crystals:{},finished:false,solves:{},plan:null,strengths:[],wins:[],moods:[],reflex:[],unlocked:false,visited:false};for(const k in d)if(S.l2[k]===undefined)S.l2[k]=d[k];return S.l2};
+const lv2Open=()=>!!(S.finished||L2().unlocked);
+const n2=()=>Object.keys(L2().crystals).length;
+const LOCS2=[
+ {id:'escola',name:'Escola das Palavras',type:'Português: verbos, ortografia e significados',need:0,x:150,y:400,word:'O',color:'#ffd27a',pts:70,
+  intros:['O sino da escola tocou sozinho, e as palavras do quadro saíram correndo. Ajude a colocar cada uma no tempo certo: passado, presente ou futuro.','Alguém trocou as letras dos cartazes da escola. Só quem conhece bem a nossa língua consegue consertar.','A professora-coruja deixou um bilhete: "Hoje, quem acertar as palavras ganha um cristal de luz."'],
+  facts:['A palavra mais longa dos dicionários de português tem 46 letras: pneumoultramicroscopicossilicovulcanoconiótico.','Muitas palavras do português vieram do tupi, como abacaxi, jacaré, pipoca e capivara.','O til (~) avisa que o som sai também pelo nariz, como em mãe e pão.']},
+ {id:'anfiteatro',name:'Anfiteatro das Vozes',type:'Leitura em voz alta, com calma',need:1,x:300,y:250,word:'CORAJOSO',color:'#ff9e7a',pts:80,
+  intros:['No anfiteatro de pedra, cada palavra lida devagar acende uma lanterna. Palavra engolida não acende nada.','Ita sussurra: "Aqui, quem lê devagar é o mais forte. As vírgulas são lugares para respirar."','O eco do anfiteatro repete tudo. Se você correr, ele embaralha. Se for com calma, ele aplaude.'],
+  facts:['Na Grécia antiga, os teatros tinham formato de meia-lua para que todos ouvissem bem.','Os atores gregos usavam máscaras grandes para o público ver as emoções de longe.','Ler devagar ajuda o cérebro a entender e a lembrar mais do que foi lido.']},
+ {id:'museu',name:'Museu do Tempo',type:'História e linha do tempo',need:2,x:470,y:420,word:'RESPIRA',color:'#c4b8e3',pts:80,
+  intros:['Os relógios do museu começaram a andar para trás, e as placas das exposições se misturaram.','Uma ampulheta gigante virou sozinha. Agora as épocas estão fora de ordem!','O guarda do museu jura que ouviu as estátuas discutindo sobre quem veio primeiro.'],
+  facts:['O Museu Nacional, no Rio de Janeiro, é o museu mais antigo do Brasil: foi criado em 1818.','As múmias egípcias eram enroladas em faixas de tecido de linho.','O Louvre, em Paris, é um dos museus mais visitados do mundo.']},
+ {id:'oficina',name:'Oficina do X',type:'Expressões numéricas e o valor de X',need:3,x:620,y:280,word:'PENSA',color:'#6fe3c9',pts:80,
+  intros:['As máquinas da oficina só ligam quando as contas são feitas na ordem certa.','Um X misterioso apareceu em todas as engrenagens. Descubra quanto ele vale!','O inventor da oficina deixou o caderno aberto. As contas pararam no meio.'],
+  facts:['O sinal de igual (=) foi inventado em 1557 por Robert Recorde: duas linhas iguais, lado a lado.','Os antigos egípcios já resolviam problemas com valores desconhecidos, como o nosso X.','Usar a letra X para o valor desconhecido ficou famoso com o matemático René Descartes.']},
+ {id:'padaria',name:'Padaria das Frações',type:'Quebra-cabeças de frações e porcentagem',need:4,x:820,y:410,word:'E',color:'#ffb347',pts:80,
+  intros:['O padeiro cortou as pizzas em pedaços estranhos e os pedidos se misturaram. Ajude a montar cada encomenda!','Hoje a padaria está em promoção: tudo é pedaço, metade, quarto e porcentagem.','O forno só abre quando alguém mostra que entende de frações.'],
+  facts:['Porcentagem quer dizer "por cem": 25% são 25 de cada 100.','Os antigos egípcios escreviam frações quase sempre com o número 1 em cima, como 1/2, 1/3 e 1/4.','Meia pizza é o mesmo que 2/4, 4/8 ou 50%: são frações equivalentes.']},
+ {id:'estacao',name:'Estação dos Idiomas',type:'Francês e frases mais longas',need:5,x:860,y:190,word:'SÓ',color:'#7fb2ff',pts:80,
+  intros:['O trem internacional chegou! Desta vez, vem gente falando francês.','A bilheteira só vende passagem para quem pronunciar o destino direitinho.','O maquinista do trem é poliglota e adora treinar frases com os viajantes.'],
+  facts:['Em francês, "bonjour" quer dizer "bom dia" e também serve como "olá".','O francês é língua oficial em países de vários continentes, como França, Canadá e Senegal.','A Guiana Francesa, vizinha do Brasil, tem o francês como língua oficial.']},
+ {id:'jardim',name:'Jardim da Calma',type:'Respiração e atenção plena',need:0,x:140,y:160,word:'DEPOIS',color:'#9fd3a8',pts:40,
+  intros:['No Jardim da Calma o tempo anda mais devagar. Aqui ninguém tem pressa, nem a água do laguinho.','Ita está sentada perto do lago. Ela diz: "Antes de qualquer aventura, um respiro."','O vento no jardim sopra no ritmo de uma respiração tranquila.'],
+  facts:['Respirar devagar ajuda o coração a desacelerar: o corpo entende que está seguro.','Algumas tartarugas gigantes vivem mais de 150 anos.','Prestar atenção nos sons à sua volta por um minuto é um exercício chamado atenção plena.']},
+ {id:'fogueira',name:'Círculo da Fogueira',type:'Emoções, escolhas e coragem',need:0,x:640,y:470,word:'DECIDE',color:'#ff6b6b',pts:70,
+  intros:['Ao redor da fogueira, os viajantes contam histórias de escolhas difíceis. Sente-se e pense junto com eles.','A fogueira estala mais forte quando alguém fala a verdade sobre o que sente.','Ita diz: "Sentir não é errado. O que importa é o que a gente faz com o que sente."'],
+  facts:['Dar nome a uma emoção ("estou com raiva") já ajuda o cérebro a se acalmar.','Ajudar alguém faz o cérebro liberar substâncias ligadas ao bem-estar.','Quando a gente erra e corrige, o cérebro cria conexões novas: é assim que se aprende.']},
+ {id:'farol',name:'Farol da Aurora',type:'Desafio final',need:8,x:500,y:110,word:'',color:'#ffd27a',pts:250,
+  intros:['O Farol está apagado. Oito cristais de luz guardam oito palavras. Juntas, elas formam a frase que acende o Farol.'],facts:[]}];
+const LOC2=Object.fromEntries(LOCS2.map(l=>[l.id,l]));
+const FRASE_FAROL=['O','CORAJOSO','RESPIRA','PENSA','E','SÓ','DEPOIS','DECIDE'];
+const isOpen2=l=>n2()>=l.need;
+const isDone2=l=>l.id==='farol'?L2().finished:!!L2().crystals[l.id];
+const ICONS2={
+ escola:`<rect x="-30" y="-10" width="60" height="38" fill="#e9d8b8"/><path d="M-36 -10 L0 -34 L36 -10Z" fill="#c0504d"/><rect x="-6" y="-48" width="12" height="16" fill="#e9d8b8"/><path d="M-9 -48 L0 -56 L9 -48Z" fill="#c0504d"/><circle cy="-40" r="3.5" fill="#ffd27a"/><rect x="-7" y="10" width="14" height="18" fill="#6b4a3a"/><rect x="-24" y="-2" width="10" height="9" fill="#7fb2ff"/><rect x="14" y="-2" width="10" height="9" fill="#7fb2ff"/>`,
+ anfiteatro:`<path d="M-42 26 A42 34 0 0 1 42 26Z" fill="#b9a78f"/><path d="M-32 26 A32 25 0 0 1 32 26Z" fill="#d6c4a8"/><path d="M-20 26 A20 15 0 0 1 20 26Z" fill="#efe1c6"/><rect x="-12" y="18" width="24" height="8" fill="#ff9e7a"/><path d="M0 -6 l3 6 6 1 -4.5 4 1 6 -5.5 -3 -5.5 3 1 -6 -4.5 -4 6 -1z" fill="#ffd27a"/>`,
+ museu:`<path d="M-38 -12 L0 -34 L38 -12Z" fill="#8f86b0"/><rect x="-34" y="-12" width="68" height="40" fill="#c4b8e3"/><rect x="-28" y="-8" width="6" height="32" fill="#efeaff"/><rect x="22" y="-8" width="6" height="32" fill="#efeaff"/><path d="M-9 -4 h18 l-7 12 7 12 h-18 l7-12z" fill="#ffd27a" stroke="#3b2e63" stroke-width="2"/>`,
+ oficina:`<circle r="26" fill="#3b2e63" stroke="#6fe3c9" stroke-width="6" stroke-dasharray="8 6"/><circle r="14" fill="#2a2047"/><path d="M-8 -8 L8 8 M8 -8 L-8 8" stroke="#ffd27a" stroke-width="5" stroke-linecap="round"/>`,
+ padaria:`<circle r="28" fill="#e8b46b"/><circle r="23" fill="#f26b4b"/><path d="M0 0 L0 -23 M0 0 L20 11.5 M0 0 L-20 11.5" stroke="#e8b46b" stroke-width="3"/><circle cx="-8" cy="-9" r="3" fill="#fff3cf"/><circle cx="10" cy="-4" r="3" fill="#fff3cf"/><circle cx="-2" cy="12" r="3" fill="#fff3cf"/>`,
+ estacao:`<rect x="-34" y="-6" width="56" height="26" rx="6" fill="#7fb2ff"/><rect x="22" y="2" width="14" height="18" rx="3" fill="#4a6fe0"/><rect x="-28" y="0" width="12" height="9" fill="#e8efe7"/><rect x="-10" y="0" width="12" height="9" fill="#e8efe7"/><circle cx="-22" cy="24" r="5" fill="#1b1430"/><circle cx="10" cy="24" r="5" fill="#1b1430"/><rect x="-14" y="-40" width="10" height="18" fill="#3d5bd9"/><rect x="-4" y="-40" width="10" height="18" fill="#fff"/><rect x="6" y="-40" width="10" height="18" fill="#e3423f"/><path d="M-14 -40 v34" stroke="#c4b8e3" stroke-width="2"/>`,
+ jardim:`<ellipse cy="18" rx="36" ry="10" fill="#4a8fb0"/><path d="M0 10 C-14 0 -14 -16 0 -24 C14 -16 14 0 0 10Z" fill="#ffb3c7"/><path d="M0 10 C-22 4 -26 -8 -18 -14 C-10 -6 -4 4 0 10Z M0 10 C22 4 26 -8 18 -14 C10 -6 4 4 0 10Z" fill="#ff8fab"/><circle cy="2" r="4" fill="#ffd27a"/>`,
+ fogueira:`<path d="M-28 26 L28 14 M-28 14 L28 26" stroke="#7a4a2a" stroke-width="8" stroke-linecap="round"/><path d="M0 14 C-18 0 -10 -18 -2 -30 C0 -18 12 -16 10 -4 C16 -8 16 2 14 8 C10 14 4 16 0 14Z" fill="#ff9e3d"/><path d="M0 14 C-8 6 -4 -6 0 -12 C2 -4 8 -2 6 6 C4 12 2 14 0 14Z" fill="#ffd27a"/>`,
+ farol:`<path d="M-12 30 L-8 -30 L8 -30 L12 30Z" fill="#efeaff"/><path d="M-11 14 h22 M-10 -2 h20 M-9 -16 h18" stroke="#e3423f" stroke-width="6"/><rect x="-11" y="-42" width="22" height="12" rx="3" fill="#ffd27a"/><path d="M-12 -44 L0 -54 L12 -44Z" fill="#3b2e63"/><path d="M11 -36 L40 -46 L40 -26Z M-11 -36 L-40 -46 L-40 -26Z" fill="#ffd27a" opacity=".35"/>`};
+function drawMap2(){
+ const svg=$('#map');let clouds='';
+ [[120,90,60],[330,60,46],[700,80,70],[900,140,50],[560,170,40]].forEach(([x,y,r])=>clouds+=`<g opacity=".28" fill="#fff"><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.35}"/><ellipse cx="${x-r*.4}" cy="${y+4}" rx="${r*.5}" ry="${r*.28}"/><ellipse cx="${x+r*.45}" cy="${y+5}" rx="${r*.55}" ry="${r*.25}"/></g>`);
+ const tr=(arr,col,op)=>{const p='M'+arr.map(k=>LOC2[k].x+' '+LOC2[k].y).join(' L');return `<path d="${p}" fill="none" stroke="${col}" stroke-opacity="${op}" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round"/>`};
+ svg.innerHTML=`<defs><linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1b4d"/><stop offset=".45" stop-color="#7d4a86"/><stop offset=".75" stop-color="#ff9e7a"/><stop offset="1" stop-color="#ffd27a"/></linearGradient>
+  <radialGradient id="sunG"><stop offset="0" stop-color="#fff3cf"/><stop offset=".5" stop-color="#ffd27a" stop-opacity=".7"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs>
+ <rect width="1000" height="560" fill="url(#dawn)"/><circle cx="500" cy="300" r="190" fill="url(#sunG)"/><circle cx="500" cy="300" r="70" fill="#fff3cf"/>${clouds}
+ <path d="M0 300 L140 210 L260 280 L380 170 L500 250 L640 160 L760 260 L880 180 L1000 250 L1000 560 L0 560Z" fill="#5b3f7a"/>
+ <path d="M0 360 Q180 300 360 350 T720 330 T1000 350 L1000 560 L0 560Z" fill="#4a3468"/>
+ <path d="M0 440 Q260 390 520 440 T1000 420 L1000 560 L0 560Z" fill="#3b2a58"/>
+ <path d="M0 470 Q250 450 500 480 T1000 470" stroke="#6fe3c9" stroke-opacity=".25" stroke-width="3" fill="none"/>
+ ${tr(['escola','anfiteatro','museu','oficina','padaria','estacao','farol'],'#ffd27a',.55)}
+ ${tr(['anfiteatro','jardim'],'#6fe3c9',.75)}${tr(['museu','fogueira','padaria'],'#6fe3c9',.75)}
+ <g id="nodes"></g>`;
+}
+function renderNodes2(){const g=$('#nodes');if(!g)return;
+ g.innerHTML=LOCS2.map(l=>{const st=isDone2(l)?'done':isOpen2(l)?'open':'locked',w=l.name.length*7.6+26;
+  return `<g class="node ${st}" data-id="${l.id}" tabindex="0" role="button" aria-label="${esc(l.name)}" transform="translate(${l.x} ${l.y})"><circle class="ring" r="50"/><circle r="47" fill="#1b1430" opacity=".55"/>${ICONS2[l.id]}
+  ${st==='done'?`<g transform="translate(36 -38)"><circle r="13" fill="#ff9e7a"/><path d="M-6 0 l4 5 l8 -10" stroke="#2a0711" stroke-width="3" fill="none"/></g>`:''}
+  ${st==='locked'?`<g transform="translate(36 -38)"><circle r="13" fill="#4d3d7a"/><rect x="-6" y="-2" width="12" height="9" rx="2" fill="#c4b8e3"/><path d="M-4 -2 v-4 a4 4 0 0 1 8 0 v4" stroke="#c4b8e3" stroke-width="2.4" fill="none"/></g>`:''}
+  <rect x="${-w/2}" y="56" width="${w}" height="26" rx="13" fill="#1b1430" stroke="#4d3d7a"/><text y="74" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="14" fill="#f3eeff">${esc(l.name)}</text></g>`}).join('')}
+const RUM2={escola:['O sino toca no tempo errado.','As palavras fogem do quadro.'],anfiteatro:['O eco aplaude quem lê devagar.','Tem uma lanterna para cada vírgula.'],museu:['As estátuas discutem à noite.','A ampulheta anda para trás.'],oficina:['O X muda de valor toda manhã.','A máquina só liga em ordem.'],padaria:['Tem pizza cortada em oito.','O padeiro só fala em porcentagem.'],estacao:['O trem fala francês.','A bilheteira tem ouvido fino.'],jardim:['Aqui até o vento respira.','A água do lago anda devagar.'],fogueira:['A fogueira escuta segredos.','Ninguém sai igual de lá.'],farol:['Oito palavras acendem a luz.']};
+function renderCards2(){$('#cards').innerHTML=LOCS2.map(l=>{const done=isDone2(l),open=isOpen2(l);
+ const st=done?(l.id==='farol'?'Farol aceso ✓':`Cristal conquistado ✓ · palavra: ${l.word}`):open?'Aberto — clique para explorar':`Precisa de ${l.need} cristal${l.need>1?'is':''}`;
+ RUM[l.id+'2']??=pick(RUM2[l.id]);
+ return `<button class="card ${done?'done':open?'':'locked'}" data-id="${l.id}"><h3>${esc(l.name)}</h3><span class="tag">${esc(l.type)}</span><span class="tag" style="font-style:italic">${esc(RUM[l.id+'2'])}</span><span class="st">${esc(st)}</span></button>`}).join('')}
+function guideLine2(){const n=n2(),nick=S.player?.nick||'viajante';let t;
+ if(L2().finished)t=pick([`O Farol está aceso, ${nick}. Pode voltar quando quiser: cada lugar tem desafios novos.`,`Devagar e sempre, você chegou ao topo. Que tal um respiro no Jardim da Calma?`]);
+ else if(n===8)t='Os oito cristais brilham. O Farol da Aurora espera por você.';
+ else{const nx=LOCS2.find(l=>isOpen2(l)&&!isDone2(l)&&l.id!=='farol'),lk=LOCS2.find(l=>!isOpen2(l));
+  t=pick([`${n} de 8 cristais. ${nx?`Que tal visitar: ${nx.name}?`:''}`,`Sem pressa, ${nick}. ${nx?`O próximo passo pode ser: ${nx.name}.`:''} ${lk?`Com ${lk.need} cristais, abre: ${lk.name}.`:''}`,`Lembre: quem vai com calma enxerga mais longe. ${nx?`Experimente ${nx.name}.`:''}`])}
+ $('#owlLine').textContent=t}
+function renderTopLv(two){
+ const b=$('#sPages');b.nextElementSibling.textContent=two?'cristais':'páginas';if(two)b.textContent=n2()+'/8';
+ $('.owlsay b').textContent=two?'Ita, a tartaruga dos mil anos':'Ônix, a coruja guardiã';$('#owlSmall').innerHTML=two?ITA:OWL;
+ const p=S.player;
+ $('#heroTitle').textContent=two?`${p?p.nick+', o':'O'} Farol da Aurora espera por você`:(p?`${p.nick}, o segredo do Vale Sussurro espera por você`:'O segredo do Vale Sussurro');
+ $('#heroText').textContent=two?'No alto do Monte Aurora, onde o sol nasce primeiro, o Farol se apagou. Oito cristais de luz guardam oito palavras. Aqui a pressa não ajuda: quem vai com calma enxerga mais longe.':'Sete páginas do Diário dos Mistérios foram arrancadas e escondidas pela cidade. Resolva os enigmas de cada lugar, recupere as páginas e abra o Cofre do Sétimo Símbolo.'}
+function renderRegions(){let r=$('#regions');if(!r){$('#heroText').insertAdjacentHTML('afterend','<div class="regions" id="regions"></div>');r=$('#regions')}
+ const o=lv2Open();
+ r.innerHTML=`<button class="reg ${S.level!==2?'on':''}" data-lv="1">Vale Sussurro<small>Nível 1 · Iniciante · ${nPages()}/7 páginas</small></button>
+ <button class="reg ${S.level===2?'on':''} ${o?'':'lock'}" data-lv="2">Monte Aurora${o?'':' · trancado'}<small>Nível 2 · Explorador · ${o?n2()+'/8 cristais':'abra o Cofre do Vale para liberar'}</small></button>`}
+function goLoc(id){(S.level===2&&lv2Open()?openLoc2:openLoc)(id)}
+let mapLv=0;
+function renderAll(){renderRegions();const two=S.level===2&&lv2Open();if(!two)S.level=1;document.documentElement.dataset.level=two?'2':'1';
+ if(mapLv!==(two?2:1)){mapLv=two?2:1;two?drawMap2():drawMap()}
+ renderTop();renderTopLv(two);if(two){renderNodes2();renderCards2();guideLine2()}else{renderNodes();renderCards();owlLine()}}
+$('main').addEventListener('click',e=>{const b=e.target.closest('.reg');if(!b)return;const lv=+b.dataset.lv;
+ if(lv===2&&!lv2Open()){sfx.bad();toast('O Monte Aurora aparece quando o Cofre do Sétimo Símbolo, no Vale, for aberto.');return}
+ if(S.level!==lv){S.level=lv;save();renderAll();sfx.ok();if(lv===2&&!L2().visited){L2().visited=true;save();intro2()}}});
+function intro2(){const b=openPanel('Bem-vindo ao Monte Aurora',`<div class="two"><div style="display:grid;place-items:center"><svg viewBox="0 0 64 64" style="width:min(100%,220px)">${ITA}</svg></div><div>
+ <p style="font-size:19px;margin-top:0">Olá, ${esc(S.player?.nick||'viajante')}. Eu sou <b>Ita</b>, uma tartaruga de mil anos. Moro aqui no Monte Aurora, onde o sol nasce primeiro.</p>
+ <p>O Farol da Aurora se apagou. Ele só volta a brilhar com <b>oito cristais de luz</b>. Cada cristal guarda uma palavra, e juntas elas formam uma frase que eu quero que você descubra.</p>
+ <p>Aqui as coisas são um pouco diferentes do Vale: tem leitura em voz alta, história, frações, o misterioso X, francês… e lugares para respirar e pensar sobre o que a gente sente.</p>
+ <p><b>Um segredo de tartaruga:</b> a pressa não ajuda. Quem vai com calma enxerga mais longe.</p>
+ <button class="btn main" id="ok2">Vamos devagar</button></div></div>`);$('#ok2',b).onclick=closePanel}
+function openLoc2(id){const l=LOC2[id];if(!S.player)return onboarding();
+ if(!isOpen2(l)){sfx.bad();toast(`Ainda fechado: precisa de ${l.need} cristal${l.need>1?'is':''}. Você tem ${n2()}.`);return}
+ const done=isDone2(l);
+ const b=openPanel(l.name,`<div class="two"><div><p style="font-size:19px;margin-top:0">${esc(pick(l.intros))}</p><p class="muted">Desafio: <b style="color:var(--ink)">${esc(l.type)}</b>${done?' · já conquistado: jogue de novo para treinar e ganhar pontos':''}</p>
+  <div class="row" style="margin-top:14px"><button class="btn main" id="go">${done?'Jogar de novo':'Começar'}</button><button class="btn" id="askHelp">Conversar com a Ita</button></div></div>
+  <div style="display:grid;place-items:center"><svg viewBox="-60 -70 120 120" style="width:min(100%,240px)">${ICONS2[id]}</svg></div></div>`);
+ CUR={loc:id,desc:`Está no Monte Aurora, na entrada de ${l.name} (${l.type}).`};
+ $('#go',b).onclick=()=>PUZ2[id]();$('#askHelp',b).onclick=()=>openChat('ita')}
+const crystalSVG=c=>`<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 8 L92 40 L76 108 L44 108 L28 40Z" fill="${c}" stroke="#fff" stroke-opacity=".7" stroke-width="2"/><path d="M60 8 L60 108 M28 40 L92 40 M44 108 L60 40 L76 108" stroke="#fff" stroke-opacity=".35" stroke-width="2" fill="none"/></svg>`;
+function crystalWon(id,pts){const l=LOC2[id],st=L2();S.points+=pts;st.solves[id]=(st.solves[id]||0)+1;const first=!st.crystals[id];
+ if(first){st.crystals[id]={at:Date.now()};addLog(`Monte Aurora: conquistou o cristal de ${l.name} (palavra "${l.word}").`)}else addLog(`Monte Aurora: treinou de novo em ${l.name} (+${pts}).`);
+ save();sfx.win();renderAll();
+ const b=openPanel(first?pick(['Cristal de luz conquistado!','O Farol ficou um pouco mais claro!','Mais um cristal brilhando!']):pick(['Treino concluído!','Muito bem, de novo!','Ita sorriu devagarinho.']),`<div class="two"><div class="paper pg" style="text-align:center"><div class="crystal">${crystalSVG(l.color)}</div><h3>${esc(l.name)}</h3>${first?`<p>Este cristal guarda a palavra <b style="font-size:24px">${esc(l.word)}</b>. Guarde bem: o Farol vai precisar dela.</p>`:''}<p><b>Você sabia?</b> ${esc(factOf(l))}</p></div>
+  <div><p class="big">+${pts}</p><p>Total: <b>${S.points}</b> pontos · ${n2()} de 8 cristais</p><div class="row"><button class="btn main" id="toMap">Voltar ao mapa</button><button class="btn" id="again">Jogar de novo</button></div></div></div>`);
+ $('#toMap',b).onclick=closePanel;$('#again',b).onclick=()=>PUZ2[id]()}
+const toQ=a=>({q:a[0],a:a[1][0],opts:a[1],fact:a[2]});
+function quizRun(w,qs,need,loc,onPass,retry){let n=0,right=0,lock=false;
+ const show=()=>{const q=qs[n];lock=false;CUR={loc,desc:`Pergunta ${n+1} de ${qs.length}: "${q.q}". Não diga a resposta, ajude a pensar.`};
+  w.innerHTML=`<div class="row" style="justify-content:space-between"><span class="muted">Pergunta ${n+1} de ${qs.length}</span><b style="color:var(--ok)">${right} acerto${right!==1?'s':''}</b></div><h3 style="font-size:clamp(22px,3vw,30px);margin-top:10px">${esc(q.q)}</h3><div class="opts">${shuffle(q.opts).map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div><div id="af"></div>`;
+  $$('.opt',w).forEach(o=>o.onclick=()=>{if(lock)return;lock=true;const ok=o.dataset.o===q.a;if(ok){right++;sfx.ok()}else sfx.bad();$$('.opt',w).forEach(x=>{if(x.dataset.o===q.a)x.classList.add('right');else if(x===o)x.classList.add('wrong')});
+   $('#af',w).innerHTML=`<div class="fact"><b>${ok?pick(['Acertou!','Isso mesmo!','Na mosca!']):pick(['Quase!','Ainda não, mas agora você sabe!','Boa tentativa!'])}</b> ${esc(q.fact||'')}</div><div class="row" style="margin-top:12px"><button class="btn main" id="nq">${n+1<qs.length?'Próxima':'Ver resultado'}</button></div>`;
+   $('#nq',w).onclick=()=>{n++;n<qs.length?show():end()}})};
+ const end=()=>{if(right>=need)onPass(right);else{w.innerHTML=`<p class="big">${right}/${qs.length}</p><p>Precisa de ${need} acertos. Respire, e vamos de novo com perguntas novas!</p><button class="btn main" id="rt">Tentar de novo</button>`;$('#rt',w).onclick=retry}};
+ show()}
+const uniq=a=>{const s=new Set();return a.filter(x=>!s.has(x.q)&&s.add(x.q))};
+
+/* ----- 1. Escola das Palavras ----- */
+const PORT=[
+ ['Ontem eu ___ bolo de cenoura. (comer)',['comi','como','comerei','comendo'],'"Ontem" indica passado: eu comi.'],
+ ['Amanhã nós ___ ao parque. (ir)',['iremos','fomos','vão','ir'],'"Amanhã" indica futuro: nós iremos.'],
+ ['Agora ela ___ um livro de mistério. (ler)',['lê','leu','lerá','ler'],'"Agora" indica presente: ela lê.'],
+ ['Em que tempo está o verbo: "Eles brincaram no pátio"?',['Passado','Presente','Futuro','Não tem verbo'],'Brincaram é uma ação que já aconteceu.'],
+ ['Em que tempo está o verbo: "Nós estudaremos amanhã"?',['Futuro','Passado','Presente','Não tem verbo'],'Estudaremos é algo que ainda vai acontecer.'],
+ ['Em que tempo está o verbo: "Tu cantas muito bem"?',['Presente','Passado','Futuro','Não tem verbo'],'Cantas: acontece agora, no presente.'],
+ ['Na semana que vem, eles ___ a prova. (fazer)',['farão','fizeram','fazem','fazer'],'Futuro do verbo fazer: eles farão.'],
+ ['No ano passado, eu ___ à praia. (ir)',['fui','vou','irei','foi'],'Eu fui (passado). "Foi" é para ele ou ela.'],
+ ['Qual é o verbo na frase "O gato dorme no sofá"?',['dorme','gato','sofá','no'],'Verbo é a palavra da ação: dormir.'],
+ ['Hoje você ___ cedo? (acordar)',['acordou','acordará','acordando','acordar'],'Como a pergunta é sobre algo que já aconteceu hoje, usamos o passado: acordou.'],
+ ['Qual palavra está escrita corretamente?',['exceção','excessão','esceção','eceção'],'Exceção se escreve com xc e ç.'],
+ ['Qual palavra está escrita corretamente?',['cachorro','caxorro','cachoro','caxoro'],'Cachorro: ch e rr.'],
+ ['Qual palavra está escrita corretamente?',['bicicleta','bicicreta','bisicleta','bicicleita'],'Bi-ci-cle-ta.'],
+ ['Qual palavra está escrita corretamente?',['exercício','ezercício','exercisio','excercício'],'Exercício: x com som de z, c e acento no í.'],
+ ['Qual palavra está escrita corretamente?',['passarinho','pasarinho','paçarinho','passarino'],'Passarinho com ss.'],
+ ['Qual palavra está escrita corretamente?',['mexer','mecher','mexê','mecxer'],'Mexer se escreve com x.'],
+ ['Qual palavra está escrita corretamente?',['enxergar','enchergar','inxergar','enxergá'],'Depois de "en", quase sempre vem x: enxergar, enxame, enxada.'],
+ ['Qual palavra está escrita corretamente?',['açúcar','assúcar','açucar','asúcar'],'Açúcar tem ç e acento no ú.'],
+ ['Nós fizemos uma longa ___.',['viagem','viajem','viajen','viagen'],'O substantivo é viagem, com g. "Viajem" com j é do verbo viajar: "que eles viajem".'],
+ ['O que significa "gigantesco"?',['Muito grande','Muito pequeno','Muito rápido','Muito velho'],'Gigantesco vem de gigante.'],
+ ['Qual é o contrário (antônimo) de "corajoso"?',['Medroso','Valente','Forte','Alegre'],'Antônimo é a palavra de sentido oposto.'],
+ ['Qual é o sinônimo de "contente"?',['Alegre','Triste','Bravo','Cansado'],'Sinônimo é a palavra de sentido parecido.'],
+ ['"A menina ficou perplexa." Perplexa quer dizer:',['Muito surpresa e confusa','Com sono','Com fome','Muito brava'],'Perplexo é quem não sabe o que pensar diante de algo surpreendente.'],
+ ['"Ele é muito paciente." Isso quer dizer que ele:',['Sabe esperar com calma','Fica doente fácil','Corre muito','Fala alto'],'Paciência é saber esperar sem se irritar.'],
+ ['O que quer dizer "efêmero"?',['Que dura pouco tempo','Que dura para sempre','Que é muito pesado','Que é colorido'],'Uma bolha de sabão é efêmera: dura pouquinho.'],
+ ['Qual é o antônimo de "generoso"?',['Egoísta','Bondoso','Amigo','Gentil'],'Generoso divide; egoísta guarda tudo para si.'],
+ ['"O rio transbordou." Transbordou quer dizer que:',['A água passou da borda','O rio secou','O rio congelou','O rio mudou de cor'],'Trans (além) + borda.'],
+ ['Qual é o plural de "pão"?',['pães','pãos','pões','pãoes'],'Pão vira pães, assim como cão vira cães.'],
+ ['Qual é o plural de "animal"?',['animais','animals','animales','animaus'],'Palavras terminadas em -al trocam por -ais.'],
+ ['Qual destas palavras é um adjetivo?',['bonito','correr','mesa','ontem'],'Adjetivo dá qualidade a alguma coisa: bonito.']];
+function puzEscola(){const b=openPanel('Escola das Palavras','<div id="ew"></div>');
+ const qs=uniq([...aiTakeN('l2_portugues',4),...shuffle(PORT).map(toQ)]).slice(0,10);
+ quizRun($('#ew',b),qs,7,'escola',r=>crystalWon('escola',LOC2.escola.pts+r*3),puzEscola)}
+
+/* ----- 2. Anfiteatro das Vozes (leitura em voz alta) ----- */
+const PARAGRAFOS=[
+ 'Há muito tempo, antes dos livros de papel, os egípcios escreviam em folhas feitas de uma planta chamada papiro. Os escribas passavam anos aprendendo centenas de sinais diferentes. Por isso, saber ler era quase um superpoder! Hoje, cada vez que você lê uma frase, usa uma invenção que levou milhares de anos para ficar pronta.',
+ 'O polvo é um dos animais mais curiosos do oceano. Ele tem três corações, sangue azul e consegue mudar de cor em menos de um segundo. Quando se sente em perigo, solta uma nuvem de tinta e foge nadando para trás. Será que existe outro animal com tantos truques?',
+ 'Um sábio grego chamado Sócrates dizia que fazer boas perguntas é muito importante. Ele andava pelas praças conversando com as pessoas e perguntando: por quê? Como você sabe disso? Às vezes, uma pergunta ensina mais do que uma resposta. Qual pergunta você faria hoje?',
+ 'Santos Dumont era um inventor brasileiro apaixonado por voar. Em Paris, no ano de mil novecentos e seis, ele subiu aos céus com o Catorze Bis, diante de uma multidão admirada. Antes disso, ele errou muitas vezes, consertou e tentou de novo. Os erros também fazem parte de qualquer grande invenção.',
+ 'Quando olhamos para o céu à noite, as estrelas parecem pontinhos. Mas muitas delas são maiores do que o Sol! Elas parecem pequenas porque estão longe, muito longe. A luz de algumas estrelas viajou por centenas de anos até chegar aos nossos olhos.',
+ 'Todo mundo sente raiva às vezes, e isso é normal. A raiva é como um alarme que avisa que algo não está bom. O segredo não é desligar o alarme, mas aprender o que fazer quando ele toca. Respirar fundo, contar até dez e conversar ajudam muito.',
+ 'As abelhas são pequenas, mas fazem um trabalho gigante. Enquanto voam de flor em flor, levam o pólen de uma planta para outra. Sem elas, muitas frutas e legumes não conseguiriam nascer. Da próxima vez que comer uma maçã, lembre-se de agradecer a uma abelha!',
+ 'A música existe em todas as culturas do mundo. Povos antigos faziam flautas com ossos de aves, e algumas têm dezenas de milhares de anos. Isso quer dizer que, muito antes de escrever, os seres humanos já gostavam de tocar. Que som você imagina que essas flautas faziam?',
+ 'Um filósofo grego chamado Heráclito dizia que ninguém entra duas vezes no mesmo rio. A água corre, e a pessoa também muda um pouquinho a cada dia. Por isso, ninguém é exatamente igual ao que era ontem. O que mudou em você desde o ano passado?',
+ 'Um bom amigo não é aquele que concorda com tudo. É aquele que fala a verdade com carinho, mesmo quando é difícil. Amizade também é saber pedir desculpas e saber perdoar. Quem você considera um amigo de verdade?',
+ 'A tartaruga anda devagar, mas nunca desiste do caminho. Ela não se compara com o coelho, nem com o passarinho. Passo a passo, ela chega aonde quer. Às vezes, ir devagar é o jeito mais rápido de chegar bem.',
+ 'Os povos indígenas já viviam no Brasil muito antes da chegada dos portugueses. Eles conheciam as plantas, os rios e os animais da floresta como ninguém. Muitas palavras que usamos hoje, como pipoca e capivara, vieram das línguas indígenas. Quantas outras palavras assim você conhece?'];
+const NUMW={'0':'zero','1':'um','2':'dois','3':'tres','4':'quatro','5':'cinco','6':'seis','7':'sete','8':'oito','9':'nove','10':'dez','11':'onze','12':'doze','13':'treze','14':'catorze','15':'quinze','16':'dezesseis','20':'vinte','30':'trinta','100':'cem','1000':'mil'};
+const wsim=(a,b)=>a===b||(b.length>=3&&a.length>=2&&1-lev(a,b)/Math.max(a.length,b.length)>=.72);
+function puzLeitura(){
+ const par=aiTake('l2_leitura')||pick(PARAGRAFOS);const sents=(par.match(/[^.!?]+[.!?]+/g)||[par]).map(s=>s.trim());
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let si=0,rec=null,alive=true,speeds=[];
+ const b=openPanel('Anfiteatro das Vozes','<div id="rw"></div>');const w=$('#rw',b);
+ cleanup=()=>{alive=false;try{rec&&rec.abort()}catch(e){}try{speechSynthesis.cancel()}catch(e){}};
+ const toks=s=>s.split(/\s+/).filter(Boolean);
+ const PCT={',':'vírgula: pausa curta','.':'ponto: pausa longa','?':'pergunta: a voz sobe no final','!':'exclamação: leia com emoção',':':'dois-pontos: pausa e anúncio',';':'ponto e vírgula: pausa média'};
+ const wordHTML=(t,i)=>{const m=t.match(/^(.*?)([.,!?:;]+)?$/);const p=(m[2]||'');return `<span class="w" data-k="${i}">${esc(m[1])}</span>${p?[...p].map(c=>`<span class="pc" title="${esc(PCT[c]||'')}">${esc(c)}</span>`).join(''):''}`};
+ const render=()=>{const cur=toks(sents[si]);
+  CUR={loc:'anfiteatro',desc:`Treino de leitura em voz alta, devagar e respeitando a pontuação. Frase ${si+1} de ${sents.length}: "${sents[si]}". Ajude com a pronúncia de palavras difíceis e a lembrar das pausas.`};
+  w.innerHTML=`<p class="muted" style="margin-top:0">Frase ${si+1} de ${sents.length} · leia a frase destacada em voz alta, sem pressa. Os sinais coloridos são lugares para respirar.</p>
+  <div class="read">${sents.map((s,i)=>i<si?`<span class="done">${esc(s)}</span> `:i>si?`<span class="fut">${esc(s)}</span> `:`<span class="cur">${cur.map(wordHTML).join(' ')}</span> `).join('')}</div>
+  <div class="row" style="margin-top:14px"><button class="btn lamp" id="hear">Ouvir como fica</button><button class="btn main mic" id="mic">Ler em voz alta</button><button class="btn" id="stop" hidden>Terminei a frase</button></div>
+  <div class="fb" id="fb"></div><p class="muted" id="heard"></p><div id="adult"></div>`;
+  $('#hear',b).onclick=()=>speak(sents[si],'pt-BR',.82);
+  const target=cur.map(t=>simpl(t)).filter(Boolean);
+  const adultBtn=msg=>{$('#adult',b).innerHTML=`<div class="fact">${msg}<div class="row" style="margin-top:8px"><button class="btn main" id="ok18">Um adulto ouviu: li devagar e certinho</button></div></div>`;$('#ok18',b).onclick=()=>pass(0)};
+  if(!SR){$('#mic',b).disabled=true;adultBtn('Este navegador não reconhece voz. Leia a frase para um adulto, bem devagar, e peça para ele aprovar.');return}
+  $('#mic',b).onclick=()=>{try{rec&&rec.abort()}catch(e){}let t0=0,t1=0,heard='',matched=target.map(()=>false),stopped=false;
+   rec=new SR();rec.lang='pt-BR';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
+   const mic=$('#mic',b);mic.classList.add('rec');mic.textContent='Ouvindo… leia agora';$('#stop',b).hidden=false;let idle;
+   const finish=()=>{if(stopped)return;stopped=true;clearTimeout(idle);try{rec.stop()}catch(e){}evaluate()};
+   rec.onresult=e=>{if(!t0)t0=performance.now();t1=performance.now();heard=[...e.results].map(r=>r[0].transcript).join(' ');
+    const hw=simpl(heard).split(' ').map(x=>NUMW[x]||x).filter(Boolean);matched=target.map(()=>false);let j=0;
+    for(const h of hw){for(let k=j;k<Math.min(target.length,j+4);k++){if(!matched[k]&&wsim(h,target[k])){matched[k]=true;j=k+1;break}}}
+    $$('.cur .w',b).forEach((s,i)=>s.classList.toggle('ok',!!matched[i]));$('#heard',b).textContent='Ouvi: "'+heard+'"';
+    clearTimeout(idle);idle=setTimeout(finish,matched.every(Boolean)?900:3500)};
+   rec.onerror=e=>{const m={'not-allowed':'O microfone está bloqueado. Clique no cadeado ao lado do endereço e permita o microfone.','no-speech':'Não ouvi nada. Clique e comece a ler logo em seguida.','network':'O reconhecimento de voz precisa de internet.'}[e.error]||'O microfone deu um probleminha. Tente de novo.';fbk($('#fb',b),false,m);if(e.error==='not-allowed')adultBtn('Ou leia para um adulto e peça para ele aprovar.')};
+   rec.onend=()=>{if(!alive)return;const m=$('#mic',b);if(m){m.classList.remove('rec');m.textContent='Ler em voz alta'}if(!stopped&&t0)finish()};
+   $('#stop',b).onclick=finish;
+   const evaluate=()=>{if(!alive)return;$('#stop',b).hidden=true;const acc=matched.filter(Boolean).length/target.length,dur=Math.max(.5,(t1-t0)/1000+.6),wps=target.length/dur;
+    $$('.cur .w',b).forEach((s,i)=>{s.classList.toggle('ok',!!matched[i]);s.classList.toggle('miss',!matched[i])});
+    if(!t0){fbk($('#fb',b),false,'Não ouvi a leitura. Clique em "Ler em voz alta" e comece a ler.');return}
+    if(acc<.85){fbk($('#fb',b),false,'Algumas palavras escaparam (sublinhadas em amarelo). Ouça o modelo e leia de novo, palavra por palavra.');return}
+    if(target.length>=6&&wps>2.6){fbk($('#fb',b),false,'Você acertou as palavras, mas leu na velocidade de um guepardo! Leia de novo como a Ita: devagar, parando nas vírgulas e nos pontos.');return}
+    speeds.push(wps);pass(wps)};
+   try{rec.start()}catch(err){fbk($('#fb',b),false,'Não consegui ligar o microfone.')}};
+ };
+ const pass=wps=>{const rit=!wps?'':wps<=1.9?' Ritmo de tartaruga sábia!':wps<=2.6?' Bom ritmo!':'';fbk($('#fb',b),true,pick(['Muito bem!','Leitura clara!','Isso, com calma!'])+rit+' Agora respire…');
+  const bt=$('#mic',b);if(bt)bt.disabled=true;
+  setTimeout(()=>{if(!alive)return;si++;if(si<sents.length)render();else{addLog(`Leu em voz alta no Anfiteatro: "${sents[0].slice(0,50)}…"`);crystalWon('anfiteatro',LOC2.anfiteatro.pts)}},1800)};
+ render()}
+
+/* ----- 3. Museu do Tempo (história) ----- */
+const HIST=[
+ ['Quem eram os primeiros habitantes do Brasil?',['Os povos indígenas','Os portugueses','Os espanhóis','Os romanos'],'Os povos indígenas viviam aqui havia milhares de anos.'],
+ ['Em que ano os portugueses chegaram ao Brasil?',['1500','1822','1889','1492'],'A frota de Pedro Álvares Cabral chegou em abril de 1500.'],
+ ['Quem comandava a frota portuguesa que chegou ao Brasil em 1500?',['Pedro Álvares Cabral','Dom Pedro I','Cristóvão Colombo','Tiradentes'],'Colombo chegou à América em 1492, mas navegava pela Espanha.'],
+ ['Em que ano o Brasil ficou independente de Portugal?',['1822','1500','1888','1960'],'A Independência foi em 7 de setembro de 1822.'],
+ ['Qual lei acabou com a escravidão no Brasil, em 1888?',['Lei Áurea','Lei do Ventre Livre','Lei Seca','Constituição'],'A Lei Áurea foi assinada em 13 de maio de 1888.'],
+ ['Qual é a capital do Brasil desde 1960?',['Brasília','Rio de Janeiro','Salvador','São Paulo'],'Brasília foi construída para ser a nova capital.'],
+ ['Qual foi a primeira capital do Brasil?',['Salvador','Brasília','Rio de Janeiro','Recife'],'Salvador foi capital de 1549 a 1763.'],
+ ['O que os antigos egípcios construíram para guardar seus faraós?',['Pirâmides','Castelos medievais','Arranha-céus','Iglus'],'As grandes pirâmides de Gizé têm mais de 4 mil anos.'],
+ ['Onde surgiram os Jogos Olímpicos?',['Na Grécia antiga','No Egito','No Brasil','Na China'],'Os primeiros Jogos aconteceram em Olímpia, na Grécia.'],
+ ['O que Gutenberg inventou, por volta de 1450?',['Uma prensa para imprimir livros','O telefone','A lâmpada','O avião'],'Com a prensa, os livros ficaram muito mais fáceis de fazer.'],
+ ['Quem foi o primeiro ser humano a pisar na Lua, em 1969?',['Neil Armstrong','Yuri Gagarin','Santos Dumont','Galileu Galilei'],'Gagarin foi o primeiro a ir ao espaço, em 1961.'],
+ ['Que inventor brasileiro voou com o 14-Bis em 1906?',['Santos Dumont','Oswaldo Cruz','Machado de Assis','Carlos Chagas'],'O voo foi em Paris, diante de muita gente.'],
+ ['Qual árvore deu nome ao Brasil?',['Pau-brasil','Ipê','Jacarandá','Seringueira'],'Da madeira do pau-brasil se tirava uma tinta vermelha.'],
+ ['Qual destes alimentos já era cultivado pelos povos indígenas?',['Mandioca','Trigo','Uva','Café'],'Mandioca, milho e amendoim são heranças indígenas.'],
+ ['Tiradentes é lembrado por participar de qual movimento?',['Inconfidência Mineira','Revolução Francesa','Independência dos Estados Unidos','Guerra de Troia'],'O feriado de 21 de abril lembra Tiradentes.'],
+ ['Quem proclamou a Independência do Brasil?',['Dom Pedro I','Dom Pedro II','Pedro Álvares Cabral','Tiradentes'],'Dom Pedro I proclamou a Independência às margens do riacho Ipiranga.'],
+ ['Em que dia se comemora a Independência do Brasil?',['7 de setembro','15 de novembro','21 de abril','12 de outubro'],'15 de novembro é a Proclamação da República.'],
+ ['A escrita mais antiga que conhecemos surgiu em qual região?',['Mesopotâmia','Brasil','Austrália','Groenlândia'],'Os sumérios escreviam em tabletes de argila.'],
+ ['Quem foi Zumbi dos Palmares?',['Líder do Quilombo dos Palmares, que lutou contra a escravidão','Um rei português','Um inventor','Um navegador espanhol'],'O Dia da Consciência Negra, 20 de novembro, homenageia Zumbi.'],
+ ['O que era um quilombo?',['Comunidade de pessoas que fugiam da escravidão','Um tipo de navio','Uma escola de música','Um castelo'],'Palmares foi o maior quilombo do Brasil.']];
+const EVENTOS=[['Invenção da escrita na Mesopotâmia',-3200,'por volta de 3200 a.C.'],['Construção das grandes pirâmides do Egito',-2500,'por volta de 2500 a.C.'],['Primeiros Jogos Olímpicos na Grécia',-776,'776 a.C.'],['Gutenberg cria a prensa de imprimir livros',1450,'por volta de 1450'],['Colombo chega à América',1492,'1492'],['Portugueses chegam ao Brasil',1500,'1500'],['Independência do Brasil',1822,'1822'],['Lei Áurea acaba com a escravidão no Brasil',1888,'1888'],['Santos Dumont voa com o 14-Bis',1906,'1906'],['Inauguração de Brasília',1960,'1960'],['O ser humano pisa na Lua',1969,'1969']];
+function puzMuseu(){const b=openPanel('Museu do Tempo','<div id="mw2"></div>');const w=$('#mw2',b);
+ const qs=uniq([...aiTakeN('l2_historia',3),...shuffle(HIST).map(toQ)]).slice(0,6);
+ quizRun(w,qs,4,'museu',()=>linha(),puzMuseu);
+ const linha=()=>{const ev=shuffle(EVENTOS).slice(0,5),ord=[...ev].sort((a,c)=>a[1]-c[1]);let k=0;
+  CUR={loc:'museu',desc:`Linha do tempo: colocar em ordem do mais antigo ao mais recente: ${ev.map(e=>e[0]).join('; ')}. Não diga a ordem, ajude a pensar.`};
+  w.innerHTML=`<p class="muted" style="margin-top:0">Parte 2 · Linha do tempo</p><h3 style="font-size:28px">Toque nos acontecimentos do mais antigo para o mais recente.</h3><div class="orbit" id="tl" style="flex-direction:column;align-items:stretch"></div><div class="choices" id="evs">${shuffle(ev).map(e=>`<button class="opt" data-y="${e[1]}">${esc(e[0])}</button>`).join('')}</div><div class="fb" id="fb"></div>`;
+  $('#evs',b).onclick=e=>{const x=e.target.closest('[data-y]');if(!x)return;const y=+x.dataset.y;
+   if(y===ord[k][1]){x.remove();$('#tl',b).insertAdjacentHTML('beforeend',`<div class="row" style="gap:12px"><b style="color:var(--lamp);min-width:130px">${esc(ord[k][2])}</b><span>${esc(ord[k][0])}</span></div>`);k++;sfx.ok();
+    if(k===5){fbk($('#fb',b),true,'A linha do tempo está em ordem!');setTimeout(()=>crystalWon('museu',LOC2.museu.pts),1200)}else fbk($('#fb',b),true,'Isso! E depois?')}
+   else fbk($('#fb',b),false,'Hmm, ainda tem algo mais antigo que isso.')}}}
+
+/* ----- 4. Oficina do X ----- */
+function expQ(){const r=a=>a+rnd(9);let t=rnd(7),a=r(2),b=r(2),c=r(2),d=r(2),txt,val;
+ if(t===0){txt=`${a} + ${b} × ${c}`;val=a+b*c}
+ else if(t===1){txt=`(${a} + ${b}) × ${c}`;val=(a+b)*c}
+ else if(t===2){if(a*b>=c*d){txt=`${a} × ${b} − ${c} × ${d}`;val=a*b-c*d}else{txt=`${c} × ${d} − ${a} × ${b}`;val=c*d-a*b}}
+ else if(t===3){a=b+1+rnd(8);txt=`(${a} − ${b}) × ${c} + ${d}`;val=(a-b)*c+d}
+ else if(t===4){b=c*(1+rnd(9));txt=`${a} + ${b} ÷ ${c}`;val=a+b/c}
+ else if(t===5){d=rnd((a+b)*c);txt=`[(${a} + ${b}) × ${c}] − ${d}`;val=(a+b)*c-d}
+ else{d=rnd(a*(b+c));txt=`${a} × (${b} + ${c}) − ${d}`;val=a*(b+c)-d}
+ return{q:txt,ans:val,h:'Ordem: primeiro o que está dentro de ( ) e [ ], depois × e ÷, e por último + e −, da esquerda para a direita.'}}
+function eqQ(){const x=2+rnd(12),a=2+rnd(8),b=1+rnd(9),t=rnd(8);
+ return[{q:`x + ${a} = ${x+a}`,ans:x,h:`Que número somado com ${a} dá ${x+a}? Tire ${a} dos dois lados da balança.`},
+ {q:`x − ${a} = ${x}`,ans:x+a,h:`Se tirando ${a} sobrou ${x}, quanto tinha antes? Some ${a} dos dois lados.`},
+ {q:`${a} × x = ${a*x}`,ans:x,h:`Que número vezes ${a} dá ${a*x}? Divida ${a*x} por ${a}.`},
+ {q:`${a} × x + ${b} = ${a*x+b}`,ans:x,h:`Primeiro tire ${b} dos dois lados. Depois divida por ${a}.`},
+ {q:`x ÷ ${a} = ${x}`,ans:a*x,h:`Que número dividido por ${a} dá ${x}? Multiplique ${x} por ${a}.`},
+ {q:`Pensei em um número. Multipliquei por ${a} e somei ${b}. Deu ${a*x+b}. Que número eu pensei?`,ans:x,h:`Escreva assim: ${a} × x + ${b} = ${a*x+b}. Desfaça de trás para frente: tire ${b}, depois divida por ${a}.`},
+ {q:`Lia tinha algumas figurinhas. Ganhou ${b} da avó e ficou com ${x+b}. Quantas ela tinha antes?`,ans:x,h:`x + ${b} = ${x+b}.`},
+ {q:`O dobro de um número, mais ${b}, é igual a ${2*x+b}. Que número é esse?`,ans:x,h:`2 × x + ${b} = ${2*x+b}. Tire ${b} e divida por 2.`}][t]}
+function puzOficina(){const b=openPanel('Oficina do X','<div id="ow"></div>');const w=$('#ow',b);const items=[expQ(),expQ(),expQ(),expQ(),eqQ(),eqQ(),eqQ(),eqQ()];let i=0,errs=0;
+ const show=()=>{const it=items[i],isEq=i>=4;CUR={loc:'oficina',desc:`${isEq?'Descobrir o valor de X':'Resolver a expressão numérica'}: ${it.q}. Ajude com o raciocínio, sem dar o resultado.`};
+  w.innerHTML=`<p class="muted" style="margin-top:0">${isEq?'Parte 2 · Descubra o X':'Parte 1 · Expressões numéricas'} · ${i+1} de 8</p><h3 style="font-size:clamp(24px,3.4vw,34px)">${esc(it.q)}${isEq?'':' = ?'}</h3>
+  <div class="row" style="margin-top:12px">${isEq?'<b style="font-size:24px">x =</b>':''}<input type="number" id="oa" inputmode="numeric" style="width:160px;font-size:24px"><button class="btn main" id="oc">Ligar a máquina</button><button class="btn" id="oh">Dica</button></div><div class="fb" id="fb"></div>`;
+  const chk=()=>{const v=$('#oa',b).value;if(v!==''&&+v===it.ans){fbk($('#fb',b),true,pick(['Engrenagem girando!','A máquina ligou!','Conta certinha!']));i++;setTimeout(()=>i<8?show():crystalWon('oficina',LOC2.oficina.pts+Math.max(0,30-errs*5)),800)}else{errs++;fbk($('#fb',b),false,'A máquina engasgou. Confira passo a passo.')}};
+  $('#oc',b).onclick=chk;$('#oa',b).onkeydown=e=>{if(e.key==='Enter')chk()};$('#oh',b).onclick=()=>fbk($('#fb',b),true,'Dica: '+it.h);$('#oa',b).focus()};
+ show()}
+
+/* ----- 5. Padaria das Frações ----- */
+function pizzaSVG(n,f){let s='';for(let i=0;i<n;i++){const a0=i/n*2*Math.PI-Math.PI/2,a1=(i+1)/n*2*Math.PI-Math.PI/2,P=a=>`${(100+88*Math.cos(a)).toFixed(1)} ${(100+88*Math.sin(a)).toFixed(1)}`;
+ s+=`<path data-i="${i}" d="M100 100 L${P(a0)} A88 88 0 0 1 ${P(a1)}Z" fill="${f[i]?'#f26b4b':'#e8c48a'}" stroke="#6b3a1e" stroke-width="3" style="cursor:pointer"/>`}
+ return `<svg viewBox="0 0 200 200" style="width:min(100%,260px)" id="pz"><circle cx="100" cy="100" r="96" fill="#c98a45"/>${s}</svg>`}
+const fr=(n,d)=>`<b style="font-size:1.15em">${n}/${d}</b>`;
+function puzPadaria(){const b=openPanel('Padaria das Frações','<div id="pw"></div>');const w=$('#pw',b);
+ const st1=(r=0)=>{const d=pick([2,3,4,6,8]),n=1+rnd(d-1),f=Array(d).fill(false);
+  CUR={loc:'padaria',desc:`Frações: pintar ${n}/${d} de uma pizza dividida em ${d} pedaços.`};
+  w.innerHTML=`<p class="muted" style="margin-top:0">Parte 1 de 4 · Monte a pizza · pedido ${r+1} de 3</p><h3 style="font-size:28px">O cliente pediu ${fr(n,d)} da pizza com molho. Toque nos pedaços!</h3><div class="two"><div>${pizzaSVG(d,f)}</div><div><p>Pedaços com molho: <b id="cnt">0</b> de ${d}</p><button class="btn main" id="ok">Entregar o pedido</button><div class="fb" id="fb"></div></div></div>`;
+  const redraw=()=>{$('#pz',b).outerHTML=pizzaSVG(d,f);bind();$('#cnt',b).textContent=f.filter(Boolean).length};
+  const bind=()=>{$('#pz',b).onclick=e=>{const p=e.target.closest('[data-i]');if(!p)return;f[+p.dataset.i]=!f[+p.dataset.i];tone(500,.05);redraw()}};bind();
+  $('#ok',b).onclick=()=>{if(f.filter(Boolean).length===n){fbk($('#fb',b),true,`Isso! ${n} de ${d} pedaços.`);setTimeout(()=>r<2?st1(r+1):st2(),900)}else fbk($('#fb',b),false,`O pedido é ${n}/${d}: ${n} pedaços de um total de ${d}.`)}};
+ const cmpQ=()=>{const t=rnd(3);if(t===0){const d=3+rnd(6),a=1+rnd(d-1);let c;do{c=1+rnd(d-1)}while(c===a);return[[a,d],[c,d]]}
+  if(t===1){const n=1+rnd(2);const d1=n+1+rnd(5);let d2;do{d2=n+1+rnd(6)}while(d2===d1);return[[n,d1],[n,d2]]}
+  return shuffle(pick([[[1,2],[2,4]],[[1,3],[2,6]],[[3,4],[6,8]],[[1,2],[4,8]],[[2,3],[4,6]]]))};
+ const bar=([n,d])=>`<div class="bar" title="${n}/${d}"><i style="width:${n/d*100}%"></i></div>`;
+ const st2=(r=0)=>{const[[a,c],[e,g]]=cmpQ(),ans=Math.sign(a*g-e*c);
+  CUR={loc:'padaria',desc:`Comparar frações: ${a}/${c} e ${e}/${g}. Qual é maior, ou são iguais?`};
+  w.innerHTML=`<p class="muted" style="margin-top:0">Parte 2 de 4 · Qual pedaço é maior? · ${r+1} de 4</p><h3 style="font-size:32px;text-align:center">${fr(a,c)} &nbsp;?&nbsp; ${fr(e,g)}</h3><div class="row" style="justify-content:center"><button class="btn main" data-v="1">${a}/${c} é maior</button><button class="btn main" data-v="0">São iguais</button><button class="btn main" data-v="-1">${e}/${g} é maior</button></div><div id="bars" style="max-width:420px;margin:14px auto"></div><div class="fb" id="fb" style="text-align:center"></div>`;
+  $$('[data-v]',b).forEach(x=>x.onclick=()=>{$('#bars',b).innerHTML=`<p style="margin:4px 0">${a}/${c}</p>${bar([a,c])}<p style="margin:4px 0">${e}/${g}</p>${bar([e,g])}`;
+   if(+x.dataset.v===ans){fbk($('#fb',b),true,ans===0?'Isso! São frações equivalentes: o mesmo tamanho.':'Isso! Veja nas barras.');$$('[data-v]',b).forEach(y=>y.disabled=true);setTimeout(()=>r<3?st2(r+1):st3(),1600)}else fbk($('#fb',b),false,'Olhe as barras e pense: com pedaços do mesmo tamanho, quem tem mais?')})};
+ const grid=(on,id)=>`<div class="g10" id="${id}">${Array.from({length:100},(_,i)=>`<b data-i="${i}" class="${on(i)?'on':''}"></b>`).join('')}</div>`;
+ const st3=()=>{const p=pick([10,20,25,30,40,50]),f=Array(100).fill(false);let mode=null;
+  CUR={loc:'padaria',desc:`Porcentagem: pintar ${p}% de um quadrado com 100 quadradinhos.`};
+  w.innerHTML=`<p class="muted" style="margin-top:0">Parte 3 de 4 · Porcentagem</p><h3 style="font-size:28px">O padeiro quer ${p}% da toalha pintada. São 100 quadradinhos. Pinte!</h3><p class="muted">Dica: arraste o dedo ou o mouse para pintar vários.</p><div class="two"><div>${grid(()=>false,'g1')}</div><div><p>Pintados: <b id="cnt">0</b></p><button class="btn main" id="ok">Conferir</button><div class="fb" id="fb"></div></div></div>`;
+  const g=$('#g1',b);const paint=t=>{if(!t||!t.dataset||t.dataset.i===undefined)return;const i=+t.dataset.i;if(f[i]!==mode){f[i]=mode;t.classList.toggle('on',mode);$('#cnt',b).textContent=f.filter(Boolean).length}};
+  g.onpointerdown=e=>{const t=e.target.closest('b');if(!t)return;mode=!f[+t.dataset.i];paint(t);g.setPointerCapture?.(e.pointerId)};
+  g.onpointermove=e=>{if(mode===null)return;paint(document.elementFromPoint(e.clientX,e.clientY))};
+  const stopP=()=>{mode=null};g.onpointerup=stopP;g.onpointercancel=stopP;
+  $('#ok',b).onclick=()=>{const c=f.filter(Boolean).length;if(c===p){fbk($('#fb',b),true,`Perfeito! ${p} de 100 é ${p}%.`);setTimeout(st3b,1100)}else fbk($('#fb',b),false,`Você pintou ${c}. ${p}% de 100 quadradinhos são quantos?`)}};
+ const st3b=()=>{const[p,fx]=pick([[25,'1/4'],[50,'1/2'],[75,'3/4'],[10,'1/10'],[20,'1/5']]);
+  w.innerHTML=`<p class="muted" style="margin-top:0">Parte 3 de 4 · Porcentagem</p><h3 style="font-size:28px">Que porcentagem desta toalha está pintada?</h3><div class="two"><div>${grid(i=>i<p,'g2')}</div><div><div class="row">${shuffle([25,50,75,10,20,40]).slice(0,4).concat(p).filter((v,i,a)=>a.indexOf(v)===i).slice(0,4).sort((x,y)=>x-y).map(v=>`<button class="btn main" data-p="${v}">${v}%</button>`).join('')}</div><div class="fb" id="fb"></div></div></div>`;
+  if(!$(`[data-p="${p}"]`,b))$('.two .row',b).insertAdjacentHTML('beforeend',`<button class="btn main" data-p="${p}">${p}%</button>`);
+  $$('[data-p]',b).forEach(x=>x.onclick=()=>{if(+x.dataset.p===p){fbk($('#fb',b),true,`Isso! ${p}% é o mesmo que ${fx} da toalha.`);setTimeout(st4,1300)}else fbk($('#fb',b),false,'Conte uma fileira: cada fileira tem 10 quadradinhos.')})};
+ const st4=()=>{const pairs=[['1/2','50%'],['1/4','25%'],['3/4','75%'],['1/10','10%'],['1/5','20%']];const cards=shuffle(pairs.flatMap((p,i)=>[[p[0],i],[p[1],i]]));let open=[],got=0,moves=0,lock=false;
+  CUR={loc:'padaria',desc:'Jogo da memória: juntar cada fração com sua porcentagem (1/2, 1/4, 3/4, 1/10, 1/5).'};
+  w.innerHTML=`<p class="muted" style="margin-top:0">Parte 4 de 4 · Memória das frações</p><h3 style="font-size:28px">Encontre os pares: cada fração com a sua porcentagem.</h3><div class="mem" id="mm">${cards.map((c,i)=>`<button data-k="${i}" aria-label="Carta ${i+1}">${esc(c[0])}</button>`).join('')}</div><p>Jogadas: <b id="mv">0</b></p><div class="fb" id="fb"></div>`;
+  $('#mm',b).onclick=e=>{const x=e.target.closest('button');if(!x||lock||x.classList.contains('up')||x.classList.contains('ok'))return;x.classList.add('up');open.push(x);tone(600,.05);
+   if(open.length===2){moves++;$('#mv',b).textContent=moves;const[p,q]=open;if(cards[+p.dataset.k][1]===cards[+q.dataset.k][1]){p.classList.add('ok');q.classList.add('ok');open=[];got++;sfx.ok();if(got===5){fbk($('#fb',b),true,`Todos os pares em ${moves} jogadas!`);setTimeout(()=>crystalWon('padaria',LOC2.padaria.pts+Math.max(0,20-moves)),1200)}}
+    else{lock=true;setTimeout(()=>{p.classList.remove('up');q.classList.remove('up');open=[];lock=false},900)}}}};
+ st1()}
+
+/* ----- 6. Estação dos Idiomas ----- */
+Object.assign(LANGS,{
+ frances:{nome:'Francês',code:'fr-FR',sl:'fr',palavras:[['mystère','mistério'],['clé','chave'],['hibou','coruja'],['forêt','floresta'],['étoile','estrela'],['carte','mapa'],['indice','pista'],['secret','segredo'],['lune','lua'],['pont','ponte'],['musique','música'],['bonjour','bom dia, olá'],['merci','obrigado'],['ami','amigo']],
+  frases:[['Bonjour, mon ami','Olá, meu amigo'],['Je cherche la clé','Eu procuro a chave'],['Le hibou est sage','A coruja é sábia'],['Regarde les étoiles','Olhe as estrelas'],["J'aime la musique",'Eu gosto de música'],['Merci beaucoup','Muito obrigado']]},
+ ingles2:{nome:'Inglês (frases maiores)',code:'en-US',sl:'en',palavras:[['history','história'],['friendship','amizade'],['courage','coragem'],['calm','calma'],['mountain','montanha'],['library','biblioteca'],['lighthouse','farol'],['question','pergunta'],['answer','resposta'],['turtle','tartaruga']],
+  frases:[['I read slowly and carefully','Eu leio devagar e com atenção'],['My best friend is very kind','Meu melhor amigo é muito gentil'],['The museum has old maps','O museu tem mapas antigos'],['We solved the puzzle together','Nós resolvemos o enigma juntos'],['I can learn from my mistakes','Eu posso aprender com meus erros'],['The sun rises in the east','O sol nasce no leste']]},
+ espanhol2:{nome:'Espanhol (frases maiores)',code:'es-ES',sl:'es',palavras:[['historia','história'],['amistad','amizade'],['valor','coragem'],['calma','calma'],['montaña','montanha'],['biblioteca','biblioteca'],['faro','farol'],['pregunta','pergunta'],['respuesta','resposta'],['tortuga','tartaruga']],
+  frases:[['Leo despacio y con atención','Eu leio devagar e com atenção'],['Mi mejor amigo es muy amable','Meu melhor amigo é muito gentil'],['El museo tiene mapas antiguos','O museu tem mapas antigos'],['Resolvimos el enigma juntos','Nós resolvemos o enigma juntos'],['Puedo aprender de mis errores','Eu posso aprender com meus erros'],['El sol sale por el este','O sol nasce no leste']]}});
+SELO_INFO.frances=['Selo da Língua Francesa','#7fb2ff'];
+function puzEstacao(){const b=openPanel('Estação dos Idiomas',`<p style="margin-top:0">O trem internacional chegou! Escolha o vagão. Pronuncie bem 5 palavras e frases para ganhar o cristal.</p>
+ <div class="row"><button class="btn main" data-l="frances">Francês (novo!) ${S.selos.frances?'✓':''}</button><button class="btn main" data-l="ingles2">Inglês: frases maiores</button><button class="btn main" data-l="espanhol2">Espanhol: frases maiores</button></div>
+ <p class="muted">Funciona melhor no Chrome ou no Edge, com o microfone permitido.</p>`);
+ $$('[data-l]',b).forEach(x=>x.onclick=()=>idiomaRound(x.dataset.l,()=>{if(x.dataset.l==='frances'&&!S.selos.frances){S.selos.frances={at:Date.now()};addLog('Conquistou o Selo da Língua Francesa.')}crystalWon('estacao',LOC2.estacao.pts)}))}
+
+/* ----- 7. Jardim da Calma ----- */
+const MOODS=['Calmo','Feliz','Animado','Agitado','Ansioso','Cansado','Triste','Bravo'];
+function puzJardim(){let antes=null;const b=openPanel('Jardim da Calma','<div id="jw"></div>');const w=$('#jw',b);let alive=true;cleanup=()=>{alive=false};
+ CUR={loc:'jardim',desc:'Está no Jardim da Calma, fazendo exercícios de respiração e atenção plena.'};
+ const moodQ=(txt,cb)=>{w.innerHTML=`<h3 style="font-size:28px;margin-top:0">${txt}</h3><div class="chk" id="md">${MOODS.map(m=>`<button data-m="${m}">${m}</button>`).join('')}</div><button class="btn ghost" id="skip" style="margin-top:12px">Pular</button>`;
+  $('#md',b).onclick=e=>{const x=e.target.closest('[data-m]');if(x)cb(x.dataset.m)};$('#skip',b).onclick=()=>cb(null)};
+ const menu=()=>{w.innerHTML=`<p style="margin-top:0;font-size:19px">Escolha um jeito de desacelerar. Aqui não tem certo nem errado, nem pontuação por pressa.</p>
+  <div class="cards" style="margin-top:8px"><button class="card" data-a="bal"><h3>Respiração do balão</h3><span class="tag">1 minuto · encher e esvaziar devagar</span></button><button class="card" data-a="sen"><h3>5-4-3-2-1 dos sentidos</h3><span class="tag">perceber o mundo à sua volta</span></button><button class="card" data-a="pote"><h3>Pote da calma</h3><span class="tag">sacudir e observar tudo assentar</span></button></div>`;
+  $$('[data-a]',b).forEach(x=>x.onclick=()=>({bal,sen,pote})[x.dataset.a]())};
+ const fim=kind=>{moodQ('E agora, como você está se sentindo?',depois=>{L2().moods.unshift({t:Date.now(),antes,depois,kind});L2().moods=L2().moods.slice(0,40);addLog(`Jardim da Calma: ${kind}${antes&&depois?` (antes: ${antes.toLowerCase()}, depois: ${depois.toLowerCase()})`:''}.`);save();
+  if(!L2().crystals.jardim)crystalWon('jardim',LOC2.jardim.pts);else{S.points+=15;save();renderTop();w.innerHTML=`<p class="big">+15</p><p>${pick(['Respirar também é treino. Muito bem!','O jardim agradece a sua calma.','Ita fechou os olhos e sorriu.'])}</p><div class="row"><button class="btn main" id="mn">Outro exercício</button><button class="btn" id="bk">Voltar ao mapa</button></div>`;$('#mn',b).onclick=menu;$('#bk',b).onclick=closePanel}})};
+ const bal=()=>{let cyc=0;w.innerHTML=`<p class="muted" style="margin-top:0">Respiração do balão · 5 ciclos</p><div class="breath" id="bl">Prepare-se</div><p style="text-align:center;font-size:22px;font-weight:800" id="bt">Sente-se confortável.</p><p style="text-align:center" class="muted" id="bc"></p><div class="row" style="justify-content:center"><button class="btn ghost" id="st">Parar</button></div>`;
+  const bl=$('#bl',b),bt=$('#bt',b);$('#st',b).onclick=menu;
+  const step=async()=>{while(alive&&cyc<5&&$('#bl',b)===bl){$('#bc',b).textContent=`Ciclo ${cyc+1} de 5`;bl.style.transitionDuration='4s';bl.style.transform='scale(1.25)';bl.textContent='Inspira';bt.textContent='Puxe o ar pelo nariz, enchendo a barriga como um balão…';await wait(4000);if(!alive||$('#bl',b)!==bl)return;
+   bl.textContent='Segura';bt.textContent='Segure um pouquinho…';await wait(2000);if(!alive||$('#bl',b)!==bl)return;
+   bl.style.transitionDuration='6s';bl.style.transform='scale(.7)';bl.textContent='Solta';bt.textContent='Solte o ar bem devagar pela boca, como quem sopra uma vela sem apagar…';await wait(6000);cyc++}
+   if(alive&&$('#bl',b)===bl){bt.textContent='Pronto. Perceba como o corpo está agora.';setTimeout(()=>alive&&fim('respiração do balão'),1800)}};
+  setTimeout(step,1500)};
+ const sen=()=>{const P=[[5,'coisas que você consegue VER agora'],[4,'coisas que você consegue TOCAR'],[3,'sons que você consegue OUVIR'],[2,'cheiros que você percebe (ou cheiros de que gosta)'],[1,'coisa boa sobre você mesmo']];let k=0;
+  const show=()=>{const[n,t]=P[k];w.innerHTML=`<p class="muted" style="margin-top:0">5-4-3-2-1 dos sentidos · passo ${k+1} de 5</p><h3 style="font-size:30px">Perceba ${n} ${t}.</h3><p>Olhe com calma. Pode falar em voz alta, pensar ou escrever aqui:</p><textarea id="sx" maxlength="300" placeholder="(opcional)"></textarea><div class="row" style="margin-top:10px"><button class="btn main" id="nx">Pronto</button></div>`;
+   $('#nx',b).onclick=()=>{const v=$('#sx',b).value.trim();if(k===4&&v){L2().wins.unshift({t:Date.now(),text:v});save()}k++;k<5?show():fim('5-4-3-2-1 dos sentidos')}};show()};
+ const pote=()=>{w.innerHTML=`<p class="muted" style="margin-top:0">Pote da calma</p><p>Sacuda o pote e respire devagar enquanto o brilho assenta. Os pensamentos agitados também assentam assim, se a gente der tempo.</p><div class="jar"><canvas id="jc"></canvas></div><div class="row" style="justify-content:center"><button class="btn main" id="sk">Sacudir o pote</button></div><p style="text-align:center" class="muted" id="js">Toque em sacudir para começar.</p>`;
+  const cv=$('#jc',b),ctx=cv.getContext('2d');let P=[],raf=0,started=false,t0=0;
+  const size=()=>{const r=cv.getBoundingClientRect();cv.width=r.width;cv.height=r.height};size();
+  const cols=['#ffd27a','#ff9e7a','#6fe3c9','#c4b8e3','#ffffff'];
+  const init=()=>{P=Array.from({length:240},()=>({x:Math.random()*cv.width,y:cv.height-4-Math.random()*20,vx:0,vy:0,r:1+Math.random()*2.2,c:pick(cols)}))};init();
+  const loop=()=>{ctx.clearRect(0,0,cv.width,cv.height);let moving=0;for(const p of P){p.vx*=.985;p.vy=p.vy*.975+.006;p.x+=p.vx;p.y+=p.vy;if(p.x<p.r){p.x=p.r;p.vx*=-.5}if(p.x>cv.width-p.r){p.x=cv.width-p.r;p.vx*=-.5}if(p.y<p.r){p.y=p.r;p.vy*=-.5}const fl=cv.height-p.r-1;if(p.y>=fl){p.y=fl;p.vy=0;p.vx*=.8}else moving++;
+   ctx.fillStyle=p.c;ctx.globalAlpha=.85;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}ctx.globalAlpha=1;
+   if(started){const s=Math.round((performance.now()-t0)/1000);$('#js',b)&&($('#js',b).textContent=moving>8?`Respire e observe… ${s}s`:'Tudo assentou. Perceba como você está.');if(moving<=8&&s>8){started=false;setTimeout(()=>alive&&fim('pote da calma'),1600)}}
+   if(alive&&$('#jc',b)===cv)raf=requestAnimationFrame(loop)};
+  loop();$('#sk',b).onclick=()=>{for(const p of P){p.vx=(Math.random()-.5)*9;p.vy=-2-Math.random()*7}started=true;t0=performance.now();tone(880,.2,'sine',.03)}};
+ moodQ('Antes de começar: como você está agora?',m=>{antes=m;menu()})}
+
+/* ----- 8. Círculo da Fogueira ----- */
+const EMO=[['Seu cachorro está doente e você sente vontade de chorar.','Tristeza','A tristeza aparece quando perdemos ou podemos perder algo importante.'],
+ ['Alguém pegou seu lápis sem pedir e quebrou.','Raiva','A raiva avisa que algo parece injusto. Ela pede uma pausa antes de agir.'],
+ ['Amanhã tem apresentação e sua barriga parece cheia de borboletas.','Ansiedade','A ansiedade é o corpo se preparando para algo que ainda vai acontecer.'],
+ ['Você ganhou um abraço surpresa de quem você gosta.','Alegria','A alegria é ótima de dividir com os outros.'],
+ ['Você ouviu um barulho estranho no escuro.','Medo','O medo é um protetor: faz a gente prestar atenção ao perigo.'],
+ ['Você tentou montar o brinquedo cinco vezes e ele desmonta de novo.','Frustração','Frustração é quando algo não sai como a gente queria, mesmo tentando.'],
+ ['Seu amigo ganhou o presente que você queria muito.','Inveja','Sentir inveja é humano. Dá para transformar em vontade de conquistar o seu.'],
+ ['Você ajudou alguém e a pessoa agradeceu de coração.','Orgulho','Orgulho bom é sentir que fez algo de valor.'],
+ ['Você disse algo que magoou um amigo.','Culpa','A culpa mostra que você se importa. Ela passa mais rápido com um pedido de desculpas.'],
+ ['Você chegou numa escola nova e não conhece ninguém.','Insegurança','É normal se sentir assim no começo. Um "oi" já é um ótimo primeiro passo.']];
+const EMOS=['Tristeza','Raiva','Ansiedade','Alegria','Medo','Frustração','Inveja','Orgulho','Culpa','Insegurança'];
+const DIL=[
+ {s:'Você treinou muito para um jogo, mas seu time perdeu. Você sente um calor no peito e vontade de chutar a bola longe.',c:[
+  ['Chutar a bola longe e ir embora',0,'É normal sentir raiva, mas descontar em algo pode machucar alguém e, depois, você pode se sentir pior.'],
+  ['Respirar fundo e pensar: "estou frustrado, e tudo bem sentir isso"',1,'Dar nome ao sentimento já diminui a força dele. Essa é uma atitude de quem é forte por dentro.'],
+  ['Dizer que o jogo é bobo e nunca mais jogar',0,'Desistir alivia rápido, mas tira de você a chance de melhorar e de se divertir de novo.'],
+  ['Depois de se acalmar, perguntar ao treinador o que dá para treinar',1,'Transformar a frustração num plano é o que os grandes atletas fazem.']]},
+ {s:'Na prova, seu melhor amigo pede para você mostrar as suas respostas.',c:[
+  ['Mostrar, porque amigo ajuda amigo',0,'Parece ajuda, mas ele não aprende, e os dois podem ter problemas. Amizade verdadeira também sabe dizer não.'],
+  ['Dizer baixinho que não pode, e oferecer estudar junto para a próxima',1,'Você foi honesto e continuou sendo um bom amigo. Isso é lealdade com responsabilidade.'],
+  ['Fingir que não ouviu',0,'Às vezes funciona, mas dizer com calma o que você pensa é mais corajoso.']]},
+ {s:'No recreio, um grupo não deixa um colega novo brincar e ri dele.',c:[
+  ['Rir junto, para não ficar de fora',0,'Dá vontade de pertencer ao grupo, mas rir de alguém machuca, e quem é excluído lembra disso por muito tempo.'],
+  ['Chamar o colega novo para brincar com você',1,'Justiça é tratar os outros como gostaríamos de ser tratados. Um convite pode mudar o dia de alguém.'],
+  ['Se as risadas continuarem, contar para um professor',1,'Pedir ajuda a um adulto quando alguém está sendo maltratado é coragem, não é fofoca.'],
+  ['Não fazer nada, porque não é com você',0,'Quem fica só olhando acaba ajudando, sem querer, quem está maltratando.']]},
+ {s:'Um amigo conta um segredo: alguém mais velho está ameaçando ele. Ele pede para você não contar para ninguém.',c:[
+  ['Guardar o segredo, porque prometeu',0,'Segredo que coloca alguém em perigo não deve ser guardado. Proteger o amigo é mais importante que a promessa.'],
+  ['Explicar ao amigo que vocês precisam contar para um adulto de confiança, e ir junto com ele',1,'Isso é lealdade de verdade: cuidar da segurança de quem você gosta.'],
+  ['Resolver sozinho, enfrentando o mais velho',0,'Você é corajoso, mas isso pode ser perigoso. Situações assim precisam de um adulto.']]},
+ {s:'Num jogo online, alguém muito simpático pede seu endereço e uma foto sua.',c:[
+  ['Mandar, porque a pessoa parece legal',0,'Na internet, as pessoas podem fingir ser quem não são. Endereço, escola e fotos são informações que protegem você.'],
+  ['Não mandar nada, sair da conversa e contar para um adulto',1,'Perfeito. Cuidar de si mesmo é uma das coisas mais inteligentes que alguém pode fazer.'],
+  ['Mandar só a foto, sem o endereço',0,'Mesmo uma foto pode revelar muita coisa. Na dúvida, não envie e converse com um adulto.']]},
+ {s:'Seus amigos desafiam você a atravessar a rua correndo sem olhar. "Se não for, é medroso!"',c:[
+  ['Ir, para provar que é corajoso',0,'Coragem não é fazer coisas perigosas para os outros verem. Você só tem um corpo: cuide bem dele.'],
+  ['Dizer "não, valeu" e mudar de assunto',1,'Saber dizer não é uma das maiores coragens que existem.'],
+  ['Inventar uma desculpa e ir embora',1,'Sair de uma situação perigosa também é uma boa escolha. Melhor ainda se depois você contar para um adulto.']]},
+ {s:'Você leu em voz alta na sala, errou umas palavras e alguns colegas riram.',c:[
+  ['Ficar com vergonha e nunca mais ler em voz alta',0,'A vergonha é passageira, mas desistir faz o medo crescer. Todo leitor bom já errou muitas vezes.'],
+  ['Respirar, lembrar que errar faz parte e continuar mais devagar',1,'Ler devagar não é ler mal. É ler com cuidado. Quem continua depois de errar é forte.'],
+  ['Conversar depois com a professora sobre como se sentiu',1,'Falar sobre o que sentimos ajuda os adultos a ajudarem a gente.']]},
+ {s:'Você está há vinte minutos num problema de matemática e ele não sai de jeito nenhum.',c:[
+  ['Rabiscar a folha com raiva',0,'Entendível, mas a raiva embaralha o pensamento. Primeiro acalmar, depois pensar.'],
+  ['Fazer uma pausa, beber água e voltar dividindo o problema em partes menores',1,'Cérebro descansado pensa melhor. E problema grande fica fácil em pedacinhos.'],
+  ['Pedir uma dica para alguém',1,'Pedir ajuda é sinal de inteligência, não de fraqueza.']]},
+ {s:'Você tem uma hora livre: precisa terminar o trabalho para amanhã, mas quer muito jogar videogame.',c:[
+  ['Jogar agora e fazer o trabalho depois, se der tempo',0,'O "se der tempo" costuma não dar. E aí a preocupação estraga até o jogo.'],
+  ['Fazer o trabalho primeiro e jogar depois, tranquilo',1,'Planejar é escolher a ordem das coisas. Diversão sem preocupação é bem melhor.'],
+  ['Dividir: meia hora de trabalho, um intervalo, e depois terminar',1,'Também é um bom plano, se você cumprir o combinado.']]},
+ {s:'Amanhã tem apresentação e seu coração acelera só de pensar.',c:[
+  ['Tentar não pensar e torcer para dar certo',0,'Fugir do pensamento costuma deixar a ansiedade maior.'],
+  ['Reconhecer: "estou ansioso", respirar devagar e ensaiar com calma',1,'Ansiedade diminui quando a gente se prepara e respira. Treinar uma vez em voz alta ajuda muito.'],
+  ['Contar para alguém de casa como está se sentindo',1,'Dividir o que sentimos deixa o peso menor.']]}];
+const FATOP=[['A Terra gira em torno do Sol.',1,'Isso pode ser comprovado pela ciência.'],['Matemática é a matéria mais legal da escola.',0,'Depende do gosto de cada um.'],['A água ferve a cem graus Celsius ao nível do mar.',1,'Dá para medir com um termômetro.'],['Cachorros são melhores que gatos.',0,'Cada pessoa pode pensar diferente.'],['As abelhas produzem mel.',1,'É algo que dá para observar e comprovar.'],['Esse filme é chato.',0,'Para outra pessoa, o mesmo filme pode ser incrível.'],['Pizza é a comida mais gostosa do mundo.',0,'Gosto não se prova, se respeita.'],['Dom Pedro I proclamou a Independência do Brasil.',1,'É um fato histórico registrado em documentos.'],['Um anúncio diz: este tênis faz você correr mais rápido que todo mundo!',0,'Propaganda exagerada: não dá para provar. Sempre desconfie de promessas assim.'],['O Brasil tem vinte e seis estados e um Distrito Federal.',1,'É uma informação que pode ser conferida.'],['Ler devagar é coisa de quem não sabe ler.',0,'Isso é uma opinião, e está errada: ler devagar ajuda a entender melhor.']];
+const ESTRATEGIAS=['Respirar fundo cinco vezes','Contar até dez bem devagar','Dar uma pausa e beber água','Falar o que estou sentindo','Pedir ajuda a alguém','Dividir o problema em partes menores','Lembrar de uma vez em que consegui','Desenhar ou tocar música','Me mexer um pouco: pular, andar, alongar','Tentar de novo, mais devagar'];
+const FRASES_CORAGEM=['Errar faz parte de aprender.','Devagar também chega.','Eu consigo tentar de novo.','Eu sou maior que esse problema.','Respirar primeiro, decidir depois.'];
+const FORCAS=['Curioso','Persistente','Criativo','Gentil','Engraçado','Corajoso','Bom em matemática','Bom amigo','Musical','Honesto','Observador','Organizado','Esportivo','Bom ouvinte'];
+function puzFogueira(){const b=openPanel('Círculo da Fogueira','<div id="fw"></div>');const w=$('#fw',b);let good=0;
+ const emo=(k=0,list=shuffle(EMO).slice(0,4))=>{const e=list[k];CUR={loc:'fogueira',desc:`Reconhecendo emoções. Situação: "${e[0]}". Ajude a criança a pensar no que sentiria, sem dar a resposta.`};
+  const opts=shuffle([e[1],...shuffle(EMOS.filter(x=>x!==e[1])).slice(0,3)]);
+  w.innerHTML=`<p class="muted" style="margin-top:0">Parte 1 · Que emoção é essa? · ${k+1} de 4</p><h3 style="font-size:26px">${esc(e[0])}</h3><p>Que emoção essa pessoa provavelmente está sentindo?</p><div class="opts">${opts.map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join('')}</div><div id="af"></div>`;
+  $$('.opt',b).forEach(x=>x.onclick=()=>{if(w.querySelector('.right'))return;const ok=x.dataset.o===e[1];$$('.opt',b).forEach(y=>{if(y.dataset.o===e[1])y.classList.add('right');else if(y===x)y.classList.add('wrong')});ok?sfx.ok():tone(400,.1);
+   $('#af',b).innerHTML=`<div class="fact"><b>${e[1]}.</b> ${esc(e[2])}${ok?'':' (Pessoas diferentes podem sentir coisas diferentes, e tudo bem.)'}</div><button class="btn main" id="nx" style="margin-top:10px">Continuar</button>`;$('#nx',b).onclick=()=>k<3?emo(k+1,list):dil()})};
+ const dil=(k=0,list=shuffle(DIL).slice(0,3))=>{const d=list[k];CUR={loc:'fogueira',desc:`Situação para pensar e decidir: "${d.s}". Ajude a criança a pensar nas consequências de cada escolha, sem dar sermão.`};
+  w.innerHTML=`<p class="muted" style="margin-top:0">Parte 2 · E agora, o que eu faço? · ${k+1} de 3</p><h3 style="font-size:24px">${esc(d.s)}</h3><p>O que você faria? Pense um pouco antes de escolher.</p><div class="choices">${shuffle(d.c.map((c,i)=>[c,i])).map(([c,i])=>`<button class="opt" data-i="${i}">${esc(c[0])}</button>`).join('')}</div><div id="af"></div>`;
+  $$('.opt',b).forEach(x=>x.onclick=()=>{const c=d.c[+x.dataset.i];$$('.opt',b).forEach(y=>y.classList.remove('right','wrong'));x.classList.add(c[1]?'right':'wrong');if(c[1]){good++;sfx.ok()}else tone(400,.1);
+   $('#af',b).innerHTML=`<div class="fact"><b>${c[1]?pick(['Boa escolha.','Escolha sábia.','Isso mostra força por dentro.']):'Vamos pensar juntos?'}</b> ${esc(c[2])}${c[1]?'':' Quer escolher de novo?'}</div><label for="rf">Se quiser, escreva por que escolheu (fica no seu Diário):</label><textarea id="rf" maxlength="400" placeholder="(opcional)"></textarea><button class="btn main" id="nx" style="margin-top:10px">Continuar</button>`;
+   $('#nx',b).onclick=()=>{const v=$('#rf',b).value.trim();if(v){L2().reflex.unshift({t:Date.now(),s:d.s,text:v});L2().reflex=L2().reflex.slice(0,30);save()}k<2?dil(k+1,list):fop()}})};
+ const fop=(k=0,list=shuffle(FATOP).slice(0,5),ok=0)=>{const f=list[k];CUR={loc:'fogueira',desc:`Pensamento crítico: decidir se "${f[0]}" é fato ou opinião.`};
+  w.innerHTML=`<p class="muted" style="margin-top:0">Parte 3 · Fato ou opinião? · ${k+1} de 5</p><h3 style="font-size:28px">"${esc(f[0])}"</h3><p class="muted">Fato dá para comprovar. Opinião é o que alguém pensa ou sente.</p><div class="row"><button class="btn main" data-v="1">Fato</button><button class="btn main" data-v="0">Opinião</button></div><div id="af"></div>`;
+  $$('[data-v]',b).forEach(x=>x.onclick=()=>{$$('[data-v]',b).forEach(y=>y.disabled=true);const r=+x.dataset.v===f[1];if(r){ok++;sfx.ok()}else tone(400,.1);
+   $('#af',b).innerHTML=`<div class="fact"><b>${f[1]?'É fato.':'É opinião.'}</b> ${esc(f[2])}</div><button class="btn main" id="nx" style="margin-top:10px">Continuar</button>`;$('#nx',b).onclick=()=>k<4?fop(k+1,list,ok):(L2().plan?forcas():plano())})};
+ const plano=()=>{const sel=new Set();CUR={loc:'fogueira',desc:'Montando um plano pessoal para lidar com a frustração.'};
+  w.innerHTML=`<p class="muted" style="margin-top:0">Parte 4 · Meu plano anti-frustração</p><h3 style="font-size:26px">Quando algo der errado e a frustração chegar, o que vai ajudar você?</h3><p>Escolha 3 ideias:</p><div class="chk" id="es">${ESTRATEGIAS.map(e=>`<button data-e="${esc(e)}">${esc(e)}</button>`).join('')}</div>
+  <label for="fc">Minha frase de coragem:</label><input type="text" id="fc" maxlength="80" placeholder="Escreva a sua ou escolha uma abaixo"><div class="chk" id="fs" style="margin-top:8px">${FRASES_CORAGEM.map(f=>`<button data-f="${esc(f)}">${esc(f)}</button>`).join('')}</div>
+  <div class="row" style="margin-top:12px"><button class="btn main" id="sv">Guardar meu plano</button></div><div class="fb" id="fb"></div>`;
+  $('#es',b).onclick=e=>{const x=e.target.closest('[data-e]');if(!x)return;const v=x.dataset.e;if(sel.has(v)){sel.delete(v);x.classList.remove('on')}else if(sel.size<3){sel.add(v);x.classList.add('on')}};
+  $('#fs',b).onclick=e=>{const x=e.target.closest('[data-f]');if(x)$('#fc',b).value=x.dataset.f};
+  $('#sv',b).onclick=()=>{if(sel.size<3)return fbk($('#fb',b),false,'Escolha 3 ideias.');L2().plan={t:Date.now(),ideias:[...sel],frase:$('#fc',b).value.trim()||FRASES_CORAGEM[0]};addLog('Criou o seu plano anti-frustração.');save();forcas()}};
+ const forcas=()=>{const sel=new Set(L2().strengths);CUR={loc:'fogueira',desc:'Pensando nas próprias forças e em algo que fez bem hoje.'};
+  w.innerHTML=`<p class="muted" style="margin-top:0">Parte final · Minhas forças</p><h3 style="font-size:26px">Quais destas forças você tem? Pode escolher várias.</h3><div class="chk" id="fz">${FORCAS.map(f=>`<button data-f="${f}" class="${sel.has(f)?'on':''}">${f}</button>`).join('')}</div>
+  <label for="hb">Uma coisa que eu fiz bem hoje (pode ser pequena!):</label><input type="text" id="hb" maxlength="140" placeholder="Ex.: ajudei minha mãe, terminei a lição, li devagar"><div class="row" style="margin-top:12px"><button class="btn main" id="sv">Guardar e acender a fogueira</button></div>`;
+  $('#fz',b).onclick=e=>{const x=e.target.closest('[data-f]');if(!x)return;sel.has(x.dataset.f)?sel.delete(x.dataset.f):sel.add(x.dataset.f);x.classList.toggle('on')};
+  $('#sv',b).onclick=()=>{L2().strengths=[...sel];const v=$('#hb',b).value.trim();if(v){L2().wins.unshift({t:Date.now(),text:v});L2().wins=L2().wins.slice(0,40)}save();crystalWon('fogueira',LOC2.fogueira.pts+good*5)}};
+ emo()}
+
+/* ----- Farol da Aurora (final) ----- */
+function puzFarol(){const b=openPanel('Farol da Aurora','<div id="lw2"></div>');const w=$('#lw2',b);let built=[];const pool=shuffle(FRASE_FAROL.map((x,i)=>[x,i]));
+ CUR={loc:'farol',desc:'Desafio final do Monte Aurora: ordenar as oito palavras dos cristais para formar uma frase, e depois lê-la em voz alta com calma. Não diga a frase.'};
+ const draw=()=>{w.innerHTML=`<p style="margin-top:0">Os oito cristais brilham à sua volta. Toque nas palavras na ordem certa para formar a frase que acende o Farol.</p><div class="sentence">${built.map(i=>esc(FRASE_FAROL[i])).join(' ')||'&nbsp;'}</div><div class="wordchips">${pool.filter(([,i])=>!built.includes(i)).map(([x,i])=>`<button data-i="${i}">${esc(x)}</button>`).join('')}</div><div class="row"><button class="btn" id="ud">Desfazer</button><button class="btn main" id="ck">Conferir a frase</button></div><div class="fb" id="fb"></div>`;
+  $('.wordchips',b).onclick=e=>{const x=e.target.closest('[data-i]');if(!x)return;built.push(+x.dataset.i);tone(520+built.length*40,.08);draw()};
+  $('#ud',b).onclick=()=>{built.pop();draw()};
+  $('#ck',b).onclick=()=>{const s=built.map(i=>FRASE_FAROL[i]).join(' ');if(built.length===8&&s===FRASE_FAROL.join(' ')){fbk($('#fb',b),true,'A frase está certa! Agora, a última prova: leia em voz alta, com calma.');setTimeout(ler,1500)}else fbk($('#fb',b),false,built.length<8?'Use as oito palavras.':'Quase! Pense: quem faz o quê, e em que ordem?')}};
+ const ler=()=>{const frase='O corajoso respira, pensa e só depois decide.';const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  w.innerHTML=`<p style="margin-top:0">Leia a frase em voz alta, bem devagar. Na vírgula, respire.</p><div class="sentence" style="text-align:center">${esc(frase)}</div><div class="row" style="justify-content:center;margin-top:12px"><button class="btn lamp" id="hr">Ouvir</button><button class="btn main mic" id="mc">Ler em voz alta</button><button class="btn" id="ad">Um adulto ouviu e aprovou</button></div><div class="fb" id="fb"></div>`;
+  $('#hr',b).onclick=()=>speak(frase,'pt-BR',.8);$('#ad',b).onclick=fim2;
+  if(!SR){$('#mc',b).disabled=true;return}
+  $('#mc',b).onclick=()=>{const r=new SR();r.lang='pt-BR';r.maxAlternatives=3;const m=$('#mc',b);m.classList.add('rec');m.textContent='Ouvindo…';
+   r.onresult=e=>{const best=Math.max(...[...e.results[0]].map(a=>sim(a.transcript,frase)));if(best>=.75)fim2();else fbk($('#fb',b),false,'Quase! Leia de novo, palavra por palavra.')};
+   r.onerror=()=>fbk($('#fb',b),false,'O microfone não funcionou. Peça para um adulto ouvir e aprovar.');r.onend=()=>{m.classList.remove('rec');m.textContent='Ler em voz alta'};try{r.start()}catch(e){}}};
+ const fim2=()=>{const st=L2(),first=!st.finished;st.finished=true;if(first){S.points+=LOC2.farol.pts;addLog('Acendeu o Farol da Aurora!')}save();sfx.win();renderAll();const p=S.player;
+  const bb=openPanel('O Farol da Aurora está aceso!',`<div class="cert"><svg viewBox="0 0 64 64" style="width:100px">${ITA}</svg><h2>Guardião da Aurora</h2>
+   <p style="font-size:20px">Concedido a <b>${esc(p.name)}</b>, que reuniu os oito cristais de luz e acendeu o Farol do Monte Aurora.</p>
+   <p style="font-size:22px"><i>"O corajoso respira, pensa e só depois decide."</i></p>
+   <p>Ita deixou um recado: <i>"Você não precisa correr para chegar longe. Agora você sabe parar, sentir, pensar e escolher. Isso é coragem de verdade."</i></p>
+   <p><b>${S.points}</b> pontos · ${new Date().toLocaleDateString('pt-BR')}</p></div>
+   <div class="row" style="margin-top:16px;justify-content:center"><button class="btn main" id="cm">Voltar ao mapa</button><button class="btn" id="ct">Contar para a Ita</button></div>`);
+  $('#cm',bb).onclick=closePanel;$('#ct',bb).onclick=()=>{closePanel();openChat('ita')}};
+ draw()}
+const PUZ2={escola:puzEscola,anfiteatro:puzLeitura,museu:puzMuseu,oficina:puzOficina,padaria:puzPadaria,estacao:puzEstacao,jardim:puzJardim,fogueira:puzFogueira,farol:puzFarol};
+
+/* ----- IA: estoque do Nível 2 e curiosidades ----- */
+const qParse=j=>(j.itens||[]).map(x=>{const q=str(x.pergunta,200),a=str(x.certa,80),e=Array.isArray(x.erradas)?x.erradas.map(y=>str(y,80)).filter(Boolean):[];return q&&a&&e.length>=3&&!e.includes(a)?{q,a,opts:[a,...e.slice(0,3)],fact:str(x.explicacao,240)||''}:null});
+Object.assign(AIGEN,{
+ curio:{prompt:t=>`Crie 8 curiosidades VERDADEIRAS, surpreendentes e curtas (até 25 palavras cada) para uma criança, sobre ${t}. JSON: {"curiosidades":["..."]}`,parse:j=>(j.curiosidades||[]).map(c=>str(c,220))},
+ l2_portugues:{prompt:()=>`Crie 6 perguntas de múltipla escolha de língua portuguesa para o 4º ano do ensino fundamental: tempos verbais (passado, presente e futuro), ortografia, significado de palavras, sinônimos e antônimos. Cada uma com 1 resposta certa, 3 erradas plausíveis e uma explicação curta. JSON: {"itens":[{"pergunta":"...","certa":"...","erradas":["...","...","..."],"explicacao":"..."}]}`,parse:qParse},
+ l2_historia:{prompt:()=>`Crie 6 perguntas de múltipla escolha de história para o 4º ano do ensino fundamental (história do Brasil, povos indígenas, Egito, Grécia, Roma, grandes invenções). Use só fatos bem estabelecidos. Cada uma com 1 certa, 3 erradas plausíveis e uma explicação curta. JSON: {"itens":[{"pergunta":"...","certa":"...","erradas":["...","...","..."],"explicacao":"..."}]}`,parse:qParse},
+ l2_leitura:{prompt:t=>`Escreva 4 parágrafos para uma criança de 9 a 10 anos ler em voz alta. Cada parágrafo: 3 ou 4 frases, 35 a 70 palavras, com vírgulas e pelo menos uma pergunta ou exclamação; escreva todos os números por extenso; vocabulário rico mas claro. Temas curiosos, educativos, históricos, reflexivos ou filosóficos, ligados a ${t}. Fatos sempre verdadeiros. JSON: {"paragrafos":["..."]}`,
+  parse:j=>(j.paragrafos||[]).map(p=>{p=str(p,600);if(!p||/\d/.test(p))return null;const n=p.split(/\s+/).length,s=(p.match(/[.!?]+/g)||[]).length;return n>=30&&n<=90&&s>=3&&s<=6?p:null})},
+ lang_frances:{prompt:t=>`Para treinar pronúncia em FRANCÊS: crie 6 palavras simples em francês (comuns, ligadas a mistério, natureza ou ${t}) e 4 frases curtas em francês (3 a 6 palavras). Dê a tradução em português de cada uma. JSON: {"palavras":[{"texto":"...","traducao":"..."}],"frases":[{"texto":"...","traducao":"..."}]}`,parse:j=>langSets(j)},
+ lang_ingles2:{prompt:t=>`Para treinar pronúncia em INGLÊS (nível um pouco mais avançado): crie 6 palavras em inglês e 4 frases de 5 a 8 palavras, sobre amizade, coragem, história, natureza ou ${t}. Dê a tradução em português. JSON: {"palavras":[{"texto":"...","traducao":"..."}],"frases":[{"texto":"...","traducao":"..."}]}`,parse:j=>langSets(j)},
+ lang_espanhol2:{prompt:t=>`Para treinar pronúncia em ESPANHOL (nível um pouco mais avançado): crie 6 palavras em espanhol e 4 frases de 5 a 8 palavras, sobre amizade, coragem, história, natureza ou ${t}. Dê a tradução em português. JSON: {"palavras":[{"texto":"...","traducao":"..."}],"frases":[{"texto":"...","traducao":"..."}]}`,parse:j=>langSets(j)}});
+const L2KEYS=['l2_portugues','l2_historia','l2_leitura','lang_frances','lang_ingles2','lang_espanhol2'];
+
+/* ----- Ita no rádio ----- */
+const ITA_CHAR={id:'ita',name:'Ita',ini:'It',color:'#9fd3a8',persona:'Ita, uma tartaruga de mil anos que guarda o Monte Aurora, personagem deste jogo: calma, gentil e sábia, fala devagar e com carinho. Ajuda a criança a respirar, a ler com calma, a entender e nomear emoções, a lidar com frustração e a pensar antes de decidir. Nunca dá sermão: faz perguntas que ajudam a pensar e valoriza as forças da criança.',hello:'Olá, devagarinho… Eu sou a Ita. Como você está se sentindo hoje?'};
+CHARS.push(ITA_CHAR);CH.ita=ITA_CHAR;
+function euHTML(){const st=L2(),pl=st.plan;
+ return `<h3 style="font-size:24px;margin-top:0">Meu plano anti-frustração</h3>${pl?`<div class="paper pg"><p style="margin-top:0"><b>Quando a frustração chegar, eu vou:</b></p><ul>${pl.ideias.map(i=>`<li>${esc(i)}</li>`).join('')}</ul><p><b>Minha frase de coragem:</b> <i>${esc(pl.frase)}</i></p></div>`:'<p class="muted">Ainda não criado. Ele é montado no Círculo da Fogueira, no Monte Aurora.</p>'}
+ <h3 style="font-size:24px;margin-top:18px">Minhas forças</h3>${st.strengths.length?`<div class="chk">${st.strengths.map(f=>`<button class="on" tabindex="-1">${esc(f)}</button>`).join('')}</div>`:'<p class="muted">Escolhidas no Círculo da Fogueira.</p>'}
+ <h3 style="font-size:24px;margin-top:18px">Coisas que eu fiz bem</h3><ul class="loglist">${st.wins.slice(0,10).map(x=>`<li><span>${esc(x.text)}</span><time>${fmtT(x.t)}</time></li>`).join('')||'<li class="muted">Nada ainda. Toda conquista conta, até as pequenas!</li>'}</ul>
+ <h3 style="font-size:24px;margin-top:18px">Termômetro da calma</h3><ul class="loglist">${st.moods.slice(0,10).map(m=>`<li><span>${esc(m.kind)}: ${esc(m.antes||'?')} → ${esc(m.depois||'?')}</span><time>${fmtT(m.t)}</time></li>`).join('')||'<li class="muted">Aparece aqui depois de usar o Jardim da Calma.</li>'}</ul>
+ ${st.reflex.length?`<h3 style="font-size:24px;margin-top:18px">Minhas reflexões</h3><ul class="loglist">${st.reflex.slice(0,5).map(r=>`<li><div><small class="muted">${esc(r.s)}</small><div>${esc(r.text)}</div></div><time>${fmtT(r.t)}</time></li>`).join('')}</ul>`:''}`}
+function crystalsHTML(){if(!lv2Open())return'';return `<h3 style="font-size:24px">Cristais da Aurora (${n2()}/8)</h3><div class="selos">${LOCS2.filter(l=>l.word).map(l=>{const c=L2().crystals[l.id];return `<div class="selo ${c?'':'miss'}">${crystalSVG(c?l.color:'#4d3d7a').replace('<svg ','<svg style="width:48px;height:48px" ')}<div><b>${esc(l.name)}</b><br><small>${c?'Palavra: '+esc(l.word):'Ainda não conquistado'}</small></div></div>`}).join('')}</div>`}
 
 /* ========= Cadastro do detetive ========= */
 const COLORS=['#ff6b8b','#7fd8ff','#ffd166','#b9e769','#b9a4ff','#ff9f5a'];
@@ -1095,7 +1672,7 @@ function openSettings(){
   <h3 style="font-size:24px;margin-top:18px">Uso da IA</h3><div id="usage">${usageHTML()}</div><div class="row" style="margin-top:8px"><button class="btn ghost" id="ur">Zerar contador</button></div></div>
   <div><h3 style="font-size:24px">Salvar progresso</h3><p class="muted">O jogo salva sozinho neste navegador. Para guardar uma cópia (ou levar para outro computador), baixe o arquivo de salvamento.</p>
   <div class="row"><button class="btn lamp" id="ex">Baixar salvamento</button><label class="btn" style="margin:0">Carregar salvamento<input type="file" id="im" accept=".json,application/json" hidden></label></div><div class="fb" id="sfb"></div>
-  <h3 style="font-size:24px;margin-top:18px">Detetive</h3><div class="row"><button class="btn" id="ed">Editar cartão</button><button class="btn ghost" id="rs" style="border-color:var(--bad);color:var(--bad)">Começar tudo de novo</button></div></div></div>`);
+  <h3 style="font-size:24px;margin-top:18px">Detetive</h3><div class="row"><button class="btn" id="ed">Editar cartão</button><button class="btn" id="ul2">${lv2Open()?'Nível 2 liberado ✓':'Liberar o Nível 2 agora'}</button><button class="btn ghost" id="rs" style="border-color:var(--bad);color:var(--bad)">Começar tudo de novo</button></div></div></div>`);
  $('#gs',b).onclick=()=>{st.key=$('#gk',b).value.trim();st.model=$('#gm',b).value.trim()||'gemini-flash-latest';save();fbk($('#gfb',b),true,'Chave salva.');setTimeout(aiWarm,1000)};
  $('#gt',b).onclick=async()=>{st.key=$('#gk',b).value.trim();st.model=$('#gm',b).value.trim()||'gemini-flash-latest';save();$('#gfb',b).className='fb';$('#gfb',b).textContent='Testando…';
   try{const t=await gemini('Responda em português, numa frase curta e alegre.',[{role:'user',parts:[{text:'Diga olá para um jovem detetive.'}]}]);fbk($('#gfb',b),true,'Funcionou! Resposta: '+t.slice(0,120));$('#usage',b).innerHTML=usageHTML()}catch(e){fbk($('#gfb',b),false,'Não funcionou: '+errMsg(e))}};
@@ -1105,6 +1682,7 @@ function openSettings(){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`diario-dos-misterios-${(S.player?.name||'save').replace(/\W+/g,'')}-${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);fbk($('#sfb',b),true,'Arquivo baixado.')};
  $('#im',b).onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const o=JSON.parse(rd.result);if(!o||typeof o!=='object'||!o.secrets||!('pages' in o))throw 0;const key=S.settings.key;const f0=fresh();S=Object.assign(f0,o,{settings:Object.assign(f0.settings,o.settings||{},{key})});save();renderAll();fbk($('#sfb',b),true,'Progresso carregado!')}catch(err){fbk($('#sfb',b),false,'Esse arquivo não parece um salvamento do Diário.')}};rd.readAsText(f)};
  $('#ed',b).onclick=()=>onboarding(true);
+ $('#ul2',b).onclick=e=>{if(lv2Open())return;const t=e.currentTarget;if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Clique de novo para liberar';return}L2().unlocked=true;save();t.textContent='Nível 2 liberado ✓';toast('Monte Aurora liberado! Escolha no topo do mapa.');renderAll()};
  $('#rs',b).onclick=e=>{const t=e.currentTarget;if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Clique de novo para apagar tudo';return}const key=S.settings.key;S=fresh();S.settings.key=key;save();closePanel();onboarding()};
 }
 
