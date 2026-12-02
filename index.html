@@ -994,6 +994,15 @@ $('#compose').onsubmit=async e=>{e.preventDefault();const t=$('#cIn').value.trim
 
 /* ========= Gemini ========= */
 function errMsg(e){const m=String(e?.message||e);if(/API key not valid|API_KEY_INVALID/i.test(m))return'a chave parece inválida';if(/quota|RESOURCE_EXHAUSTED|429/i.test(m))return'limite de uso atingido';if(/high demand|overloaded|UNAVAILABLE|503/i.test(m))return'o Gemini está lotado agora, tente em alguns minutos';if(/Failed to fetch|NetworkError/i.test(m))return'sem conexão com o Gemini';return m.slice(0,90)}
+function trackUsage(d,m){const u=d.usageMetadata||{},i=u.promptTokenCount||0,o=(u.candidatesTokenCount||0)+(u.thoughtsTokenCount||0),day=new Date().toLocaleDateString('sv');
+ const U=S.usage=S.usage||{calls:0,in:0,out:0,days:{}};U.calls++;U.in+=i;U.out+=o;const D=U.days[day]=U.days[day]||{calls:0,in:0,out:0};D.calls++;D.in+=i;D.out+=o;
+ U.last={in:i,out:o,model:m,t:Date.now()};const ks=Object.keys(U.days).sort();while(ks.length>31)delete U.days[ks.shift()];save()}
+function usageHTML(){const U=S.usage,n=x=>Number(x||0).toLocaleString('pt-BR');if(!U||!U.calls)return'<p class="muted">Nenhuma chamada à IA ainda.</p>';
+ const D=U.days[new Date().toLocaleDateString('sv')]||{calls:0,in:0,out:0},avg=Math.round((U.in+U.out)/U.calls);
+ return`<table style="width:100%;border-collapse:collapse;font-size:15px"><tr><th></th><th style="text-align:right">Chamadas</th><th style="text-align:right">Tokens enviados</th><th style="text-align:right">Tokens recebidos</th></tr>
+ <tr><td>Hoje</td><td style="text-align:right">${n(D.calls)}</td><td style="text-align:right">${n(D.in)}</td><td style="text-align:right">${n(D.out)}</td></tr>
+ <tr><td>Total</td><td style="text-align:right">${n(U.calls)}</td><td style="text-align:right">${n(U.in)}</td><td style="text-align:right">${n(U.out)}</td></tr></table>
+ <p class="muted" style="margin:.5em 0 0">Média por chamada: ${n(avg)} tokens. Última: ${n(U.last.in)} enviados + ${n(U.last.out)} recebidos (${esc(U.last.model)}, ${fmtT(U.last.t)}).</p>`}
 const FALLBACK_MODELS=['gemini-3.5-flash-lite','gemini-flash-latest','gemini-3.6-flash'];
 async function gemini(system,contents,json){
  const key=S.settings.key;if(!key)throw new Error('nokey');
@@ -1001,18 +1010,19 @@ async function gemini(system,contents,json){
  const body={systemInstruction:{parts:[{text:system}]},contents,
   safetySettings:['HARM_CATEGORY_HARASSMENT','HARM_CATEGORY_HATE_SPEECH','HARM_CATEGORY_SEXUALLY_EXPLICIT','HARM_CATEGORY_DANGEROUS_CONTENT'].map(category=>({category,threshold:'BLOCK_LOW_AND_ABOVE'}))};
  if(json)body.generationConfig={responseMimeType:'application/json'};
- const models=[...new Set([model,...FALLBACK_MODELS])];let r,d,lastErr;
+ const models=[...new Set([model,...FALLBACK_MODELS])];let r,d,lastErr,used=model;
  for(const m of models){
   for(let attempt=0;attempt<2;attempt++){
    r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)});
    d=await r.json().catch(()=>({}));
-   if(r.ok)break;
+   if(r.ok){used=m;break}
    lastErr=d.error?.message||('HTTP '+r.status);
    if(r.status===400&&/API key/i.test(lastErr))throw new Error(lastErr);
    if(r.status===429||r.status===500||r.status===503){await new Promise(res=>setTimeout(res,1200*(attempt+1)));continue}
    break}
   if(r.ok)break}
  if(!r.ok)throw new Error(lastErr);
+ trackUsage(d,used);
  if(d.promptFeedback?.blockReason)throw new Error('blocked');
  const cand=d.candidates?.[0];if(cand?.finishReason==='SAFETY')throw new Error('blocked');
  const text=(cand?.content?.parts||[]).filter(p=>p.text&&!p.thought).map(p=>p.text).join('').trim();
@@ -1051,14 +1061,16 @@ function openSettings(){
   <label for="gk">Chave da API</label><input type="password" id="gk" value="${esc(st.key)}" autocomplete="off" placeholder="AIza…">
   <label for="gm">Modelo</label><input type="text" id="gm" value="${esc(st.model)}">
   <div class="row" style="margin-top:10px"><button class="btn main" id="gs">Salvar chave</button><button class="btn" id="gt">Testar conexão</button></div><div class="fb" id="gfb"></div>
-  <label style="display:flex;gap:10px;align-items:center;margin-top:18px"><input type="checkbox" id="snd" ${st.sound?'checked':''} style="width:24px;height:24px"> Sons do jogo</label></div>
+  <label style="display:flex;gap:10px;align-items:center;margin-top:18px"><input type="checkbox" id="snd" ${st.sound?'checked':''} style="width:24px;height:24px"> Sons do jogo</label>
+  <h3 style="font-size:24px;margin-top:18px">Uso da IA</h3><div id="usage">${usageHTML()}</div><div class="row" style="margin-top:8px"><button class="btn ghost" id="ur">Zerar contador</button></div></div>
   <div><h3 style="font-size:24px">Salvar progresso</h3><p class="muted">O jogo salva sozinho neste navegador. Para guardar uma cópia (ou levar para outro computador), baixe o arquivo de salvamento.</p>
   <div class="row"><button class="btn lamp" id="ex">Baixar salvamento</button><label class="btn" style="margin:0">Carregar salvamento<input type="file" id="im" accept=".json,application/json" hidden></label></div><div class="fb" id="sfb"></div>
   <h3 style="font-size:24px;margin-top:18px">Detetive</h3><div class="row"><button class="btn" id="ed">Editar cartão</button><button class="btn ghost" id="rs" style="border-color:var(--bad);color:var(--bad)">Começar tudo de novo</button></div></div></div>`);
  $('#gs',b).onclick=()=>{st.key=$('#gk',b).value.trim();st.model=$('#gm',b).value.trim()||'gemini-flash-latest';save();fbk($('#gfb',b),true,'Chave salva.')};
  $('#gt',b).onclick=async()=>{st.key=$('#gk',b).value.trim();st.model=$('#gm',b).value.trim()||'gemini-flash-latest';save();$('#gfb',b).className='fb';$('#gfb',b).textContent='Testando…';
-  try{const t=await gemini('Responda em português, numa frase curta e alegre.',[{role:'user',parts:[{text:'Diga olá para um jovem detetive.'}]}]);fbk($('#gfb',b),true,'Funcionou! Resposta: '+t.slice(0,120))}catch(e){fbk($('#gfb',b),false,'Não funcionou: '+errMsg(e))}};
+  try{const t=await gemini('Responda em português, numa frase curta e alegre.',[{role:'user',parts:[{text:'Diga olá para um jovem detetive.'}]}]);fbk($('#gfb',b),true,'Funcionou! Resposta: '+t.slice(0,120));$('#usage',b).innerHTML=usageHTML()}catch(e){fbk($('#gfb',b),false,'Não funcionou: '+errMsg(e))}};
  $('#snd',b).onchange=e=>{st.sound=e.target.checked;save()};
+ $('#ur',b).onclick=()=>{S.usage={calls:0,in:0,out:0,days:{}};save();$('#usage',b).innerHTML=usageHTML()};
  $('#ex',b).onclick=()=>{const data=JSON.parse(JSON.stringify(S));data.settings.key='';const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`diario-dos-misterios-${(S.player?.name||'save').replace(/\W+/g,'')}-${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);fbk($('#sfb',b),true,'Arquivo baixado.')};
  $('#im',b).onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const o=JSON.parse(rd.result);if(!o||typeof o!=='object'||!o.secrets||!('pages' in o))throw 0;const key=S.settings.key;const f0=fresh();S=Object.assign(f0,o,{settings:Object.assign(f0.settings,o.settings||{},{key})});save();renderAll();fbk($('#sfb',b),true,'Progresso carregado!')}catch(err){fbk($('#sfb',b),false,'Esse arquivo não parece um salvamento do Diário.')}};rd.readAsText(f)};
