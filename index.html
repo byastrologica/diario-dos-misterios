@@ -166,7 +166,27 @@ small,.muted{color:var(--muted)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
 .cert{background:var(--paper);color:var(--paperInk);border-radius:20px;padding:28px;text-align:center;border:6px double #0f3a2f}
 .cert h2{font-size:clamp(30px,5vw,48px);color:#0f3a2f}
-@media(max-width:700px){.mazebox{height:48vh}.mhud{gap:4px 14px;font-size:15px}.pbody{padding:12px}.two{grid-template-columns:minmax(0,1fr)}.strip,.az{grid-template-columns:repeat(9,minmax(0,1fr))}.top{gap:10px}.brand{font-size:21px}.stat b{font-size:16px}}
+.kb{position:relative;display:flex;gap:4px;margin:12px 0;user-select:none;touch-action:manipulation}
+.kb button{flex:1;height:150px;border-radius:0 0 12px 12px;border:2px solid #9fb8ad;background:linear-gradient(#fff,#e6efe9);color:#172822;font-weight:900;font-size:15px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:8px;line-height:1.1}
+.kb button small{font-size:12px;color:#4d6a5f}
+.kb button.on{background:linear-gradient(#ffd166,#ffb347)}.kb button.ref{box-shadow:inset 0 -6px 0 var(--pink)}
+.kb[aria-disabled=true] button{cursor:wait}
+.planets{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+.planet{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:2px solid var(--line);border-radius:16px;padding:10px;min-width:96px;font-weight:800}
+.planet i{display:block;border-radius:50%;box-shadow:inset -6px -6px 12px rgba(0,0,0,.35)}
+.planet.used{opacity:.25;pointer-events:none}
+.orbit{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:56px;background:#081613;border:2px dashed var(--line);border-radius:16px;padding:10px}
+.orbit .sun{width:40px;height:40px;border-radius:50%;background:radial-gradient(#fff3b0,#ffb347);box-shadow:0 0 18px #ffb347}
+.word{font-size:clamp(34px,6vw,54px);font-weight:900;color:var(--lamp);line-height:1.1}
+.keys{display:flex;gap:8px;margin:10px 0}
+.keys span{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#0a1a17;border:2px solid var(--line);font-weight:900}
+.keys span.got{background:var(--lamp);color:#2b2000;border-color:var(--lamp)}
+.mic.rec{background:var(--bad);border-color:var(--bad);color:#2a0711;animation:blink 1s infinite}
+.selos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px;margin-top:12px}
+.selo{display:flex;gap:12px;align-items:center;background:var(--bg2);border:2px solid var(--line);border-radius:16px;padding:12px}
+.selo.miss{opacity:.5;border-style:dashed}
+.selo svg{width:56px;height:56px;flex:none}
+@media(max-width:700px){.kb button{height:120px;font-size:13px}.mazebox{height:48vh}.mhud{gap:4px 14px;font-size:15px}.pbody{padding:12px}.two{grid-template-columns:minmax(0,1fr)}.strip,.az{grid-template-columns:repeat(9,minmax(0,1fr))}.top{gap:10px}.brand{font-size:21px}.stat b{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -222,7 +242,7 @@ const fmtT=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',
 /* ========= estado e salvamento ========= */
 const KEY='diario-misterios-v1';
 function genSecrets(){const o={};['loja','floresta','biblioteca','torre','lago','caverna','observatorio'].forEach(k=>o[k]=2+rnd(8));return o}
-function fresh(){return{v:1,player:null,secrets:genSecrets(),pages:{},points:0,solves:{},log:[],notes:[],chats:{},mazeLevel:0,finished:false,quizSeen:[],settings:{key:'',model:'gemini-flash-latest',sound:true},created:Date.now()}}
+function fresh(){return{v:1,player:null,secrets:genSecrets(),pages:{},points:0,solves:{},log:[],notes:[],chats:{},mazeLevel:0,finished:false,quizSeen:[],selos:{},settings:{key:'',model:'gemini-flash-latest',sound:true},created:Date.now()}}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);const f=fresh();return Object.assign(f,o,{settings:Object.assign(f.settings,o.settings||{})})}}catch(e){}return fresh()}
 let S=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -267,10 +287,22 @@ const LOCS=[
   fact:'Quando você olha uma estrela, vê a luz que saiu dela há anos. Algumas, há milhares de anos.'},
  {id:'cofre',name:'Cofre do Sétimo Símbolo',type:'Desafio final',need:7,x:610,y:468,sym:'❂',pts:200,
   intro:'Uma porta redonda de pedra com sete encaixes. Ela só abre com um código de 4 dígitos feito com os números secretos das páginas.',
-  lore:'',fact:''}
+  lore:'',fact:''},
+ {id:'musica',name:'Coreto Musical',type:'Treino de ouvido',need:0,x:300,y:470,selo:'musica',pts:70,
+  intro:'No coreto da praça, um piano velho toca sozinho à meia-noite. Ele só para quando alguém prova que tem ouvido de músico.',
+  fact:'No violão, as 6 cordas soltas, da mais grossa para a mais fina, são Mi, Lá, Ré, Sol, Si e Mi (E A D G B E). Quem toca teclado já conhece todas essas notas!'},
+ {id:'universo',name:'Planetário',type:'Planetas e gravidade',need:0,x:430,y:95,selo:'universo',pts:70,
+  intro:'A cúpula do Planetário mostra um céu que não é o daqui. Para entender o mapa, é preciso conhecer os planetas de cor.',
+  fact:'Netuno leva cerca de 165 anos da Terra para dar uma única volta completa ao redor do Sol.'},
+ {id:'idiomas',name:'Ponte dos Idiomas',type:'Pronúncia: inglês e espanhol',need:0,x:730,y:405,selo:'idiomas',pts:60,
+  intro:'Lumi, a arara guardiã da ponte, só deixa passar quem fala as palavras mágicas em outra língua. Ouça, repita no microfone e ganhe as chaves.',
+  fact:'Português e espanhol vêm do latim, por isso tantas palavras se parecem: estrela e estrella, lua e luna, mapa e mapa.'}
 ];
+const SELO_INFO={musica:['Selo do Ouvido de Ouro','#ffd166'],universo:['Selo do Explorador Cósmico','#7fd8ff'],ingles:['Selo da Língua Inglesa','#ff6b8b'],espanhol:['Selo da Língua Espanhola','#b9e769']};
+const isDone=l=>l.id==='cofre'?S.finished:l.id==='idiomas'?!!(S.selos.ingles||S.selos.espanhol):l.selo?!!S.selos[l.selo]:!!S.pages[l.id];
+const medal=c=>`<svg viewBox="0 0 56 56" aria-hidden="true"><path d="M18 4h8l4 14h-8zM38 4h-8l-4 14h8z" fill="#ff6b8b"/><circle cx="28" cy="34" r="18" fill="${c}" stroke="#0b201c" stroke-width="3"/><circle cx="28" cy="34" r="11" fill="none" stroke="#0b201c" stroke-width="2" stroke-dasharray="3 3"/><path d="M28 26l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="#0b201c"/></svg>`;
 const LOC=Object.fromEntries(LOCS.map(l=>[l.id,l]));
-const PAGE_IDS=LOCS.filter(l=>l.id!=='cofre').map(l=>l.id);
+const PAGE_IDS=LOCS.filter(l=>l.id!=='cofre'&&!l.selo).map(l=>l.id);
 const RANKS=[[0,'Novato'],[150,'Aprendiz de Detetive'],[400,'Detetive'],[750,'Investigador Sênior'],[1100,'Mestre dos Mistérios']];
 const rank=()=>RANKS.filter(r=>S.points>=r[0]).pop()[1];
 const nPages=()=>PAGE_IDS.filter(k=>S.pages[k]).length;
@@ -289,6 +321,9 @@ const ICONS={
  torre:`<rect x="-14" y="-30" width="28" height="60" fill="#7c6a5c"/><path d="M-18 -30 L0 -56 L18 -30Z" fill="#4a3d34"/><circle cx="0" cy="-12" r="10" fill="#f4f0e6" stroke="#2a201a" stroke-width="2"/><path d="M0 -12 L0 -19 M0 -12 L5 -9" stroke="#2a201a" stroke-width="2"/><rect x="-6" y="12" width="12" height="18" fill="#2a201a"/>`,
  lago:`<path d="M-30 6 L30 6" stroke="#8a6a4e" stroke-width="6"/><path d="M-24 6 v14 M-6 6 v14 M12 6 v14 M28 6 v14" stroke="#6b4f39" stroke-width="4"/><path d="M-12 -6 Q0 4 14 -6 L10 -12 L-8 -12Z" fill="#c07a4e"/><path d="M1 -12 v-16 l10 10z" fill="#e8efe7"/>`,
  observatorio:`<rect x="-26" y="0" width="52" height="28" fill="#9aa8b5"/><path d="M-26 0 A26 26 0 0 1 26 0Z" fill="#c9d3dc"/><path d="M-4 -24 L22 -42 L26 -36 L2 -20Z" fill="#3d4a57"/><rect x="-6" y="10" width="12" height="18" fill="#2b3640"/>`,
+ musica:`<path d="M-38 -8 L0 -36 L38 -8Z" fill="#c07a4e"/><rect x="-34" y="-8" width="68" height="6" fill="#8a5a3c"/><rect x="-30" y="-2" width="5" height="26" fill="#e8efe7"/><rect x="25" y="-2" width="5" height="26" fill="#e8efe7"/><rect x="-36" y="24" width="72" height="6" rx="2" fill="#6b4f39"/><path d="M-8 6 v12 M-8 6 l12 -3 v12" stroke="#ffd166" stroke-width="3" fill="none"/><circle cx="-11" cy="18" r="4" fill="#ffd166"/><circle cx="1" cy="15" r="4" fill="#ffd166"/>`,
+ universo:`<rect x="-30" y="4" width="60" height="24" fill="#9aa8b5"/><path d="M-30 4 A30 30 0 0 1 30 4Z" fill="#3d4a57"/><circle cx="2" cy="-8" r="9" fill="#ffb347"/><ellipse cx="2" cy="-8" rx="17" ry="4" fill="none" stroke="#ffd166" stroke-width="2.5"/><circle cx="-16" cy="-4" r="1.6" fill="#fff"/><circle cx="18" cy="-14" r="1.4" fill="#fff"/><rect x="-6" y="12" width="12" height="16" fill="#2b3640"/>`,
+ idiomas:`<path d="M-40 18 Q0 -14 40 18" stroke="#8a6a4e" stroke-width="7" fill="none"/><path d="M-30 12 v16 M-10 3 v25 M10 3 v25 M30 12 v16" stroke="#6b4f39" stroke-width="4"/><rect x="-36" y="-36" width="30" height="20" rx="8" fill="#ff6b8b"/><path d="M-26 -16 l-4 7 l10 -7z" fill="#ff6b8b"/><text x="-21" y="-22" text-anchor="middle" font-size="11" font-weight="900" fill="#2a0711">EN</text><rect x="2" y="-32" width="30" height="20" rx="8" fill="#b9e769"/><path d="M22 -12 l4 7 l-10 -7z" fill="#b9e769"/><text x="17" y="-18" text-anchor="middle" font-size="11" font-weight="900" fill="#1a2b08">ES</text>`,
  cofre:`<circle r="30" fill="#5c6670" stroke="#3a424a" stroke-width="6"/><circle r="12" fill="#3a424a"/>${[0,1,2,3,4,5,6].map(i=>{const a=i/7*Math.PI*2-Math.PI/2;return`<circle cx="${(22*Math.cos(a)).toFixed(1)}" cy="${(22*Math.sin(a)).toFixed(1)}" r="3.5" fill="#7a858f" class="vdot" data-i="${i}"/>`}).join('')}`
 };
 function drawMap(){
@@ -319,7 +354,7 @@ function drawMap(){
 }
 function renderNodes(){
  const g=$('#nodes');if(!g)return;
- g.innerHTML=LOCS.map(l=>{const st=S.pages[l.id]||(l.id==='cofre'&&S.finished)?'done':isOpen(l)?'open':'locked';
+ g.innerHTML=LOCS.map(l=>{const st=isDone(l)?'done':isOpen(l)?'open':'locked';
   const w=l.name.length*7.6+26;
   return `<g class="node ${st}" data-id="${l.id}" tabindex="0" role="button" aria-label="${esc(l.name)}" transform="translate(${l.x} ${l.y})">
    <circle class="ring" r="50"/><circle r="47" fill="#0b201c" opacity=".55"/>${ICONS[l.id]}
@@ -334,8 +369,8 @@ $('#map').addEventListener('click',e=>{const n=e.target.closest('.node');if(n)op
 $('#map').addEventListener('keydown',e=>{const n=e.target.closest('.node');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openLoc(n.dataset.id)}});
 
 function renderCards(){
- $('#cards').innerHTML=LOCS.map(l=>{const done=S.pages[l.id]||(l.id==='cofre'&&S.finished),open=isOpen(l);
-  const st=done?'Página recuperada ✓':open?'Aberto — clique para explorar':`Precisa de ${l.need} página${l.need>1?'s':''}`;
+ $('#cards').innerHTML=LOCS.map(l=>{const done=isDone(l),open=isOpen(l);
+  const st=done?(l.selo?'Selo conquistado ✓':'Página recuperada ✓'):open?'Aberto — clique para explorar':`Precisa de ${l.need} página${l.need>1?'s':''}`;
   return `<button class="card ${done?'done':open?'':'locked'}" data-id="${l.id}"><h3>${esc(l.name)}</h3><span class="tag">${esc(l.type)}</span><span class="st">${st}</span></button>`}).join('');
 }
 $('#cards').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openLoc(c.dataset.id)});
@@ -368,9 +403,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#chat').class
 function openLoc(id){
  const l=LOC[id];if(!S.player)return onboarding();
  if(!isOpen(l)){sfx.bad();toast(`Trancado! Precisa de ${l.need} página${l.need>1?'s':''}. Você tem ${nPages()}.`);return}
- const done=S.pages[id];
+ const done=isDone(l);
  const b=openPanel(l.name,`<div class="two"><div><p style="font-size:19px;margin-top:0">${esc(l.intro)}</p>
-  <p class="muted">Enigma: <b style="color:var(--ink)">${esc(l.type)}</b>${done?' · você já recuperou esta página — jogue de novo para ganhar pontos':''}</p>
+  <p class="muted">Enigma: <b style="color:var(--ink)">${esc(l.type)}</b>${done?' · você já completou este lugar — jogue de novo para treinar e ganhar pontos':''}</p>
   <div class="row" style="margin-top:14px"><button class="btn main" id="go">${done?'Jogar de novo':'Começar o enigma'}</button><button class="btn" id="askHelp">Pedir ajuda pelo rádio</button></div></div>
   <div style="display:grid;place-items:center"><svg viewBox="-60 -70 120 120" style="width:min(100%,260px)">${ICONS[id]}</svg></div></div>`);
  CUR={loc:id,desc:`Está na entrada de ${l.name}, prestes a começar o enigma (${l.type}).`};
@@ -553,7 +588,13 @@ const QUIZ=[
  ['Qual é o animal terrestre mais rápido?',['Guepardo','Leão','Cavalo','Avestruz'],'O guepardo passa de 100 km/h em corridas curtas.'],
  ['Quantos anos tem um século?',['100','10','1.000','50'],'Década = 10 anos, século = 100, milênio = 1.000.'],
  ['Qual animal dorme em pé?',['Cavalo','Cobra','Tartaruga','Peixe-boi'],'Cavalos travam as articulações das pernas para cochilar em pé sem cair.'],
- ['Quantos dias tem um ano bissexto?',['366','365','364','360'],'A cada 4 anos fevereiro ganha o dia 29.']
+ ['Quantos dias tem um ano bissexto?',['366','365','364','360'],'A cada 4 anos fevereiro ganha o dia 29.'],
+ ['Qual planeta gira quase deitado, de lado?',['Urano','Marte','Vênus','Mercúrio'],'Urano é tão inclinado que parece rolar como uma bola em volta do Sol.'],
+ ['Como se chama a galáxia onde fica o Sistema Solar?',['Via Láctea','Andrômeda','Nebulosa de Órion','Cinturão de Kuiper'],'A Via Láctea tem centenas de bilhões de estrelas.'],
+ ['Quantas cordas tem um violão comum?',['6','4','5','12'],'O violão comum tem 6 cordas; o cavaquinho tem 4.'],
+ ['Quantas notas naturais existem (Dó, Ré, Mi...)?',['7','8','5','12'],'Dó, Ré, Mi, Fá, Sol, Lá, Si. Depois o Dó se repete, uma oitava acima.'],
+ ['Como se diz "chave" em inglês?',['Key','Door','Lock','Clue'],'Key é chave; lock é fechadura; clue é pista!'],
+ ['Como se diz "estrela" em espanhol?',['Estrella','Estela','Astro','Sol'],'Estrella, com dois L, que em espanhol soa parecido com "lh" ou "i".']
 ];
 function puzBiblioteca(custom){
  let pool=QUIZ.map((q,i)=>({q:q[0],a:q[1][0],opts:q[1],fact:q[2],i}));
@@ -720,13 +761,167 @@ function ending(){
   <div class="row" style="margin-top:16px;justify-content:center"><button class="btn main" id="cm">Voltar ao mapa</button><button class="btn" id="ct">Contar para um personagem</button></div>`);
  $('#cm',b).onclick=closePanel;$('#ct',b).onclick=()=>{closePanel();openChat('dipper')};
 }
-const PUZ={loja:puzLoja,floresta:puzFloresta,biblioteca:()=>puzBiblioteca(),caverna:puzCaverna,torre:puzTorre,lago:puzLago,observatorio:puzObservatorio,cofre:puzCofre};
+const PUZ={musica:puzMusica,universo:puzUniverso,idiomas:puzIdiomas,loja:puzLoja,floresta:puzFloresta,biblioteca:()=>puzBiblioteca(),caverna:puzCaverna,torre:puzTorre,lago:puzLago,observatorio:puzObservatorio,cofre:puzCofre};
+
+/* ========= Selos de talento ========= */
+function seloWon(loc,key,pts){
+ const l=LOC[loc],[nome,cor]=SELO_INFO[key];S.points+=pts;S.solves[loc]=(S.solves[loc]||0)+1;
+ const first=!S.selos[key];if(first){S.selos[key]={at:Date.now()};addLog(`Conquistou o ${nome} em ${l.name}.`)}else addLog(`Treinou de novo em ${l.name} (+${pts} pontos).`);
+ save();sfx.win();renderAll();
+ const b=openPanel(first?'Selo conquistado!':'Treino concluído!',`<div class="two"><div class="paper pg" style="text-align:center">${medal(cor).replace('<svg ','<svg style="width:120px;height:120px" ')}<h3>${esc(nome)}</h3><p><b>Você sabia?</b> ${esc(l.fact)}</p></div>
+  <div><p class="big">+${pts}</p><p>pontos de mistério. Total: <b>${S.points}</b> · Nível: <b>${rank()}</b></p>${first?'<p>O selo foi guardado no seu Diário, na aba Páginas.</p>':''}
+  <div class="row"><button class="btn main" id="toMap">Voltar ao mapa</button><button class="btn" id="again">Treinar de novo</button></div></div></div>`);
+ $('#toMap',b).onclick=closePanel;$('#again',b).onclick=()=>PUZ[loc]();
+}
+
+/* ========= TALENTO 1: Música — treino de ouvido ========= */
+const NOTAS=[['Dó','C',261.63],['Ré','D',293.66],['Mi','E',329.63],['Fá','F',349.23],['Sol','G',392.00],['Lá','A',440.00],['Si','B',493.88],['Dó','C',523.25]];
+function playNote(f,d=.7){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime,g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);g.connect(AC.destination);
+ [[1,'triangle',1],[2,'sine',.35],[3,'sine',.12]].forEach(([m,ty,v])=>{const o=AC.createOscillator(),gg=AC.createGain();o.type=ty;o.frequency.value=f*m;gg.gain.value=v;o.connect(gg).connect(g);o.start(t);o.stop(t+d)})}catch(e){}}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function puzMusica(){
+ const b=openPanel('Coreto Musical','<div id="mw"></div>');const w=$('#mw',b);let alive=true;cleanup=()=>{alive=false};
+ const kbHTML=`<div class="kb" id="kb">${NOTAS.map((n,i)=>`<button data-i="${i}" aria-label="${n[0]}">${n[0]}<small>${n[1]}</small></button>`).join('')}</div>`;
+ const flash=i=>{const k=$(`#kb button[data-i="${i}"]`,b);if(!k)return;k.classList.add('on');setTimeout(()=>k.classList.remove('on'),280)};
+ const free=()=>{$('#kb',b).onclick=e=>{const k=e.target.closest('button');if(!k)return;const i=+k.dataset.i;playNote(NOTAS[i][2]);flash(i)}};
+ /* etapa 1: grave ou agudo */
+ const st1=()=>{let r=0,ok=0,a,c;
+  const round=()=>{const semis=()=>130.81*2**(rnd(30)/12);a=semis();do{c=semis()}while(Math.abs(Math.log2(c/a))*12<3);
+   CUR={loc:'musica',desc:`Treino de ouvido, etapa 1: ouvir duas notas e dizer se a segunda é mais aguda ou mais grave. Rodada ${r+1} de 6.`};
+   w.innerHTML=`<p class="muted" style="margin-top:0">Etapa 1 de 3 · Grave ou agudo? · Rodada ${r+1} de 6 · acertos: ${ok}</p><h3 style="font-size:28px">Ouça as duas notas. A segunda é mais aguda (fina) ou mais grave (grossa)?</h3>
+   <div class="row" style="margin:14px 0"><button class="btn lamp" id="pl">Ouvir as duas notas</button></div>
+   <div class="row"><button class="btn main" data-a="up">A 2ª é mais AGUDA ▲</button><button class="btn main" data-a="down">A 2ª é mais GRAVE ▼</button></div><div class="fb" id="fb"></div>`;
+   const play=async()=>{playNote(a,.8);await wait(900);if(alive)playNote(c,.8)};$('#pl',b).onclick=play;setTimeout(play,300);
+   $$('[data-a]',b).forEach(x=>x.onclick=()=>{const right=(x.dataset.a==='up')===(c>a);if(right)ok++;fbk($('#fb',b),right,right?'Isso! Ouvido afiado.':`Era mais ${c>a?'aguda':'grave'}. Escute de novo para comparar.`);$$('[data-a]',b).forEach(y=>y.disabled=true);
+    setTimeout(()=>{if(!alive)return;r++;if(r<6)round();else if(ok>=5)st2();else{w.innerHTML=`<p class="big">${ok}/6</p><p>Precisa de 5 acertos. Ouvido se treina: vamos de novo!</p><button class="btn main" id="rt">Tentar de novo</button>`;$('#rt',b).onclick=st1}},1300)})};
+  round()};
+ /* etapa 2: qual é a nota? */
+ const st2=()=>{let r=0,ok=0,t;
+  const round=()=>{t=1+rnd(6);
+   CUR={loc:'musica',desc:`Treino de ouvido, etapa 2: ouvir o Dó de referência e uma nota misteriosa (entre Ré e Si) e descobrir o nome dela. Pode tocar o teclado para comparar. Não diga qual é.`};
+   w.innerHTML=`<p class="muted" style="margin-top:0">Etapa 2 de 3 · Qual é a nota? · Rodada ${r+1} de 5 · acertos: ${ok}</p><h3 style="font-size:28px">Primeiro toca o Dó. Depois, uma nota misteriosa. Qual é ela?</h3>
+   <p class="muted">Dica de músico: toque as teclas abaixo e procure o som igual.</p>
+   <div class="row" style="margin:10px 0"><button class="btn lamp" id="pl">Ouvir Dó + nota misteriosa</button><button class="btn" id="pm">Só a misteriosa</button></div>${kbHTML}
+   <div class="row" id="ans">${NOTAS.slice(1,7).map((n,i)=>`<button class="btn" data-n="${i+1}">${n[0]} (${n[1]})</button>`).join('')}</div><div class="fb" id="fb"></div>`;
+   free();$(`#kb button[data-i="0"]`,b).classList.add('ref');
+   const play=async()=>{playNote(NOTAS[0][2]);flash(0);await wait(900);if(alive)playNote(NOTAS[t][2])};$('#pl',b).onclick=play;$('#pm',b).onclick=()=>playNote(NOTAS[t][2]);setTimeout(play,300);
+   $('#ans',b).onclick=e=>{const x=e.target.closest('[data-n]');if(!x)return;const right=+x.dataset.n===t;if(right)ok++;fbk($('#fb',b),right,right?`Isso! Era ${NOTAS[t][0]}.`:`Era ${NOTAS[t][0]} (${NOTAS[t][1]}). Toque essa tecla para guardar o som.`);$$('#ans button',b).forEach(y=>y.disabled=true);
+    setTimeout(()=>{if(!alive)return;r++;if(r<5)round();else if(ok>=3)st3();else{w.innerHTML=`<p class="big">${ok}/5</p><p>Precisa de 3 acertos. Toque bastante o teclado para decorar os sons!</p><button class="btn main" id="rt">Tentar de novo</button>`;$('#rt',b).onclick=st2}},1800)}};
+  round()};
+ /* etapa 3: eco da melodia */
+ const st3=()=>{let len=3,mel=[],pos=0,busyP=false;
+  w.innerHTML=`<p class="muted" style="margin-top:0">Etapa 3 de 3 · Eco da melodia</p><h3 style="font-size:28px">O piano toca uma melodia. Repita no teclado!</h3><p>Tamanho da melodia: <b id="ln" style="color:var(--lamp)">3</b> notas · chegue a 6 para ganhar o selo.</p>
+   <div class="row"><button class="btn lamp" id="pl">Ouvir de novo</button></div>${kbHTML}<div class="fb" id="fb"></div>`;
+  const kb=$('#kb',b);
+  const playMel=async()=>{busyP=true;kb.setAttribute('aria-disabled','true');await wait(400);for(const i of mel){if(!alive)return;playNote(NOTAS[i][2],.5);flash(i);await wait(600)}busyP=false;kb.removeAttribute('aria-disabled');pos=0};
+  const newMel=()=>{mel=Array.from({length:len},()=>rnd(8));$('#ln',b).textContent=len;CUR={loc:'musica',desc:`Treino de ouvido, etapa 3: repetir no teclado uma melodia de ${len} notas que o piano tocou.`};playMel()};
+  $('#pl',b).onclick=()=>{if(!busyP)playMel()};
+  kb.onclick=e=>{const k=e.target.closest('button');if(!k||busyP)return;const i=+k.dataset.i;playNote(NOTAS[i][2],.45);flash(i);
+   if(i!==mel[pos]){fbk($('#fb',b),false,`Ops! A nota certa era ${NOTAS[mel[pos]][0]}. Escute de novo.`);pos=0;setTimeout(()=>alive&&playMel(),900);return}
+   pos++;if(pos===mel.length){if(len>=6){fbk($('#fb',b),true,'Melodia perfeita! O piano fez uma reverência.');busyP=true;setTimeout(()=>seloWon('musica','musica',LOC.musica.pts),1100)}else{fbk($('#fb',b),true,'Isso! Agora uma nota a mais…');len++;busyP=true;setTimeout(()=>alive&&newMel(),1100)}}};
+  newMel()};
+ st1();
+}
+
+/* ========= TALENTO 2: Universo ========= */
+const PLANETAS=[['Mercúrio','#b5a99a',22],['Vênus','#e8c48a',30],['Terra','#4f9de0',32],['Marte','#d2603a',26],['Júpiter','#d9a066',52],['Saturno','#e6cf8f',46],['Urano','#8fd8e0',38],['Netuno','#4a6fe0',36]];
+const VF=[['O Sol é uma estrela.',true,'Ele é uma estrela média, que parece enorme só porque está perto.'],
+ ['A Lua tem luz própria.',false,'A Lua só reflete a luz do Sol, como um espelho.'],
+ ['Vênus é o planeta mais quente, mesmo não sendo o mais perto do Sol.',true,'As nuvens grossas de Vênus prendem o calor, como uma estufa gigante.'],
+ ['Júpiter é feito principalmente de rocha.',false,'Júpiter é um gigante gasoso, feito quase todo de hidrogênio e hélio.'],
+ ['No espaço não há som, porque não há ar para levar as vibrações.',true,'Por isso os astronautas conversam por rádio.'],
+ ['Uma estrela cadente é uma estrela caindo.',false,'É um pedacinho de rocha que pega fogo ao entrar na atmosfera: um meteoro.'],
+ ['A Terra leva cerca de 365 dias para dar uma volta no Sol.',true,'Essa volta completa é o nosso ano.'],
+ ['O pôr do sol em Marte é azulado.',true,'A poeira fina de Marte espalha a luz de um jeito que deixa o céu azul perto do Sol.'],
+ ['Saturno é o único planeta que tem anéis.',false,'Júpiter, Urano e Netuno também têm anéis, só que bem mais fracos.']];
+function gravQ(){const t=rnd(3);let k,q,a,h;
+ if(t===0){k=(2+rnd(7))*6;q=`Na Lua, a gravidade é cerca de 1/6 da Terra. Uma mochila que pesa ${k} kg aqui "pesaria" quanto na Lua?`;a=k/6;h='Divida por 6.'}
+ else if(t===1){k=(1+rnd(4))*10;q=`Em Júpiter, a gravidade é cerca de 2,5 vezes a da Terra. Algo que pesa ${k} kg aqui "pesaria" quanto lá?`;a=k*2.5;h=`Faça ${k} × 2 e some a metade de ${k}.`}
+ else{k=(7+rnd(6))*3;q=`Em Marte, a gravidade é mais ou menos 1/3 da Terra. Quem pesa ${k} kg aqui "pesaria" quanto em Marte?`;a=k/3;h='Divida por 3.'}
+ return{q,a,h}}
+function puzUniverso(){
+ const b=openPanel('Planetário','<div id="uw"></div>');const w=$('#uw',b);
+ const st1=()=>{let next=0;const sh=shuffle(PLANETAS.map((p,i)=>[...p,i]));
+  CUR={loc:'universo',desc:'Planetário, etapa 1: colocar os 8 planetas em ordem a partir do Sol. Pode lembrar a frase "Minha Vó Tem Muitas Joias, Só Usa No Natal", mas não diga a ordem toda.'};
+  w.innerHTML=`<p class="muted" style="margin-top:0">Etapa 1 de 3 · A ordem dos planetas</p><h3 style="font-size:28px">Toque nos planetas na ordem, começando pelo mais perto do Sol.</h3>
+   <div class="orbit" id="orb"><span class="sun" aria-label="Sol"></span></div>
+   <div class="planets" id="pls">${sh.map(p=>`<button class="planet" data-i="${p[3]}"><i style="width:${p[2]}px;height:${p[2]}px;background:${p[1]}"></i>${p[0]}</button>`).join('')}</div>
+   <div class="row"><button class="btn" id="hn">Dica</button></div><div class="fb" id="fb"></div>`;
+  $('#pls',b).onclick=e=>{const x=e.target.closest('.planet');if(!x)return;const i=+x.dataset.i;
+   if(i===next){x.classList.add('used');$('#orb',b).insertAdjacentHTML('beforeend',`<i title="${PLANETAS[i][0]}" style="display:block;border-radius:50%;width:${PLANETAS[i][2]*.7}px;height:${PLANETAS[i][2]*.7}px;background:${PLANETAS[i][1]}"></i>`);tone(400+next*80,.1);next++;
+    if(next===8){fbk($('#fb',b),true,'Sistema Solar completo!');setTimeout(st2,1000)}else fbk($('#fb',b),true,`${PLANETAS[i][0]}! Qual vem depois?`)}
+   else fbk($('#fb',b),false,`Ainda não é a vez de ${PLANETAS[i][0]}. Qual vem depois de ${next?PLANETAS[next-1][0]:'o Sol'}?`)};
+  $('#hn',b).onclick=()=>fbk($('#fb',b),true,'Frase mágica: "Minha Vó Tem Muitas Joias, Só Usa No Natal". Cada palavra começa com a letra de um planeta!')};
+ const st2=()=>{let r=0;
+  const round=()=>{const g=gravQ();CUR={loc:'universo',desc:`Planetário, etapa 2: conta de gravidade. ${g.q} Ajude sem dar o resultado.`};
+   w.innerHTML=`<p class="muted" style="margin-top:0">Etapa 2 de 3 · Balança cósmica · Conta ${r+1} de 3</p><h3 style="font-size:26px">${esc(g.q)}</h3>
+    <div class="row" style="margin-top:12px"><input type="number" id="ga" step="0.5" inputmode="decimal" style="width:160px;font-size:22px"><span style="font-weight:800">kg</span><button class="btn main" id="gc">Pesar</button><button class="btn" id="gh">Dica</button></div><div class="fb" id="fb"></div>`;
+   const chk=()=>{const v=parseFloat(String($('#ga',b).value).replace(',','.'));if(v===g.a){fbk($('#fb',b),true,'Certinho!');r++;setTimeout(()=>r<3?round():st3(),900)}else fbk($('#fb',b),false,'A balança não concorda. Tente de novo!')};
+   $('#gc',b).onclick=chk;$('#ga',b).onkeydown=e=>{if(e.key==='Enter')chk()};$('#gh',b).onclick=()=>fbk($('#fb',b),true,'Dica: '+g.h);$('#ga',b).focus()};
+  round()};
+ const st3=()=>{const qs=shuffle(VF).slice(0,5);let n=0,ok=0;
+  const round=()=>{const q=qs[n];CUR={loc:'universo',desc:`Planetário, etapa 3: verdadeiro ou falso: "${q[0]}". Não diga a resposta.`};
+   w.innerHTML=`<p class="muted" style="margin-top:0">Etapa 3 de 3 · Verdadeiro ou falso? · ${n+1} de 5 · acertos: ${ok}</p><h3 style="font-size:28px">${esc(q[0])}</h3>
+    <div class="row" style="margin-top:12px"><button class="btn main" data-v="1">Verdadeiro</button><button class="btn main" data-v="0">Falso</button></div><div id="af"></div>`;
+   $$('[data-v]',b).forEach(x=>x.onclick=()=>{const right=(x.dataset.v==='1')===q[1];if(right){ok++;sfx.ok()}else sfx.bad();$$('[data-v]',b).forEach(y=>y.disabled=true);
+    $('#af',b).innerHTML=`<div class="fact"><b>${right?'Acertou!':'Não é bem assim!'}</b> ${esc(q[2])}</div><button class="btn main" id="nx" style="margin-top:10px">${n<4?'Próxima':'Ver resultado'}</button>`;
+    $('#nx',b).onclick=()=>{n++;if(n<5)round();else if(ok>=4)seloWon('universo','universo',LOC.universo.pts);else{w.innerHTML=`<p class="big">${ok}/5</p><p>Precisa de 4 acertos. O céu muda de pergunta a cada tentativa!</p><button class="btn main" id="rt">Tentar de novo</button>`;$('#rt',b).onclick=st3}}})};
+  round()};
+ st1();
+}
+
+/* ========= TALENTO 3: Idiomas — pronúncia ========= */
+const LANGS={
+ ingles:{nome:'Inglês',code:'en-US',sl:'en',palavras:[['mystery','mistério'],['key','chave'],['owl','coruja'],['forest','floresta'],['star','estrela'],['map','mapa'],['clue','pista'],['secret','segredo'],['moon','lua'],['bridge','ponte'],['music','música'],['planet','planeta']],
+  frases:[['I found a clue','Eu achei uma pista'],['Where is the key?','Onde está a chave?'],['The owl is wise','A coruja é sábia'],['Look at the stars','Olhe as estrelas'],["Let's solve the mystery",'Vamos resolver o mistério'],['I like music','Eu gosto de música']]},
+ espanhol:{nome:'Espanhol',code:'es-ES',sl:'es',palavras:[['misterio','mistério'],['llave','chave'],['búho','coruja'],['bosque','floresta'],['estrella','estrela'],['mapa','mapa'],['pista','pista'],['secreto','segredo'],['luna','lua'],['puente','ponte'],['música','música'],['planeta','planeta']],
+  frases:[['Encontré una pista','Eu achei uma pista'],['¿Dónde está la llave?','Onde está a chave?'],['El búho es sabio','A coruja é sábia'],['Mira las estrellas','Olhe as estrelas'],['Vamos a resolver el misterio','Vamos resolver o mistério'],['Me gusta la música','Eu gosto de música']]}};
+const simpl=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
+function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+const sim=(a,b)=>{a=simpl(a);b=simpl(b);if(!a||!b)return 0;if(a===b||a.includes(b))return 1;return 1-lev(a,b)/Math.max(a.length,b.length)};
+function speak(text,code,rate=.85){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=code;u.rate=rate;const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.toLowerCase().startsWith(code.slice(0,2)));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function puzIdiomas(){
+ const b=openPanel('Ponte dos Idiomas',`<p style="margin-top:0">Lumi, a arara guardiã, abre a ponte para quem pronuncia bem 5 palavras mágicas. Escolha a língua:</p>
+  <div class="row"><button class="btn main" data-l="ingles">Inglês ${S.selos.ingles?'✓':''}</button><button class="btn main" data-l="espanhol">Espanhol ${S.selos.espanhol?'✓':''}</button></div>
+  <p class="muted">Funciona melhor no Chrome ou no Edge. Na primeira vez, o navegador pergunta se pode usar o microfone: clique em Permitir.</p>`);
+ $$('[data-l]',b).forEach(x=>x.onclick=()=>idiomaRound(x.dataset.l));
+}
+function idiomaRound(lk){
+ const L=LANGS[lk],SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const list=[...shuffle(L.palavras).slice(0,3),...shuffle(L.frases).slice(0,2)];let i=0,keys=0,tries=0,rec=null,alive=true;
+ const b=openPanel(`Ponte dos Idiomas · ${L.nome}`,'<div id="iw"></div>');const w=$('#iw',b);
+ cleanup=()=>{alive=false;try{rec&&rec.abort()}catch(e){}try{speechSynthesis.cancel()}catch(e){}};
+ const show=()=>{const[t,pt]=list[i];tries=0;
+  CUR={loc:'idiomas',desc:`Treino de pronúncia em ${L.nome}: precisa falar no microfone "${t}" (significa "${pt}"). Ensine como se pronuncia, com sílabas aproximadas em português.`};
+  const gt=`https://translate.google.com/?sl=${L.sl}&tl=pt&text=${encodeURIComponent(t)}&op=translate`;
+  w.innerHTML=`<div class="keys">${[0,1,2,3,4].map(k=>`<span class="${k<keys?'got':''}">${k<keys?'✓':k+1}</span>`).join('')}</div>
+   <p class="muted" style="margin:0">Palavra mágica ${i+1} de 5</p><p class="word">${esc(t)}</p><p style="font-size:19px;margin:.2em 0 14px">Em português: <b>${esc(pt)}</b></p>
+   <div class="row"><button class="btn lamp" id="hear">Ouvir</button><button class="btn" id="slow">Ouvir devagar</button><a class="btn" href="${gt}" target="_blank" rel="noopener">Abrir no Google Tradutor</a></div>
+   <div class="row" style="margin-top:12px"><button class="btn main mic" id="mic">Falar no microfone</button><button class="btn ghost" id="skip">Trocar palavra</button></div>
+   <div class="fb" id="fb"></div><p class="muted" id="heard"></p><div id="adult"></div>`;
+  $('#hear',b).onclick=()=>speak(t,L.code);$('#slow',b).onclick=()=>speak(t,L.code,.55);setTimeout(()=>alive&&speak(t,L.code),400);
+  $('#skip',b).onclick=()=>{const pool=(i<3?L.palavras:L.frases).filter(x=>!list.includes(x));if(pool.length)list[i]=pick(pool);show()};
+  const win=()=>{keys++;sfx.pick();fbk($('#fb',b),true,`Perfeito! Chave ${keys} de 5 conquistada.`);addLog(`Pronunciou "${t}" em ${L.nome}.`);
+   setTimeout(()=>{if(!alive)return;i++;if(i<5)show();else seloWon('idiomas',lk,LOC.idiomas.pts)},1300)};
+  const adultBtn=msg=>{$('#adult',b).innerHTML=`<div class="fact"><b>Sem microfone?</b> ${msg}<div class="row" style="margin-top:8px"><button class="btn main" id="ok18">Um adulto ouviu e aprovou</button></div></div>`;$('#ok18',b).onclick=win};
+  if(!SR){$('#mic',b).disabled=true;adultBtn('Este navegador não reconhece voz. Use o Chrome ou o Edge, ou peça para um adulto ouvir você falar e aprovar.');return}
+  $('#mic',b).onclick=()=>{try{rec&&rec.abort()}catch(e){}
+   rec=new SR();rec.lang=L.code;rec.interimResults=false;rec.maxAlternatives=5;rec.continuous=false;
+   const mic=$('#mic',b);mic.classList.add('rec');mic.textContent='Ouvindo… fale agora';
+   rec.onresult=e=>{const alts=[...e.results[0]].map(a=>a.transcript);const best=Math.max(...alts.map(a=>sim(a,t)));const need=t.includes(' ')?.72:.8;
+    $('#heard',b).textContent=`Lumi ouviu: "${alts[0]}"`;
+    if(best>=need)win();else{tries++;fbk($('#fb',b),false,tries<3?'Quase! Ouça de novo e repita devagar.':'Está difícil essa! Ouça devagar, ou troque de palavra.');if(tries>=3)adultBtn('Se um adulto achar que a pronúncia ficou boa, pode aprovar.')}};
+   rec.onerror=e=>{const m={'not-allowed':'O microfone está bloqueado. Clique no cadeado ao lado do endereço do site e permita o microfone.','no-speech':'Não ouvi nada. Clique e fale logo em seguida, pertinho do microfone.','network':'O reconhecimento de voz precisa de internet.'}[e.error]||'O microfone deu um probleminha. Tente de novo.';fbk($('#fb',b),false,m);if(e.error==='not-allowed')adultBtn('Você também pode pedir para um adulto ouvir e aprovar.')};
+   rec.onend=()=>{if(!alive)return;const m=$('#mic',b);if(m){m.classList.remove('rec');m.textContent='Falar no microfone'}};
+   try{rec.start()}catch(err){fbk($('#fb',b),false,'Não consegui ligar o microfone.')}}};
+ show();
+}
 
 /* ========= Diário ========= */
 let jTab='pages';
 function openJournal(tab){jTab=tab||jTab;const b=openPanel('Meu Diário',`<div class="tabs">${[['pages','Páginas'],['notes','Anotações'],['log','Descobertas'],['chats','Conversas']].map(([k,t])=>`<button data-t="${k}" class="${jTab===k?'on':''}">${t}</button>`).join('')}</div><div id="jb"></div>`);
  $('.tabs',b).onclick=e=>{const t=e.target.closest('button');if(t)openJournal(t.dataset.t)};const jb=$('#jb',b);
- if(jTab==='pages')jb.innerHTML=`<p class="muted" style="margin-top:0">${nPages()} de 7 páginas recuperadas · ${S.points} pontos · nível ${esc(rank())}</p><div class="pages">${PAGE_IDS.map(id=>{const l=LOC[id],pg=S.pages[id];return pg?`<div class="paper pg"><span class="sym">${l.sym}</span><h3>${esc(l.name)}</h3><p style="margin:.5em 0">${esc(l.lore)}</p><p><b>Você sabia?</b> ${esc(l.fact)}</p><span class="num">Número secreto: ${S.secrets[id]}</span><p class="muted" style="color:#4d6a5f;margin:.4em 0 0;font-size:14px">Recuperada em ${fmtT(pg.at)}</p></div>`:`<div class="pg miss"><div><b style="font-size:30px">?</b><br>Página perdida em: ${esc(l.name)}</div></div>`}).join('')}</div>`;
+ if(jTab==='pages')jb.innerHTML=`<p class="muted" style="margin-top:0">${nPages()} de 7 páginas recuperadas · ${S.points} pontos · nível ${esc(rank())}</p><h3 style="font-size:24px">Selos de talento</h3><div class="selos">${Object.entries(SELO_INFO).map(([k,[n,c]])=>`<div class="selo ${S.selos[k]?'':'miss'}">${medal(S.selos[k]?c:'#2f6150')}<div><b>${n}</b><br><small>${S.selos[k]?'Conquistado em '+fmtT(S.selos[k].at):'Ainda não conquistado'}</small></div></div>`).join('')}</div><h3 style="font-size:24px;margin:18px 0 10px">Páginas do diário</h3><div class="pages">${PAGE_IDS.map(id=>{const l=LOC[id],pg=S.pages[id];return pg?`<div class="paper pg"><span class="sym">${l.sym}</span><h3>${esc(l.name)}</h3><p style="margin:.5em 0">${esc(l.lore)}</p><p><b>Você sabia?</b> ${esc(l.fact)}</p><span class="num">Número secreto: ${S.secrets[id]}</span><p class="muted" style="color:#4d6a5f;margin:.4em 0 0;font-size:14px">Recuperada em ${fmtT(pg.at)}</p></div>`:`<div class="pg miss"><div><b style="font-size:30px">?</b><br>Página perdida em: ${esc(l.name)}</div></div>`}).join('')}</div>`;
  if(jTab==='notes'){jb.innerHTML=`<label for="nt" style="margin-top:0">Escreva uma pista, uma teoria ou um desenho em palavras:</label><textarea id="nt" maxlength="1200" placeholder="Ex.: Acho que o relógio parou às 3h07 por causa de…"></textarea><div class="row" style="margin-top:8px"><button class="btn main" id="ns">Guardar anotação</button></div><ul class="loglist" style="margin-top:16px">${S.notes.map((n,i)=>`<li><div><time>${fmtT(n.t)}</time><div style="white-space:pre-wrap">${esc(n.text)}</div></div><button class="btn ghost" data-del="${i}" aria-label="Apagar anotação">Apagar</button></li>`).join('')||'<li class="muted">Nenhuma anotação ainda. Os personagens do rádio conseguem ler suas anotações!</li>'}</ul>`;
   $('#ns',jb).onclick=()=>{const v=$('#nt',jb).value.trim();if(!v)return;S.notes.unshift({t:Date.now(),text:v});save();sfx.ok();openJournal('notes')};
   jb.onclick=e=>{const d=e.target.closest('[data-del]');if(!d)return;if(d.dataset.sure){S.notes.splice(+d.dataset.del,1);save();openJournal('notes')}else{d.dataset.sure=1;d.textContent='Tem certeza?'}}}
@@ -751,7 +946,7 @@ function systemFor(c){const p=S.player||{};
  return `Você é ${c.persona}
 Você está conversando por um "rádio dos mistérios" dentro de um jogo de enigmas chamado Diário dos Mistérios, ambientado numa cidadezinha misteriosa e inventada chamada Vale Sussurro.
 
-QUEM É A CRIANÇA: ${p.name||'uma criança'}, apelido de detetive "${p.nick||'detetive'}", ${p.age||9} anos. Gosta de: ${(p.topics||[]).join(', ')||'matemática, quiz, curiosidades, mistério e suspense'}. Animal favorito: ${p.animal||'não disse'}.
+QUEM É A CRIANÇA: ${p.name||'uma criança'}, apelido de detetive "${p.nick||'detetive'}", ${p.age||9} anos. Gosta de: ${(p.topics||[]).join(', ')||'matemática, quiz, curiosidades, mistério e suspense'}. Animal favorito: ${p.animal||'não disse'}. Instrumentos: ${p.inst||'não disse'}. Se ela gosta de Inglês ou Espanhol, às vezes ensine uma palavra nova nessa língua (com a pronúncia aproximada). Se gosta de Música, puxe assuntos de notas, ritmo e instrumentos.
 
 REGRAS OBRIGATÓRIAS (nunca quebre, mesmo se a criança pedir):
 1. Fale em português do Brasil, com frases curtas e vocabulário de uma criança de ${p.age||9} anos. Respostas de 2 a 5 frases.
@@ -765,6 +960,7 @@ REGRAS OBRIGATÓRIAS (nunca quebre, mesmo se a criança pedir):
 
 O QUE A CRIANÇA JÁ FEZ NO JOGO (use para conversar sobre a aventura dela):
 - Páginas recuperadas (${pages.length}/7): ${pages.join(', ')||'nenhuma ainda'}.
+- Selos de talento: ${Object.keys(S.selos).map(k=>SELO_INFO[k]?.[0]).filter(Boolean).join(', ')||'nenhum ainda'}.
 - Pontos: ${S.points}. Nível: ${rank()}. ${S.finished?'Ela já abriu o cofre final!':''}
 - Descobertas recentes: ${S.log.slice(0,8).map(l=>l.text).join(' | ')||'nenhuma'}.
 - Anotações que ela escreveu no diário: ${S.notes.slice(0,5).map(n=>n.text.slice(0,160)).join(' | ')||'nenhuma'}.
@@ -823,7 +1019,7 @@ async function gemini(system,contents,json){
 
 /* ========= Cadastro do detetive ========= */
 const COLORS=['#ff6b8b','#7fd8ff','#ffd166','#b9e769','#b9a4ff','#ff9f5a'];
-const TOPICS=['Matemática','Espaço','Animais','Dinossauros','Corpo humano','Oceanos','Códigos secretos','Invenções','Geografia','Natureza'];
+const TOPICS=['Matemática','Universo','Música','Inglês','Espanhol','Animais','Dinossauros','Corpo humano','Oceanos','Códigos secretos','Invenções','Geografia','Natureza'];
 function onboarding(edit){
  const p=S.player||{name:'',nick:'',age:9,color:COLORS[0],animal:'',topics:['Matemática','Espaço','Animais']};let col=p.color,tp=new Set(p.topics);
  const b=openPanel(edit?'Meu cartão de detetive':'Bem-vindo ao Vale Sussurro',`<div class="two"><div>
@@ -831,7 +1027,8 @@ function onboarding(edit){
   <label for="fn">Seu nome</label><input type="text" id="fn" maxlength="30" value="${esc(p.name)}">
   <label for="fk">Apelido de detetive</label><input type="text" id="fk" maxlength="30" value="${esc(p.nick)}" placeholder="Ex.: Lince Noturno">
   <div class="chips" style="margin-top:8px" id="sug">${['Lince Noturno','Olho de Coruja','Agente Enigma','Capitão Cifra','Raposa Curiosa'].map(s=>`<button type="button">${s}</button>`).join('')}</div>
-  <div class="row" style="gap:16px"><div style="flex:1"><label for="fa">Idade</label><input type="number" id="fa" min="5" max="14" value="${+p.age||9}"></div><div style="flex:2"><label for="fz">Animal favorito</label><input type="text" id="fz" maxlength="30" value="${esc(p.animal)}"></div></div></div>
+  <div class="row" style="gap:16px"><div style="flex:1"><label for="fa">Idade</label><input type="number" id="fa" min="5" max="14" value="${+p.age||9}"></div><div style="flex:2"><label for="fz">Animal favorito</label><input type="text" id="fz" maxlength="30" value="${esc(p.animal)}"></div></div>
+  <label for="fi">Instrumentos que você toca ou quer aprender</label><input type="text" id="fi" maxlength="80" value="${esc(p.inst||'')}" placeholder="Ex.: teclado, flauta, quero aprender violão"></div>
   <div><label>Cor do seu detetive</label><div class="swatches" id="sw">${COLORS.map(c=>`<button type="button" data-c="${c}" style="background:${c}" class="${c===col?'on':''}" aria-label="Cor ${c}"></button>`).join('')}</div>
   <label>Assuntos que você mais gosta</label><div class="chips" id="tp">${TOPICS.map(t=>`<button type="button" class="${tp.has(t)?'on':''}">${t}</button>`).join('')}</div>
   <p class="muted">Os personagens e as perguntas da IA usam esses assuntos.</p>
@@ -840,7 +1037,7 @@ function onboarding(edit){
  $('#sw',b).onclick=e=>{const t=e.target.closest('button');if(!t)return;col=t.dataset.c;$$('#sw button',b).forEach(x=>x.classList.toggle('on',x===t))};
  $('#tp',b).onclick=e=>{const t=e.target.closest('button');if(!t)return;tp.has(t.textContent)?tp.delete(t.textContent):tp.add(t.textContent);t.classList.toggle('on')};
  $('#fs',b).onclick=()=>{const name=$('#fn',b).value.trim();if(!name)return fbk($('#fb',b),false,'Escreva seu nome primeiro.');
-  const isNew=!S.player;S.player={name,nick:$('#fk',b).value.trim()||'Detetive '+name,age:Math.min(14,Math.max(5,+$('#fa',b).value||9)),color:col,animal:$('#fz',b).value.trim(),topics:[...tp]};
+  const isNew=!S.player;S.player={name,nick:$('#fk',b).value.trim()||'Detetive '+name,age:Math.min(14,Math.max(5,+$('#fa',b).value||9)),color:col,animal:$('#fz',b).value.trim(),inst:$('#fi',b).value.trim(),topics:[...tp]};
   if(isNew)addLog(`${S.player.nick} chegou ao Vale Sussurro.`);save();sfx.ok();closePanel();if(isNew)toast(`Bem-vindo, ${S.player.nick}! Comece pela Loja ou pela Floresta.`)};
  cleanup=()=>{};
 }
