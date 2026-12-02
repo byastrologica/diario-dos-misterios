@@ -1311,7 +1311,7 @@ function renderTopLv(two){
 function renderRegions(){let r=$('#regions');if(!r){$('#heroText').insertAdjacentHTML('afterend','<div class="regions" id="regions"></div>');r=$('#regions')}
  const o=lv2Open();
  r.innerHTML=`<button class="reg ${S.level!==2?'on':''}" data-lv="1">Vale Sussurro<small>Módulo 1 · ${nDone1()}/12 etapas</small></button>
- <button class="reg ${S.level===2?'on':''} ${o?'':'lock'}" data-lv="2">Monte Aurora${o?'':' · trancado'}<small>Módulo 2 · ${o?nDone2()+'/12 etapas':'vença o chefão do Vale'}</small></button>`}
+ <button class="reg ${S.level===2?'on':''} ${o?'':'lock'}" data-lv="2">Monte Aurora${o?'':' · trancado'}<small>Módulo 2 · ${o?nDone2():0}/12 etapas</small></button>`}
 function goLoc(id){(S.level===2&&lv2Open()?openLoc2:openLoc)(id)}
 let mapLv=0;
 function renderAll(){renderRegions();const two=S.level===2&&lv2Open();if(!two)S.level=1;document.documentElement.dataset.level=two?'2':'1';
