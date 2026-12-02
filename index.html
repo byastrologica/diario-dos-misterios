@@ -443,7 +443,7 @@ const CAESAR=[
 const KEYQ={1:'quantas luas tem a Terra',2:'quantas asas tem um passarinho',3:'quantos lados tem um triângulo',4:'quantas patas tem um gato',5:'quantos dedos tem uma mão',6:'quantas patas tem um inseto',7:'quantos dias tem uma semana',8:'quantas patas tem uma aranha'};
 const shiftS=(s,k)=>s.replace(/[A-Z]/g,c=>String.fromCharCode((c.charCodeAt(0)-65+k+260)%26+65));
 function puzLoja(){
- const [msg,word]=pick(CAESAR),k=1+rnd(8),enc=shiftS(msg,k);
+ const [msg,word]=aiTake('caesar')||pick(CAESAR),k=1+rnd(8),enc=shiftS(msg,k);
  CUR={loc:'loja',desc:`Decifrando uma mensagem com Cifra de César. A chave é a resposta de: "${KEYQ[k]}?". Depois de decifrar, precisa digitar a palavra secreta da mensagem.`};
  const b=openPanel('Loja de Curiosidades · Cifra de César',`
   <p style="margin-top:0">Cada letra do bilhete foi <b>empurrada</b> algumas casas no alfabeto. Descubra quantas casas e volte cada letra.</p>
@@ -696,7 +696,7 @@ const MIRROR=[
 const ATB_WORDS=['ENIGMA','CORUJA','NEBLINA','LANTERNA','SEGREDO','ESTRELA','RELIQUIA','MISTERIO'];
 const atbash=s=>s.replace(/[A-Z]/g,c=>String.fromCharCode(155-c.charCodeAt(0)));
 function puzLago(){
- const[m,q,opts]=pick(MIRROR),w=pick(ATB_WORDS);
+ const[m,q,opts]=aiTake('mirror')||pick(MIRROR),w=aiTake('atbash')||pick(ATB_WORDS);
  const b=openPanel('Lago Espelhado','<div id="lw"></div>');
  const s1=()=>{CUR={loc:'lago',desc:`Lendo uma frase escrita de trás para frente no reflexo do lago e respondendo: "${q}".`};
   $('#lw',b).innerHTML=`<p class="muted" style="margin-top:0">Parte 1 de 2 · O reflexo</p><p>No reflexo da água, a frase aparece <b>de trás para frente</b>. Comece pela última letra e vá voltando.</p>
@@ -722,7 +722,7 @@ function conta(v){const f=[];
  if(v<=12){f.push(`${v*2} ÷ 2`)}
  return v===1?pick(['3 − 2','5 − 4','10 ÷ 10']):pick(f)}
 function puzObservatorio(){
- const w=pick(OBS_WORDS),eqs=[...w].map(c=>conta(c.charCodeAt(0)-64));
+ const w=aiTake('obs')||pick(OBS_WORDS),eqs=[...w].map(c=>conta(c.charCodeAt(0)-64));
  CUR={loc:'observatorio',desc:`Código numérico: cada letra virou um número (A=1, B=2... Z=26) e cada número foi escondido numa conta: ${eqs.join(' | ')}. Ajude com as contas, sem dizer a palavra.`};
  const b=openPanel('Observatório da Colina',`<p style="margin-top:0">O painel do telescópio trocou cada letra por um número: <b>A=1, B=2, C=3… Z=26</b>. E pior: cada número virou uma conta! Resolva a conta, descubra a letra e escreva no espaço.</p>
   <div class="slots" id="sl">${eqs.map((e,i)=>`<div class="slot"><div class="eq">${esc(e)}</div><input type="text" maxlength="1" data-i="${i}" aria-label="Letra ${i+1}" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>`).join('')}</div>
@@ -860,7 +860,7 @@ function puzUniverso(){
    const chk=()=>{const v=parseFloat(String($('#ga',b).value).replace(',','.'));if(v===g.a){fbk($('#fb',b),true,'Certinho!');r++;setTimeout(()=>r<3?round():st3(),900)}else fbk($('#fb',b),false,'A balança não concorda. Tente de novo!')};
    $('#gc',b).onclick=chk;$('#ga',b).onkeydown=e=>{if(e.key==='Enter')chk()};$('#gh',b).onclick=()=>fbk($('#fb',b),true,'Dica: '+g.h);$('#ga',b).focus()};
   round()};
- const st3=()=>{const qs=shuffle(VF).slice(0,5);let n=0,ok=0;
+ const st3=()=>{const qs=shuffle([...aiTakeN('vf',5),...shuffle(VF)].slice(0,5));let n=0,ok=0;
   const round=()=>{const q=qs[n];CUR={loc:'universo',desc:`Planetário, etapa 3: verdadeiro ou falso: "${q[0]}". Não diga a resposta.`};
    w.innerHTML=`<p class="muted" style="margin-top:0">Etapa 3 de 3 · Verdadeiro ou falso? · ${n+1} de 5 · acertos: ${ok}</p><h3 style="font-size:28px">${esc(q[0])}</h3>
     <div class="row" style="margin-top:12px"><button class="btn main" data-v="1">Verdadeiro</button><button class="btn main" data-v="0">Falso</button></div><div id="af"></div>`;
@@ -889,7 +889,7 @@ function puzIdiomas(){
 }
 function idiomaRound(lk){
  const L=LANGS[lk],SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- const list=[...shuffle(L.palavras).slice(0,3),...shuffle(L.frases).slice(0,2)];let i=0,keys=0,tries=0,rec=null,alive=true;
+ const ai=aiTake('lang_'+lk),list=ai?[...ai.p,...ai.f]:[...shuffle(L.palavras).slice(0,3),...shuffle(L.frases).slice(0,2)];let i=0,keys=0,tries=0,rec=null,alive=true;
  const b=openPanel(`Ponte dos Idiomas · ${L.nome}`,'<div id="iw"></div>');const w=$('#iw',b);
  cleanup=()=>{alive=false;try{rec&&rec.abort()}catch(e){}try{speechSynthesis.cancel()}catch(e){}};
  const show=()=>{const[t,pt]=list[i];tries=0;
@@ -1028,6 +1028,36 @@ async function gemini(system,contents,json){
  const text=(cand?.content?.parts||[]).filter(p=>p.text&&!p.thought).map(p=>p.text).join('').trim();
  if(!text)throw new Error('blocked');return text}
 
+/* ========= Estoque de desafios criados pela IA ========= */
+const up=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z ]/g,' ').replace(/\s+/g,' ').trim();
+const str=(x,max=160)=>typeof x==='string'&&x.trim()&&x.length<=max?x.trim():null;
+const AIGEN={
+ caesar:{prompt:t=>`Crie 6 itens para uma cifra secreta. Cada item: uma curiosidade VERDADEIRA e bem conhecida, bem curta (no máximo 10 palavras), sobre ${t}; e uma palavra secreta ligada a ela (uma palavra só, de 4 a 10 letras). JSON: {"itens":[{"curiosidade":"...","palavra":"..."}]}`,
+  parse:j=>(j.itens||[]).map(x=>{const c=up(x.curiosidade),w=up(x.palavra).replace(/ /g,'');return c.length>=10&&c.length<=80&&/^[A-Z]{4,10}$/.test(w)?[`${c}. PALAVRA SECRETA: ${w}`,w]:null})},
+ mirror:{prompt:t=>`Crie 5 itens. Cada item: uma frase curta (6 a 12 palavras) com uma curiosidade VERDADEIRA sobre ${t}; uma pergunta sobre a frase; a resposta certa (curta) e 3 respostas erradas plausíveis. JSON: {"itens":[{"frase":"...","pergunta":"...","certa":"...","erradas":["...","...","..."]}]}`,
+  parse:j=>(j.itens||[]).map(x=>{const f=up(x.frase),q=str(x.pergunta),c=str(x.certa,60),e=Array.isArray(x.erradas)?x.erradas.map(y=>str(y,60)).filter(Boolean):[];return f.length>=15&&f.length<=80&&q&&c&&e.length>=3?[f,q,[c,...e.slice(0,3)]]:null})},
+ atbash:{prompt:t=>`Liste 10 palavras em português (substantivos simples, de 5 a 9 letras, sem nomes próprios) ligadas a mistério, aventura ou a ${t}. JSON: {"palavras":["..."]}`,
+  parse:j=>(j.palavras||[]).map(w=>{w=up(w).replace(/ /g,'');return /^[A-Z]{5,9}$/.test(w)?w:null})},
+ obs:{prompt:t=>`Liste 10 palavras em português (substantivos simples, de 4 a 8 letras, sem nomes próprios) ligadas ao espaço, astronomia ou a ${t}. JSON: {"palavras":["..."]}`,
+  parse:j=>(j.palavras||[]).map(w=>{w=up(w).replace(/ /g,'');return /^[A-Z]{4,8}$/.test(w)?w:null})},
+ vf:{prompt:t=>`Crie 8 afirmações sobre o universo, planetas e ciência (e, se combinar, sobre ${t}) para um jogo de verdadeiro ou falso. Metade verdadeiras, metade falsas. Use só fatos bem estabelecidos. Para cada uma, uma explicação curta e correta. JSON: {"itens":[{"afirmacao":"...","verdadeira":true,"explicacao":"..."}]}`,
+  parse:j=>(j.itens||[]).map(x=>{const a=str(x.afirmacao),e=str(x.explicacao,220);return a&&e&&typeof x.verdadeira==='boolean'?[a,x.verdadeira,e]:null})},
+ lang_ingles:{prompt:t=>`Para treinar pronúncia em INGLÊS: crie 6 palavras simples em inglês (comuns, fáceis de pronunciar, ligadas a mistério, natureza ou ${t}) e 4 frases curtas em inglês (3 a 6 palavras, presente simples). Dê a tradução em português de cada uma. JSON: {"palavras":[{"texto":"...","traducao":"..."}],"frases":[{"texto":"...","traducao":"..."}]}`,
+  parse:j=>langSets(j)},
+ lang_espanhol:{prompt:t=>`Para treinar pronúncia em ESPANHOL: crie 6 palavras simples em espanhol (comuns, fáceis de pronunciar, ligadas a mistério, natureza ou ${t}) e 4 frases curtas em espanhol (3 a 6 palavras, presente simples). Dê a tradução em português de cada uma. JSON: {"palavras":[{"texto":"...","traducao":"..."}],"frases":[{"texto":"...","traducao":"..."}]}`,
+  parse:j=>langSets(j)}};
+function langSets(j){const m=a=>(a||[]).map(x=>{const t=str(x.texto,50),p=str(x.traducao,60);return t&&p?[t,p]:null}).filter(Boolean);const p=m(j.palavras).filter(x=>!x[0].includes(' ')),f=m(j.frases).filter(x=>x[0].split(' ').length<=7);
+ const sets=[];for(let k=0;k+3<=p.length&&2*sets.length+2<=f.length;k+=3)sets.push({p:p.slice(k,k+3),f:f.slice(2*sets.length,2*sets.length+2)});return sets}
+const filling={};
+async function aiFill(type){if(!S.settings.key||filling[type])return;const P=S.aiPool=S.aiPool||{};if((P[type]||[]).length>=3)return;filling[type]=true;
+ try{const p=S.player||{},t=(p.topics||[]).join(', ')||'ciência, animais e matemática';
+  const txt=await gemini(`Você cria conteúdo para um jogo educativo de enigmas para uma criança de ${p.age||9} anos, em português do Brasil. Use somente fatos verdadeiros e bem estabelecidos; se não tiver certeza de um fato, não use. Nada assustador, violento ou impróprio. Responda só com JSON válido.`,[{role:'user',parts:[{text:AIGEN[type].prompt(t)}]}],true);
+  const j=JSON.parse(txt.replace(/^```(json)?|```$/g,'').trim());const items=AIGEN[type].parse(j).filter(Boolean);
+  if(items.length){P[type]=[...(P[type]||[]),...shuffle(items)].slice(0,12);save()}}catch(e){}finally{filling[type]=false}}
+function aiTakeN(type,n){const P=S.aiPool=S.aiPool||{};const out=(P[type]||[]).splice(0,n);save();setTimeout(()=>aiFill(type),1500);if(out.length)setTimeout(()=>toast('✨ Desafio novinho, criado agora só para você!'),400);return out}
+const aiTake=type=>aiTakeN(type,1)[0]||null;
+function aiWarm(){if(!S.settings.key||!S.player)return;Object.keys(AIGEN).forEach((k,i)=>setTimeout(()=>aiFill(k),i*6000))}
+
 /* ========= Cadastro do detetive ========= */
 const COLORS=['#ff6b8b','#7fd8ff','#ffd166','#b9e769','#b9a4ff','#ff9f5a'];
 const TOPICS=['Matemática','Universo','Música','Inglês','Espanhol','Animais','Dinossauros','Corpo humano','Oceanos','Códigos secretos','Invenções','Geografia','Natureza'];
@@ -1049,7 +1079,7 @@ function onboarding(edit){
  $('#tp',b).onclick=e=>{const t=e.target.closest('button');if(!t)return;tp.has(t.textContent)?tp.delete(t.textContent):tp.add(t.textContent);t.classList.toggle('on')};
  $('#fs',b).onclick=()=>{const name=$('#fn',b).value.trim();if(!name)return fbk($('#fb',b),false,'Escreva seu nome primeiro.');
   const isNew=!S.player;S.player={name,nick:$('#fk',b).value.trim()||'Detetive '+name,age:Math.min(14,Math.max(5,+$('#fa',b).value||9)),color:col,animal:$('#fz',b).value.trim(),inst:$('#fi',b).value.trim(),topics:[...tp]};
-  if(isNew)addLog(`${S.player.nick} chegou ao Vale Sussurro.`);save();sfx.ok();closePanel();if(isNew)toast(`Bem-vindo, ${S.player.nick}! Comece pela Loja ou pela Floresta.`)};
+  if(isNew)addLog(`${S.player.nick} chegou ao Vale Sussurro.`);save();sfx.ok();closePanel();if(isNew)toast(`Bem-vindo, ${S.player.nick}! Comece pela Loja ou pela Floresta.`);setTimeout(aiWarm,2000)};
  cleanup=()=>{};
 }
 
@@ -1066,7 +1096,7 @@ function openSettings(){
   <div><h3 style="font-size:24px">Salvar progresso</h3><p class="muted">O jogo salva sozinho neste navegador. Para guardar uma cópia (ou levar para outro computador), baixe o arquivo de salvamento.</p>
   <div class="row"><button class="btn lamp" id="ex">Baixar salvamento</button><label class="btn" style="margin:0">Carregar salvamento<input type="file" id="im" accept=".json,application/json" hidden></label></div><div class="fb" id="sfb"></div>
   <h3 style="font-size:24px;margin-top:18px">Detetive</h3><div class="row"><button class="btn" id="ed">Editar cartão</button><button class="btn ghost" id="rs" style="border-color:var(--bad);color:var(--bad)">Começar tudo de novo</button></div></div></div>`);
- $('#gs',b).onclick=()=>{st.key=$('#gk',b).value.trim();st.model=$('#gm',b).value.trim()||'gemini-flash-latest';save();fbk($('#gfb',b),true,'Chave salva.')};
+ $('#gs',b).onclick=()=>{st.key=$('#gk',b).value.trim();st.model=$('#gm',b).value.trim()||'gemini-flash-latest';save();fbk($('#gfb',b),true,'Chave salva.');setTimeout(aiWarm,1000)};
  $('#gt',b).onclick=async()=>{st.key=$('#gk',b).value.trim();st.model=$('#gm',b).value.trim()||'gemini-flash-latest';save();$('#gfb',b).className='fb';$('#gfb',b).textContent='Testando…';
   try{const t=await gemini('Responda em português, numa frase curta e alegre.',[{role:'user',parts:[{text:'Diga olá para um jovem detetive.'}]}]);fbk($('#gfb',b),true,'Funcionou! Resposta: '+t.slice(0,120));$('#usage',b).innerHTML=usageHTML()}catch(e){fbk($('#gfb',b),false,'Não funcionou: '+errMsg(e))}};
  $('#snd',b).onchange=e=>{st.sound=e.target.checked;save()};
@@ -1084,6 +1114,7 @@ $('#bChat').onclick=()=>openChat();
 $('#bSet').onclick=openSettings;
 drawMap();renderAll();
 if(!S.player)onboarding();
+setTimeout(aiWarm,4000);
 }
 </script>
 </body>
