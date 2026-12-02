@@ -331,6 +331,7 @@ details summary{cursor:pointer;margin:.3em 0}
 .repg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}.repg>div{border:1px solid var(--line);border-radius:12px;padding:8px 10px}.repg small{display:block;color:var(--muted);font-size:12px}.repg b{font-size:22px}
 .rbars{display:flex;gap:8px;align-items:flex-end;height:90px;max-width:360px}.rb{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}.rb i{display:block;width:100%;background:var(--lamp);border-radius:6px 6px 2px 2px;min-height:0}.rb small{font-size:11px;color:var(--muted)}
 .replist{margin:.5em 0 0;padding-left:1.2em}.replist li{margin:.25em 0}
+.vdig{display:flex;flex-direction:column;align-items:center;gap:4px}.vdig input{width:100px;text-align:center;font-size:30px;font-weight:900;letter-spacing:2px}.vdig small{color:var(--muted);font-size:13px}.vdig small b{color:var(--lamp);font-size:18px}
 </style>
 </head>
 <body>
@@ -902,10 +903,11 @@ function puzCofre(){
   <div class="seq">${L.map(x=>`<span title="${esc(LOC[x.id].name)}" style="font-size:18px"><b style="color:var(--pink);font-size:26px">${x.sym}</b><br>${x.n}</span>`).join('')}</div>
   <p class="muted">Esses são os símbolos e números secretos das sete páginas do seu Diário.</p>
   <ol style="font-size:19px;line-height:1.8">${S.vault.map(r=>`<li>O <b>último algarismo</b> de <b style="color:var(--pink)">${LOC[r.a].sym}</b> ${r.op} <b style="color:var(--pink)">${LOC[r.b].sym}</b></li>`).join('')}</ol>
-  <div class="row"><div class="row" id="dg">${[0,1,2,3].map(i=>`<input type="number" min="0" max="9" inputmode="numeric" style="width:70px;text-align:center;font-size:28px;font-weight:900" aria-label="Dígito ${i+1}">`).join('')}</div><button class="btn main" id="op">Girar a porta</button></div>
-  <p class="muted">Exemplo: se der 3 × 7 = 21, o último algarismo é 1.</p><div class="fb" id="fb"></div>`);
- const ins=$$('#dg input',b);ins.forEach((x,i)=>x.addEventListener('input',()=>{x.value=x.value.slice(-1);if(x.value!=='')ins[i+1]?.focus()}));
- $('#op',b).onclick=()=>{if(ins.every((x,i)=>x.value!==''&&+x.value===digs[i])){sfx.door();fbk($('#fb',b),true,'A pedra está girando…');setTimeout(vaultOpened,1200)}else{fbk($('#fb',b),false,'A porta não se mexeu. Confira cada conta com calma.')}};
+  <div class="row"><div class="row" id="dg" style="gap:12px">${[0,1,2,3].map(i=>`<label class="vdig"><small>Linha ${i+1}</small><input type="text" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Resultado da linha ${i+1}"><small>vale <b data-v="${i}">–</b></small></label>`).join('')}</div><button class="btn main" id="op">Girar a porta</button></div>
+  <p class="muted">Pode digitar o resultado inteiro da conta (ex.: 3 × 7 = 21) ou só o último algarismo (1). Embaixo de cada campo aparece o algarismo que vale para o cofre.</p><div class="fb" id="fb"></div>`);
+ const ins=$$('#dg input',b);ins.forEach((x,i)=>{x.addEventListener('input',()=>{x.value=x.value.replace(/\D/g,'').slice(0,2);$(`[data-v="${i}"]`,b).textContent=x.value?x.value.slice(-1):'–';if(x.value.length===2)ins[i+1]?.focus()});
+  x.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ins[i+1]?ins[i+1].focus():$('#op',b).click()}})});
+ $('#op',b).onclick=()=>{if(ins.every((x,i)=>x.value!==''&&(+x.value)%10===digs[i])){sfx.door();fbk($('#fb',b),true,'A pedra está girando…');setTimeout(vaultOpened,1200)}else{fbk($('#fb',b),false,'A porta não se mexeu. Confira cada conta com calma.')}};
 }
 function ending(first){
  save();sfx.win();renderAll();
@@ -1789,7 +1791,7 @@ const HELP={
  torre:'Torre do Relógio. Primeiro, sequências de números: descubra a regra (somar, subtrair, multiplicar...) e escreva o número que falta. Depois, o quadrado mágico 3x3: use os números de 1 a 9, uma vez cada, para que cada linha, cada coluna e as duas diagonais somem 15. O número do meio de um quadrado mágico de 1 a 9 é sempre 5.',
  lago:'Lago Espelhado. Parte 1: a frase está escrita de trás para frente; leia da última letra até a primeira e responda a pergunta. Parte 2: código Atbash, o alfabeto ao contrário (A vira Z, B vira Y, C vira X...). Use a tabela para trocar cada letra e digite a palavra.',
  observatorio:'Observatório. Cada letra virou um número (A=1, B=2, C=3... Z=26) escondido numa conta. Faça a conta, descubra qual letra tem aquele número e escreva a letra no quadradinho. Juntas, as letras formam uma palavra do espaço.',
- cofre:'Cofre. Cada página do Diário tem um símbolo e um número secreto. Em cada linha, faça a conta com os números dos dois símbolos e use só o ÚLTIMO algarismo do resultado (3 x 7 = 21, então vale 1). Os 4 algarismos, em ordem, abrem a porta.',
+ cofre:'Cofre. Cada página do Diário tem um símbolo e um número secreto. Em cada linha, faça a conta com os números dos dois símbolos e use só o ÚLTIMO algarismo do resultado (3 x 7 = 21, então vale 1). No campo pode digitar o resultado inteiro (21) ou só o último algarismo (1): embaixo do campo aparece o algarismo que vale. Os 4 algarismos, em ordem, abrem a porta.',
  eclipso:'Xadrez contra o Eclipso. Você joga com as peças brancas e começa. Toque numa peça sua: os pontinhos mostram para onde ela pode ir; toque no destino. Peão anda 1 casa para frente (2 na primeira jogada) e come na diagonal; cavalo anda em L e pula peças; bispo anda na diagonal; torre em linha reta; dama em qualquer direção; rei anda 1 casa. Xeque é quando o rei está sendo atacado. Para vencer, dê xeque-mate: o rei do Eclipso fica atacado e sem nenhuma saída. Dica mostra uma boa jogada e Desfazer volta a sua última jogada. Escolha o nível Aprendiz para começar.',
  musica:'Coreto Musical. Etapa 1: ouça duas notas e diga se a segunda é mais aguda (fininha) ou mais grave (grossa). Etapa 2: ouça o Dó e a nota misteriosa e descubra o nome dela; pode testar no teclado. Etapa 3: repita no teclado a melodia que o piano tocou.',
  universo:'Planetário. Etapa 1: toque nos planetas na ordem, a partir do Sol (Minha Vó Tem Muitas Joias, Só Usa No Natal). Etapa 2: faça a conta de gravidade. Etapa 3: responda verdadeiro ou falso.',
