@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diário dos Mistérios</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredericka+the+Great&family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: suspense brincalhão, noite de verão numa cidadezinha estranha, para um detetive de 9 anos
+IDEA: o diário de campo secreto de um investigador, com mapa do Vale Sussurro
+PICTURE: mapa ilustrado à noite, com 8 lugares que acendem conforme ele avança
+COLOUR and TYPE: pinho noturno dominante, névoa clara, rosa-coral de acento, luz de lanterna; Fredericka the Great + Nunito
+LAYOUT: barra do detetive, mapa grande, cartões dos lugares; enigmas, diário e chat em painéis por cima
+*/
+:root{color-scheme:dark;
+--bg:#0b201c;--bg2:#12302a;--moss:#24503f;--line:#2f6150;--ink:#ecf5f0;--muted:#a6c2b6;
+--pink:#ff6b8b;--lamp:#ffd166;--sky:#7fd8ff;--paper:#e8efe7;--paperInk:#172822;--ok:#7ee0a8;--bad:#ff8f8f;
+--me:#ff6b8b}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,.hand{font-family:"Fredericka the Great",Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+.btn{min-height:44px;padding:10px 18px;border-radius:14px;border:2px solid var(--line);background:var(--bg2);font-weight:800;display:inline-flex;align-items:center;gap:8px;justify-content:center;transition:transform .12s,background .2s}
+.btn:hover{background:var(--moss)}
+.btn:active{transform:scale(.97)}
+.btn.main{background:var(--pink);border-color:var(--pink);color:#2a0711}
+.btn.main:hover{background:#ff86a0}
+.btn.lamp{background:var(--lamp);border-color:var(--lamp);color:#2b2000}
+.btn.ghost{background:transparent}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=text],input[type=password],input[type=number],textarea,select{background:#0a1a17;border:2px solid var(--line);border-radius:12px;padding:10px 14px;min-height:44px;font-size:17px;width:100%}
+textarea{min-height:96px;resize:vertical}
+label{font-weight:800;display:block;margin:12px 0 6px}
+small,.muted{color:var(--muted)}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:rgba(11,32,28,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:10px max(4vw,14px);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.brand{font-family:"Fredericka the Great",serif;font-size:26px;color:var(--lamp);margin-right:auto;display:flex;align-items:center;gap:10px}
+.brand svg{width:34px;height:34px}
+.stat{display:flex;flex-direction:column;line-height:1.1}
+.stat b{font-size:19px}.stat span{font-size:13px;color:var(--muted)}
+.badge{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#1b0b10;background:var(--me);flex:none}
+/* map */
+.band{padding:clamp(16px,3vw,36px) max(4vw,14px)}
+.hero{max-width:1240px;margin:0 auto}
+.hero h1{font-size:clamp(30px,4.6vw,50px);color:var(--ink)}
+.hero p{max-width:66ch;margin:.5em 0 0;color:var(--muted)}
+.mapwrap{position:relative;max-width:1240px;margin:16px auto 0;border-radius:24px;overflow:hidden;border:2px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+#map{display:block;width:100%;height:auto;aspect-ratio:1000/560}
+.node{cursor:pointer}
+.node .ring{fill:none;stroke-width:3}
+.node.open .ring{stroke:var(--lamp);animation:pulse 2.2s ease-in-out infinite}
+.node.done .ring{stroke:var(--pink)}
+.node.locked{opacity:.42}
+.node.locked .ring{stroke:#5d7a70;stroke-dasharray:6 6}
+.node:focus{outline:none}.node:focus-visible .ring{stroke:#fff;stroke-width:5}
+@keyframes pulse{50%{stroke-opacity:.25}}
+.owlsay{display:flex;gap:14px;align-items:center;max-width:1240px;margin:16px auto 0;background:var(--bg2);border:2px solid var(--line);border-radius:20px;padding:12px 16px}
+.owlsay svg{width:64px;height:64px;flex:none}
+.cards{max-width:1240px;margin:18px auto 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.card{background:var(--bg2);border:2px solid var(--line);border-radius:18px;padding:14px 16px;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:120px}
+.card:hover{border-color:var(--lamp)}
+.card h3{font-size:22px}
+.card .tag{font-size:14px;color:var(--muted)}
+.card .st{margin-top:auto;font-weight:800;font-size:15px}
+.card.done .st{color:var(--pink)}.card.locked{opacity:.55}
+/* overlay panels */
+.ov{position:fixed;inset:0;z-index:50;background:rgba(3,10,9,.78);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:max(2vh,10px) 10px}
+.ov.on{display:flex}
+.panel{width:min(1000px,100%);background:var(--bg);border:2px solid var(--line);border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.6);position:relative;margin:auto 0}
+.phead{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.phead h2{font-size:clamp(24px,3.4vw,34px);margin-right:auto}
+.pbody{padding:18px}
+.x{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--bg2);font-size:22px;line-height:1}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:90;background:var(--lamp);color:#2b2000;font-weight:900;padding:12px 20px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.4);display:none;max-width:90vw;text-align:center}
+.toast.on{display:block;animation:pop .25s}
+@keyframes pop{from{transform:translate(-50%,20px);opacity:0}}
+/* puzzle bits */
+.cipher{font-family:"Fredericka the Great",serif;font-size:clamp(22px,3.4vw,34px);letter-spacing:.06em;background:#081613;border:2px dashed var(--line);border-radius:16px;padding:16px;word-break:break-word;color:var(--sky)}
+.strip{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;font-weight:900;text-align:center;font-size:15px}
+.strip div{padding:4px 0;border-radius:6px}
+.strip .c{background:#0a1a17;color:var(--sky)}.strip .p{background:var(--moss);color:var(--lamp)}
+.big{font-size:clamp(34px,6vw,56px);font-weight:900;color:var(--lamp);font-variant-numeric:tabular-nums}
+.fb{min-height:28px;font-weight:800;margin-top:8px}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-top:12px}
+.opt{min-height:56px;text-align:left;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg2);font-weight:800}
+.opt.right{background:#1f5a3d;border-color:var(--ok)}.opt.wrong{background:#5a1f2a;border-color:var(--bad)}
+.fact{margin-top:12px;background:var(--paper);color:var(--paperInk);border-radius:14px;padding:12px 16px}
+.seq{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.seq span{min-width:58px;padding:10px;border-radius:12px;background:var(--bg2);border:2px solid var(--line);text-align:center;font-weight:900;font-size:22px}
+.seq span.q{color:var(--pink);border-color:var(--pink)}
+.magic{display:grid;grid-template-columns:repeat(3,72px);gap:8px;margin:10px 0}
+.magic button{height:72px;border-radius:14px;border:2px solid var(--line);background:#0a1a17;font-size:30px;font-weight:900}
+.magic button.fixed{background:var(--moss);color:var(--lamp);cursor:default}
+.magic button.sel{border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,107,139,.35)}
+.pad{display:flex;flex-wrap:wrap;gap:6px}
+.pad button{width:48px;height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg2);font-weight:900;font-size:20px}
+.crys{display:grid;gap:8px;margin:12px auto;width:min(100%,380px)}
+.crys button{aspect-ratio:1;border:0;background:#13312a;clip-path:polygon(50% 0,92% 25%,92% 75%,50% 100%,8% 75%,8% 25%);transition:background .2s,filter .2s}
+.crys button.lit{background:linear-gradient(160deg,#c8f4ff,#7fd8ff 45%,#3d7fd9);filter:drop-shadow(0 0 10px #7fd8ff)}
+.crys button.hint{outline:4px solid var(--pink)}
+.slots{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.slot{width:96px;background:var(--bg2);border:2px solid var(--line);border-radius:14px;padding:8px;text-align:center}
+.slot .eq{font-weight:900;font-size:16px;color:var(--sky);white-space:nowrap}
+.slot input{text-align:center;text-transform:uppercase;font-weight:900;font-size:22px;padding:6px;margin-top:6px}
+.slot.good{border-color:var(--ok)}.slot.good input{border-color:var(--ok);color:var(--ok)}
+.az{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;font-size:13px;text-align:center;margin-top:8px}
+.az div{background:#0a1a17;border-radius:6px;padding:3px 0}
+.az b{display:block;color:var(--lamp)}
+/* maze */
+.mazebox{position:relative;width:100%;height:min(58vh,600px);min-height:300px;background:#050d0b;border-radius:16px;overflow:hidden;border:2px solid var(--line)}
+.mazebox canvas{position:absolute;inset:0;width:100%;height:100%}
+.mhud{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:10px;font-weight:800}
+.gate{position:absolute;inset:0;display:none;place-items:center;background:rgba(3,10,9,.7)}
+.gate.on{display:grid}
+.gate .box{background:var(--bg);border:2px solid var(--lamp);border-radius:18px;padding:18px;width:min(92%,380px);text-align:center}
+.dpad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,58px);gap:6px;justify-content:center;margin-top:10px}
+.dpad button{border-radius:14px;border:2px solid var(--line);background:var(--bg2);font-size:24px;font-weight:900}
+.dpad .u{grid-column:2}.dpad .l{grid-column:1;grid-row:2}.dpad .d{grid-column:2;grid-row:2}.dpad .r{grid-column:3;grid-row:2}
+/* journal */
+.paper{background:var(--paper);color:var(--paperInk);border-radius:18px;padding:18px;background-image:repeating-linear-gradient(transparent 0 31px,#c9d8cd 31px 32px)}
+.paper h3{font-size:26px;color:#0f3a2f}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tabs button{min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--line);background:var(--bg2);font-weight:800}
+.tabs button.on{background:var(--lamp);color:#2b2000;border-color:var(--lamp)}
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.pg{border-radius:16px;padding:16px;min-height:170px}
+.pg.miss{border:2px dashed var(--line);color:var(--muted);display:grid;place-items:center;text-align:center}
+.pg .sym{font-size:34px;color:#c2185b;float:right;line-height:1}
+.pg .num{display:inline-block;margin-top:8px;background:#0f3a2f;color:var(--lamp);border-radius:10px;padding:4px 12px;font-weight:900}
+.loglist{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.loglist li{background:var(--bg2);border-radius:12px;padding:10px 14px;display:flex;gap:12px;justify-content:space-between;align-items:flex-start}
+.loglist time{color:var(--muted);font-size:14px;white-space:nowrap}
+/* chat drawer */
+.chat{position:fixed;inset:0 0 0 auto;width:min(480px,100%);z-index:70;background:var(--bg);border-left:2px solid var(--line);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .28s ease;box-shadow:-20px 0 60px rgba(0,0,0,.5)}
+.chat.on{transform:none}
+.roster{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line)}
+.who{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border-radius:14px;border:2px solid transparent;background:none;width:76px;font-size:13px;font-weight:800}
+.who.on{border-color:var(--lamp);background:var(--bg2)}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:19px;color:#10201b;flex:none}
+.msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:86%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--pink);color:#2a0711;border-bottom-right-radius:4px}
+.msg.bot{align-self:flex-start;background:var(--bg2);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.sys{align-self:center;font-size:14px;color:var(--muted);background:none;text-align:center}
+.compose{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
+.compose input{flex:1}
+.typing{display:inline-flex;gap:4px}.typing i{width:8px;height:8px;border-radius:50%;background:var(--muted);animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink{50%{opacity:.2}}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.swatches button{width:44px;height:44px;border-radius:50%;border:3px solid transparent}
+.swatches button.on{border-color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:var(--bg2);font-weight:800}
+.chips button.on{background:var(--sky);color:#06222e;border-color:var(--sky)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.cert{background:var(--paper);color:var(--paperInk);border-radius:20px;padding:28px;text-align:center;border:6px double #0f3a2f}
+.cert h2{font-size:clamp(30px,5vw,48px);color:#0f3a2f}
+@media(max-width:700px){.mazebox{height:48vh}.mhud{gap:4px 14px;font-size:15px}.pbody{padding:12px}.two{grid-template-columns:minmax(0,1fr)}.strip,.az{grid-template-columns:repeat(9,minmax(0,1fr))}.top{gap:10px}.brand{font-size:21px}.stat b{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="7" y="4" width="26" height="32" rx="4" fill="#24503f" stroke="#ffd166" stroke-width="2"/><circle cx="20" cy="18" r="7" fill="none" stroke="#ff6b8b" stroke-width="2.5"/><path d="M20 12v12M14 18h12" stroke="#ff6b8b" stroke-width="1.5"/><path d="M12 30h16" stroke="#ffd166" stroke-width="2"/></svg>Diário dos Mistérios</div>
+  <div class="stat"><b id="sPages">0/7</b><span>páginas</span></div>
+  <div class="stat"><b id="sPts">0</b><span>pontos</span></div>
+  <div class="stat"><b id="sRank">Novato</b><span id="sName">detetive</span></div>
+  <div class="badge" id="sBadge">?</div>
+  <div class="row">
+    <button class="btn" id="bJournal">Diário</button>
+    <button class="btn main" id="bChat">Conversar</button>
+    <button class="btn ghost" id="bSet" aria-label="Ajustes">Ajustes</button>
+  </div>
+</header>
+
+<main>
+  <section class="band">
+    <div class="hero">
+      <h1 id="heroTitle">O segredo do Vale Sussurro</h1>
+      <p id="heroText">Sete páginas do Diário dos Mistérios foram arrancadas e escondidas pela cidade. Resolva os enigmas de cada lugar, recupere as páginas e abra o Cofre do Sétimo Símbolo.</p>
+    </div>
+    <div class="mapwrap"><svg id="map" viewBox="0 0 1000 560" role="img" aria-label="Mapa do Vale Sussurro"></svg></div>
+    <div class="owlsay"><svg viewBox="0 0 64 64" aria-hidden="true" id="owlSmall"></svg><div><b>Ônix, a coruja guardiã</b><div id="owlLine">Clique num lugar aceso do mapa para começar.</div></div></div>
+    <div class="cards" id="cards"></div>
+  </section>
+</main>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="panel"><div class="phead"><h2 id="pTitle">…</h2><button class="x" id="pClose" aria-label="Fechar">×</button></div><div class="pbody" id="pBody"></div></div></div>
+
+<aside class="chat" id="chat" aria-label="Conversa com personagens">
+  <div class="phead"><h2 style="font-size:28px">Rádio dos Mistérios</h2><button class="x" id="cClose" aria-label="Fechar conversa">×</button></div>
+  <div class="roster" id="roster"></div>
+  <div class="msgs" id="msgs" aria-live="polite"></div>
+  <form class="compose" id="compose"><input type="text" id="cIn" placeholder="Escreva sua mensagem…" autocomplete="off" maxlength="400"><button class="btn main" id="cSend">Enviar</button></form>
+</aside>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+/* ========= utilidades ========= */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const fmtT=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+
+/* ========= estado e salvamento ========= */
+const KEY='diario-misterios-v1';
+function genSecrets(){const o={};['loja','floresta','biblioteca','torre','lago','caverna','observatorio'].forEach(k=>o[k]=2+rnd(8));return o}
+function fresh(){return{v:1,player:null,secrets:genSecrets(),pages:{},points:0,solves:{},log:[],notes:[],chats:{},mazeLevel:0,finished:false,quizSeen:[],settings:{key:'',model:'gemini-flash-latest',sound:true},created:Date.now()}}
+function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);const f=fresh();return Object.assign(f,o,{settings:Object.assign(f.settings,o.settings||{})})}}catch(e){}return fresh()}
+let S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function addLog(t){S.log.unshift({t:Date.now(),text:t});S.log=S.log.slice(0,200);save()}
+
+/* ========= som ========= */
+let AC=null;
+function tone(f,d=.13,type='sine',v=.07){if(!S.settings.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const sfx={ok(){tone(660);setTimeout(()=>tone(880),110)},bad(){tone(170,.22,'square',.035)},step(){tone(300,.04,'triangle',.025)},pick(){tone(988,.1);setTimeout(()=>tone(1318,.12),80)},win(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.2),i*130))},door(){tone(110,.4,'sawtooth',.04)}};
+
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),3200)}
+
+/* ========= dados do mundo ========= */
+const LOCS=[
+ {id:'loja',name:'Loja de Curiosidades',type:'Cifra de César',need:0,x:150,y:372,sym:'☾',pts:60,
+  intro:'Prateleiras cheias de potes, ossos de criatura nenhuma e um bilhete escrito num código estranho. A dona da loja jura que ele apareceu sozinho.',
+  lore:'A Loja que Nunca Fecha. A dona guarda objetos que ninguém sabe de onde vieram. Num pote, mel antigo brilha como âmbar.',
+  fact:'O mel quase não estraga: arqueólogos acharam potes de mel com mais de 3 mil anos em tumbas egípcias.'},
+ {id:'floresta',name:'Floresta dos Pinheiros',type:'Labirinto em 3 trilhas',need:0,x:300,y:205,sym:'✶',pts:80,
+  intro:'Dizem que quem entra na floresta à noite ouve os pinheiros sussurrando. Leve a lanterna, junte as runas e encontre a saída de cada trilha.',
+  lore:'Os pinheiros sussurram quando venta, como se trocassem segredos. Nas raízes, fios brancos ligam uma árvore à outra.',
+  fact:'Árvores trocam açúcar e água por uma rede de fungos nas raízes. Os cientistas chamam isso de rede micorrízica.'},
+ {id:'biblioteca',name:'Biblioteca Abandonada',type:'Quiz de curiosidades',need:1,x:455,y:390,sym:'◈',pts:60,
+  intro:'Um livro sem título vira as próprias páginas. Ele só se acalma com quem acerta as perguntas que ele faz.',
+  lore:'O livro sem título escreve perguntas novas toda noite. Quem acerta seis de oito ganha uma página de volta.',
+  fact:'A palavra "biblioteca" vem do grego e quer dizer algo como "depósito de livros".'},
+ {id:'caverna',name:'Caverna dos Cristais',type:'Lógica com cristais',need:2,x:560,y:170,sym:'⬡',pts:70,
+  intro:'Lá dentro, cristais acendem e apagam quando alguém toca neles. Cada toque mexe nos vizinhos também. Acenda todos!',
+  lore:'Os cristais guardam a luz do dia e a soltam à noite. Quando todos brilham juntos, a parede revela um símbolo.',
+  fact:'Na Caverna dos Cristais de Naica, no México, há cristais com mais de 10 metros de comprimento.'},
+ {id:'torre',name:'Torre do Relógio',type:'Sequências e quadrado mágico',need:3,x:712,y:268,sym:'◷',pts:70,
+  intro:'O relógio da torre parou às 3h07. A engrenagem só volta a girar com números no lugar certo.',
+  lore:'O relógio parou às 3h07 e ninguém sabe por quê. Na engrenagem, alguém riscou números em quadrados.',
+  fact:'Num relógio de ponteiros, o ponteiro das horas e o dos minutos se encontram 22 vezes por dia.'},
+ {id:'lago',name:'Lago Espelhado',type:'Mensagens ao contrário e Atbash',need:4,x:858,y:420,sym:'≋',pts:70,
+  intro:'O lago reflete coisas que não estão na margem. As mensagens daqui só fazem sentido no espelho.',
+  lore:'O lago mostra reflexos de coisas que não existem. Em noites calmas, dá para ler letras invertidas na água.',
+  fact:'A água fica mais pesada a 4 °C. Por isso os lagos congelam de cima para baixo e os peixes sobrevivem no fundo.'},
+ {id:'observatorio',name:'Observatório da Colina',type:'Código numérico A=1',need:5,x:880,y:120,sym:'✧',pts:80,
+  intro:'O telescópio aponta sempre para a mesma estrela. No painel, letras viraram contas de matemática.',
+  lore:'O telescópio nunca sai do lugar: aponta sempre para a mesma estrela, como se esperasse uma resposta.',
+  fact:'Quando você olha uma estrela, vê a luz que saiu dela há anos. Algumas, há milhares de anos.'},
+ {id:'cofre',name:'Cofre do Sétimo Símbolo',type:'Desafio final',need:7,x:610,y:468,sym:'❂',pts:200,
+  intro:'Uma porta redonda de pedra com sete encaixes. Ela só abre com um código de 4 dígitos feito com os números secretos das páginas.',
+  lore:'',fact:''}
+];
+const LOC=Object.fromEntries(LOCS.map(l=>[l.id,l]));
+const PAGE_IDS=LOCS.filter(l=>l.id!=='cofre').map(l=>l.id);
+const RANKS=[[0,'Novato'],[150,'Aprendiz de Detetive'],[400,'Detetive'],[750,'Investigador Sênior'],[1100,'Mestre dos Mistérios']];
+const rank=()=>RANKS.filter(r=>S.points>=r[0]).pop()[1];
+const nPages=()=>PAGE_IDS.filter(k=>S.pages[k]).length;
+const isOpen=l=>nPages()>=l.need;
+
+/* ========= coruja (personagem original) ========= */
+const OWL=`<ellipse cx="32" cy="40" rx="20" ry="21" fill="#5b4b8a"/><ellipse cx="32" cy="45" rx="12" ry="13" fill="#8f7fc2"/><path d="M14 22 L19 10 L25 20Z M50 22 L45 10 L39 20Z" fill="#5b4b8a"/><circle cx="24" cy="30" r="9" fill="#f4f0ff"/><circle cx="40" cy="30" r="9" fill="#f4f0ff"/><circle cx="24" cy="30" r="4.5" fill="#1a1230"/><circle cx="40" cy="30" r="4.5" fill="#1a1230"/><circle cx="25.5" cy="28.5" r="1.5" fill="#fff"/><circle cx="41.5" cy="28.5" r="1.5" fill="#fff"/><path d="M29 36 L35 36 L32 41Z" fill="#ffd166"/><path d="M24 60 v3 M28 60 v3 M36 60 v3 M40 60 v3" stroke="#ffd166" stroke-width="2"/>`;
+$('#owlSmall').innerHTML=OWL;
+
+/* ========= mapa ilustrado ========= */
+const ICONS={
+ loja:`<rect x="-30" y="-12" width="60" height="38" rx="3" fill="#6b4a3a"/><path d="M-38 -10 L0 -40 L38 -10Z" fill="#3e2a22"/><rect x="-8" y="6" width="16" height="20" fill="#2a1a14"/><rect x="-24" y="-4" width="12" height="11" fill="#ffd166" opacity=".85"/><rect x="12" y="-4" width="12" height="11" fill="#ffd166" opacity=".85"/><rect x="-16" y="-32" width="32" height="13" rx="3" fill="#ff6b8b"/><text x="0" y="-22" text-anchor="middle" font-size="12" font-weight="900" fill="#2a0711">? ? ?</text>`,
+ floresta:`<path d="M-26 26 L-10 -26 L6 26Z" fill="#1d5a45"/><path d="M-6 26 L12 -38 L30 26Z" fill="#2a7458"/><path d="M-34 26 L-24 -6 L-14 26Z" fill="#174a3a"/><path d="M-30 30 Q0 18 34 32" stroke="#ffd166" stroke-width="3" fill="none" stroke-dasharray="4 5"/>`,
+ biblioteca:`<path d="M-36 -14 L0 -36 L36 -14Z" fill="#7a8a99"/><rect x="-34" y="-14" width="68" height="40" fill="#9aa8b5"/><rect x="-28" y="-10" width="6" height="32" fill="#c9d3dc"/><rect x="-12" y="-10" width="6" height="32" fill="#c9d3dc"/><rect x="6" y="-10" width="6" height="32" fill="#c9d3dc"/><rect x="22" y="-10" width="6" height="32" fill="#c9d3dc"/><rect x="-36" y="24" width="72" height="5" fill="#5f6c78"/>`,
+ caverna:`<path d="M-42 28 Q-34 -30 0 -34 Q36 -30 42 28Z" fill="#4d5560"/><path d="M-16 28 Q-14 -6 0 -8 Q14 -6 16 28Z" fill="#0b1115"/><path d="M-6 28 L-2 10 L2 28Z M4 28 L9 14 L12 28Z" fill="#7fd8ff"/><path d="M-30 20 L-26 6 L-22 20Z" fill="#b9a4ff"/>`,
+ torre:`<rect x="-14" y="-30" width="28" height="60" fill="#7c6a5c"/><path d="M-18 -30 L0 -56 L18 -30Z" fill="#4a3d34"/><circle cx="0" cy="-12" r="10" fill="#f4f0e6" stroke="#2a201a" stroke-width="2"/><path d="M0 -12 L0 -19 M0 -12 L5 -9" stroke="#2a201a" stroke-width="2"/><rect x="-6" y="12" width="12" height="18" fill="#2a201a"/>`,
+ lago:`<path d="M-30 6 L30 6" stroke="#8a6a4e" stroke-width="6"/><path d="M-24 6 v14 M-6 6 v14 M12 6 v14 M28 6 v14" stroke="#6b4f39" stroke-width="4"/><path d="M-12 -6 Q0 4 14 -6 L10 -12 L-8 -12Z" fill="#c07a4e"/><path d="M1 -12 v-16 l10 10z" fill="#e8efe7"/>`,
+ observatorio:`<rect x="-26" y="0" width="52" height="28" fill="#9aa8b5"/><path d="M-26 0 A26 26 0 0 1 26 0Z" fill="#c9d3dc"/><path d="M-4 -24 L22 -42 L26 -36 L2 -20Z" fill="#3d4a57"/><rect x="-6" y="10" width="12" height="18" fill="#2b3640"/>`,
+ cofre:`<circle r="30" fill="#5c6670" stroke="#3a424a" stroke-width="6"/><circle r="12" fill="#3a424a"/>${[0,1,2,3,4,5,6].map(i=>{const a=i/7*Math.PI*2-Math.PI/2;return`<circle cx="${(22*Math.cos(a)).toFixed(1)}" cy="${(22*Math.sin(a)).toFixed(1)}" r="3.5" fill="#7a858f" class="vdot" data-i="${i}"/>`}).join('')}`
+};
+function drawMap(){
+ const svg=$('#map');let stars='';
+ for(let i=0;i<90;i++)stars+=`<circle cx="${rnd(1000)}" cy="${rnd(260)}" r="${(Math.random()*1.4+.3).toFixed(2)}" fill="#fff" opacity="${(Math.random()*.6+.3).toFixed(2)}"/>`;
+ let pines='';const pp=[[20,520,1.4],[70,540,1.1],[230,120,.8],[250,150,1],[340,150,.9],[365,115,.7],[390,160,.85],[220,300,.8],[40,300,1],[985,520,1.3],[940,548,1],[660,390,.7],[520,520,1.2],[400,548,1],[990,250,1],[960,290,.8],[30,420,1.2],[770,160,.7],[640,150,.6]];
+ pp.forEach(([x,y,s])=>pines+=`<use href="#pine" transform="translate(${x} ${y}) scale(${s})"/>`);
+ const order=['loja','floresta','biblioteca','caverna','torre','lago','observatorio'];
+ let path='M'+order.map(k=>LOC[k].x+' '+LOC[k].y).join(' L');
+ svg.innerHTML=`<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#071a2b"/><stop offset=".55" stop-color="#103a3a"/><stop offset="1" stop-color="#0d2a22"/></linearGradient>
+  <radialGradient id="moonGlow"><stop offset="0" stop-color="#fff6d8" stop-opacity=".55"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></radialGradient>
+  <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d6f8a"/><stop offset="1" stop-color="#123a4a"/></linearGradient>
+  <symbol id="pine" overflow="visible"><path d="M0 -70 L-22 -26 L-10 -26 L-30 6 L-12 6 L-34 40 L34 40 L12 6 L30 6 L10 -26 L22 -26Z" fill="#103d31"/><path d="M0 -70 L22 -26 L10 -26 L30 6 L12 6 L34 40 L4 40Z" fill="#0b3127"/><rect x="-5" y="40" width="10" height="12" fill="#3a2a20"/></symbol>
+ </defs>
+ <rect width="1000" height="560" fill="url(#sky)"/>${stars}
+ <circle cx="120" cy="80" r="90" fill="url(#moonGlow)"/><circle cx="120" cy="80" r="34" fill="#fff3cf"/><circle cx="108" cy="72" r="6" fill="#efe1b6"/><circle cx="132" cy="92" r="4" fill="#efe1b6"/>
+ <path d="M0 280 L120 170 L230 250 L360 140 L470 240 L600 120 L730 230 L860 90 L1000 210 L1000 560 L0 560Z" fill="#163f35"/>
+ <path d="M0 330 Q200 260 380 320 T760 300 T1000 320 L1000 560 L0 560Z" fill="#1c4b3e"/>
+ <path d="M0 430 Q250 380 520 430 T1000 410 L1000 560 L0 560Z" fill="#1f5444"/>
+ <ellipse cx="860" cy="455" rx="130" ry="44" fill="url(#lake)"/><ellipse cx="860" cy="455" rx="130" ry="44" fill="none" stroke="#7fd8ff" stroke-opacity=".3"/>
+ <path d="M790 452 h40 M850 466 h50" stroke="#bfefff" stroke-opacity=".4" stroke-width="2"/>
+ <path d="${path}" fill="none" stroke="#ffd166" stroke-opacity=".35" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round"/>
+ <path d="M${LOC.observatorio.x} ${LOC.observatorio.y} Q760 380 ${LOC.cofre.x} ${LOC.cofre.y}" fill="none" stroke="#ff6b8b" stroke-opacity=".3" stroke-width="3" stroke-dasharray="2 10"/>
+ ${pines}
+ <g id="nodes"></g>`;
+ renderNodes();
+}
+function renderNodes(){
+ const g=$('#nodes');if(!g)return;
+ g.innerHTML=LOCS.map(l=>{const st=S.pages[l.id]||(l.id==='cofre'&&S.finished)?'done':isOpen(l)?'open':'locked';
+  const w=l.name.length*7.6+26;
+  return `<g class="node ${st}" data-id="${l.id}" tabindex="0" role="button" aria-label="${esc(l.name)}" transform="translate(${l.x} ${l.y})">
+   <circle class="ring" r="50"/><circle r="47" fill="#0b201c" opacity=".55"/>${ICONS[l.id]}
+   ${st==='done'?`<g transform="translate(36 -38)"><circle r="13" fill="#ff6b8b"/><path d="M-6 0 l4 5 l8 -10" stroke="#2a0711" stroke-width="3" fill="none"/></g>`:''}
+   ${st==='locked'?`<g transform="translate(36 -38)"><circle r="13" fill="#2f6150"/><rect x="-6" y="-2" width="12" height="9" rx="2" fill="#a6c2b6"/><path d="M-4 -2 v-4 a4 4 0 0 1 8 0 v4" stroke="#a6c2b6" stroke-width="2.4" fill="none"/></g>`:''}
+   <rect x="${-w/2}" y="56" width="${w}" height="26" rx="13" fill="#0b201c" stroke="#2f6150"/>
+   <text y="74" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="14" fill="#ecf5f0">${esc(l.name)}</text></g>`}).join('');
+ if(S.finished)$$('.vdot',g).forEach(d=>d.setAttribute('fill','#ffd166'));
+ else PAGE_IDS.forEach((k,i)=>{if(S.pages[k]){const d=$(`.vdot[data-i="${i}"]`,g);if(d)d.setAttribute('fill','#ff6b8b')}});
+}
+$('#map').addEventListener('click',e=>{const n=e.target.closest('.node');if(n)openLoc(n.dataset.id)});
+$('#map').addEventListener('keydown',e=>{const n=e.target.closest('.node');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openLoc(n.dataset.id)}});
+
+function renderCards(){
+ $('#cards').innerHTML=LOCS.map(l=>{const done=S.pages[l.id]||(l.id==='cofre'&&S.finished),open=isOpen(l);
+  const st=done?'Página recuperada ✓':open?'Aberto — clique para explorar':`Precisa de ${l.need} página${l.need>1?'s':''}`;
+  return `<button class="card ${done?'done':open?'':'locked'}" data-id="${l.id}"><h3>${esc(l.name)}</h3><span class="tag">${esc(l.type)}</span><span class="st">${st}</span></button>`}).join('');
+}
+$('#cards').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openLoc(c.dataset.id)});
+
+function owlLine(){
+ const n=nPages();let t;
+ if(!S.player)t='Olá! Vamos criar seu cartão de detetive.';
+ else if(S.finished)t=`Você abriu o cofre, ${S.player.nick}! Pode rejogar qualquer lugar para ganhar mais pontos.`;
+ else if(n===7)t='Todas as páginas! O Cofre do Sétimo Símbolo está esperando por você.';
+ else{const nx=LOCS.find(l=>isOpen(l)&&!S.pages[l.id]&&l.id!=='cofre');const lock=LOCS.find(l=>!isOpen(l));
+  t=`${n} de 7 páginas. ${nx?`Que tal investigar: ${nx.name}?`:''} ${lock?`Com ${lock.need} páginas, abre: ${lock.name}.`:''}`}
+ $('#owlLine').textContent=t;
+}
+function renderTop(){
+ $('#sPages').textContent=nPages()+'/7';$('#sPts').textContent=S.points;$('#sRank').textContent=rank();
+ const p=S.player;$('#sName').textContent=p?p.nick:'detetive';$('#sBadge').textContent=p?(p.name[0]||'?').toUpperCase():'?';
+ document.documentElement.style.setProperty('--me',p?.color||'#ff6b8b');
+ if(p)$('#heroTitle').textContent=`${p.nick}, o segredo do Vale Sussurro espera por você`;
+}
+function renderAll(){renderTop();renderNodes();renderCards();owlLine()}
+
+/* ========= painel ========= */
+let cleanup=null;let CUR=null;
+function openPanel(title,html){if(cleanup){cleanup();cleanup=null}$('#pTitle').textContent=title;$('#pBody').innerHTML=html;$('#ov').classList.add('on');$('#ov').scrollTop=0;return $('#pBody')}
+function closePanel(){if(cleanup){cleanup();cleanup=null}CUR=null;$('#ov').classList.remove('on');renderAll()}
+$('#pClose').onclick=closePanel;
+$('#ov').addEventListener('mousedown',e=>{if(e.target.id==='ov')closePanel()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#chat').classList.contains('on'))closeChat();else if($('#ov').classList.contains('on')&&S.player)closePanel()}});
+
+function openLoc(id){
+ const l=LOC[id];if(!S.player)return onboarding();
+ if(!isOpen(l)){sfx.bad();toast(`Trancado! Precisa de ${l.need} página${l.need>1?'s':''}. Você tem ${nPages()}.`);return}
+ const done=S.pages[id];
+ const b=openPanel(l.name,`<div class="two"><div><p style="font-size:19px;margin-top:0">${esc(l.intro)}</p>
+  <p class="muted">Enigma: <b style="color:var(--ink)">${esc(l.type)}</b>${done?' · você já recuperou esta página — jogue de novo para ganhar pontos':''}</p>
+  <div class="row" style="margin-top:14px"><button class="btn main" id="go">${done?'Jogar de novo':'Começar o enigma'}</button><button class="btn" id="askHelp">Pedir ajuda pelo rádio</button></div></div>
+  <div style="display:grid;place-items:center"><svg viewBox="-60 -70 120 120" style="width:min(100%,260px)">${ICONS[id]}</svg></div></div>`);
+ CUR={loc:id,desc:`Está na entrada de ${l.name}, prestes a começar o enigma (${l.type}).`};
+ $('#go',b).onclick=()=>PUZ[id]();
+ $('#askHelp',b).onclick=()=>openChat();
+}
+
+/* ========= recompensa ========= */
+function solved(id,pts){
+ const l=LOC[id];S.points+=pts;S.solves[id]=(S.solves[id]||0)+1;
+ const first=id!=='cofre'&&!S.pages[id];
+ if(first){S.pages[id]={at:Date.now()};addLog(`Recuperou a página "${l.name}" (número secreto ${S.secrets[id]}).`)}
+ else addLog(`Resolveu de novo o enigma de ${l.name} (+${pts} pontos).`);
+ save();sfx.win();renderAll();
+ if(id==='cofre')return;
+ const b=openPanel(first?'Página recuperada!':'Enigma resolvido!',`
+  <div class="two"><div class="paper pg"><span class="sym">${l.sym}</span><h3>${esc(l.name)}</h3><p style="margin:.6em 0">${esc(l.lore)}</p><p><b>Você sabia?</b> ${esc(l.fact)}</p><span class="num">Número secreto: ${S.secrets[id]}</span></div>
+  <div><p class="big">+${pts}</p><p>pontos de mistério. Total: <b>${S.points}</b> · Nível: <b>${rank()}</b></p>
+  ${first?`<p>A página foi guardada no seu Diário. Anote o símbolo <b style="color:var(--pink);font-size:22px">${l.sym}</b> e o número <b style="color:var(--lamp)">${S.secrets[id]}</b>: o cofre final vai precisar deles!</p>`:''}
+  <div class="row"><button class="btn main" id="toMap">Voltar ao mapa</button><button class="btn" id="again">Jogar de novo</button></div></div></div>`);
+ $('#toMap',b).onclick=closePanel;$('#again',b).onclick=()=>PUZ[id]();
+}
+function fbk(el,ok,txt){el.className='fb '+(ok?'ok':'bad');el.textContent=txt;ok?sfx.ok():sfx.bad()}
+
+/* ========= ENIGMA 1: Cifra de César ========= */
+const CAESAR=[
+ ['POLVOS TEM TRES CORACOES. PALAVRA SECRETA: TINTA','TINTA'],
+ ['O MEL QUASE NUNCA ESTRAGA. PALAVRA SECRETA: COLMEIA','COLMEIA'],
+ ['UM DIA EM VENUS DURA MAIS QUE UM ANO EM VENUS. PALAVRA SECRETA: PLANETA','PLANETA'],
+ ['OS FLAMINGOS FICAM ROSA POR CAUSA DO QUE COMEM. PALAVRA SECRETA: CAMARAO','CAMARAO'],
+ ['AS LONTRAS DORMEM DE MAOS DADAS PARA NAO SE PERDER. PALAVRA SECRETA: CORRENTEZA','CORRENTEZA'],
+ ['O CORACAO DO BEIJA FLOR BATE MAIS DE MIL VEZES POR MINUTO. PALAVRA SECRETA: ASAS','ASAS'],
+ ['NAO CONFIE NO RELOGIO DA TORRE. PALAVRA SECRETA: ENGRENAGEM','ENGRENAGEM']];
+const KEYQ={1:'quantas luas tem a Terra',2:'quantas asas tem um passarinho',3:'quantos lados tem um triângulo',4:'quantas patas tem um gato',5:'quantos dedos tem uma mão',6:'quantas patas tem um inseto',7:'quantos dias tem uma semana',8:'quantas patas tem uma aranha'};
+const shiftS=(s,k)=>s.replace(/[A-Z]/g,c=>String.fromCharCode((c.charCodeAt(0)-65+k+260)%26+65));
+function puzLoja(){
+ const [msg,word]=pick(CAESAR),k=1+rnd(8),enc=shiftS(msg,k);
+ CUR={loc:'loja',desc:`Decifrando uma mensagem com Cifra de César. A chave é a resposta de: "${KEYQ[k]}?". Depois de decifrar, precisa digitar a palavra secreta da mensagem.`};
+ const b=openPanel('Loja de Curiosidades · Cifra de César',`
+  <p style="margin-top:0">Cada letra do bilhete foi <b>empurrada</b> algumas casas no alfabeto. Descubra quantas casas e volte cada letra.</p>
+  <p class="fact" style="margin-top:0"><b>Pista da chave:</b> a chave é ${KEYQ[k]}?</p>
+  <div class="cipher" id="enc">${esc(enc)}</div>
+  <label for="sh">Chave: <span id="kv" style="color:var(--lamp)">0</span> casas</label>
+  <input type="range" id="sh" min="0" max="25" value="0" style="width:100%;accent-color:#ffd166;min-height:44px">
+  <p class="muted" style="margin:4px 0 6px">Linha de cima: letra do código. Linha de baixo: letra verdadeira.</p>
+  <div class="strip" id="strip"></div>
+  <p style="margin-bottom:4px"><b>Tradução com essa chave:</b></p><div class="cipher" id="dec" style="color:var(--lamp);font-size:clamp(18px,2.6vw,26px)"></div>
+  <label for="ans">Qual é a palavra secreta?</label>
+  <div class="row"><input type="text" id="ans" style="flex:1;min-width:180px" autocomplete="off"><button class="btn main" id="chk">Verificar</button><button class="btn" id="hint">Dica</button></div>
+  <div class="fb" id="fb"></div>`);
+ const upd=()=>{const v=+$('#sh',b).value;$('#kv',b).textContent=v;
+  $('#strip',b).innerHTML='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c=>`<div><div class="c">${c}</div><div class="p">${shiftS(c,-v)}</div></div>`).join('');
+  $('#dec',b).textContent=shiftS(enc,-v)};
+ $('#sh',b).oninput=upd;upd();
+ const chk=()=>{if(norm($('#ans',b).value)===word){fbk($('#fb',b),true,'Isso! Mensagem decifrada.');setTimeout(()=>solved('loja',LOC.loja.pts),700)}else fbk($('#fb',b),false,'Ainda não. Confira a chave e leia a tradução com calma.')};
+ $('#chk',b).onclick=chk;$('#ans',b).onkeydown=e=>{if(e.key==='Enter')chk()};
+ $('#hint',b).onclick=()=>fbk($('#fb',b),true,`Dica: responda "${KEYQ[k]}?" e mova o controle até esse número. A palavra secreta vem depois de "PALAVRA SECRETA".`);
+}
+
+/* ========= ENIGMA 2: Labirinto ========= */
+const MAZE_LV=[{c:8,g:1,name:'Trilha da Lanterna'},{c:11,g:2,name:'Trilha das Raízes'},{c:14,g:3,name:'Trilha dos Sussurros'}];
+function genMaze(cw,ch){
+ const W=cw*2+1,H=ch*2+1,g=Array.from({length:H},()=>Array(W).fill(1)),seen=new Set(['0,0']),st=[[0,0]];g[1][1]=0;
+ while(st.length){const[x,y]=st[st.length-1];const nb=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>[x+dx,y+dy,dx,dy]).filter(([a,c])=>a>=0&&c>=0&&a<cw&&c<ch&&!seen.has(a+','+c));
+  if(!nb.length){st.pop();continue}const[nx,ny,dx,dy]=pick(nb);g[y*2+1+dy][x*2+1+dx]=0;g[ny*2+1][nx*2+1]=0;seen.add(nx+','+ny);st.push([nx,ny])}
+ return{g,W,H};
+}
+function bfs(g,W,H,sx,sy){const D=Array.from({length:H},()=>Array(W).fill(-1)),P={};D[sy][sx]=0;const q=[[sx,sy]];
+ while(q.length){const[x,y]=q.shift();for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,c=y+dy;if(a<0||c<0||a>=W||c>=H||g[c][a]||D[c][a]>=0)continue;D[c][a]=D[y][x]+1;P[a+','+c]=[x,y];q.push([a,c])}}return{D,P}}
+function puzFloresta(){
+ const lvIdx=S.pages.floresta?2:Math.min(S.mazeLevel,2),LV=MAZE_LV[lvIdx];
+ const{g,W,H}=genMaze(LV.c,LV.c),{D,P}=bfs(g,W,H,1,1);
+ let ex=1,ey=1;for(let y=1;y<H;y+=2)for(let x=1;x<W;x+=2)if(D[y][x]>D[ey][ex]){ex=x;ey=y}
+ const path=[];let cur=[ex,ey];while(cur){path.unshift(cur);cur=P[cur[0]+','+cur[1]]}
+ const onPath=new Set(path.map(p=>p+''));
+ const gates={};for(let i=1;i<=LV.g;i++){const p=path[Math.floor(path.length*i/(LV.g+1))];gates[p+'']=true}
+ const cells=[];for(let y=1;y<H;y+=2)for(let x=1;x<W;x+=2){if(onPath.has(x+','+y))continue;const walls=[[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dy])=>g[y+dy][x+dx]).length;cells.push({x,y,dead:walls===3,d:D[y][x]})}
+ let cand=cells.filter(c=>c.dead).sort((a,b)=>b.d-a.d);if(cand.length<3)cand=cells.sort((a,b)=>b.d-a.d);
+ const runes=shuffle(cand.slice(0,Math.max(3,Math.ceil(cand.length*.6)))).slice(0,3).map(c=>c.x+','+c.y);
+ const free=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if(!g[y][x]&&!(x===1&&y===1)&&!(x===ex&&y===ey)&&!gates[x+','+y]&&!runes.includes(x+','+y))free.push(x+','+y);
+ const flies=new Set(shuffle(free).slice(0,4+lvIdx*2));
+ const items={};runes.forEach(r=>items[r]='rune');flies.forEach(f=>items[f]='fly');
+ const M={g,W,H,px:1,py:1,vx:1,vy:1,ex,ey,gates,items,runes:0,flies:0,steps:0,seen:new Set(),R:3.4};
+ const reveal=()=>{const r=Math.ceil(M.R);for(let y=M.py-r;y<=M.py+r;y++)for(let x=M.px-r;x<=M.px+r;x++)if(x>=0&&y>=0&&x<W&&y<H&&(x-M.px)**2+(y-M.py)**2<=M.R*M.R)M.seen.add(x+','+y)};reveal();
+ CUR={loc:'floresta',desc:`Explorando o labirinto escuro "${LV.name}" (trilha ${lvIdx+1} de 3) com uma lanterna. Precisa juntar 3 runas e chegar à porta de saída. No caminho há portões que só abrem com uma conta de matemática.`};
+ const b=openPanel(`Floresta · ${LV.name} (${lvIdx+1}/3)`,`
+  <div class="mhud"><span>Runas: <b id="hR" style="color:var(--pink)">0/3</b></span><span>Vaga-lumes: <b id="hF" style="color:var(--lamp)">0</b></span><span>Passos: <b id="hS">0</b></span><span class="muted">Setas ou W A S D para andar</span></div>
+  <div class="mazebox" id="mb"><canvas id="cv"></canvas><div class="gate" id="gate"><div class="box"><h3 style="font-size:26px;color:var(--lamp)">Portão de raízes</h3><p>As raízes só se afastam com a resposta certa:</p><p class="big" id="gq" style="font-size:40px"></p><div class="row" style="justify-content:center"><input type="number" id="ga" inputmode="numeric" style="width:130px;text-align:center;font-size:24px"><button class="btn main" id="gok">Abrir</button></div><div class="fb" id="gfb"></div><button class="btn ghost" id="gx" style="margin-top:6px">Voltar</button></div></div></div>
+  <div class="dpad"><button class="u" data-d="0,-1" aria-label="Cima">▲</button><button class="l" data-d="-1,0" aria-label="Esquerda">◀</button><button class="d" data-d="0,1" aria-label="Baixo">▼</button><button class="r" data-d="1,0" aria-label="Direita">▶</button></div>
+  <div class="fb" id="mfb"></div>`);
+ const cv=$('#cv',b),ctx=cv.getContext('2d');let raf=0,gateAt=null,gQ=null;
+ const dims=()=>{const r=cv.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);if(cv.width!==Math.round(r.width*dpr)||cv.height!==Math.round(r.height*dpr)){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)}return{w:cv.width,h:cv.height}};
+ const cam=(view,n,ts,v)=>n*ts<=view?Math.floor((view-n*ts)/2):Math.round(Math.min(0,Math.max(view-n*ts,view/2-(v+.5)*ts)));
+ const draw=t=>{const{w,h}=dims(),dpr=Math.min(devicePixelRatio||1,2);M.vx+=(M.px-M.vx)*.35;M.vy+=(M.py-M.vy)*.35;
+  const ts=Math.max(Math.floor(Math.min(w/W,h/H)),Math.round(30*dpr)),ox=cam(w,W,ts,M.vx),oy=cam(h,H,ts,M.vy);
+  ctx.fillStyle='#050d0b';ctx.fillRect(0,0,w,h);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+','+y;if(!M.seen.has(k))continue;const X=ox+x*ts,Y=oy+y*ts;
+   if(g[y][x]){ctx.fillStyle=(x+y)%3?'#123d30':'#0f3529';ctx.fillRect(X,Y,ts,ts);ctx.fillStyle='#1b5a45';ctx.beginPath();ctx.moveTo(X+ts/2,Y+ts*.12);ctx.lineTo(X+ts*.82,Y+ts*.88);ctx.lineTo(X+ts*.18,Y+ts*.88);ctx.fill()}
+   else{ctx.fillStyle='#2a3a2c';ctx.fillRect(X,Y,ts,ts)}
+   if(M.gates[k]){ctx.strokeStyle='#c07a4e';ctx.lineWidth=Math.max(2,ts*.12);for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(X+ts*i/4,Y);ctx.lineTo(X+ts*i/4,Y+ts);ctx.stroke()}}
+   const it=M.items[k];
+   if(it==='rune'){ctx.fillStyle='#ff6b8b';ctx.shadowColor='#ff6b8b';ctx.shadowBlur=12;ctx.beginPath();ctx.moveTo(X+ts/2,Y+ts*.15);ctx.lineTo(X+ts*.82,Y+ts/2);ctx.lineTo(X+ts/2,Y+ts*.85);ctx.lineTo(X+ts*.18,Y+ts/2);ctx.fill();ctx.shadowBlur=0}
+   if(it==='fly'){const a=.5+.5*Math.sin(t/200+x*3+y);ctx.fillStyle=`rgba(255,209,102,${.4+.6*a})`;ctx.beginPath();ctx.arc(X+ts/2,Y+ts/2,ts*.14,0,7);ctx.fill()}
+   if(x===M.ex&&y===M.ey){ctx.fillStyle=M.runes>=3?'#ffd166':'#5c6670';ctx.fillRect(X+ts*.15,Y+ts*.1,ts*.7,ts*.85);ctx.fillStyle='#1a1230';ctx.beginPath();ctx.arc(X+ts/2,Y+ts*.5,ts*.12,0,7);ctx.fill()}}
+  const cx=ox+(M.vx+.5)*ts,cy=oy+(M.vy+.5)*ts,fl=1+.04*Math.sin(t/90);
+  const grd=ctx.createRadialGradient(cx,cy,ts*.5,cx,cy,ts*M.R*fl);grd.addColorStop(0,'rgba(0,0,0,0)');grd.addColorStop(.7,'rgba(2,8,7,.45)');grd.addColorStop(1,'rgba(2,8,7,.82)');
+  ctx.fillStyle=grd;ctx.fillRect(0,0,w,h);
+  const lg=ctx.createRadialGradient(cx,cy,0,cx,cy,ts*1.6);lg.addColorStop(0,'rgba(255,209,102,.35)');lg.addColorStop(1,'rgba(255,209,102,0)');ctx.fillStyle=lg;ctx.fillRect(cx-ts*2,cy-ts*2,ts*4,ts*4);
+  const col=S.player?.color||'#ff6b8b';ctx.fillStyle=col;ctx.beginPath();ctx.arc(cx,cy+ts*.06,ts*.3,0,7);ctx.fill();
+  ctx.fillStyle='#f4e1c8';ctx.beginPath();ctx.arc(cx,cy-ts*.12,ts*.17,0,7);ctx.fill();
+  ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(cx+ts*.32,cy+ts*.05,ts*.1,0,7);ctx.fill();
+  raf=requestAnimationFrame(draw)};
+ raf=requestAnimationFrame(draw);
+ const hud=()=>{$('#hR',b).textContent=M.runes+'/3';$('#hF',b).textContent=M.flies;$('#hS',b).textContent=M.steps};
+ const mfb=$('#mfb',b);
+ const openGate=k=>{gateAt=k;gQ=mathQ(lvIdx);$('#gq',b).textContent=gQ.q+' = ?';$('#ga',b).value='';$('#gfb',b).textContent='';$('#gate',b).classList.add('on');setTimeout(()=>$('#ga',b).focus(),50)};
+ const tryGate=()=>{if(+$('#ga',b).value===gQ.a&&$('#ga',b).value!==''){delete M.gates[gateAt];$('#gate',b).classList.remove('on');sfx.door();S.points+=10;save();renderTop();fbk(mfb,true,'O portão se abriu! +10 pontos');gateAt=null}else{fbk($('#gfb',b),false,'Hmm, não é isso. Tente de novo!');gQ=mathQ(lvIdx);$('#gq',b).textContent=gQ.q+' = ?';$('#ga',b).value=''}};
+ $('#gok',b).onclick=tryGate;$('#ga',b).onkeydown=e=>{if(e.key==='Enter')tryGate()};$('#gx',b).onclick=()=>{$('#gate',b).classList.remove('on');gateAt=null};
+ let done=false;
+ const move=(dx,dy)=>{if(done||gateAt)return;const nx=M.px+dx,ny=M.py+dy,k=nx+','+ny;if(nx<0||ny<0||nx>=W||ny>=H||g[ny][nx])return;
+  if(M.gates[k])return openGate(k);
+  M.px=nx;M.py=ny;M.steps++;sfx.step();reveal();
+  const it=M.items[k];if(it==='rune'){M.runes++;delete M.items[k];sfx.pick();fbk(mfb,true,`Runa encontrada! (${M.runes}/3)`)}if(it==='fly'){M.flies++;delete M.items[k];S.points+=5;save();renderTop();sfx.pick()}
+  if(nx===M.ex&&ny===M.ey){if(M.runes<3)fbk(mfb,false,`A porta tem ${3-M.runes} encaixe${3-M.runes>1?'s':''} vazio${3-M.runes>1?'s':''}. Ache todas as runas!`);else finish()}
+  hud();CUR.desc=`Labirinto "${LV.name}" (trilha ${lvIdx+1}/3): já tem ${M.runes} de 3 runas, ${M.steps} passos.`};
+ const finish=()=>{done=true;sfx.win();
+  if(!S.pages.floresta&&lvIdx<2){S.mazeLevel=lvIdx+1;S.points+=40;addLog(`Saiu da ${LV.name} em ${M.steps} passos (+40).`);save();renderTop();
+   b.insertAdjacentHTML('beforeend',`<div class="fact" style="text-align:center"><h3 style="font-size:28px">Trilha concluída!</h3><p>${M.steps} passos, ${M.flies} vaga-lumes. Faltam ${2-lvIdx} trilha${lvIdx===0?'s':''} para a página da floresta.</p><button class="btn main" id="nx">Próxima trilha</button></div>`);
+   $('#nx',b).onclick=()=>puzFloresta();$('#nx',b).scrollIntoView({behavior:'smooth',block:'center'})}
+  else{if(!S.pages.floresta)S.mazeLevel=3;setTimeout(()=>solved('floresta',LOC.floresta.pts),500)}};
+ const key=e=>{if(/INPUT|TEXTAREA/.test(document.activeElement?.tagName)||$('#chat').classList.contains('on'))return;const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0],W:[0,-1],S:[0,1],A:[-1,0],D:[1,0]}[e.key];if(m){e.preventDefault();move(...m)}};
+ document.addEventListener('keydown',key);
+ $$('.dpad button',b).forEach(btn=>{let iv;const go=()=>move(...btn.dataset.d.split(',').map(Number));btn.addEventListener('pointerdown',e=>{e.preventDefault();go();clearInterval(iv);iv=setInterval(go,170)});['pointerup','pointerleave','pointercancel'].forEach(ev=>btn.addEventListener(ev,()=>clearInterval(iv)))});
+ let t0=null;cv.addEventListener('touchstart',e=>{t0=e.touches[0]},{passive:true});cv.addEventListener('touchend',e=>{if(!t0)return;const t=e.changedTouches[0],dx=t.clientX-t0.clientX,dy=t.clientY-t0.clientY;if(Math.max(Math.abs(dx),Math.abs(dy))>24)Math.abs(dx)>Math.abs(dy)?move(Math.sign(dx),0):move(0,Math.sign(dy));t0=null});
+ cleanup=()=>{cancelAnimationFrame(raf);document.removeEventListener('keydown',key)};
+}
+function mathQ(lv){const t=rnd(lv>=1?5:4);let a,b;
+ if(t===0){a=2+rnd(8);b=2+rnd(8);return{q:`${a} × ${b}`,a:a*b}}
+ if(t===1){a=12+rnd(70);b=9+rnd(60);return{q:`${a} + ${b}`,a:a+b}}
+ if(t===2){a=40+rnd(60);b=6+rnd(30);return{q:`${a} − ${b}`,a:a-b}}
+ if(t===3){b=2+rnd(8);a=2+rnd(9);return{q:`${a*b} ÷ ${b}`,a}}
+ a=2+rnd(6);b=2+rnd(6);const c=1+rnd(9);return{q:`${a} × ${b} + ${c}`,a:a*b+c}}
+
+/* ========= ENIGMA 3: Quiz ========= */
+const QUIZ=[
+ ['Qual é o maior planeta do Sistema Solar?',['Júpiter','Saturno','Terra','Netuno'],'Júpiter é tão grande que caberiam mais de 1.300 Terras dentro dele.'],
+ ['Quantos corações tem um polvo?',['3','1','2','5'],'Dois corações bombeiam sangue para as brânquias e um para o resto do corpo. E o sangue dele é azul!'],
+ ['Quantos ossos tem o corpo de um adulto?',['206','150','300','98'],'Bebês nascem com uns 300 ossos; vários se juntam enquanto crescemos.'],
+ ['Qual planeta é chamado de Planeta Vermelho?',['Marte','Vênus','Mercúrio','Urano'],'Marte é vermelho por causa da ferrugem (óxido de ferro) no chão.'],
+ ['Qual é o maior oceano da Terra?',['Pacífico','Atlântico','Índico','Ártico'],'O Pacífico é maior do que todos os continentes juntos.'],
+ ['Qual é o único mamífero que voa de verdade?',['Morcego','Esquilo-voador','Pinguim','Ornitorrinco'],'O esquilo-voador só plana. O morcego bate as asas e voa.'],
+ ['Quanto tempo a luz do Sol leva para chegar à Terra?',['Cerca de 8 minutos','1 segundo','1 dia','1 ano'],'A luz viaja quase 300 mil km por segundo, e mesmo assim leva uns 8 minutos.'],
+ ['Que gás as plantas tiram do ar para fazer fotossíntese?',['Gás carbônico','Oxigênio','Hélio','Nitrogênio'],'As plantas usam gás carbônico, água e luz, e soltam oxigênio.'],
+ ['Quantos lados tem um hexágono?',['6','5','8','7'],'Os favos de mel das abelhas são hexágonos: é a forma que mais economiza cera.'],
+ ['Qual é o maior animal que já existiu?',['Baleia-azul','Tiranossauro','Elefante','Megalodonte'],'A baleia-azul pode passar de 30 metros, maior que qualquer dinossauro conhecido.'],
+ ['Qual destes números é primo?',['7','9','15','21'],'Número primo só se divide por 1 e por ele mesmo. 9 = 3×3, 15 = 3×5, 21 = 3×7.'],
+ ['Quantos minutos há em 3 horas?',['180','300','120','160'],'Cada hora tem 60 minutos: 3 × 60 = 180.'],
+ ['Onde fica a maior floresta tropical do mundo?',['Amazônia','Mata Atlântica','Congo','Sibéria'],'A Amazônia se espalha por nove países, e a maior parte fica no Brasil.'],
+ ['Qual metal é líquido na temperatura ambiente?',['Mercúrio','Ferro','Ouro','Alumínio'],'O mercúrio já foi muito usado em termômetros antigos.'],
+ ['Dinossauros como o Tiranossauro e os humanos viveram na mesma época?',['Não, nunca','Sim, por pouco tempo','Sim, por muito tempo','Só no Brasil'],'Esses dinossauros sumiram há uns 66 milhões de anos; os humanos apareceram muito, muito depois.'],
+ ['Qual é a estrela mais próxima da Terra?',['O Sol','Sírius','A Estrela Polar','Alfa Centauri'],'O Sol é uma estrela! Depois dele, a mais próxima é Proxima Centauri.'],
+ ['Quantas pernas tem uma aranha?',['8','6','10','4'],'Aranhas não são insetos: insetos têm 6 pernas, aranhas têm 8.'],
+ ['O que é maior: 0,5 ou 0,25?',['0,5','0,25','São iguais','Depende'],'0,5 é metade; 0,25 é um quarto. Metade é maior.'],
+ ['Quantos planetas há no Sistema Solar?',['8','9','7','12'],'Plutão foi reclassificado como planeta-anão em 2006.'],
+ ['Qual animal tem impressões digitais muito parecidas com as nossas?',['Coala','Gato','Cachorro','Sapo'],'As digitais do coala são tão parecidas com as humanas que podem confundir até especialistas.'],
+ ['A água ferve a quantos graus Celsius ao nível do mar?',['100 °C','50 °C','212 °C','80 °C'],'No alto das montanhas, a água ferve abaixo de 100 °C, porque o ar é mais rarefeito.'],
+ ['Quanto é 12 × 12?',['144','124','122','148'],'12 × 12 também é chamado de uma grosa: 144 unidades.'],
+ ['Qual é o maior osso do corpo humano?',['Fêmur','Costela','Crânio','Úmero'],'O fêmur fica na coxa e é fortíssimo.'],
+ ['Que animal muda de cor para se comunicar e se esconder?',['Camaleão','Coelho','Zebra','Pato'],'Os camaleões mudam de cor mais para mostrar como se sentem do que para se esconder.'],
+ ['Quanto é a metade de um quarto?',['Um oitavo','Um meio','Um terço','Um sexto'],'Se você corta uma pizza em 4 e divide um pedaço ao meio, ganha 1/8.'],
+ ['Qual país tem formato parecido com uma bota?',['Itália','Chile','Portugal','Japão'],'No mapa, a Itália parece uma bota chutando uma ilha: a Sicília.'],
+ ['Qual planeta tem os anéis mais famosos?',['Saturno','Júpiter','Marte','Mercúrio'],'Os anéis de Saturno são feitos de pedaços de gelo e rocha.'],
+ ['Quantas faces tem um cubo?',['6','4','8','12'],'Um dado é um cubo: 6 faces, 12 arestas e 8 vértices.'],
+ ['Do que é feito o esqueleto dos tubarões?',['Cartilagem','Ossos','Madeira','Escamas'],'A cartilagem é a mesma coisa flexível que existe na sua orelha.'],
+ ['Qual é o maior deserto quente do mundo?',['Saara','Atacama','Gobi','Kalahari'],'O Saara é quase do tamanho dos Estados Unidos.'],
+ ['Quantos segundos tem uma hora?',['3.600','600','1.000','6.000'],'60 minutos × 60 segundos = 3.600 segundos.'],
+ ['Estrelas-do-mar têm cérebro?',['Não','Sim, um','Sim, cinco','Só quando adultas'],'Elas não têm cérebro: têm uma rede de nervos espalhada pelo corpo.'],
+ ['O que é um palíndromo?',['Palavra que se lê igual de trás pra frente','Um tipo de dinossauro','Um número muito grande','Uma estrela dupla'],'ARARA, OVO e RADAR são palíndromos. O número 121 também!'],
+ ['Quanto é 25% de 100?',['25','4','50','75'],'25% quer dizer 25 de cada 100.'],
+ ['Qual é o animal terrestre mais rápido?',['Guepardo','Leão','Cavalo','Avestruz'],'O guepardo passa de 100 km/h em corridas curtas.'],
+ ['Quantos anos tem um século?',['100','10','1.000','50'],'Década = 10 anos, século = 100, milênio = 1.000.'],
+ ['Qual animal dorme em pé?',['Cavalo','Cobra','Tartaruga','Peixe-boi'],'Cavalos travam as articulações das pernas para cochilar em pé sem cair.'],
+ ['Quantos dias tem um ano bissexto?',['366','365','364','360'],'A cada 4 anos fevereiro ganha o dia 29.']
+];
+function puzBiblioteca(custom){
+ let pool=QUIZ.map((q,i)=>({q:q[0],a:q[1][0],opts:q[1],fact:q[2],i}));
+ let qs;
+ if(custom)qs=custom;else{const fresh=pool.filter(p=>!S.quizSeen.includes(p.i));if(fresh.length<8){S.quizSeen=[];qs=shuffle(pool).slice(0,8)}else qs=shuffle(fresh).slice(0,8);S.quizSeen.push(...qs.map(q=>q.i).filter(i=>i!=null));save()}
+ let n=0,right=0;
+ const b=openPanel('Biblioteca · O livro das perguntas','<div id="qz"></div>');
+ const show=()=>{const q=qs[n];CUR={loc:'biblioteca',desc:`Respondendo a pergunta ${n+1} de 8 do quiz: "${q.q}". Não diga a resposta, só dê dicas.`};
+  $('#qz',b).innerHTML=`<div class="row" style="justify-content:space-between"><span class="muted">Pergunta ${n+1} de ${qs.length}</span><b style="color:var(--ok)">${right} acerto${right!==1?'s':''}</b></div>
+   <h3 style="font-size:clamp(24px,3.4vw,32px);margin-top:10px">${esc(q.q)}</h3><div class="opts">${shuffle(q.opts).map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div><div id="after"></div>`;
+  $$('.opt',b).forEach(o=>o.onclick=()=>{if(o.parentNode.dataset.done)return;o.parentNode.dataset.done=1;const ok=o.dataset.o===q.a;if(ok){right++;sfx.ok()}else sfx.bad();
+   $$('.opt',b).forEach(x=>{if(x.dataset.o===q.a)x.classList.add('right');else if(x===o)x.classList.add('wrong')});
+   $('#after',b).innerHTML=`<div class="fact"><b>${ok?'Acertou!':'Quase!'}</b> ${esc(q.fact)}</div><div class="row" style="margin-top:12px"><button class="btn main" id="nq">${n+1<qs.length?'Próxima':'Ver resultado'}</button></div>`;
+   $('#nq',b).onclick=()=>{n++;n<qs.length?show():end()};$('#nq',b).focus()})};
+ const end=()=>{const need=Math.ceil(qs.length*.75);
+  if(right>=need){addLog(`Acertou ${right} de ${qs.length} no quiz da Biblioteca.`);solved('biblioteca',LOC.biblioteca.pts+right*5);return}
+  $('#qz',b).innerHTML=`<p class="big">${right}/${qs.length}</p><p>O livro precisa de pelo menos ${need} acertos para devolver a página. Cada tentativa traz perguntas novas!</p><div class="row"><button class="btn main" id="rt">Tentar de novo</button>${S.settings.key?'<button class="btn lamp" id="ai">Perguntas novas com IA</button>':''}</div>`;
+  $('#rt',b).onclick=()=>puzBiblioteca();if($('#ai',b))$('#ai',b).onclick=aiQuiz};
+ show();
+ if(!custom&&S.settings.key)$('#qz',b).insertAdjacentHTML('beforebegin','<div class="row" style="margin-bottom:12px"><button class="btn lamp" id="ai0">Trocar por perguntas criadas pela IA sobre o que eu gosto</button></div>'),$('#ai0',b).onclick=aiQuiz;
+}
+async function aiQuiz(){
+ const b=openPanel('Biblioteca · O livro está escrevendo…','<p>O livro está escrevendo perguntas novas só para você…</p><div class="typing"><i></i><i></i><i></i></div>');
+ const p=S.player,topics=(p.topics||[]).join(', ')||'ciência, animais e matemática';
+ try{const txt=await gemini(`Você cria quizzes educativos em português do Brasil para uma criança de ${p.age||9} anos. Conteúdo sempre correto, gentil e adequado à idade; nada assustador, violento ou impróprio.`,
+  [{role:'user',parts:[{text:`Crie 8 perguntas de múltipla escolha sobre: ${topics}. Misture curiosidades surpreendentes e pelo menos 2 de matemática para a idade. Responda só com JSON: {"perguntas":[{"pergunta":"...","certa":"...","erradas":["...","...","..."],"curiosidade":"uma frase curta explicando"}]}`}]}],true);
+  const j=JSON.parse(txt.replace(/^```json|```$/g,'').trim());const arr=(j.perguntas||j).filter(q=>q&&q.pergunta&&q.certa&&Array.isArray(q.erradas)&&q.erradas.length>=3).slice(0,8);
+  if(arr.length<5)throw new Error('poucas');
+  puzBiblioteca(arr.map(q=>({q:String(q.pergunta),a:String(q.certa),opts:[String(q.certa),...q.erradas.slice(0,3).map(String)],fact:String(q.curiosidade||'')})));
+  addLog('Pediu ao livro perguntas novas criadas pela IA.');
+ }catch(e){b.innerHTML=`<p>O livro ficou sem tinta agora (${esc(errMsg(e))}). Vamos com as perguntas do próprio livro!</p><button class="btn main" id="fb0">Jogar</button>`;$('#fb0',b).onclick=()=>puzBiblioteca()}
+}
+
+/* ========= ENIGMA 4: Cristais (lógica) ========= */
+function puzCaverna(){
+ const N=5,presses=shuffle([...Array(N*N).keys()]).slice(0,4+Math.min(3,S.solves.caverna||0));
+ const lit=Array(N*N).fill(true),sol=new Set();
+ const tog=i=>{const x=i%N,y=Math.floor(i/N);[[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const a=x+dx,c=y+dy;if(a>=0&&c>=0&&a<N&&c<N)lit[c*N+a]=!lit[c*N+a]})};
+ presses.forEach(i=>{tog(i);sol.add(i)});const start=[...lit],startSol=new Set(sol);let moves=0;
+ CUR={loc:'caverna',desc:'Jogo de lógica: grade 5x5 de cristais. Tocar num cristal inverte ele e os vizinhos de cima, baixo, esquerda e direita. Objetivo: acender todos.'};
+ const b=openPanel('Caverna dos Cristais',`<div class="two"><div><p style="margin-top:0">Tocar num cristal acende ou apaga <b>ele e os vizinhos</b> (cima, baixo, esquerda, direita). Acenda <b>todos</b> para revelar o símbolo.</p>
+  <p>Movimentos: <b id="mv">0</b> · Apagados: <b id="off" style="color:var(--pink)"></b></p>
+  <div class="row"><button class="btn" id="rs">Recomeçar</button><button class="btn" id="hn">Dica</button></div><div class="fb" id="fb"></div>
+  <p class="muted">Truque de detetive: tocar duas vezes no mesmo cristal desfaz o que ele fez.</p></div>
+  <div><div class="crys" id="cg" style="grid-template-columns:repeat(${N},1fr)"></div></div></div>`);
+ const draw=()=>{$('#cg',b).innerHTML=lit.map((l,i)=>`<button class="${l?'lit':''}" data-i="${i}" aria-label="Cristal ${i+1} ${l?'aceso':'apagado'}"></button>`).join('');$('#mv',b).textContent=moves;$('#off',b).textContent=lit.filter(l=>!l).length};
+ draw();
+ $('#cg',b).onclick=e=>{const c=e.target.closest('button');if(!c)return;const i=+c.dataset.i;tog(i);sol.has(i)?sol.delete(i):sol.add(i);moves++;tone(500+rnd(400),.08,'triangle',.04);draw();
+  if(lit.every(Boolean)){fbk($('#fb',b),true,`Todos acesos em ${moves} movimentos!`);setTimeout(()=>solved('caverna',LOC.caverna.pts+Math.max(0,30-moves*2)),800)}};
+ $('#rs',b).onclick=()=>{start.forEach((v,i)=>lit[i]=v);sol.clear();startSol.forEach(i=>sol.add(i));moves=0;draw()};
+ $('#hn',b).onclick=()=>{const i=[...sol][0];if(i==null)return;draw();$(`#cg button[data-i="${i}"]`,b).classList.add('hint');fbk($('#fb',b),true,'Experimente tocar no cristal marcado.')};
+}
+
+/* ========= ENIGMA 5: Torre — sequências + quadrado mágico ========= */
+function seqQ(){const t=rnd(6);let s=[],h;
+ if(t===0){const a=1+rnd(9),d=2+rnd(8);for(let i=0;i<6;i++)s.push(a+d*i);h='Some sempre o mesmo número.'}
+ else if(t===1){const a=1+rnd(3);for(let i=0;i<6;i++)s.push(a*2**i);h='Cada número é o dobro do anterior.'}
+ else if(t===2){const a=1+rnd(4);for(let i=0;i<6;i++)s.push((a+i)**2);h='São números quadrados: 2×2, 3×3, 4×4…'}
+ else if(t===3){s=[1+rnd(2),2+rnd(2)];while(s.length<6)s.push(s[s.length-1]+s[s.length-2]);h='Some os dois números anteriores.'}
+ else if(t===4){let x=10+rnd(20);s=[x];for(let i=1;i<6;i++){x+=i%2?5:-2;s.push(x)}h='Alterna: sobe 5, desce 2…'}
+ else{const a=60+rnd(40),d=3+rnd(6);for(let i=0;i<6;i++)s.push(a-d*i);h='Diminui sempre o mesmo tanto.'}
+ return{show:s.slice(0,5),a:s[5],h}}
+function magicBase(){let m=[[2,7,6],[9,5,1],[4,3,8]];const r=rnd(4);for(let i=0;i<r;i++)m=m[0].map((_,c)=>m.map(row=>row[c]).reverse());if(rnd(2))m=m.map(row=>[...row].reverse());return m.flat()}
+function puzTorre(){
+ const seqs=[seqQ(),seqQ(),seqQ()];let si=0;
+ const b=openPanel('Torre do Relógio',`<div id="tw"></div>`);
+ const stage1=()=>{const q=seqs[si];CUR={loc:'torre',desc:`Sequência numérica ${si+1}/3: ${q.show.join(', ')}, ? — precisa descobrir o próximo número. Não dê a resposta.`};
+  $('#tw',b).innerHTML=`<p class="muted" style="margin-top:0">Parte 1 de 2 · Engrenagem ${si+1} de 3</p><h3 style="font-size:30px">Qual é o próximo número?</h3>
+   <div class="seq">${q.show.map(n=>`<span>${n}</span>`).join('')}<span class="q">?</span></div>
+   <div class="row"><input type="number" id="sa" inputmode="numeric" style="width:160px;font-size:22px"><button class="btn main" id="sc">Girar engrenagem</button><button class="btn" id="sh">Dica</button></div><div class="fb" id="fb"></div>`;
+  const chk=()=>{if(+$('#sa',b).value===q.a&&$('#sa',b).value!==''){fbk($('#fb',b),true,'Clique-claque! A engrenagem girou.');si++;setTimeout(()=>si<3?stage1():stage2(),700)}else fbk($('#fb',b),false,'A engrenagem travou. Olhe a diferença entre os números.')};
+  $('#sc',b).onclick=chk;$('#sa',b).onkeydown=e=>{if(e.key==='Enter')chk()};$('#sh',b).onclick=()=>fbk($('#fb',b),true,'Dica: '+q.h);$('#sa',b).focus()};
+ const stage2=()=>{const base=magicBase(),fixed=new Set([4,...shuffle([0,1,2,3,5,6,7,8]).slice(0,2)]);const v=base.map((n,i)=>fixed.has(i)?n:0);let sel=null;
+  CUR={loc:'torre',desc:'Quadrado mágico 3x3 com os números de 1 a 9, cada um uma vez; toda linha, coluna e diagonal precisa somar 15. Alguns números já vêm prontos. Não dê a resposta inteira.'};
+  $('#tw',b).innerHTML=`<p class="muted" style="margin-top:0">Parte 2 de 2 · O mostrador do relógio</p><h3 style="font-size:30px">Quadrado mágico</h3>
+   <p>Use os números de <b>1 a 9</b>, cada um <b>uma vez só</b>. Cada linha, coluna e diagonal precisa somar <b style="color:var(--lamp)">15</b>. Toque num quadrado vazio e depois num número.</p>
+   <div class="two"><div><div class="magic" id="mg"></div></div><div><div class="pad" id="pd"></div><div class="row" style="margin-top:10px"><button class="btn" id="cl">Apagar</button><button class="btn" id="mh">Dica</button><button class="btn main" id="mc">Conferir</button></div><div class="fb" id="fb"></div><div id="sums" class="muted"></div></div></div>`;
+  const sums=()=>{const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];return L.map(l=>l.reduce((s,i)=>s+v[i],0))};
+  const draw=()=>{$('#mg',b).innerHTML=v.map((n,i)=>`<button class="${fixed.has(i)?'fixed':''} ${sel===i?'sel':''}" data-i="${i}">${n||''}</button>`).join('');
+   $('#pd',b).innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}" ${v.includes(n)?'disabled style="opacity:.3"':''}>${n}</button>`).join('');
+   const s=sums();$('#sums',b).textContent=`Linhas: ${s.slice(0,3).join(' · ')}  |  Colunas: ${s.slice(3,6).join(' · ')}  |  Diagonais: ${s.slice(6).join(' · ')}`};
+  draw();
+  $('#mg',b).onclick=e=>{const c=e.target.closest('button');if(!c||fixed.has(+c.dataset.i))return;sel=+c.dataset.i;draw()};
+  $('#pd',b).onclick=e=>{const c=e.target.closest('button');if(!c||sel==null||c.disabled)return;v[sel]=+c.dataset.n;tone(600,.06);const nx=v.findIndex((n,i)=>!n&&!fixed.has(i));sel=nx>=0?nx:null;draw()};
+  $('#cl',b).onclick=()=>{if(sel!=null&&!fixed.has(sel)){v[sel]=0;draw()}};
+  $('#mh',b).onclick=()=>{const i=[...Array(9).keys()].find(i=>!fixed.has(i)&&v[i]!==base[i]);if(i==null)return;fixed.add(i);v.forEach((n,j)=>{if(n===base[i]&&j!==i&&!fixed.has(j))v[j]=0});v[i]=base[i];draw();fbk($('#fb',b),true,'A coruja colocou um número certo para você.')};
+  $('#mc',b).onclick=()=>{if(v.some(n=>!n))return fbk($('#fb',b),false,'Ainda tem quadrado vazio.');if(sums().every(s=>s===15)){fbk($('#fb',b),true,'O relógio voltou a andar!');setTimeout(()=>solved('torre',LOC.torre.pts),800)}else fbk($('#fb',b),false,'Alguma soma não deu 15. Olhe as somas embaixo.')}};
+ stage1();
+}
+
+/* ========= ENIGMA 6: Lago — espelho + Atbash ========= */
+const MIRROR=[
+ ['OS SAPOS BEBEM AGUA PELA PELE','Por onde os sapos bebem água?',['Pela pele','Pela boca','Pelas orelhas','Pelos olhos']],
+ ['AS CORUJAS NAO MEXEM OS OLHOS POR ISSO GIRAM A CABECA','O que as corujas giram para olhar em volta?',['A cabeça','Os olhos','As asas','O corpo inteiro']],
+ ['A LUA SE AFASTA DA TERRA CERCA DE QUATRO CENTIMETROS POR ANO','Quanto a Lua se afasta da Terra por ano?',['Uns 4 centímetros','Uns 4 metros','Uns 4 quilômetros','Ela não se mexe']],
+ ['AS ABELHAS DANCAM PARA MOSTRAR ONDE ESTAO AS FLORES','Para que as abelhas dançam?',['Para mostrar onde estão as flores','Para espantar formigas','Para se aquecer','Para dormir']],
+ ['UM RAIO E MAIS QUENTE QUE A SUPERFICIE DO SOL','O que é mais quente que a superfície do Sol?',['Um raio','Um vulcão','Uma fogueira','O deserto']]];
+const ATB_WORDS=['ENIGMA','CORUJA','NEBLINA','LANTERNA','SEGREDO','ESTRELA','RELIQUIA','MISTERIO'];
+const atbash=s=>s.replace(/[A-Z]/g,c=>String.fromCharCode(155-c.charCodeAt(0)));
+function puzLago(){
+ const[m,q,opts]=pick(MIRROR),w=pick(ATB_WORDS);
+ const b=openPanel('Lago Espelhado','<div id="lw"></div>');
+ const s1=()=>{CUR={loc:'lago',desc:`Lendo uma frase escrita de trás para frente no reflexo do lago e respondendo: "${q}".`};
+  $('#lw',b).innerHTML=`<p class="muted" style="margin-top:0">Parte 1 de 2 · O reflexo</p><p>No reflexo da água, a frase aparece <b>de trás para frente</b>. Comece pela última letra e vá voltando.</p>
+  <div class="cipher">${esc([...m].reverse().join(''))}</div>
+  <h3 style="font-size:26px;margin-top:14px">${esc(q)}</h3><div class="opts">${shuffle(opts).map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="fb" id="fb"></div>`;
+  $$('.opt',b).forEach(o=>o.onclick=()=>{if(o.dataset.o===opts[0]){o.classList.add('right');fbk($('#fb',b),true,'Isso! Você leu o espelho.');setTimeout(s2,800)}else{o.classList.add('wrong');fbk($('#fb',b),false,'Leia a frase de novo, da última letra para a primeira.')}})};
+ const s2=()=>{CUR={loc:'lago',desc:`Decifrando a palavra "${atbash(w)}" escrita em código Atbash (A vira Z, B vira Y, C vira X...). Não diga a palavra, só ajude com letras.`};
+  $('#lw',b).innerHTML=`<p class="muted" style="margin-top:0">Parte 2 de 2 · O alfabeto ao contrário</p><p>Este código se chama <b>Atbash</b>: o alfabeto é dobrado no meio. <b>A</b> vira <b>Z</b>, <b>B</b> vira <b>Y</b>, <b>C</b> vira <b>X</b>… e o contrário também.</p>
+  <div class="cipher">${esc(atbash(w))}</div>
+  <div class="az">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c=>`<div>${c}<b>${atbash(c)}</b></div>`).join('')}</div>
+  <label for="aa">Qual é a palavra escondida?</label><div class="row"><input type="text" id="aa" style="flex:1;min-width:180px" autocomplete="off"><button class="btn main" id="ac">Verificar</button><button class="btn" id="ah">Dica</button></div><div class="fb" id="fb"></div>`;
+  const chk=()=>{if(norm($('#aa',b).value)===w){fbk($('#fb',b),true,'O lago ficou calmo. Palavra certa!');setTimeout(()=>solved('lago',LOC.lago.pts),800)}else fbk($('#fb',b),false,'Não é essa. Troque letra por letra usando a tabela.')};
+  $('#ac',b).onclick=chk;$('#aa',b).onkeydown=e=>{if(e.key==='Enter')chk()};$('#ah',b).onclick=()=>fbk($('#fb',b),true,`Dica: a primeira letra é ${w[0]} e a palavra tem ${w.length} letras.`)};
+ s1();
+}
+
+/* ========= ENIGMA 7: Observatório — A=1 com contas ========= */
+const OBS_WORDS=['COMETA','GALAXIA','ORBITA','PLANETA','ECLIPSE','ESTRELA','LUNETA','ASTEROIDE'];
+function conta(v){const f=[];
+ if(v>=3){const a=1+rnd(v-1);f.push(`${a} + ${v-a}`)}
+ for(let a=2;a<=v/2;a++)if(v%a===0&&v/a>1&&v/a<=12&&a<=12)f.push(`${a} × ${v/a}`);
+ const s=1+rnd(9);f.push(`${v+s} − ${s}`);
+ if(v<=12){f.push(`${v*2} ÷ 2`)}
+ return v===1?pick(['3 − 2','5 − 4','10 ÷ 10']):pick(f)}
+function puzObservatorio(){
+ const w=pick(OBS_WORDS),eqs=[...w].map(c=>conta(c.charCodeAt(0)-64));
+ CUR={loc:'observatorio',desc:`Código numérico: cada letra virou um número (A=1, B=2... Z=26) e cada número foi escondido numa conta: ${eqs.join(' | ')}. Ajude com as contas, sem dizer a palavra.`};
+ const b=openPanel('Observatório da Colina',`<p style="margin-top:0">O painel do telescópio trocou cada letra por um número: <b>A=1, B=2, C=3… Z=26</b>. E pior: cada número virou uma conta! Resolva a conta, descubra a letra e escreva no espaço.</p>
+  <div class="slots" id="sl">${eqs.map((e,i)=>`<div class="slot"><div class="eq">${esc(e)}</div><input maxlength="1" data-i="${i}" aria-label="Letra ${i+1}" autocomplete="off"></div>`).join('')}</div>
+  <div class="row"><button class="btn" id="tb">Mostrar tabela A=1</button><button class="btn" id="oh">Dica</button></div>
+  <div id="tab" hidden><div class="az">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map((c,i)=>`<div>${c}<b>${i+1}</b></div>`).join('')}</div></div><div class="fb" id="fb"></div>`);
+ const ins=$$('#sl input',b);
+ const chk=()=>{let all=true;ins.forEach((inp,i)=>{const ok=norm(inp.value)===w[i];inp.parentNode.classList.toggle('good',ok);if(!ok)all=false});
+  if(all){fbk($('#fb',b),true,`A palavra é ${w}! O telescópio girou.`);ins.forEach(i=>i.disabled=true);setTimeout(()=>solved('observatorio',LOC.observatorio.pts),900)}};
+ ins.forEach((inp,i)=>inp.addEventListener('input',()=>{inp.value=norm(inp.value).slice(0,1);if(norm(inp.value)===w[i]){tone(700,.07);ins[i+1]?.focus()}chk()}));
+ $('#tb',b).onclick=()=>{const t=$('#tab',b);t.hidden=!t.hidden;$('#tb',b).textContent=t.hidden?'Mostrar tabela A=1':'Esconder tabela'};
+ $('#oh',b).onclick=()=>{const i=ins.findIndex((x,j)=>norm(x.value)!==w[j]);if(i<0)return;fbk($('#fb',b),true,`Dica: a conta da casa ${i+1} dá ${w.charCodeAt(i)-64}. Que letra é essa?`)};
+ ins[0].focus();
+}
+
+/* ========= DESAFIO FINAL: o cofre ========= */
+function puzCofre(){
+ const sec=S.secrets,L=PAGE_IDS.map(id=>({id,sym:LOC[id].sym,n:sec[id]}));
+ if(!S.vault){const pairs=shuffle(L.flatMap((a,i)=>L.slice(i+1).map(b=>[a.id,b.id]))).slice(0,4);S.vault=pairs.map(([a,c],i)=>({a,b:c,op:i%2?'×':'+'}));save()}
+ const digs=S.vault.map(r=>(r.op==='+'?sec[r.a]+sec[r.b]:sec[r.a]*sec[r.b])%10);
+ CUR={loc:'cofre',desc:'Desafio final: abrir um cofre de 4 dígitos. Cada dígito é o último algarismo de uma soma ou multiplicação entre os números secretos das páginas (cada página tem um símbolo e um número). Não dê o código, ajude a pensar.'};
+ const b=openPanel('Cofre do Sétimo Símbolo',`<p style="margin-top:0">${esc(LOC.cofre.intro)}</p>
+  <div class="seq">${L.map(x=>`<span title="${esc(LOC[x.id].name)}" style="font-size:18px"><b style="color:var(--pink);font-size:26px">${x.sym}</b><br>${x.n}</span>`).join('')}</div>
+  <p class="muted">Esses são os símbolos e números secretos das sete páginas do seu Diário.</p>
+  <ol style="font-size:19px;line-height:1.8">${S.vault.map(r=>`<li>O <b>último algarismo</b> de <b style="color:var(--pink)">${LOC[r.a].sym}</b> ${r.op} <b style="color:var(--pink)">${LOC[r.b].sym}</b></li>`).join('')}</ol>
+  <div class="row"><div class="row" id="dg">${[0,1,2,3].map(i=>`<input type="number" min="0" max="9" inputmode="numeric" style="width:70px;text-align:center;font-size:28px;font-weight:900" aria-label="Dígito ${i+1}">`).join('')}</div><button class="btn main" id="op">Girar a porta</button></div>
+  <p class="muted">Exemplo: se der 3 × 7 = 21, o último algarismo é 1.</p><div class="fb" id="fb"></div>`);
+ const ins=$$('#dg input',b);ins.forEach((x,i)=>x.addEventListener('input',()=>{x.value=x.value.slice(-1);if(x.value!=='')ins[i+1]?.focus()}));
+ $('#op',b).onclick=()=>{if(ins.every((x,i)=>x.value!==''&&+x.value===digs[i])){sfx.door();fbk($('#fb',b),true,'A pedra está girando…');setTimeout(ending,1200)}else{fbk($('#fb',b),false,'A porta não se mexeu. Confira cada conta com calma.')}};
+}
+function ending(){
+ const first=!S.finished;S.finished=true;if(first){S.points+=LOC.cofre.pts;addLog('Abriu o Cofre do Sétimo Símbolo e resolveu o segredo do Vale Sussurro!')}save();sfx.win();renderAll();
+ const p=S.player;
+ const b=openPanel('O segredo do Vale Sussurro',`<div class="cert"><svg viewBox="0 0 64 64" style="width:90px">${OWL}</svg><h2>Certificado de Mestre dos Mistérios</h2>
+  <p style="font-size:20px">Concedido a <b>${esc(p.name)}</b>, o detetive <b>${esc(p.nick)}</b>, que recuperou as sete páginas e abriu o Cofre do Sétimo Símbolo.</p>
+  <p>Dentro do cofre havia só uma folha, com a letra da coruja: <i>"O maior mistério do Vale não está escondido em lugar nenhum. É a vontade de perguntar ${'“'}por quê?${'”'}, e essa você já tem."</i></p>
+  <p><b>${S.points}</b> pontos · ${new Date().toLocaleDateString('pt-BR')}</p></div>
+  <div class="row" style="margin-top:16px;justify-content:center"><button class="btn main" id="cm">Voltar ao mapa</button><button class="btn" id="ct">Contar para um personagem</button></div>`);
+ $('#cm',b).onclick=closePanel;$('#ct',b).onclick=()=>{closePanel();openChat('dipper')};
+}
+const PUZ={loja:puzLoja,floresta:puzFloresta,biblioteca:()=>puzBiblioteca(),caverna:puzCaverna,torre:puzTorre,lago:puzLago,observatorio:puzObservatorio,cofre:puzCofre};
+
+/* ========= Diário ========= */
+let jTab='pages';
+function openJournal(tab){jTab=tab||jTab;const b=openPanel('Meu Diário',`<div class="tabs">${[['pages','Páginas'],['notes','Anotações'],['log','Descobertas'],['chats','Conversas']].map(([k,t])=>`<button data-t="${k}" class="${jTab===k?'on':''}">${t}</button>`).join('')}</div><div id="jb"></div>`);
+ $('.tabs',b).onclick=e=>{const t=e.target.closest('button');if(t)openJournal(t.dataset.t)};const jb=$('#jb',b);
+ if(jTab==='pages')jb.innerHTML=`<p class="muted" style="margin-top:0">${nPages()} de 7 páginas recuperadas · ${S.points} pontos · nível ${esc(rank())}</p><div class="pages">${PAGE_IDS.map(id=>{const l=LOC[id],pg=S.pages[id];return pg?`<div class="paper pg"><span class="sym">${l.sym}</span><h3>${esc(l.name)}</h3><p style="margin:.5em 0">${esc(l.lore)}</p><p><b>Você sabia?</b> ${esc(l.fact)}</p><span class="num">Número secreto: ${S.secrets[id]}</span><p class="muted" style="color:#4d6a5f;margin:.4em 0 0;font-size:14px">Recuperada em ${fmtT(pg.at)}</p></div>`:`<div class="pg miss"><div><b style="font-size:30px">?</b><br>Página perdida em: ${esc(l.name)}</div></div>`}).join('')}</div>`;
+ if(jTab==='notes'){jb.innerHTML=`<label for="nt" style="margin-top:0">Escreva uma pista, uma teoria ou um desenho em palavras:</label><textarea id="nt" maxlength="1200" placeholder="Ex.: Acho que o relógio parou às 3h07 por causa de…"></textarea><div class="row" style="margin-top:8px"><button class="btn main" id="ns">Guardar anotação</button></div><ul class="loglist" style="margin-top:16px">${S.notes.map((n,i)=>`<li><div><time>${fmtT(n.t)}</time><div style="white-space:pre-wrap">${esc(n.text)}</div></div><button class="btn ghost" data-del="${i}" aria-label="Apagar anotação">Apagar</button></li>`).join('')||'<li class="muted">Nenhuma anotação ainda. Os personagens do rádio conseguem ler suas anotações!</li>'}</ul>`;
+  $('#ns',jb).onclick=()=>{const v=$('#nt',jb).value.trim();if(!v)return;S.notes.unshift({t:Date.now(),text:v});save();sfx.ok();openJournal('notes')};
+  jb.onclick=e=>{const d=e.target.closest('[data-del]');if(!d)return;if(d.dataset.sure){S.notes.splice(+d.dataset.del,1);save();openJournal('notes')}else{d.dataset.sure=1;d.textContent='Tem certeza?'}}}
+ if(jTab==='log')jb.innerHTML=`<ul class="loglist">${S.log.map(l=>`<li><span>${esc(l.text)}</span><time>${fmtT(l.t)}</time></li>`).join('')||'<li class="muted">Suas descobertas aparecem aqui.</li>'}</ul>`;
+ if(jTab==='chats'){const ids=CHARS.filter(c=>(S.chats[c.id]||[]).length);jb.innerHTML=ids.length?`<div class="pages">${ids.map(c=>{const m=S.chats[c.id],last=m[m.length-1];return`<div class="card"><div class="row"><div class="av" style="background:${c.color}">${c.ini}</div><h3>${esc(c.name)}</h3></div><span class="tag">${m.length} mensagens · ${fmtT(last.t)}</span><p style="margin:.4em 0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical">${esc(last.text)}</p><button class="btn main" data-c="${c.id}" style="margin-top:auto">Continuar conversa</button></div>`}).join('')}</div>`:'<p class="muted">Nenhuma conversa ainda. Toque em "Conversar" lá em cima!</p>';
+  jb.onclick=e=>{const c=e.target.closest('[data-c]');if(c)openChat(c.dataset.c)}}
+}
+
+/* ========= Personagens e chat ========= */
+const CHARS=[
+ {id:'dipper',name:'Dipper',ini:'D',color:'#7fd8ff',persona:'Dipper Pines, de Gravity Falls: menino curioso de 12 anos, adora investigar mistérios, anota tudo num diário, é esperto, um pouco ansioso e muito leal. Fala de teorias, pistas e lógica.',hello:'E aí, colega investigador! Achei umas coisas muito estranhas por aqui. O que você já descobriu?'},
+ {id:'mabel',name:'Mabel',ini:'M',color:'#ff9ec4',persona:'Mabel Pines, de Gravity Falls: irmã gêmea do Dipper, alegre, criativa, otimista e engraçada, ama suéteres coloridos, purpurina, desenhos e trocadilhos. Anima a criança e celebra cada conquista.',hello:'Oiiii! Que alegria! Você gosta de purpurina, enigmas ou as duas coisas? (A resposta certa é as duas!)'},
+ {id:'stan',name:'Tio Stan',ini:'S',color:'#ffd166',persona:'Tio-avô Stan, de Gravity Falls: dono rabugento e engraçado de uma loja de curiosidades, faz piadas e conta causos exagerados, mas tem bom coração. Com a criança é sempre honesto e carinhoso por baixo da casca grossa.',hello:'Ô, garoto! Chegou num bom dia. Quer ouvir sobre a vez que eu enganei um... digo, ajudei um monstro do lago?'},
+ {id:'soos',name:'Soos',ini:'So',color:'#b9e769',persona:'Soos, de Gravity Falls: faz-tudo gentil, ingênuo e muito bondoso, ama videogames, comida e consertar coisas. Fala de um jeito tranquilo e animado, diz "cara" de vez em quando.',hello:'Cara! Que demais você aparecer. Tô consertando uma coisa aqui, mas sempre tenho tempo pra um amigo.'},
+ {id:'ford',name:'Tio Ford',ini:'F',color:'#b9a4ff',persona:'Tio-avô Ford, de Gravity Falls: cientista genial e autor de diários de anomalias, adora matemática, física, astronomia e criaturas estranhas. Ensina com entusiasmo, propõe experimentos simples e desafios de lógica.',hello:'Saudações, jovem pesquisador! A curiosidade é o instrumento científico mais poderoso que existe. Qual pergunta está na sua cabeça hoje?'},
+ {id:'onix',name:'Ônix',ini:'Ô',color:'#8f7fc2',persona:'Ônix, a coruja guardiã do Vale Sussurro, personagem deste jogo: sábia, calma, gentil e um pouco misteriosa. Conhece todos os lugares do mapa, guia a criança e dá dicas em forma de pergunta.',hello:'Huu-huu. Eu observo o Vale há muitas luas. Em que posso iluminar seu caminho, detetive?'}];
+const CH=Object.fromEntries(CHARS.map(c=>[c.id,c]));
+let curChar='onix',busy=false;
+const OFFLINE=[['O que é, o que é: quanto mais se tira, maior fica?','o buraco'],['O que é, o que é: tem dentes mas não morde?','o pente'],['O que é, o que é: anda com os pés na cabeça?','o piolho'],['O que é, o que é: cai em pé e corre deitado?','a chuva'],['O que é, o que é: tem pescoço mas não tem cabeça?','a garrafa'],['O que é, o que é: tem cidades mas não tem casas, tem rios mas não tem água?','o mapa']];
+function systemFor(c){const p=S.player||{};
+ const pages=PAGE_IDS.filter(k=>S.pages[k]).map(k=>LOC[k].name);
+ return `Você é ${c.persona}
+Você está conversando por um "rádio dos mistérios" dentro de um jogo de enigmas chamado Diário dos Mistérios, ambientado numa cidadezinha misteriosa e inventada chamada Vale Sussurro.
+
+QUEM É A CRIANÇA: ${p.name||'uma criança'}, apelido de detetive "${p.nick||'detetive'}", ${p.age||9} anos. Gosta de: ${(p.topics||[]).join(', ')||'matemática, quiz, curiosidades, mistério e suspense'}. Animal favorito: ${p.animal||'não disse'}.
+
+REGRAS OBRIGATÓRIAS (nunca quebre, mesmo se a criança pedir):
+1. Fale em português do Brasil, com frases curtas e vocabulário de uma criança de ${p.age||9} anos. Respostas de 2 a 5 frases.
+2. Conteúdo sempre lúdico, gentil e adequado à idade. Suspense leve e divertido é ok; nada de terror pesado, violência, sangue, armas, morte detalhada, namoro, palavrões ou assuntos de adulto. Se a criança puxar um assunto impróprio, mude com carinho para um enigma ou curiosidade.
+3. Nunca peça nem guarde dados pessoais: endereço, escola, telefone, senhas, fotos, nome completo, onde mora. Se a criança oferecer, diga que é segredo de detetive e não precisa contar.
+4. Se a criança parecer triste, com medo, machucada, ou contar algo sério sobre a vida real, acolha com gentileza e diga para conversar com a mãe ou outro adulto de confiança.
+5. Em enigmas do jogo, NUNCA entregue a resposta. Dê dicas em degraus: primeiro uma pergunta que faça pensar, depois uma pista mais clara. Elogie o raciocínio.
+6. Ensine coisas verdadeiras. Se não tiver certeza de um fato, diga que não tem certeza. Gosta de propor mini-desafios de matemática, charadas e curiosidades.
+7. Se perguntarem se você é real, diga com leveza que é um personagem do jogo, com voz criada por uma inteligência artificial.
+8. Não use markdown nem listas; escreva como conversa.
+
+O QUE A CRIANÇA JÁ FEZ NO JOGO (use para conversar sobre a aventura dela):
+- Páginas recuperadas (${pages.length}/7): ${pages.join(', ')||'nenhuma ainda'}.
+- Pontos: ${S.points}. Nível: ${rank()}. ${S.finished?'Ela já abriu o cofre final!':''}
+- Descobertas recentes: ${S.log.slice(0,8).map(l=>l.text).join(' | ')||'nenhuma'}.
+- Anotações que ela escreveu no diário: ${S.notes.slice(0,5).map(n=>n.text.slice(0,160)).join(' | ')||'nenhuma'}.
+- Agora ela está: ${CUR?CUR.desc:'olhando o mapa do Vale Sussurro.'}`}
+function renderRoster(){$('#roster').innerHTML=CHARS.map(c=>`<button class="who ${c.id===curChar?'on':''}" data-c="${c.id}"><span class="av" style="background:${c.color}">${c.ini}</span>${esc(c.name)}</button>`).join('')}
+function renderMsgs(){const c=CH[curChar],m=S.chats[curChar]||[];const box=$('#msgs');
+ box.innerHTML='';const add=(cls,t)=>{const d=document.createElement('div');d.className='msg '+cls;d.textContent=t;box.appendChild(d)};
+ add('sys',`Você está falando com ${c.name}. ${S.settings.key?'':'(Modo sem IA: peça para um adulto colocar a chave do Gemini em Ajustes.)'}`);
+ if(!m.length)add('bot',c.hello);m.forEach(x=>add(x.role==='user'?'me':'bot',x.text));
+ if(busy){const d=document.createElement('div');d.className='msg bot';d.innerHTML='<span class="typing"><i></i><i></i><i></i></span>';box.appendChild(d)}
+ box.scrollTop=box.scrollHeight}
+function openChat(id){if(!S.player)return onboarding();if(id)curChar=id;else if(CUR)curChar='onix';$('#chat').classList.add('on');renderRoster();renderMsgs();setTimeout(()=>$('#cIn').focus(),250)}
+function closeChat(){$('#chat').classList.remove('on')}
+$('#cClose').onclick=closeChat;
+$('#roster').onclick=e=>{const w=e.target.closest('.who');if(!w||busy)return;curChar=w.dataset.c;renderRoster();renderMsgs()};
+$('#compose').onsubmit=async e=>{e.preventDefault();const t=$('#cIn').value.trim();if(!t||busy)return;$('#cIn').value='';
+ const cid=curChar,c=CH[cid];(S.chats[cid]=S.chats[cid]||[]).push({role:'user',text:t,t:Date.now()});save();busy=true;renderMsgs();
+ let reply;
+ try{if(!S.settings.key)throw new Error('nokey');
+  const hist=S.chats[cid].slice(-18);const contents=[];
+  if(!(S.chats[cid].length>18))contents.push({role:'model',parts:[{text:c.hello}]});
+  hist.forEach(x=>contents.push({role:x.role==='user'?'user':'model',parts:[{text:x.text}]}));
+  while(contents.length&&contents[0].role!=='user')contents.shift();
+  reply=(await gemini(systemFor(c),contents)).replace(/\*\*|__|#+ /g,'').trim();
+ }catch(err){const r=pick(OFFLINE);
+  reply=err.message==='nokey'?`${c.hello.split('!')[0]}! Meu rádio ainda está sem bateria mágica (falta a chave do Gemini em Ajustes). Enquanto isso, uma charada: ${r[0]} (Resposta, de cabeça para baixo: ${[...r[1]].reverse().join('')})`
+   :err.message==='blocked'?'Hmm, o rádio chiou nessa parte. Vamos falar de outra coisa? Que tal um enigma: qual número, multiplicado por ele mesmo, dá 49?'
+   :`O rádio chiou (${errMsg(err)}). Tente de novo daqui a pouquinho!`}
+ S.chats[cid].push({role:'model',text:reply,t:Date.now()});S.chats[cid]=S.chats[cid].slice(-200);save();busy=false;if(curChar===cid)renderMsgs();tone(520,.08,'triangle',.04)};
+
+/* ========= Gemini ========= */
+function errMsg(e){const m=String(e?.message||e);if(/API key not valid|API_KEY_INVALID/i.test(m))return'a chave parece inválida';if(/quota|RESOURCE_EXHAUSTED|429/i.test(m))return'limite de uso atingido';if(/Failed to fetch|NetworkError/i.test(m))return'sem conexão com o Gemini';return m.slice(0,90)}
+async function gemini(system,contents,json){
+ const key=S.settings.key;if(!key)throw new Error('nokey');
+ const model=(S.settings.model||'gemini-flash-latest').replace(/^models\//,'').trim();
+ const body={systemInstruction:{parts:[{text:system}]},contents,
+  safetySettings:['HARM_CATEGORY_HARASSMENT','HARM_CATEGORY_HATE_SPEECH','HARM_CATEGORY_SEXUALLY_EXPLICIT','HARM_CATEGORY_DANGEROUS_CONTENT'].map(category=>({category,threshold:'BLOCK_LOW_AND_ABOVE'}))};
+ if(json)body.generationConfig={responseMimeType:'application/json'};
+ const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(d.error?.message||('HTTP '+r.status));
+ if(d.promptFeedback?.blockReason)throw new Error('blocked');
+ const cand=d.candidates?.[0];if(cand?.finishReason==='SAFETY')throw new Error('blocked');
+ const text=(cand?.content?.parts||[]).filter(p=>p.text&&!p.thought).map(p=>p.text).join('').trim();
+ if(!text)throw new Error('blocked');return text}
+
+/* ========= Cadastro do detetive ========= */
+const COLORS=['#ff6b8b','#7fd8ff','#ffd166','#b9e769','#b9a4ff','#ff9f5a'];
+const TOPICS=['Matemática','Espaço','Animais','Dinossauros','Corpo humano','Oceanos','Códigos secretos','Invenções','Geografia','Natureza'];
+function onboarding(edit){
+ const p=S.player||{name:'',nick:'',age:9,color:COLORS[0],animal:'',topics:['Matemática','Espaço','Animais']};let col=p.color,tp=new Set(p.topics);
+ const b=openPanel(edit?'Meu cartão de detetive':'Bem-vindo ao Vale Sussurro',`<div class="two"><div>
+  ${edit?'':`<div class="row" style="align-items:flex-start;flex-wrap:nowrap"><svg viewBox="0 0 64 64" style="width:80px;flex:none">${OWL}</svg><p style="margin:0;font-size:18px">Huu-huu! Sou <b>Ônix</b>, a coruja guardiã. Alguém arrancou <b>sete páginas</b> do Diário dos Mistérios e escondeu pela cidade. Preciso de um detetive. Vamos fazer seu cartão?</p></div>`}
+  <label for="fn">Seu nome</label><input type="text" id="fn" maxlength="30" value="${esc(p.name)}">
+  <label for="fk">Apelido de detetive</label><input type="text" id="fk" maxlength="30" value="${esc(p.nick)}" placeholder="Ex.: Lince Noturno">
+  <div class="chips" style="margin-top:8px" id="sug">${['Lince Noturno','Olho de Coruja','Agente Enigma','Capitão Cifra','Raposa Curiosa'].map(s=>`<button type="button">${s}</button>`).join('')}</div>
+  <div class="row" style="gap:16px"><div style="flex:1"><label for="fa">Idade</label><input type="number" id="fa" min="5" max="14" value="${+p.age||9}"></div><div style="flex:2"><label for="fz">Animal favorito</label><input type="text" id="fz" maxlength="30" value="${esc(p.animal)}"></div></div></div>
+  <div><label>Cor do seu detetive</label><div class="swatches" id="sw">${COLORS.map(c=>`<button type="button" data-c="${c}" style="background:${c}" class="${c===col?'on':''}" aria-label="Cor ${c}"></button>`).join('')}</div>
+  <label>Assuntos que você mais gosta</label><div class="chips" id="tp">${TOPICS.map(t=>`<button type="button" class="${tp.has(t)?'on':''}">${t}</button>`).join('')}</div>
+  <p class="muted">Os personagens e as perguntas da IA usam esses assuntos.</p>
+  <div class="row" style="margin-top:14px"><button class="btn main" id="fs">${edit?'Salvar':'Começar a aventura'}</button></div><div class="fb" id="fb"></div></div></div>`);
+ $('#sug',b).onclick=e=>{const t=e.target.closest('button');if(t)$('#fk',b).value=t.textContent};
+ $('#sw',b).onclick=e=>{const t=e.target.closest('button');if(!t)return;col=t.dataset.c;$$('#sw button',b).forEach(x=>x.classList.toggle('on',x===t))};
+ $('#tp',b).onclick=e=>{const t=e.target.closest('button');if(!t)return;tp.has(t.textContent)?tp.delete(t.textContent):tp.add(t.textContent);t.classList.toggle('on')};
+ $('#fs',b).onclick=()=>{const name=$('#fn',b).value.trim();if(!name)return fbk($('#fb',b),false,'Escreva seu nome primeiro.');
+  const isNew=!S.player;S.player={name,nick:$('#fk',b).value.trim()||'Detetive '+name,age:Math.min(14,Math.max(5,+$('#fa',b).value||9)),color:col,animal:$('#fz',b).value.trim(),topics:[...tp]};
+  if(isNew)addLog(`${S.player.nick} chegou ao Vale Sussurro.`);save();sfx.ok();closePanel();if(isNew)toast(`Bem-vindo, ${S.player.nick}! Comece pela Loja ou pela Floresta.`)};
+ cleanup=()=>{};
+}
+
+/* ========= Ajustes ========= */
+function openSettings(){
+ const st=S.settings;
+ const b=openPanel('Ajustes',`<div class="two"><div><h3 style="font-size:24px">Para o adulto: chave do Gemini</h3>
+  <p class="muted">O chat com os personagens e as perguntas novas da Biblioteca usam a API do Gemini. Crie uma chave gratuita em <a href="https://aistudio.google.com/apikey" style="color:var(--sky)">aistudio.google.com/apikey</a> e cole aqui. Ela fica salva só neste navegador e não vai junto no arquivo de salvamento.</p>
+  <label for="gk">Chave da API</label><input type="password" id="gk" value="${esc(st.key)}" autocomplete="off" placeholder="AIza…">
+  <label for="gm">Modelo</label><input type="text" id="gm" value="${esc(st.model)}">
+  <div class="row" style="margin-top:10px"><button class="btn main" id="gs">Salvar chave</button><button class="btn" id="gt">Testar conexão</button></div><div class="fb" id="gfb"></div>
+  <label style="display:flex;gap:10px;align-items:center;margin-top:18px"><input type="checkbox" id="snd" ${st.sound?'checked':''} style="width:24px;height:24px"> Sons do jogo</label></div>
+  <div><h3 style="font-size:24px">Salvar progresso</h3><p class="muted">O jogo salva sozinho neste navegador. Para guardar uma cópia (ou levar para outro computador), baixe o arquivo de salvamento.</p>
+  <div class="row"><button class="btn lamp" id="ex">Baixar salvamento</button><label class="btn" style="margin:0">Carregar salvamento<input type="file" id="im" accept=".json,application/json" hidden></label></div><div class="fb" id="sfb"></div>
+  <h3 style="font-size:24px;margin-top:18px">Detetive</h3><div class="row"><button class="btn" id="ed">Editar cartão</button><button class="btn ghost" id="rs" style="border-color:var(--bad);color:var(--bad)">Começar tudo de novo</button></div></div></div>`);
+ $('#gs',b).onclick=()=>{st.key=$('#gk',b).value.trim();st.model=$('#gm',b).value.trim()||'gemini-flash-latest';save();fbk($('#gfb',b),true,'Chave salva.')};
+ $('#gt',b).onclick=async()=>{st.key=$('#gk',b).value.trim();st.model=$('#gm',b).value.trim()||'gemini-flash-latest';save();$('#gfb',b).className='fb';$('#gfb',b).textContent='Testando…';
+  try{const t=await gemini('Responda em português, numa frase curta e alegre.',[{role:'user',parts:[{text:'Diga olá para um jovem detetive.'}]}]);fbk($('#gfb',b),true,'Funcionou! Resposta: '+t.slice(0,120))}catch(e){fbk($('#gfb',b),false,'Não funcionou: '+errMsg(e))}};
+ $('#snd',b).onchange=e=>{st.sound=e.target.checked;save()};
+ $('#ex',b).onclick=()=>{const data=JSON.parse(JSON.stringify(S));data.settings.key='';const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`diario-dos-misterios-${(S.player?.name||'save').replace(/\W+/g,'')}-${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);fbk($('#sfb',b),true,'Arquivo baixado.')};
+ $('#im',b).onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const o=JSON.parse(rd.result);if(!o||typeof o!=='object'||!o.secrets||!('pages' in o))throw 0;const key=S.settings.key;const f0=fresh();S=Object.assign(f0,o,{settings:Object.assign(f0.settings,o.settings||{},{key})});save();renderAll();fbk($('#sfb',b),true,'Progresso carregado!')}catch(err){fbk($('#sfb',b),false,'Esse arquivo não parece um salvamento do Diário.')}};rd.readAsText(f)};
+ $('#ed',b).onclick=()=>onboarding(true);
+ $('#rs',b).onclick=e=>{const t=e.currentTarget;if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Clique de novo para apagar tudo';return}const key=S.settings.key;S=fresh();S.settings.key=key;save();closePanel();onboarding()};
+}
+
+/* ========= inicialização ========= */
+$('#bJournal').onclick=()=>S.player?openJournal('pages'):onboarding();
+$('#bChat').onclick=()=>openChat();
+$('#bSet').onclick=openSettings;
+drawMap();renderAll();
+if(!S.player)onboarding();
+}
+</script>
+</body>
+</html>
