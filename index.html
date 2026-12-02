@@ -6,7 +6,7 @@
 <title>Diário dos Mistérios</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredericka+the+Great&family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredericka+the+Great&family=Press+Start+2P&family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
 /*
 VOICE: suspense brincalhão, noite de verão numa cidadezinha estranha, para um detetive de 9 anos
@@ -211,6 +211,76 @@ small,.muted{color:var(--muted)}
 .chk{display:flex;flex-wrap:wrap;gap:8px}.chk button{min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:var(--bg2);font-weight:800}.chk button.on{background:var(--sky);color:#06222e;border-color:var(--sky)}
 @media(max-width:700px){.mem{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:700px){.kb button{height:120px;font-size:13px}.mazebox{height:48vh}.mhud{gap:4px 14px;font-size:15px}.pbody{padding:12px}.two{grid-template-columns:minmax(0,1fr)}.strip,.az{grid-template-columns:repeat(9,minmax(0,1fr))}.top{gap:10px}.brand{font-size:21px}.stat b{font-size:16px}}
+.fab{position:fixed;right:16px;bottom:16px;z-index:65;width:74px;height:74px;border-radius:50%;border:3px solid var(--lamp);background:radial-gradient(circle at 35% 30%,var(--moss),var(--bg));box-shadow:0 8px 24px rgba(0,0,0,.55);padding:4px;display:grid;place-items:center;animation:bob 3.2s ease-in-out infinite}
+.fab>span{display:grid;place-items:center}.fab .av{display:grid}
+.fab .dot{position:absolute;top:0;right:0;width:18px;height:18px;border-radius:50%;background:var(--pink);border:3px solid var(--bg)}
+.fab.wig{animation:wig .5s 4}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@keyframes wig{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+.fabsay{position:fixed;right:16px;bottom:102px;z-index:66;width:min(370px,calc(100vw - 32px));background:var(--paper);color:var(--paperInk);border-radius:20px 20px 6px 20px;padding:12px 14px;box-shadow:0 16px 40px rgba(0,0,0,.5);border:3px solid var(--lamp);animation:pop2 .25s}
+.fabsay .btn,.helpbox .btn{min-height:40px;padding:6px 14px;color:var(--ink)}.fabsay .btn.main,.helpbox .btn.main{color:#2a0711}
+.fabsay .btn.ghost,.helpbox .btn.ghost{color:var(--paperInk);border-color:#9fb8ad}
+.fabsay .x{background:transparent;color:var(--paperInk);border-color:#9fb8ad}
+@keyframes pop2{from{transform:translateY(12px);opacity:0}}
+body.chatOn .fab,body.chatOn .fabsay{display:none!important}
+.ov .panel{margin-bottom:96px}
+.helpbox{margin:0 0 14px}
+#pHelp{font-weight:900;color:var(--lamp)}
+.arcade{position:relative;background:#000;border:4px solid #3344ff;border-radius:14px;padding:22px clamp(10px,3vw,28px);font-family:"Press Start 2P",ui-monospace,monospace;color:#fff;overflow:hidden;box-shadow:0 0 30px rgba(60,80,255,.45) inset}
+.arcade::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 2px,transparent 2px 4px);pointer-events:none}
+.atitle{text-align:center;font-size:clamp(15px,3.4vw,28px);color:#ffef40;text-shadow:3px 3px 0 #ff2020,6px 6px 0 #6000a0;margin-bottom:10px;letter-spacing:2px}
+.asub{text-align:center;font-size:clamp(8px,1.4vw,11px);color:#40f0ff;margin-bottom:16px}
+.arow{display:grid;grid-template-columns:3.6em minmax(0,1fr) 5.8em 6.6em;gap:8px;padding:6px 4px;font-size:clamp(8px,1.8vw,15px);align-items:center}
+.arow span{overflow:hidden;white-space:nowrap}.arow span:nth-child(3),.arow span:nth-child(4){text-align:right}
+.ahead{color:#fff!important;border-bottom:2px dashed #3344ff;margin-bottom:6px}
+.arow.me{background:rgba(255,255,255,.14);border-radius:4px;animation:blink 1.1s steps(2) infinite}
+.arow.cpu{opacity:.72}.adots{color:#888}
+.ablink{text-align:center;margin-top:16px;font-size:clamp(9px,1.8vw,14px);color:#ff70c8;animation:blink 1.2s steps(2) infinite}
+.anote{font-family:Nunito,sans-serif;text-transform:none;font-size:13px;color:#aaa;margin:14px 0 0;position:relative;z-index:1}
+.chessw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:18px;align-items:start}
+.boss{display:flex;gap:10px;align-items:center}
+.eclf{width:110px;height:110px;flex:none;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 0 12px #ff4fd8)}
+@keyframes float{50%{transform:translateY(-8px) rotate(3deg)}}
+.bsay{background:#2a0f3a;border:2px solid #ff4fd8;border-radius:16px 16px 16px 4px;padding:10px 12px;font-weight:800;color:#ffe9fb;min-height:60px}
+.board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:min(100%,520px);margin:0 auto;border:6px solid #3b2e63;border-radius:10px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.5);touch-action:manipulation}
+.sq{position:relative;border:0;padding:0;display:grid;place-items:center;aspect-ratio:1;font-size:clamp(22px,5.4vw,46px);line-height:1}
+.sq.l{background:#f0e2c8}.sq.d{background:#9b7bb5}.sq.last.l{background:#f6e28a}.sq.last.d{background:#c9a960}
+.sq.sel{box-shadow:inset 0 0 0 4px #ff9e3d}.sq.hint{box-shadow:inset 0 0 0 4px #1fae5f}
+.sq.chk{background:radial-gradient(circle,#ff6b6b 30%,#b02a4a)!important}
+.sq.mv::after{content:"";position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(40,20,70,.42)}
+.sq.cap::after{content:"";position:absolute;inset:6%;border-radius:50%;border:4px solid rgba(40,20,70,.45)}
+.pc{position:relative;z-index:1;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",serif;pointer-events:none}
+.pc.w{color:#fffdf5;text-shadow:1px 1px 0 #1b1430,-1px -1px 0 #1b1430,1px -1px 0 #1b1430,-1px 1px 0 #1b1430,0 3px 4px rgba(0,0,0,.35)}
+.pc.b{color:#24123a;text-shadow:0 1px 0 rgba(255,255,255,.35),0 3px 4px rgba(0,0,0,.3)}
+.co{position:absolute;font-style:normal;font-size:10px;font-weight:800;color:rgba(40,20,70,.6);pointer-events:none}.co.r{left:3px;top:2px}.co.f{right:3px;bottom:1px}
+@media(max-width:760px){.chessw{grid-template-columns:1fr}.chessw>div:last-child{order:-1}.eclf{width:76px;height:76px}}
+.sol{--cw:min(calc((100vw - 70px) / 7.7),92px);--dn:calc(var(--cw)*.18);--up:calc(var(--cw)*.3);user-select:none;touch-action:manipulation}
+.solTop,.solCols{display:grid;grid-template-columns:repeat(7,var(--cw));gap:calc(var(--cw)*.1);justify-content:center}
+.solCols{margin-top:calc(var(--cw)*.22)}
+.slot0{position:relative;width:var(--cw);height:calc(var(--cw)*1.4);border-radius:calc(var(--cw)*.1);border:2px dashed var(--line);display:grid;place-items:center;color:var(--muted);font-size:calc(var(--cw)*.4);cursor:pointer}
+.col{position:relative;width:var(--cw);height:calc(var(--cw)*var(--colh,1.45));min-height:calc(var(--cw)*1.4);border-radius:calc(var(--cw)*.1);background:rgba(255,255,255,.04);cursor:pointer}
+.cd{position:absolute;left:0;top:0;width:var(--cw);height:calc(var(--cw)*1.4);border-radius:calc(var(--cw)*.1);background:#fffdf7;border:1px solid #b8aed0;color:#1b1430;box-shadow:0 2px 4px rgba(0,0,0,.35);cursor:pointer;overflow:hidden}
+.slot0>.cd{top:-2px;left:-2px}
+.cd b{position:absolute;left:7%;top:2%;font-size:calc(var(--cw)*.25);line-height:1.05;font-weight:900;white-space:nowrap}
+.cd span{position:absolute;right:8%;bottom:5%;font-size:calc(var(--cw)*.52);line-height:1}
+.cd.red{color:#d32f4a}
+.cd.back{background:repeating-linear-gradient(45deg,#6b4fb8 0 6px,#5a3fa3 6px 12px);border:2px solid #fff;cursor:default}.slot0 .cd.back{cursor:pointer}
+.cd.sel{box-shadow:0 0 0 3px #ff9e3d,0 4px 10px rgba(0,0,0,.4)}
+.cd.hint,.slot0.hint,.col.hint{outline:3px solid #33d17a;outline-offset:1px}
+.rewards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:12px}
+.rw{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;background:var(--bg2);border:2px solid var(--line);border-radius:18px;padding:12px;color:var(--ink)}
+.rw:hover{border-color:var(--lamp)}.rw small{color:var(--muted)}.rw.lock{opacity:.5;border-style:dashed}
+.gifts{display:grid;gap:14px}
+.gift{display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px;align-items:center;background:var(--bg2);border:2px solid var(--lamp);border-radius:20px;padding:14px}
+.gift.lock{border:2px dashed var(--line);opacity:.65}
+.gport{width:160px;height:160px;border-radius:50%;background:radial-gradient(circle at 40% 35%,var(--moss),var(--bg));display:grid;place-items:center;overflow:hidden}
+.gport>span{font-size:60px;color:var(--muted)}
+.gift h3{font-size:26px;margin:0 0 .3em}
+@media(max-width:600px){.gift{grid-template-columns:1fr;justify-items:center;text-align:center}}
+.atpv{width:min(100%,300px);aspect-ratio:1;border-radius:24px;background:radial-gradient(circle at 50% 40%,var(--moss),var(--bg));padding:12px}
+.giftpop{animation:pop3 .6s}
+@keyframes pop3{from{transform:scale(.4) rotate(-10deg);opacity:0}}
+.who svg{display:block}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -222,6 +292,7 @@ small,.muted{color:var(--muted)}
   <div class="stat"><b id="sRank">Novato</b><span id="sName">detetive</span></div>
   <div class="badge" id="sBadge">?</div>
   <div class="row">
+    <button class="btn" id="bRank">Ranking</button>
     <button class="btn" id="bJournal">Diário</button>
     <button class="btn main" id="bChat">Conversar</button>
     <button class="btn ghost" id="bSet" aria-label="Ajustes">Ajustes</button>
@@ -312,6 +383,8 @@ const LOCS=[
  {id:'cofre',name:'Cofre do Sétimo Símbolo',type:'Desafio final',need:7,x:610,y:468,sym:'❂',pts:200,
   intro:'Uma porta redonda de pedra com sete encaixes. Ela só abre com um código de 4 dígitos feito com os números secretos das páginas.',
   lore:'',fact:''},
+ {id:'eclipso',name:'Lua do Eclipso',type:'Duelo de xadrez (chefão)',need:7,boss:true,x:120,y:96,sym:'◐',pts:150,
+  intro:'A lua ficou escura e, no lugar dela, flutua o Eclipso, rindo alto. Ele guarda a folha do cofre e só devolve para quem vencer uma partida de xadrez.',lore:'',fact:''},
  {id:'musica',name:'Coreto Musical',type:'Treino de ouvido',need:0,x:300,y:470,selo:'musica',pts:70,
   intro:'No coreto da praça, um piano velho toca sozinho à meia-noite. Ele só para quando alguém prova que tem ouvido de músico.',
   fact:'No violão, as 6 cordas soltas, da mais grossa para a mais fina, são Mi, Lá, Ré, Sol, Si e Mi (E A D G B E). Quem toca teclado já conhece todas essas notas!'},
@@ -323,14 +396,14 @@ const LOCS=[
   fact:'Português e espanhol vêm do latim, por isso tantas palavras se parecem: estrela e estrella, lua e luna, mapa e mapa.'}
 ];
 const SELO_INFO={musica:['Selo do Ouvido de Ouro','#ffd166'],universo:['Selo do Explorador Cósmico','#7fd8ff'],ingles:['Selo da Língua Inglesa','#ff6b8b'],espanhol:['Selo da Língua Espanhola','#b9e769']};
-const isDone=l=>l.id==='cofre'?S.finished:l.id==='idiomas'?!!(S.selos.ingles||S.selos.espanhol):l.selo?!!S.selos[l.selo]:!!S.pages[l.id];
+const isDone=l=>l.boss?!!S.bossWon:l.id==='cofre'?!!(S.vaultOpen||S.finished):l.id==='idiomas'?!!(S.selos.ingles||S.selos.espanhol):l.selo?!!S.selos[l.selo]:!!S.pages[l.id];
 const medal=c=>`<svg viewBox="0 0 56 56" aria-hidden="true"><path d="M18 4h8l4 14h-8zM38 4h-8l-4 14h8z" fill="#ff6b8b"/><circle cx="28" cy="34" r="18" fill="${c}" stroke="#0b201c" stroke-width="3"/><circle cx="28" cy="34" r="11" fill="none" stroke="#0b201c" stroke-width="2" stroke-dasharray="3 3"/><path d="M28 26l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="#0b201c"/></svg>`;
 const LOC=Object.fromEntries(LOCS.map(l=>[l.id,l]));
-const PAGE_IDS=LOCS.filter(l=>l.id!=='cofre'&&!l.selo).map(l=>l.id);
+const PAGE_IDS=LOCS.filter(l=>l.id!=='cofre'&&!l.selo&&!l.boss).map(l=>l.id);
 const RANKS=[[0,'Novato'],[150,'Aprendiz de Detetive'],[400,'Detetive'],[750,'Investigador Sênior'],[1100,'Mestre dos Mistérios']];
 const rank=()=>RANKS.filter(r=>S.points>=r[0]).pop()[1];
 const nPages=()=>PAGE_IDS.filter(k=>S.pages[k]).length;
-const isOpen=l=>VISITA||nPages()>=l.need;
+const isOpen=l=>VISITA||(l.boss?!!S.vaultOpen:nPages()>=l.need);
 
 /* ========= coruja (personagem original) ========= */
 const OWL=`<ellipse cx="32" cy="40" rx="20" ry="21" fill="#5b4b8a"/><ellipse cx="32" cy="45" rx="12" ry="13" fill="#8f7fc2"/><path d="M14 22 L19 10 L25 20Z M50 22 L45 10 L39 20Z" fill="#5b4b8a"/><circle cx="24" cy="30" r="9" fill="#f4f0ff"/><circle cx="40" cy="30" r="9" fill="#f4f0ff"/><circle cx="24" cy="30" r="4.5" fill="#1a1230"/><circle cx="40" cy="30" r="4.5" fill="#1a1230"/><circle cx="25.5" cy="28.5" r="1.5" fill="#fff"/><circle cx="41.5" cy="28.5" r="1.5" fill="#fff"/><path d="M29 36 L35 36 L32 41Z" fill="#ffd166"/><path d="M24 60 v3 M28 60 v3 M36 60 v3 M40 60 v3" stroke="#ffd166" stroke-width="2"/>`;
@@ -348,6 +421,7 @@ const ICONS={
  musica:`<path d="M-38 -8 L0 -36 L38 -8Z" fill="#c07a4e"/><rect x="-34" y="-8" width="68" height="6" fill="#8a5a3c"/><rect x="-30" y="-2" width="5" height="26" fill="#e8efe7"/><rect x="25" y="-2" width="5" height="26" fill="#e8efe7"/><rect x="-36" y="24" width="72" height="6" rx="2" fill="#6b4f39"/><path d="M-8 6 v12 M-8 6 l12 -3 v12" stroke="#ffd166" stroke-width="3" fill="none"/><circle cx="-11" cy="18" r="4" fill="#ffd166"/><circle cx="1" cy="15" r="4" fill="#ffd166"/>`,
  universo:`<rect x="-30" y="4" width="60" height="24" fill="#9aa8b5"/><path d="M-30 4 A30 30 0 0 1 30 4Z" fill="#3d4a57"/><circle cx="2" cy="-8" r="9" fill="#ffb347"/><ellipse cx="2" cy="-8" rx="17" ry="4" fill="none" stroke="#ffd166" stroke-width="2.5"/><circle cx="-16" cy="-4" r="1.6" fill="#fff"/><circle cx="18" cy="-14" r="1.4" fill="#fff"/><rect x="-6" y="12" width="12" height="16" fill="#2b3640"/>`,
  idiomas:`<path d="M-40 18 Q0 -14 40 18" stroke="#8a6a4e" stroke-width="7" fill="none"/><path d="M-30 12 v16 M-10 3 v25 M10 3 v25 M30 12 v16" stroke="#6b4f39" stroke-width="4"/><rect x="-36" y="-36" width="30" height="20" rx="8" fill="#ff6b8b"/><path d="M-26 -16 l-4 7 l10 -7z" fill="#ff6b8b"/><text x="-21" y="-22" text-anchor="middle" font-size="11" font-weight="900" fill="#2a0711">EN</text><rect x="2" y="-32" width="30" height="20" rx="8" fill="#b9e769"/><path d="M22 -12 l4 7 l-10 -7z" fill="#b9e769"/><text x="17" y="-18" text-anchor="middle" font-size="11" font-weight="900" fill="#1a2b08">ES</text>`,
+ eclipso:`<g transform="translate(-42 -44) scale(.84)">${eclipsoInner()}</g>`,
  cofre:`<circle r="30" fill="#5c6670" stroke="#3a424a" stroke-width="6"/><circle r="12" fill="#3a424a"/>${[0,1,2,3,4,5,6].map(i=>{const a=i/7*Math.PI*2-Math.PI/2;return`<circle cx="${(22*Math.cos(a)).toFixed(1)}" cy="${(22*Math.sin(a)).toFixed(1)}" r="3.5" fill="#7a858f" class="vdot" data-i="${i}"/>`}).join('')}`
 };
 function drawMap(){
@@ -364,7 +438,7 @@ function drawMap(){
   <symbol id="pine" overflow="visible"><path d="M0 -70 L-22 -26 L-10 -26 L-30 6 L-12 6 L-34 40 L34 40 L12 6 L30 6 L10 -26 L22 -26Z" fill="#103d31"/><path d="M0 -70 L22 -26 L10 -26 L30 6 L12 6 L34 40 L4 40Z" fill="#0b3127"/><rect x="-5" y="40" width="10" height="12" fill="#3a2a20"/></symbol>
  </defs>
  <rect width="1000" height="560" fill="url(#sky)"/>${stars}
- <circle cx="120" cy="80" r="90" fill="url(#moonGlow)"/><circle cx="120" cy="80" r="34" fill="#fff3cf"/><circle cx="108" cy="72" r="6" fill="#efe1b6"/><circle cx="132" cy="92" r="4" fill="#efe1b6"/>
+ ${S.vaultOpen&&!S.bossWon?'<circle cx="120" cy="90" r="95" fill="#ff4fd8" opacity=".18"/>':'<circle cx="120" cy="80" r="90" fill="url(#moonGlow)"/><circle cx="120" cy="80" r="34" fill="#fff3cf"/><circle cx="108" cy="72" r="6" fill="#efe1b6"/><circle cx="132" cy="92" r="4" fill="#efe1b6"/>'}
  <path d="M0 280 L120 170 L230 250 L360 140 L470 240 L600 120 L730 230 L860 90 L1000 210 L1000 560 L0 560Z" fill="#163f35"/>
  <path d="M0 330 Q200 260 380 320 T760 300 T1000 320 L1000 560 L0 560Z" fill="#1c4b3e"/>
  <path d="M0 430 Q250 380 520 430 T1000 410 L1000 560 L0 560Z" fill="#1f5444"/>
@@ -374,12 +448,13 @@ function drawMap(){
  <path d="M${LOC.observatorio.x} ${LOC.observatorio.y} Q760 380 ${LOC.cofre.x} ${LOC.cofre.y}" fill="none" stroke="#ff6b8b" stroke-opacity=".3" stroke-width="3" stroke-dasharray="2 10"/>
  ${[['loja','musica',200,455],['floresta','universo',350,120],['torre','idiomas',690,340],['idiomas','lago',800,445]].map(([f,t,qx,qy])=>`<path d="M${LOC[f].x} ${LOC[f].y} Q${qx} ${qy} ${LOC[t].x} ${LOC[t].y}" fill="none" stroke="#7fd8ff" stroke-opacity=".75" stroke-width="5" stroke-dasharray="2 11" stroke-linecap="round"/>`).join('')}
  ${pines}
+ ${S.vaultOpen||VISITA?`<path d="M${LOC.cofre.x} ${LOC.cofre.y} Q330 330 ${LOC.eclipso.x} ${LOC.eclipso.y}" fill="none" stroke="#ff4fd8" stroke-opacity=".5" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round"/>`:''}
  <g id="nodes"></g>`;
  renderNodes();
 }
 function renderNodes(){
  const g=$('#nodes');if(!g)return;
- g.innerHTML=LOCS.map(l=>{const st=isDone(l)?'done':isOpen(l)?'open':'locked';
+ g.innerHTML=LOCS.filter(l=>!l.boss||isOpen(l)).map(l=>{const st=isDone(l)?'done':isOpen(l)?'open':'locked';
   const w=l.name.length*7.6+26;
   return `<g class="node ${st}" data-id="${l.id}" tabindex="0" role="button" aria-label="${esc(l.name)}" transform="translate(${l.x} ${l.y})">
    <circle class="ring" r="50"/><circle r="47" fill="#0b201c" opacity=".55"/>${ICONS[l.id]}
@@ -394,8 +469,8 @@ $('#map').addEventListener('click',e=>{const n=e.target.closest('.node');if(n)go
 $('#map').addEventListener('keydown',e=>{const n=e.target.closest('.node');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();goLoc(n.dataset.id)}});
 
 function renderCards(){
- $('#cards').innerHTML=LOCS.map(l=>{const done=isDone(l),open=isOpen(l);
-  const st=done?(l.selo?'Selo conquistado ✓':'Página recuperada ✓'):open?'Aberto — clique para explorar':`Precisa de ${l.need} página${l.need>1?'s':''}`;
+ $('#cards').innerHTML=LOCS.filter(l=>!l.boss||isOpen(l)).map(l=>{const done=isDone(l),open=isOpen(l);
+  const st=done?(l.boss?'Eclipso derrotado ✓':l.id==='cofre'?'Cofre aberto ✓':l.selo?'Selo conquistado ✓':'Página recuperada ✓'):open?'Aberto — clique para explorar':`Precisa de ${l.need} página${l.need>1?'s':''}`;
   return `<button class="card ${done?'done':open?'':'locked'}" data-id="${l.id}"><h3>${esc(l.name)}</h3><span class="tag">${esc(l.type)}</span><span class="tag" style="font-style:italic">${esc(rumorOf(l))}</span><span class="st">${st}</span></button>`}).join('');
 }
 $('#cards').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)goLoc(c.dataset.id)});
@@ -403,7 +478,8 @@ $('#cards').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)
 function owlLine(){
  const n=nPages(),nick=S.player?.nick||'detetive';let t;
  if(!S.player)t='Olá! Vamos criar seu cartão de detetive.';
- else if(S.finished)t=pick([`Você abriu o cofre, ${nick}! Uma nova região apareceu no horizonte: o Monte Aurora.`,'Os lugares do Vale continuam aqui para treinar. E lá no Monte Aurora, alguém espera por você.','Huu-huu! Dizem que no Monte Aurora mora uma tartaruga de mil anos…']);
+ else if(S.vaultOpen&&!S.bossWon)t=pick([`A lua escureceu, ${nick}! O Eclipso desafiou você para um duelo de xadrez. Toque na lua do mapa.`,'Huu-huu… o Eclipso é barulhento, mas não é invencível. Pense antes de cada jogada!','Para libertar o Vale, falta vencer o Eclipso no xadrez. Comece pelo nível Aprendiz.']);
+ else if(S.finished)t=pick([`Você venceu o Eclipso, ${nick}! Uma nova região apareceu no horizonte: o Monte Aurora.`,'Os lugares do Vale continuam aqui para treinar. E lá no Monte Aurora, alguém espera por você.','Huu-huu! Dizem que no Monte Aurora mora uma tartaruga de mil anos…']);
  else if(n===7)t=pick(['Todas as páginas! O Cofre do Sétimo Símbolo está esperando por você.','Sete páginas, sete números. Hora de abrir o cofre!']);
  else{const nx=LOCS.find(l=>isOpen(l)&&!S.pages[l.id]&&l.id!=='cofre'),lock=LOCS.find(l=>!isOpen(l));
   t=pick([`${n} de 7 páginas. ${nx?`Que tal investigar: ${nx.name}?`:''} ${lock?`Com ${lock.need} páginas, abre: ${lock.name}.`:''}`,`Huu-huu, ${nick}! Senti um mistério vindo de ${nx?nx.name:'algum lugar'}.`,`Detetive bom descansa também. Quando quiser, ${nx?nx.name:'o Vale'} espera por você.`,`Dica de coruja: se travar num enigma, chame alguém pelo rádio. ${n} de 7 páginas até agora!`])}
@@ -419,7 +495,7 @@ function renderTop(){
 /* ========= painel ========= */
 let cleanup=null;let CUR=null;
 function openPanel(title,html){if(cleanup){cleanup();cleanup=null}$('#pTitle').textContent=title;$('#pBody').innerHTML=html;$('#ov').classList.add('on');$('#ov').scrollTop=0;return $('#pBody')}
-function closePanel(){if(cleanup){cleanup();cleanup=null}CUR=null;$('#ov').classList.remove('on');renderAll()}
+function closePanel(){if(cleanup){cleanup();cleanup=null}CUR=null;try{hideSay()}catch(e){}$('#ov').classList.remove('on');renderAll()}
 $('#pClose').onclick=closePanel;
 $('#ov').addEventListener('mousedown',e=>{if(e.target.id==='ov')closePanel()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#chat').classList.contains('on'))closeChat();else if($('#ov').classList.contains('on')&&S.player)closePanel()}});
@@ -773,19 +849,19 @@ function puzCofre(){
   <div class="row"><div class="row" id="dg">${[0,1,2,3].map(i=>`<input type="number" min="0" max="9" inputmode="numeric" style="width:70px;text-align:center;font-size:28px;font-weight:900" aria-label="Dígito ${i+1}">`).join('')}</div><button class="btn main" id="op">Girar a porta</button></div>
   <p class="muted">Exemplo: se der 3 × 7 = 21, o último algarismo é 1.</p><div class="fb" id="fb"></div>`);
  const ins=$$('#dg input',b);ins.forEach((x,i)=>x.addEventListener('input',()=>{x.value=x.value.slice(-1);if(x.value!=='')ins[i+1]?.focus()}));
- $('#op',b).onclick=()=>{if(ins.every((x,i)=>x.value!==''&&+x.value===digs[i])){sfx.door();fbk($('#fb',b),true,'A pedra está girando…');setTimeout(ending,1200)}else{fbk($('#fb',b),false,'A porta não se mexeu. Confira cada conta com calma.')}};
+ $('#op',b).onclick=()=>{if(ins.every((x,i)=>x.value!==''&&+x.value===digs[i])){sfx.door();fbk($('#fb',b),true,'A pedra está girando…');setTimeout(vaultOpened,1200)}else{fbk($('#fb',b),false,'A porta não se mexeu. Confira cada conta com calma.')}};
 }
-function ending(){
- const first=!S.finished;S.finished=true;if(first){S.points+=LOC.cofre.pts;addLog('Abriu o Cofre do Sétimo Símbolo e resolveu o segredo do Vale Sussurro!')}save();sfx.win();renderAll();
+function ending(first){
+ save();sfx.win();renderAll();
  const p=S.player;
  const b=openPanel('O segredo do Vale Sussurro',`<div class="cert"><svg viewBox="0 0 64 64" style="width:90px">${OWL}</svg><h2>Certificado de Mestre dos Mistérios</h2>
-  <p style="font-size:20px">Concedido a <b>${esc(p.name)}</b>, o detetive <b>${esc(p.nick)}</b>, que recuperou as sete páginas e abriu o Cofre do Sétimo Símbolo.</p>
+  <p style="font-size:20px">Concedido a <b>${esc(p.name)}</b>, o detetive <b>${esc(p.nick)}</b>, que recuperou as sete páginas, abriu o Cofre do Sétimo Símbolo e venceu o Eclipso no xadrez.</p>
   <p>Dentro do cofre havia só uma folha, com a letra da coruja: <i>"O maior mistério do Vale não está escondido em lugar nenhum. É a vontade de perguntar ${'“'}por quê?${'”'}, e essa você já tem."</i></p>
-  <p><b>${S.points}</b> pontos · ${new Date().toLocaleDateString('pt-BR')}</p></div>
+  <p><b>${S.points}</b> pontos${S.lastBonus?` (com bônus de rapidez de +${S.lastBonus})`:''} · tempo no Vale: ${fmtDur(S.time?.lv1)} · ${new Date().toLocaleDateString('pt-BR')}</p></div>
   <div class="row" style="margin-top:16px;justify-content:center"><button class="btn main" id="cm">Voltar ao mapa</button><button class="btn" id="ct">Contar para um personagem</button></div>`);
- $('#cm',b).onclick=closePanel;$('#ct',b).onclick=()=>{closePanel();openChat('dipper')};if(first)setTimeout(()=>toast('Uma nova região apareceu: Monte Aurora! Escolha lá em cima do mapa.'),1500);
+ $('#cm',b).onclick=closePanel;$('#ct',b).onclick=()=>{closePanel();openChat('dipper')};if(first)setTimeout(()=>toast('Uma nova região apareceu: Monte Aurora! E lá tem um presente esperando por você.'),1500);
 }
-const PUZ={musica:puzMusica,universo:puzUniverso,idiomas:puzIdiomas,loja:puzLoja,floresta:puzFloresta,biblioteca:()=>puzBiblioteca(),caverna:puzCaverna,torre:puzTorre,lago:puzLago,observatorio:puzObservatorio,cofre:puzCofre};
+const PUZ={musica:puzMusica,universo:puzUniverso,idiomas:puzIdiomas,loja:puzLoja,floresta:puzFloresta,biblioteca:()=>puzBiblioteca(),caverna:puzCaverna,torre:puzTorre,lago:puzLago,observatorio:puzObservatorio,cofre:puzCofre,eclipso:()=>puzEclipso()};
 
 /* ========= Selos de talento ========= */
 function seloWon(loc,key,pts){
@@ -917,10 +993,9 @@ function idiomaRound(lk,done){
  cleanup=()=>{alive=false;try{rec&&rec.abort()}catch(e){}try{speechSynthesis.cancel()}catch(e){}};
  const show=()=>{const[t,pt]=list[i];tries=0;
   CUR={loc:'idiomas',desc:`Treino de pronúncia em ${L.nome}: precisa falar no microfone "${t}" (significa "${pt}"). Ensine como se pronuncia, com sílabas aproximadas em português.`};
-  const gt=`https://translate.google.com/?sl=${L.sl}&tl=pt&text=${encodeURIComponent(t)}&op=translate`;
   w.innerHTML=`<div class="keys">${[0,1,2,3,4].map(k=>`<span class="${k<keys?'got':''}">${k<keys?'✓':k+1}</span>`).join('')}</div>
    <p class="muted" style="margin:0">Palavra mágica ${i+1} de 5</p><p class="word">${esc(t)}</p><p style="font-size:19px;margin:.2em 0 14px">Em português: <b>${esc(pt)}</b></p>
-   <div class="row"><button class="btn lamp" id="hear">Ouvir</button><button class="btn" id="slow">Ouvir devagar</button><a class="btn" href="${gt}" target="_blank" rel="noopener">Abrir no Google Tradutor</a></div>
+   <div class="row"><button class="btn lamp" id="hear">Ouvir</button><button class="btn" id="slow">Ouvir devagar</button></div>
    <div class="row" style="margin-top:12px"><button class="btn main mic" id="mic">Falar no microfone</button><button class="btn ghost" id="skip">Trocar palavra</button></div>
    <div class="fb" id="fb"></div><p class="muted" id="heard"></p><div id="adult"></div>`;
   $('#hear',b).onclick=()=>speak(t,L.code);$('#slow',b).onclick=()=>speak(t,L.code,.55);setTimeout(()=>alive&&speak(t,L.code),400);
@@ -943,9 +1018,11 @@ function idiomaRound(lk,done){
 
 /* ========= Diário ========= */
 let jTab='pages';
-function openJournal(tab){jTab=tab||jTab;const b=openPanel('Meu Diário',`<div class="tabs">${[['pages','Páginas'],['eu','Eu'],['notes','Anotações'],['log','Descobertas'],['chats','Conversas']].map(([k,t])=>`<button data-t="${k}" class="${jTab===k?'on':''}">${t}</button>`).join('')}</div><div id="jb"></div>`);
+function openJournal(tab){jTab=tab||jTab;const b=openPanel('Meu Diário',`<div class="tabs">${[['pages','Páginas'],['jogos','Recompensas'],['presentes','Presentes valiosos'],['eu','Eu'],['notes','Anotações'],['log','Descobertas'],['chats','Conversas']].map(([k,t])=>`<button data-t="${k}" class="${jTab===k?'on':''}">${t}</button>`).join('')}</div><div id="jb"></div>`);
  $('.tabs',b).onclick=e=>{const t=e.target.closest('button');if(t)openJournal(t.dataset.t)};const jb=$('#jb',b);
  if(jTab==='eu')jb.innerHTML=euHTML();
+ if(jTab==='jogos'){jb.innerHTML=gamesHTML();jb.onclick=e=>{const g=e.target.closest('[data-g]');if(g){const G=GAMES.find(x=>x[0]===g.dataset.g);if(G)G[3]()}}}
+ if(jTab==='presentes'){jb.innerHTML=giftsHTML();jb.onclick=e=>{const c=e.target.closest('[data-chat]');if(c)return openChat(c.dataset.chat);if(e.target.closest('#gat'))openAtelie();else if(e.target.closest('#gre'))puzEclipso()}}
  if(jTab==='pages')jb.innerHTML=crystalsHTML()+`<p class="muted" style="margin-top:${lv2Open()?'18px':'0'}">${nPages()} de 7 páginas recuperadas · ${S.points} pontos · nível ${esc(rank())}</p><h3 style="font-size:24px">Selos de talento</h3><div class="selos">${Object.entries(SELO_INFO).map(([k,[n,c]])=>`<div class="selo ${S.selos[k]?'':'miss'}">${medal(S.selos[k]?c:'#2f6150')}<div><b>${n}</b><br><small>${S.selos[k]?'Conquistado em '+fmtT(S.selos[k].at):'Ainda não conquistado'}</small></div></div>`).join('')}</div><h3 style="font-size:24px;margin:18px 0 10px">Páginas do diário</h3><div class="pages">${PAGE_IDS.map(id=>{const l=LOC[id],pg=S.pages[id];return pg?`<div class="paper pg"><span class="sym">${l.sym}</span><h3>${esc(l.name)}</h3><p style="margin:.5em 0">${esc(l.lore)}</p><p><b>Você sabia?</b> ${esc(l.fact)}</p><span class="num">Número secreto: ${S.secrets[id]}</span><p class="muted" style="color:#4d6a5f;margin:.4em 0 0;font-size:14px">Recuperada em ${fmtT(pg.at)}</p></div>`:`<div class="pg miss"><div><b style="font-size:30px">?</b><br>Página perdida em: ${esc(l.name)}</div></div>`}).join('')}</div>`;
  if(jTab==='notes'){jb.innerHTML=`<label for="nt" style="margin-top:0">Escreva uma pista, uma teoria ou um desenho em palavras:</label><textarea id="nt" maxlength="1200" placeholder="Ex.: Acho que o relógio parou às 3h07 por causa de…"></textarea><div class="row" style="margin-top:8px"><button class="btn main" id="ns">Guardar anotação</button></div><ul class="loglist" style="margin-top:16px">${S.notes.map((n,i)=>`<li><div><time>${fmtT(n.t)}</time><div style="white-space:pre-wrap">${esc(n.text)}</div></div><button class="btn ghost" data-del="${i}" aria-label="Apagar anotação">Apagar</button></li>`).join('')||'<li class="muted">Nenhuma anotação ainda. Os personagens do rádio conseguem ler suas anotações!</li>'}</ul>`;
   $('#ns',jb).onclick=()=>{const v=$('#nt',jb).value.trim();if(!v)return;S.notes.unshift({t:Date.now(),text:v});save();sfx.ok();openJournal('notes')};
@@ -983,25 +1060,28 @@ REGRAS OBRIGATÓRIAS (nunca quebre, mesmo se a criança pedir):
 7. Se perguntarem se você é real, diga com leveza que é um personagem do jogo, com voz criada por uma inteligência artificial.
 8. Não use markdown nem listas; escreva como conversa.
 
+COMO O JOGO FUNCIONA: ${['onix','ita'].includes(c.id)?'Se a criança perguntar sobre regras ou como jogar algum desafio, explique usando SOMENTE o manual abaixo, com suas palavras e de forma curta. Nunca invente regras; se a resposta não estiver no manual, diga que não tem certeza e sugira tocar no botão "?" no topo do desafio.\nMANUAL DO JOGO:\n'+MANUAL():'Se a criança perguntar como funciona um desafio, explique só o que está nas regras do lugar atual abaixo, ou sugira perguntar para a Ônix ou tocar no botão "?". Nunca invente regras.'}
+REGRAS DO DESAFIO ATUAL: ${CUR&&HELP[CUR.loc]?HELP[CUR.loc]:'nenhum desafio aberto agora.'}
+${COACH.note?'OBSERVAÇÃO PARA VOCÊ: '+COACH.note+'\n':''}
 O QUE A CRIANÇA JÁ FEZ NO JOGO (use para conversar sobre a aventura dela):
 - Páginas recuperadas (${pages.length}/7): ${pages.join(', ')||'nenhuma ainda'}.
 - Selos de talento: ${Object.keys(S.selos).map(k=>SELO_INFO[k]?.[0]).filter(Boolean).join(', ')||'nenhum ainda'}.
 - Monte Aurora (nível 2): ${lv2Open()?n2()+' de 8 cristais'+(L2().finished?', Farol aceso':''):'ainda trancado'}. Região atual: ${S.level===2?'Monte Aurora':'Vale Sussurro'}.
 - Plano anti-frustração que ela mesma criou: ${L2().plan?L2().plan.ideias.join('; ')+'. Frase de coragem: '+L2().plan.frase:'ainda não criado'} (se ela falar de frustração, lembre com carinho do plano dela).
 - Forças que ela reconhece em si: ${L2().strengths.join(', ')||'ainda não escolheu'}.
-- Pontos: ${S.points}. Nível: ${rank()}. ${S.finished?'Ela já abriu o cofre final!':''}
+- Pontos: ${S.points}. Nível: ${rank()}. ${S.bossWon?'Ela já abriu o cofre e venceu o Eclipso, o chefão do Vale, no xadrez!':S.vaultOpen?'Ela abriu o cofre e agora precisa vencer o Eclipso numa partida de xadrez.':''} Presentes ganhos: ${[hasIta()&&'a professora Ita',hasEcl()&&'o rival Eclipso'].filter(Boolean).join(', ')||'nenhum ainda'}.
 - Descobertas recentes: ${S.log.slice(0,8).map(l=>l.text).join(' | ')||'nenhuma'}.
 - Anotações que ela escreveu no diário: ${S.notes.slice(0,5).map(n=>n.text.slice(0,160)).join(' | ')||'nenhuma'}.
 - Agora ela está: ${CUR?CUR.desc:'olhando o mapa do Vale Sussurro.'}`}
-function renderRoster(){$('#roster').innerHTML=CHARS.map(c=>`<button class="who ${c.id===curChar?'on':''}" data-c="${c.id}"><span class="av" style="background:${c.color}">${c.ini}</span>${esc(c.name)}</button>`).join('')}
+function renderRoster(){$('#roster').innerHTML=CHARS.filter(charOK).map(c=>`<button class="who ${c.id===curChar?'on':''}" data-c="${c.id}">${['onix','ita','eclipso'].includes(c.id)?faceHTML(c.id,44):`<span class="av" style="background:${c.color}">${c.ini}</span>`}${esc(c.name)}</button>`).join('')}
 function renderMsgs(){const c=CH[curChar],m=S.chats[curChar]||[];const box=$('#msgs');
  box.innerHTML='';const add=(cls,t)=>{const d=document.createElement('div');d.className='msg '+cls;d.textContent=t;box.appendChild(d)};
  add('sys',`Você está falando com ${c.name}. ${S.settings.key?'':'(Modo sem IA: peça para um adulto colocar a chave do Gemini em Ajustes.)'}`);
  if(!m.length)add('bot',c.hello);m.forEach(x=>add(x.role==='user'?'me':'bot',x.text));
  if(busy){const d=document.createElement('div');d.className='msg bot';d.innerHTML='<span class="typing"><i></i><i></i><i></i></span>';box.appendChild(d)}
  box.scrollTop=box.scrollHeight}
-function openChat(id){if(!S.player)return onboarding();if(id)curChar=id;else if(CUR)curChar=S.level===2?'ita':'onix';$('#chat').classList.add('on');renderRoster();renderMsgs();setTimeout(()=>$('#cIn').focus(),250)}
-function closeChat(){$('#chat').classList.remove('on')}
+function openChat(id){if(!S.player)return onboarding();if(id)curChar=id;else if(CUR)curChar=helperId();if(!CH[curChar]||!charOK(CH[curChar]))curChar=helperId();hideSay();document.body.classList.add('chatOn');$('#chat').classList.add('on');renderRoster();renderMsgs();setTimeout(()=>$('#cIn').focus(),250)}
+function closeChat(){$('#chat').classList.remove('on');document.body.classList.remove('chatOn')}
 $('#cClose').onclick=closeChat;
 $('#roster').onclick=e=>{const w=e.target.closest('.who');if(!w||busy)return;curChar=w.dataset.c;renderRoster();renderMsgs()};
 $('#compose').onsubmit=async e=>{e.preventDefault();const t=$('#cIn').value.trim();if(!t||busy)return;$('#cIn').value='';
@@ -1017,7 +1097,7 @@ $('#compose').onsubmit=async e=>{e.preventDefault();const t=$('#cIn').value.trim
   reply=err.message==='nokey'?`${c.hello.split('!')[0]}! Meu rádio ainda está sem bateria mágica (falta a chave do Gemini em Ajustes). Enquanto isso, uma charada: ${r[0]} (Resposta, de cabeça para baixo: ${[...r[1]].reverse().join('')})`
    :err.message==='blocked'?'Hmm, o rádio chiou nessa parte. Vamos falar de outra coisa? Que tal um enigma: qual número, multiplicado por ele mesmo, dá 49?'
    :`O rádio chiou (${errMsg(err)}). Tente de novo daqui a pouquinho!`}
- S.chats[cid].push({role:'model',text:reply,t:Date.now()});S.chats[cid]=S.chats[cid].slice(-200);save();busy=false;if(curChar===cid)renderMsgs();tone(520,.08,'triangle',.04)};
+ COACH.note='';S.chats[cid].push({role:'model',text:reply,t:Date.now()});S.chats[cid]=S.chats[cid].slice(-200);save();busy=false;if(curChar===cid)renderMsgs();tone(520,.08,'triangle',.04)};
 
 /* ========= Gemini ========= */
 function errMsg(e){const m=String(e?.message||e);if(/API key not valid|API_KEY_INVALID/i.test(m))return'a chave parece inválida';if(/quota|RESOURCE_EXHAUSTED|429/i.test(m))return'limite de uso atingido';if(/high demand|overloaded|UNAVAILABLE|503/i.test(m))return'o Gemini está lotado agora, tente em alguns minutos';if(/Failed to fetch|NetworkError/i.test(m))return'sem conexão com o Gemini';return m.slice(0,90)}
@@ -1109,6 +1189,7 @@ const EXTRA={
   facts:['Galileu Galilei foi um dos primeiros a usar uma luneta para estudar o céu, há mais de 400 anos.','A Estação Espacial Internacional dá uma volta na Terra a cada 90 minutos, mais ou menos.','Caberiam mais de um milhão de Terras dentro do Sol.','Longe das luzes da cidade, dá para ver milhares de estrelas a olho nu.'],
   rumor:['O telescópio se mexe sozinho.','Tem uma estrela que pisca em código.','O painel adora contas.']},
  cofre:{intros:[],facts:[],rumor:['Sete encaixes, um segredo.','Dizem que a porta é mais velha que o Vale.']},
+ eclipso:{intros:['A lua sumiu do céu. No lugar dela, dois olhos amarelos piscam e uma risada ecoa: Ha-ha-há!','O Eclipso arrumou as peças do tabuleiro em cima de uma nuvem. Ele diz que nunca perdeu uma partida.'],facts:[],rumor:['A lua pisca quando ele ri.','Ele jura que nunca perdeu.','O tabuleiro flutua sozinho.']},
  musica:{intros:['O piano do coreto tocou três notas e parou, como se esperasse uma resposta.','Hoje o vento trouxe uma melodia que ninguém conhece. O piano quer ver se você consegue repetir.','Um passarinho pousou no piano e cantou desafinado. O coreto precisa de um ouvido de verdade!'],
   facts:['O piano tem 88 teclas: 52 brancas e 36 pretas.','A sanfona funciona com ar: o fole empurra o ar por palhetas que vibram.','Beethoven continuou compondo músicas mesmo depois de ficar surdo.','Já foram encontradas flautas feitas de osso com dezenas de milhares de anos.'],
   rumor:['O piano toca sozinho à meia-noite.','Tem uma nota aqui que ninguém achou.','O coreto adora ecos.']},
@@ -1155,7 +1236,7 @@ const LOCS2=[
  {id:'fogueira',name:'Círculo da Fogueira',type:'Emoções, escolhas e coragem',need:0,x:640,y:470,word:'DECIDE',color:'#ff6b6b',pts:70,
   intros:['Ao redor da fogueira, os viajantes contam histórias de escolhas difíceis. Sente-se e pense junto com eles.','A fogueira estala mais forte quando alguém fala a verdade sobre o que sente.','Ita diz: "Sentir não é errado. O que importa é o que a gente faz com o que sente."'],
   facts:['Dar nome a uma emoção ("estou com raiva") já ajuda o cérebro a se acalmar.','Ajudar alguém faz o cérebro liberar substâncias ligadas ao bem-estar.','Quando a gente erra e corrige, o cérebro cria conexões novas: é assim que se aprende.']},
- {id:'farol',name:'Farol da Aurora',type:'Desafio final',need:8,x:500,y:110,word:'',color:'#ffd27a',pts:250,
+ {id:'farol',name:'Farol da Aurora',type:'Desafio final: frase, leitura e Paciência',need:8,x:500,y:110,word:'',color:'#ffd27a',pts:250,
   intros:['O Farol está apagado. Oito cristais de luz guardam oito palavras. Juntas, elas formam a frase que acende o Farol.'],facts:[]}];
 const LOC2=Object.fromEntries(LOCS2.map(l=>[l.id,l]));
 const FRASE_FAROL=['O','CORAJOSO','RESPIRA','PENSA','E','SÓ','DEPOIS','DECIDE'];
@@ -1205,24 +1286,24 @@ function guideLine2(){const n=n2(),nick=S.player?.nick||'viajante';let t;
  $('#owlLine').textContent=t}
 function renderTopLv(two){
  const b=$('#sPages');b.nextElementSibling.textContent=two?'cristais':'páginas';if(two)b.textContent=n2()+'/8';
- $('.owlsay b').textContent=two?'Ita, a tartaruga dos mil anos':'Ônix, a coruja guardiã';$('#owlSmall').innerHTML=two?ITA:OWL;
+ $('.owlsay b').textContent=two?'Ita, a professora dos mil anos':'Ônix, a coruja guardiã';$('#owlSmall').innerHTML=two?itaInner(itaLook()):OWL;
  const p=S.player;
  $('#heroTitle').textContent=two?`${p?p.nick+', o':'O'} Farol da Aurora espera por você`:(p?`${p.nick}, o segredo do Vale Sussurro espera por você`:'O segredo do Vale Sussurro');
  $('#heroText').textContent=two?'No alto do Monte Aurora, onde o sol nasce primeiro, o Farol se apagou. Oito cristais de luz guardam oito palavras. Aqui a pressa não ajuda: quem vai com calma enxerga mais longe.':'Sete páginas do Diário dos Mistérios foram arrancadas e escondidas pela cidade. Resolva os enigmas de cada lugar, recupere as páginas e abra o Cofre do Sétimo Símbolo.'}
 function renderRegions(){let r=$('#regions');if(!r){$('#heroText').insertAdjacentHTML('afterend','<div class="regions" id="regions"></div>');r=$('#regions')}
  const o=lv2Open();
  r.innerHTML=`<button class="reg ${S.level!==2?'on':''}" data-lv="1">Vale Sussurro<small>Nível 1 · Iniciante · ${nPages()}/7 páginas</small></button>
- <button class="reg ${S.level===2?'on':''} ${o?'':'lock'}" data-lv="2">Monte Aurora${o?'':' · trancado'}<small>Nível 2 · Explorador · ${o?n2()+'/8 cristais':'abra o Cofre do Vale para liberar'}</small></button>`}
+ <button class="reg ${S.level===2?'on':''} ${o?'':'lock'}" data-lv="2">Monte Aurora${o?'':' · trancado'}<small>Nível 2 · Explorador · ${o?n2()+'/8 cristais':'vença o chefão do Vale para liberar'}</small></button>`}
 function goLoc(id){(S.level===2&&lv2Open()?openLoc2:openLoc)(id)}
 let mapLv=0;
 function renderAll(){renderRegions();const two=S.level===2&&lv2Open();if(!two)S.level=1;document.documentElement.dataset.level=two?'2':'1';
- if(mapLv!==(two?2:1)){mapLv=two?2:1;two?drawMap2():drawMap()}
- renderTop();renderTopLv(two);if(two){renderNodes2();renderCards2();guideLine2()}else{renderNodes();renderCards();owlLine()}}
+ const sig=two?2:'1'+!!S.vaultOpen+!!S.bossWon;if(mapLv!==sig){mapLv=sig;two?drawMap2():drawMap()}
+ renderTop();renderTopLv(two);if(two){renderNodes2();renderCards2();guideLine2()}else{renderNodes();renderCards();owlLine()}try{renderFab()}catch(e){}}
 $('main').addEventListener('click',e=>{const b=e.target.closest('.reg');if(!b)return;const lv=+b.dataset.lv;
- if(lv===2&&!lv2Open()){sfx.bad();toast('O Monte Aurora aparece quando o Cofre do Sétimo Símbolo, no Vale, for aberto.');return}
- if(S.level!==lv){S.level=lv;save();renderAll();sfx.ok();if(lv===2&&!L2().visited){L2().visited=true;save();intro2()}}});
-function intro2(){const b=openPanel('Bem-vindo ao Monte Aurora',`<div class="two"><div style="display:grid;place-items:center"><svg viewBox="0 0 64 64" style="width:min(100%,220px)">${ITA}</svg></div><div>
- <p style="font-size:19px;margin-top:0">Olá, ${esc(S.player?.nick||'viajante')}. Eu sou <b>Ita</b>, uma tartaruga de mil anos. Moro aqui no Monte Aurora, onde o sol nasce primeiro.</p>
+ if(lv===2&&!lv2Open()){sfx.bad();toast('O Monte Aurora aparece quando você vencer o chefão do Vale Sussurro.');return}
+ if(S.level!==lv){S.level=lv;save();renderAll();sfx.ok();if(lv===2)enterL2()}});
+function intro2(){const b=openPanel('Bem-vindo ao Monte Aurora',`<div class="two"><div style="display:grid;place-items:center">${itaSVG(itaLook(),'style="width:min(100%,220px)"')}</div><div>
+ <p style="font-size:19px;margin-top:0">Olá, ${esc(S.player?.nick||'viajante')}. Eu sou <b>Ita</b>, uma tartaruga de mil anos e professora aqui do Monte Aurora, onde o sol nasce primeiro.</p>
  <p>O Farol da Aurora se apagou. Ele só volta a brilhar com <b>oito cristais de luz</b>. Cada cristal guarda uma palavra, e juntas elas formam uma frase que eu quero que você descubra.</p>
  <p>Aqui as coisas são um pouco diferentes do Vale: tem leitura em voz alta, história, frações, o misterioso X, francês… e lugares para respirar e pensar sobre o que a gente sente.</p>
  <p><b>Um segredo de tartaruga:</b> a pressa não ajuda. Quem vai com calma enxerga mais longe.</p>
@@ -1587,7 +1668,7 @@ function puzFogueira(){const b=openPanel('Círculo da Fogueira','<div id="fw"></
  emo()}
 
 /* ----- Farol da Aurora (final) ----- */
-function puzFarol(){const b=openPanel('Farol da Aurora','<div id="lw2"></div>');const w=$('#lw2',b);let built=[];const pool=shuffle(FRASE_FAROL.map((x,i)=>[x,i]));
+function puzFarol(){if(L2().farolLit&&!L2().finished)return farolLit();const b=openPanel('Farol da Aurora','<div id="lw2"></div>');const w=$('#lw2',b);let built=[];const pool=shuffle(FRASE_FAROL.map((x,i)=>[x,i]));
  CUR={loc:'farol',desc:'Desafio final do Monte Aurora: ordenar as oito palavras dos cristais para formar uma frase, e depois lê-la em voz alta com calma. Não diga a frase.'};
  const draw=()=>{w.innerHTML=`<p style="margin-top:0">Os oito cristais brilham à sua volta. Toque nas palavras na ordem certa para formar a frase que acende o Farol.</p><div class="sentence">${built.map(i=>esc(FRASE_FAROL[i])).join(' ')||'&nbsp;'}</div><div class="wordchips">${pool.filter(([,i])=>!built.includes(i)).map(([x,i])=>`<button data-i="${i}">${esc(x)}</button>`).join('')}</div><div class="row"><button class="btn" id="ud">Desfazer</button><button class="btn main" id="ck">Conferir a frase</button></div><div class="fb" id="fb"></div>`;
   $('.wordchips',b).onclick=e=>{const x=e.target.closest('[data-i]');if(!x)return;built.push(+x.dataset.i);tone(520+built.length*40,.08);draw()};
@@ -1595,20 +1676,21 @@ function puzFarol(){const b=openPanel('Farol da Aurora','<div id="lw2"></div>');
   $('#ck',b).onclick=()=>{const s=built.map(i=>FRASE_FAROL[i]).join(' ');if(built.length===8&&s===FRASE_FAROL.join(' ')){fbk($('#fb',b),true,'A frase está certa! Agora, a última prova: leia em voz alta, com calma.');setTimeout(ler,1500)}else fbk($('#fb',b),false,built.length<8?'Use as oito palavras.':'Quase! Pense: quem faz o quê, e em que ordem?')}};
  const ler=()=>{const frase='O corajoso respira, pensa e só depois decide.';const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   w.innerHTML=`<p style="margin-top:0">Leia a frase em voz alta, bem devagar. Na vírgula, respire.</p><div class="sentence" style="text-align:center">${esc(frase)}</div><div class="row" style="justify-content:center;margin-top:12px"><button class="btn lamp" id="hr">Ouvir</button><button class="btn main mic" id="mc">Ler em voz alta</button><button class="btn" id="ad">Um adulto ouviu e aprovou</button></div><div class="fb" id="fb"></div>`;
-  $('#hr',b).onclick=()=>speak(frase,'pt-BR',.8);$('#ad',b).onclick=fim2;
+  $('#hr',b).onclick=()=>speak(frase,'pt-BR',.8);$('#ad',b).onclick=farolLit;
   if(!SR){$('#mc',b).disabled=true;return}
   $('#mc',b).onclick=()=>{const r=new SR();r.lang='pt-BR';r.maxAlternatives=3;const m=$('#mc',b);m.classList.add('rec');m.textContent='Ouvindo…';
-   r.onresult=e=>{const best=Math.max(...[...e.results[0]].map(a=>sim(a.transcript,frase)));if(best>=.75)fim2();else fbk($('#fb',b),false,'Quase! Leia de novo, palavra por palavra.')};
+   r.onresult=e=>{const best=Math.max(...[...e.results[0]].map(a=>sim(a.transcript,frase)));if(best>=.75)farolLit();else fbk($('#fb',b),false,'Quase! Leia de novo, palavra por palavra.')};
    r.onerror=()=>fbk($('#fb',b),false,'O microfone não funcionou. Peça para um adulto ouvir e aprovar.');r.onend=()=>{m.classList.remove('rec');m.textContent='Ler em voz alta'};try{r.start()}catch(e){}}};
- const fim2=()=>{const st=L2(),first=!st.finished;st.finished=true;if(first){S.points+=LOC2.farol.pts;addLog('Acendeu o Farol da Aurora!')}save();sfx.win();renderAll();const p=S.player;
-  const bb=openPanel('O Farol da Aurora está aceso!',`<div class="cert"><svg viewBox="0 0 64 64" style="width:100px">${ITA}</svg><h2>Guardião da Aurora</h2>
-   <p style="font-size:20px">Concedido a <b>${esc(p.name)}</b>, que reuniu os oito cristais de luz e acendeu o Farol do Monte Aurora.</p>
+
+ draw()}
+function fim2(){const st=L2(),first=!st.finished;st.finished=true;if(first){const bn=speedBonus(2);S.lastBonus2=bn;S.points+=LOC2.farol.pts+bn;addLog('Venceu a Paciência e firmou a luz do Farol da Aurora!')}save();sfx.win();renderAll();const p=S.player;
+  const bb=openPanel('O Farol da Aurora está aceso!',`<div class="cert">${itaSVG(itaLook(),'style="width:110px"')}<h2>Guardião da Aurora</h2>
+   <p style="font-size:20px">Concedido a <b>${esc(p.name)}</b>, que reuniu os oito cristais de luz, acendeu o Farol do Monte Aurora e venceu a Paciência.</p>
    <p style="font-size:22px"><i>"O corajoso respira, pensa e só depois decide."</i></p>
    <p>Ita deixou um recado: <i>"Você não precisa correr para chegar longe. Agora você sabe parar, sentir, pensar e escolher. Isso é coragem de verdade."</i></p>
-   <p><b>${S.points}</b> pontos · ${new Date().toLocaleDateString('pt-BR')}</p></div>
+   <p><b>${S.points}</b> pontos${S.lastBonus2?` (com bônus de rapidez de +${S.lastBonus2})`:''} · tempo no Monte: ${fmtDur(S.time?.lv2)} · ${new Date().toLocaleDateString('pt-BR')}</p></div>
    <div class="row" style="margin-top:16px;justify-content:center"><button class="btn main" id="cm">Voltar ao mapa</button><button class="btn" id="ct">Contar para a Ita</button></div>`);
-  $('#cm',bb).onclick=closePanel;$('#ct',bb).onclick=()=>{closePanel();openChat('ita')}};
- draw()}
+  $('#cm',bb).onclick=closePanel;$('#ct',bb).onclick=()=>{closePanel();openChat('ita')}}
 const PUZ2={escola:puzEscola,anfiteatro:puzLeitura,museu:puzMuseu,oficina:puzOficina,padaria:puzPadaria,estacao:puzEstacao,jardim:puzJardim,fogueira:puzFogueira,farol:puzFarol};
 
 /* ----- IA: estoque do Nível 2 e curiosidades ----- */
@@ -1634,6 +1716,395 @@ function euHTML(){const st=L2(),pl=st.plan;
  <h3 style="font-size:24px;margin-top:18px">Termômetro da calma</h3><ul class="loglist">${st.moods.slice(0,10).map(m=>`<li><span>${esc(m.kind)}: ${esc(m.antes||'?')} → ${esc(m.depois||'?')}</span><time>${fmtT(m.t)}</time></li>`).join('')||'<li class="muted">Aparece aqui depois de usar o Jardim da Calma.</li>'}</ul>
  ${st.reflex.length?`<h3 style="font-size:24px;margin-top:18px">Minhas reflexões</h3><ul class="loglist">${st.reflex.slice(0,5).map(r=>`<li><div><small class="muted">${esc(r.s)}</small><div>${esc(r.text)}</div></div><time>${fmtT(r.t)}</time></li>`).join('')}</ul>`:''}`}
 function crystalsHTML(){if(!lv2Open())return'';return `<h3 style="font-size:24px">Cristais da Aurora (${n2()}/8)</h3><div class="selos">${LOCS2.filter(l=>l.word).map(l=>{const c=L2().crystals[l.id];return `<div class="selo ${c?'':'miss'}">${crystalSVG(c?l.color:'#4d3d7a').replace('<svg ','<svg style="width:48px;height:48px" ')}<div><b>${esc(l.name)}</b><br><small>${c?'Palavra: '+esc(l.word):'Ainda não conquistado'}</small></div></div>`}).join('')}</div>`}
+
+
+/* ================================================================
+   EXTRAS v3: manual do jogo, intervenções, rádio flutuante, ranking,
+   chefão do Vale (xadrez), Ita como presente + ateliê, paciência,
+   recompensas e presentes valiosos
+   ================================================================ */
+const hasIta=()=>!!(S.gifts&&S.gifts.ita);
+const hasEcl=()=>!!(S.gifts&&S.gifts.eclipso);
+S.gifts=S.gifts||{};
+
+/* ----- Manual do jogo (regras verdadeiras, usadas pela ajuda e pela IA) ----- */
+const HELP={
+ loja:'Cifra de César. Cada letra do bilhete foi empurrada algumas casas no alfabeto. Primeiro responda a pergunta da chave: a resposta é o número de casas. Depois volte cada letra esse tanto de casas (com chave 3, D vira A, E vira B). A régua de letras ajuda. No fim, digite a palavra secreta.',
+ floresta:'Labirinto. Ande com as setas, com W A S D ou com os botões. A lanterna só ilumina perto de você. Junte as 3 runas e depois chegue à porta de saída. Os portões de raízes só abrem com a resposta certa de uma conta. São 3 trilhas, cada uma maior que a outra.',
+ biblioteca:'Quiz. O livro faz 8 perguntas de curiosidades, cada uma com 4 opções. Acertando 6 ou mais, a página é sua.',
+ caverna:'Cristais. Tocar num cristal troca ele de estado: aceso vira apagado e apagado vira aceso. Os vizinhos de cima, de baixo, da esquerda e da direita também trocam (os da diagonal, não). A meta é deixar TODOS acesos. Tocar duas vezes no mesmo cristal desfaz o que ele fez. Truque: olhe um cristal apagado e pense qual toque acende ele sem apagar muitos outros. O botão Dica marca um cristal bom para tocar.',
+ torre:'Torre do Relógio. Primeiro, sequências de números: descubra a regra (somar, subtrair, multiplicar...) e escreva o número que falta. Depois, o quadrado mágico 3x3: use os números de 1 a 9, uma vez cada, para que cada linha, cada coluna e as duas diagonais somem 15. O número do meio de um quadrado mágico de 1 a 9 é sempre 5.',
+ lago:'Lago Espelhado. Parte 1: a frase está escrita de trás para frente; leia da última letra até a primeira e responda a pergunta. Parte 2: código Atbash, o alfabeto ao contrário (A vira Z, B vira Y, C vira X...). Use a tabela para trocar cada letra e digite a palavra.',
+ observatorio:'Observatório. Cada letra virou um número (A=1, B=2, C=3... Z=26) escondido numa conta. Faça a conta, descubra qual letra tem aquele número e escreva a letra no quadradinho. Juntas, as letras formam uma palavra do espaço.',
+ cofre:'Cofre. Cada página do Diário tem um símbolo e um número secreto. Em cada linha, faça a conta com os números dos dois símbolos e use só o ÚLTIMO algarismo do resultado (3 x 7 = 21, então vale 1). Os 4 algarismos, em ordem, abrem a porta.',
+ eclipso:'Xadrez contra o Eclipso. Você joga com as peças brancas e começa. Toque numa peça sua: os pontinhos mostram para onde ela pode ir; toque no destino. Peão anda 1 casa para frente (2 na primeira jogada) e come na diagonal; cavalo anda em L e pula peças; bispo anda na diagonal; torre em linha reta; dama em qualquer direção; rei anda 1 casa. Xeque é quando o rei está sendo atacado. Para vencer, dê xeque-mate: o rei do Eclipso fica atacado e sem nenhuma saída. Dica mostra uma boa jogada e Desfazer volta a sua última jogada. Escolha o nível Aprendiz para começar.',
+ musica:'Coreto Musical. Etapa 1: ouça duas notas e diga se a segunda é mais aguda (fininha) ou mais grave (grossa). Etapa 2: ouça o Dó e a nota misteriosa e descubra o nome dela; pode testar no teclado. Etapa 3: repita no teclado a melodia que o piano tocou.',
+ universo:'Planetário. Etapa 1: toque nos planetas na ordem, a partir do Sol (Minha Vó Tem Muitas Joias, Só Usa No Natal). Etapa 2: faça a conta de gravidade. Etapa 3: responda verdadeiro ou falso.',
+ idiomas:'Ponte dos Idiomas. Escolha inglês ou espanhol. Toque em Ouvir, depois em Falar no microfone e repita. Pronúncia boa ganha uma chave; são 5 chaves. Ouvir devagar ajuda. Se o microfone não funcionar, um adulto pode aprovar.',
+ escola:'Escola das Palavras. Quiz de português com 10 perguntas (tempos verbais, ortografia, significado das palavras). Precisa acertar 7.',
+ anfiteatro:'Anfiteatro das Vozes. Leia em voz alta, uma frase de cada vez. Na vírgula, respire um pouquinho; no ponto, pare. Para passar, precisa acertar quase todas as palavras e não ler rápido demais. As marquinhas cor-de-rosa mostram a pontuação.',
+ museu:'Museu do Tempo. Primeiro, 6 perguntas de história (precisa acertar 4). Depois, a linha do tempo: toque nos 5 acontecimentos do mais antigo para o mais recente.',
+ oficina:'Oficina do X. Expressões numéricas: resolva primeiro o que está entre parênteses, depois multiplicação e divisão, e por último soma e subtração. Depois, descubra o valor de X: faça a operação contrária para isolar o X (se X + 5 = 12, então X = 12 - 5).',
+ padaria:'Padaria das Frações. Pinte os pedaços pedidos da pizza, compare frações (qual é maior), pinte a porcentagem na grade de 100 quadradinhos, leia a porcentagem pintada e, por fim, um jogo da memória juntando cada fração com sua porcentagem.',
+ estacao:'Estação dos Idiomas. Escolha francês, inglês ou espanhol. Ouça, fale no microfone e repita. Cada pronúncia boa ganha uma chave; são 5 chaves.',
+ jardim:'Jardim da Calma. Diga como está se sentindo, respire junto com o balão (enche ao inspirar, esvazia ao soltar o ar), faça o 5-4-3-2-1 com os sentidos e olhe o pote da calma assentar.',
+ fogueira:'Círculo da Fogueira. Reconheça emoções em situações do dia a dia, pense em escolhas difíceis, separe fato de opinião, monte seu plano para quando a frustração chegar e escolha suas forças.',
+ farol:'Farol da Aurora. Junte as 8 palavras dos cristais na ordem certa, leia a frase em voz alta com calma e, por último, vença a Paciência da Aurora para firmar a luz do Farol.',
+ paciencia:'Paciência. Leve todas as cartas para as 4 casas de cima, do Ás até o Rei, cada naipe na sua casa. Nas 7 colunas, uma carta pode ir em cima de outra que seja 1 número maior e de cor diferente (um 6 vermelho vai em cima de um 7 preto). Só um Rei pode ocupar uma coluna vazia. Toque no monte para virar uma carta nova; quando ele acabar, toque de novo para recomeçar o monte. Toque numa carta para escolher e depois toque onde quer colocar; tocar duas vezes na mesma carta manda ela sozinha para o melhor lugar. Desfazer volta a jogada. Todo embaralhamento deste jogo tem solução.',
+ atelie:'Ateliê da Ita. Escolha chapéu, casco, cores, óculos e acessório. Os itens com cadeado abrem quando você conquista cristais no Monte Aurora. Ao salvar, a Ita vira o ícone do rádio flutuante.'};
+const placeName=k=>({eclipso:'Lua do Eclipso (chefão do Vale)',paciencia:'Paciência da Aurora (desafio final do Monte Aurora)',atelie:'Ateliê da Ita'})[k]||LOC[k]?.name||LOC2[k]?.name||k;
+const MANUAL=()=>`O jogo tem regiões. Vale Sussurro (nível 1): 7 páginas escondidas em 7 lugares, mais 3 lugares de talento que dão selos; com as 7 páginas abre o Cofre; depois do Cofre aparece o chefão Eclipso, que precisa ser vencido numa partida de xadrez para terminar o Vale. Monte Aurora (nível 2): 8 cristais em 8 lugares; com os 8 cristais abre o Farol; o Monte termina quando a criança vence a Paciência. No Diário há as páginas Recompensas (jogos já conquistados, para jogar de novo) e Presentes valiosos (personagens ganhos). Há um botão "?" no topo de cada desafio que explica as regras.
+${Object.entries(HELP).map(([k,v])=>`- ${placeName(k)}: ${v}`).join('\n')}`;
+
+/* ----- Rostos dos personagens ----- */
+function eclipsoInner(){let sp='';for(let i=0;i<14;i++){const a=i/14*Math.PI*2,a1=a-.16,a2=a+.16,R=i%2?44:40;sp+=`<path d="M${50+Math.cos(a1)*28} ${52+Math.sin(a1)*28} L${50+Math.cos(a)*R} ${52+Math.sin(a)*R} L${50+Math.cos(a2)*28} ${52+Math.sin(a2)*28}Z" fill="${i%2?'#ff4fd8':'#ffb347'}"/>`}
+ return `<circle cx="50" cy="52" r="40" fill="#ff4fd8" opacity=".18"/>${sp}<circle cx="50" cy="52" r="30" fill="#1a0f2e" stroke="#ff4fd8" stroke-width="3"/><path d="M28 44 A24 24 0 0 1 58 26" stroke="#7b5cff" stroke-width="3" fill="none" stroke-linecap="round"/>
+ <path d="M32 47 Q40 39 47 47 Q40 51 32 47Z" fill="#fff36b"/><path d="M53 47 Q60 39 68 47 Q60 51 53 47Z" fill="#fff36b"/><circle cx="41" cy="46.5" r="2.4" fill="#1a0f2e"/><circle cx="59" cy="46.5" r="2.4" fill="#1a0f2e"/>
+ <path d="M31 40 L45 42 M69 40 L55 42" stroke="#ff4fd8" stroke-width="2.6" stroke-linecap="round"/>
+ <path d="M35 59 Q50 74 65 59 Q50 64 35 59Z" fill="#3a1450" stroke="#ff4fd8" stroke-width="2"/><path d="M39 61 l3 4 l3 -3 l3 4 l3 -4 l3 4 l3 -3 l3 4" stroke="#fff" stroke-width="1.6" fill="none"/>
+ <g transform="rotate(-14 50 20)"><path d="M38 24 L40 12 L46 19 L50 9 L54 19 L60 12 L62 24Z" fill="#ffd166" stroke="#b8860b" stroke-width="1"/><circle cx="50" cy="20" r="2" fill="#ff4fd8"/></g>
+ <circle cx="88" cy="24" r="4" fill="#fff3b0"/><circle cx="86.5" cy="23" r="3.4" fill="#1a0f2e"/><path d="M12 80 l2 4 4 1 -3 3 1 4 -4 -2 -4 2 1 -4 -3 -3 4 -1z" fill="#ffd166"/>`}
+const eclipsoSVG=(st='')=>`<svg viewBox="0 0 100 100" aria-hidden="true" ${st}>${eclipsoInner()}</svg>`;
+const ITA_DEF={hat:'none',shell:'classico',shellC:'#4f8f63',skin:'#9fd3a8',glasses:'redondo',acc:'none'};
+const itaLook=()=>Object.assign({},ITA_DEF,S.itaLook||{});
+function shade(hex,k){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;r=Math.round(r*k);g=Math.round(g*k);b=Math.round(b*k);const c=v=>Math.max(0,Math.min(255,v)).toString(16).padStart(2,'0');return '#'+c(r)+c(g)+c(b)}
+function itaInner(L){L=Object.assign({},ITA_DEF,L||{});const sk=L.skin,sd=shade(sk,.78),sc=L.shellC,sh=shade(sc,.7);
+ const flower=(x,y,c,r=2.2)=>[0,1,2,3,4].map(i=>{const a=i/5*Math.PI*2;return`<circle cx="${(x+Math.cos(a)*r).toFixed(1)}" cy="${(y+Math.sin(a)*r).toFixed(1)}" r="${r*.75}" fill="${c}"/>`}).join('')+`<circle cx="${x}" cy="${y}" r="${r*.6}" fill="#ffd27a"/>`;
+ const dome=`<path d="M6 47 Q8 18 27 17 Q46 18 48 47Z" fill="${sc}"/>`,low=`<path d="M6 47 Q8 30 27 29 Q46 30 48 47Z" fill="${sc}"/>`;
+ const hex=`<path d="M21 31 l3 -6 h6 l3 6 l-3 6 h-6z M10 41 l5 -4 M44 41 l-5 -4 M14 26 l6 5 M40 26 l-6 5 M27 18 v7" stroke="${sh}" stroke-width="1.8" fill="none"/>`;
+ const shells={classico:dome+hex,
+  casa:low+`<path d="M12 40 l4 -3 M42 40 l-4 -3" stroke="${sh}" stroke-width="1.6"/><rect x="33" y="5" width="4" height="8" fill="#8a5a3c"/><circle cx="36" cy="2.5" r="1.6" fill="#fff" opacity=".6"/><rect x="15" y="15" width="24" height="15" fill="#f3e3c3" stroke="#b89a6a" stroke-width=".8"/><path d="M12 16 L27 4 L42 16Z" fill="#c0504d"/><rect x="24" y="21" width="6" height="9" rx="1" fill="#6b4a3a"/><circle cx="28.6" cy="26" r=".7" fill="#ffd27a"/><rect x="17" y="18" width="5" height="5" fill="#7fb2ff" stroke="#fff" stroke-width=".7"/><rect x="32" y="18" width="5" height="5" fill="#7fb2ff" stroke="#fff" stroke-width=".7"/>${flower(14,28,'#ff8fab',1.4)}`,
+  musgo:dome+hex+`<path d="M8 38 q3 -4 6 -1 q2 -5 6 -2 q3 -4 7 -1 q4 -4 7 0 q3 -3 6 1 q3 -2 5 3" fill="none" stroke="#5c9e3c" stroke-width="3" stroke-linecap="round"/><rect x="17" y="17" width="2.4" height="5" fill="#f3e3c3"/><path d="M13.5 18 a4.7 4.2 0 0 1 9.4 0Z" fill="#e3423f"/><circle cx="16.5" cy="16.2" r=".8" fill="#fff"/><circle cx="19.6" cy="15.4" r=".7" fill="#fff"/><rect x="31" y="15" width="2" height="4" fill="#f3e3c3"/><path d="M28.4 16 a3.6 3.3 0 0 1 7.2 0Z" fill="#ff9e3d"/><circle cx="31" cy="14.5" r=".6" fill="#fff"/>`,
+  jardim:dome+`<path d="M9 40 q5 -3 9 0 q5 -3 9 0 q5 -3 9 0 q5 -3 9 0" stroke="${sh}" stroke-width="1.4" fill="none"/>${flower(17,26,'#ff8fab')}${flower(27,20,'#ffd27a',2)}${flower(37,27,'#b9a4ff')}${flower(22,36,'#7fd8ff',1.8)}${flower(33,37,'#ff6b6b',1.8)}<path d="M15 30 q-2 3 -5 3 M39 31 q2 3 5 3" stroke="#5c9e3c" stroke-width="1.6" fill="none"/>`,
+  livros:low+`<g transform="rotate(-4 27 24)"><rect x="15" y="24" width="24" height="5" rx="1" fill="#3d5bd9"/><rect x="17" y="19" width="21" height="5" rx="1" fill="#e3423f"/><rect x="16" y="14" width="20" height="5" rx="1" fill="#ffb347"/><path d="M16 26.5 h22 M18 21.5 h19 M17 16.5 h18" stroke="#fff" stroke-width=".7" opacity=".7"/></g><path d="M30 14 l2 -5 l1 5" stroke="#e3423f" stroke-width="1.4" fill="none"/>`,
+  estrelado:`<path d="M6 47 Q8 18 27 17 Q46 18 48 47Z" fill="#1d1b4a"/><ellipse cx="27" cy="33" rx="15" ry="7" fill="${sc}" opacity=".45"/>${[[14,36],[20,26],[31,22],[38,30],[24,40],[42,40],[17,31],[33,36]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3?.8:1.3}" fill="#fff"/>`).join('')}<circle cx="35" cy="25" r="3" fill="#fff3b0"/><circle cx="36.4" cy="24" r="2.6" fill="#1d1b4a"/>`};
+ const hats={none:'',
+  flor:`<ellipse cx="50" cy="25" rx="11" ry="2.8" fill="#f2d16b"/><path d="M43 25 Q44 16 50 16 Q56 16 57 25Z" fill="#f2d16b"/><rect x="43.6" y="21.4" width="12.8" height="2.6" fill="#e06c8a"/>${flower(56.5,20.5,'#ff8fab',2.3)}`,
+  mago:`<ellipse cx="50" cy="25" rx="11" ry="2.6" fill="#5b3fa8"/><path d="M42 25 L50 1 L58 25Z" fill="#6f52c4"/><path d="M48 12 l1 2 2 .3 -1.5 1.4 .4 2 -1.9 -1 -1.9 1 .4 -2 -1.5 -1.4 2 -.3z" fill="#ffd27a"/><circle cx="53" cy="20" r="1" fill="#ffd27a"/>`,
+  boina:`<ellipse cx="49" cy="24" rx="10" ry="4" fill="#e3423f" transform="rotate(-12 49 24)"/><circle cx="46" cy="19.5" r="1.6" fill="#e3423f"/>`,
+  explorador:`<ellipse cx="50" cy="25" rx="13" ry="3" fill="#c9a46b"/><path d="M43 25 Q44 15 50 15 Q56 15 57 25Z" fill="#d8b57a"/><rect x="43.5" y="21.5" width="13" height="2.6" fill="#7a5a3a"/>`,
+  folhas:[[41,28,-60],[43,24.5,-40],[46.5,22.2,-15],[50.5,21.6,5],[54.5,22.4,25],[57.5,24.8,45],[59.5,28.5,70]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="3.4" ry="1.7" fill="#5c9e3c" transform="rotate(${r} ${x} ${y})"/>`).join('')+'<circle cx="48.6" cy="21.8" r="1.1" fill="#e3423f"/><circle cx="52.6" cy="21.9" r="1.1" fill="#e3423f"/>',
+  capelo:`<path d="M44 21.5 L44 26 Q50 28 56 26 L56 21.5Z" fill="#2a2047"/><path d="M37 20.5 L50 15 L63 20.5 L50 26Z" fill="#3b2e63"/><path d="M50 20.5 L61 22 L61 29" stroke="#ffd27a" stroke-width="1.2" fill="none"/><circle cx="61" cy="29.5" r="1.4" fill="#ffd27a"/>`};
+ const glasses={none:'',
+  redondo:'<circle cx="53" cy="30.5" r="3.6" stroke="#ffd27a" stroke-width="1.2" fill="#fff" fill-opacity=".15"/><path d="M49.4 30.2 L46 29.6" stroke="#ffd27a" stroke-width="1.1"/>',
+  estrela:'<path d="M53 25.6 l1.5 3 3.3 .4 -2.4 2.3 .6 3.3 -3 -1.6 -3 1.6 .6 -3.3 -2.4 -2.3 3.3 -.4z" stroke="#ff6bd0" stroke-width="1.1" fill="#ff6bd0" fill-opacity=".22"/><path d="M48.6 30 L46 29.6" stroke="#ff6bd0" stroke-width="1"/>',
+  monoculo:'<circle cx="53" cy="30.5" r="3.4" stroke="#d8d8e8" stroke-width="1.2" fill="#fff" fill-opacity=".15"/><path d="M53 34 Q51 40 47 41" stroke="#d8d8e8" stroke-width=".8" fill="none"/>'};
+ const accs={none:'',
+  cachecol:'<path d="M41.5 38.5 Q47 42.5 53.5 39.5 L54.5 42.5 Q47 47 40.5 42Z" fill="#e3423f"/><path d="M44 42 L42 51 L46 51 L47 43Z" fill="#e3423f"/><path d="M42.6 47 h3.6 M42.2 49 h3.6" stroke="#fff" stroke-width="1"/>',
+  livro:'<rect x="52" y="44" width="9" height="11" rx="1" fill="#3d5bd9" transform="rotate(8 56 50)"/><path d="M54 46.5 h5 M54 48.5 h5" stroke="#fff" stroke-width=".8" transform="rotate(8 56 50)"/>',
+  lanterna:'<circle cx="58" cy="48" r="7" fill="#ffd27a" opacity=".25"/><path d="M55 42 Q58 38 61 42" stroke="#8a6a4e" stroke-width="1.2" fill="none"/><rect x="55" y="42" width="6" height="9" rx="1.5" fill="#ffd27a" stroke="#8a6a4e" stroke-width="1"/><rect x="54.5" y="50.5" width="7" height="2" fill="#8a6a4e"/>',
+  luneta:'<g transform="rotate(-24 52 44)"><rect x="44" y="41.5" width="12" height="4.6" rx="1" fill="#c9a46b"/><rect x="55.5" y="40.8" width="6" height="6" rx="1" fill="#b8860b"/><circle cx="61.5" cy="43.8" r="2.4" fill="#7fd8ff"/></g>',
+  laco:'<path d="M42 27 L38 23.5 L38.5 30Z M42 27 L46 23 L46.5 29.5Z" fill="#ff6b8b"/><circle cx="42.2" cy="27" r="1.6" fill="#e0476b"/>',
+  medalha:'<path d="M44 38 L47 45 L50 38" stroke="#3d5bd9" stroke-width="2" fill="none"/><circle cx="47" cy="46.5" r="3.4" fill="#ffd27a" stroke="#b8860b" stroke-width="1"/><path d="M47 44.6 l.7 1.4 1.5 .2 -1.1 1 .3 1.5 -1.4 -.7 -1.4 .7 .3 -1.5 -1.1 -1 1.5 -.2z" fill="#b8860b"/>'};
+ return `<ellipse cx="30" cy="58" rx="22" ry="3" fill="#000" opacity=".22"/><path d="M8 46 L1 50 L9 51Z" fill="${sk}"/><rect x="12" y="48" width="7" height="9" rx="3" fill="${sd}"/><rect x="33" y="48" width="7" height="9" rx="3" fill="${sk}"/>
+ <ellipse cx="27" cy="47" rx="21" ry="5" fill="${sd}"/>${shells[L.shell]||shells.classico}<path d="M6 47 Q27 52 48 47" stroke="${sh}" stroke-width="2.4" fill="none"/>
+ <path d="M40 45 Q43 37 46 34 L53 37 Q48 44 47 48Z" fill="${sk}"/><circle cx="50" cy="32" r="8" fill="${sk}"/><circle cx="53" cy="30.5" r="1.7" fill="#1b1430"/><circle cx="53.6" cy="30" r=".55" fill="#fff"/><path d="M50.5 35.4 q2.5 1.8 5 0" stroke="#1b1430" stroke-width="1.3" fill="none" stroke-linecap="round"/><circle cx="48" cy="34" r="1.6" fill="#ff9e9e" opacity=".6"/>
+ ${glasses[L.glasses]||''}${hats[L.hat]||''}${accs[L.acc]||''}`}
+const itaSVG=(L,st='')=>`<svg viewBox="0 0 64 64" aria-hidden="true" ${st}>${itaInner(L)}</svg>`;
+function faceHTML(id,size=44){
+ if(id==='onix')return `<svg viewBox="0 0 64 64" style="width:${size}px;height:${size}px" aria-hidden="true">${OWL}</svg>`;
+ if(id==='ita')return itaSVG(itaLook(),`style="width:${size}px;height:${size}px"`);
+ if(id==='eclipso')return eclipsoSVG(`style="width:${size}px;height:${size}px"`);
+ const c=CH[id]||{color:'#888',ini:'?'};return `<span class="av" style="background:${c.color};width:${size}px;height:${size}px;font-size:${Math.round(size*.42)}px">${esc(c.ini)}</span>`}
+const helperId=()=>S.level===2&&lv2Open()&&hasIta()?'ita':'onix';
+
+/* ----- Personagens novos no rádio ----- */
+Object.assign(ITA_CHAR,{persona:'Ita, uma tartaruga de mil anos que guarda o Monte Aurora, personagem deste jogo: uma professora muito sábia, calma e bem-humorada. Ensina português, história, matemática, ciências e curiosidades com exemplos simples do dia a dia, faz perguntas que ajudam a pensar e adora contar fatos interessantes. Corrige erros com gentileza, explicando o porquê. Ela não é terapeuta: se a criança falar de sentimentos difíceis, é gentil, diz uma frase de carinho e sugere conversar com a mãe ou outro adulto de confiança.',
+ hello:'Olá, devagarinho… Sou a Ita, sua professora aqui no Monte Aurora. Tem alguma dúvida, ou quer que eu te conte uma coisa curiosa?'});
+const ECL_CHAR={id:'eclipso',name:'Eclipso',ini:'E',color:'#ff4fd8',persona:'Eclipso, o vilão teatral deste jogo: uma lua-eclipse falante, de olhos amarelos e coroa torta, que se acha o maior gênio do universo. Foi derrotado pela criança numa partida de xadrez e virou um rival amigável. Fala de um jeito exagerado e engraçado, ri "Ha-ha-há!", se gaba de brincadeira, adora charadas difíceis, desafios de lógica e xadrez. Nunca é malvado de verdade, nunca assusta e nunca humilha: sempre admite, meio emburrado, que a criança venceu.',
+ hello:'Ha-ha-há! Você de novo, o detetive que me venceu no xadrez! Hmpf, foi uma bela partida, admito. Quer uma charada que nem a Ônix consegue resolver?'};
+CHARS.push(ECL_CHAR);CH.eclipso=ECL_CHAR;
+const charOK=c=>c.id==='ita'?hasIta():c.id==='eclipso'?hasEcl():true;
+
+/* ----- Rádio flutuante + intervenções ----- */
+document.body.insertAdjacentHTML('beforeend',`<div class="fabsay" id="fabSay" hidden role="status"></div><button class="fab" id="fab" aria-label="Abrir o rádio dos mistérios"><span id="fabFace"></span><i class="dot" hidden></i></button>`);
+let fabWho=null,sayT=null;
+function renderFab(){const id=fabWho||helperId();$('#fabFace').innerHTML=faceHTML(id,58);$('#fab').title=`Conversar com ${CH[id]?.name||'Ônix'}`}
+function hideSay(){$('#fabSay').hidden=true;fabWho=null;$('#fab .dot').hidden=true;renderFab()}
+function showSay(who,text,kind){clearTimeout(sayT);fabWho=who;renderFab();const c=CH[who];const f=$('#fab');f.classList.remove('wig');void f.offsetWidth;f.classList.add('wig');$('#fab .dot').hidden=false;tone(740,.1,'triangle',.05);setTimeout(()=>tone(990,.12,'triangle',.05),120);
+ const box=$('#fabSay');box.hidden=false;box.innerHTML=`<div class="row" style="flex-wrap:nowrap;gap:10px;align-items:center">${faceHTML(who,40)}<b>${esc(c?.name||'')}</b><button class="x" id="sx" aria-label="Fechar" style="margin-left:auto;width:34px;height:34px;font-size:18px">×</button></div><p style="margin:.5em 0 .7em">${esc(text)}</p><div class="row" style="gap:8px">${kind?`<button class="btn main" id="sc">Conversar</button>`:''}${CUR&&HELP[CUR.loc]?'<button class="btn" id="sh">Como funciona?</button>':''}<button class="btn ghost" id="so">Valeu!</button></div>`;
+ $('#sx',box).onclick=hideSay;$('#so',box).onclick=hideSay;
+ const sc=$('#sc',box);if(sc)sc.onclick=()=>{(S.chats[who]=S.chats[who]||[]).push({role:'model',text,t:Date.now()});save();hideSay();openChat(who)};
+ const shb=$('#sh',box);if(shb)shb.onclick=()=>{hideSay();showHelp(true)};
+ sayT=setTimeout(hideSay,30000)}
+$('#fab').onclick=()=>{const who=fabWho||helperId();hideSay();openChat(who)};
+const COACH={miss:[],clicks:[],last:0,per:{},note:''};
+const SUBJ={loja:'cifra',lago:'cifra',biblioteca:'quiz',observatorio:'mat',torre:'mat',floresta:'mat',cofre:'mat',caverna:'logica',musica:'musica',universo:'ciencia',idiomas:'idioma',eclipso:'xadrez',escola:'port',anfiteatro:'port',farol:'port',museu:'hist',oficina:'mat',padaria:'mat',estacao:'idioma',paciencia:'cartas'};
+function coachWho(loc){const s=SUBJ[loc];
+ if(['port','hist'].includes(s))return hasIta()?'ita':'onix';
+ if(s==='idioma')return S.level===2&&hasIta()?'ita':'mabel';
+ return {mat:'ford',logica:'ford',ciencia:'ford',xadrez:'ford',cifra:'dipper',quiz:'dipper',musica:'mabel',cartas:'stan'}[s]||helperId()}
+const COACH_LINES={
+ dificil:{ford:['Hmm, vi umas tentativas que não deram certo. Isso é normal na ciência! Quer pensar comigo passo a passo?','Cientista bom erra, anota e tenta de outro jeito. Posso te ajudar a achar o caminho?','Interessante! Esse desafio está resistindo. Vamos quebrar ele em pedaços menores?'],
+  dipper:['Ei! Esse enigma está dando trabalho, né? Comigo também acontece. Quer revisar as pistas juntos?','Calma, detetive. Todo mistério parece impossível antes da pista certa. Quer uma ajudinha?'],
+  mabel:['Ei, ei! Respira e sorri! Erro é só um passo de dança fora do ritmo. Quer uma dica brilhante?','Nada de desanimar! Eu acho que você consegue, e eu sou especialista em achar coisas. Bora tentar juntos?'],
+  ita:['Devagarinho… Percebi que algumas respostas escaparam. Quer que eu explique esse assunto de outro jeito?','Errar é um jeito de aprender, sabia? Vamos olhar com calma, palavra por palavra?','Hmm, a nossa língua tem umas pegadinhas mesmo. Quer que eu te mostre o truque?'],
+  stan:['Ô garoto, cartas são comigo! Quer uma dica de profissional?','Paciência é jogo de malandro velho. Quer que eu te mostre onde olhar?'],
+  onix:['Huu-huu. Vejo que este desafio está difícil. Quer que eu explique como ele funciona?','Até as corujas erram o voo às vezes. Quer uma pista?']},
+ bagunca:{stan:['Ei, ei, ei! Calma aí, campeão! Clicar em tudo ao mesmo tempo não abre enigma nenhum. Para, lê a pergunta e escolhe uma coisa só.','Opa! Isso tá parecendo a minha loja depois de uma excursão escolar! Um clique pensado vale mais que dez apressados.','Garoto, nem eu chuto tanto assim! Respira, lê de novo e escolhe com cuidado. Eu confio em você.']}};
+function coachFire(kind){const now=Date.now(),loc=CUR?.loc;if(!loc||!$('#ov').classList.contains('on'))return;if(now-COACH.last<(kind==='bagunca'?40000:80000))return;const k=loc+':'+kind;if((COACH.per[k]||0)>=2)return;
+ COACH.per[k]=(COACH.per[k]||0)+1;COACH.last=now;COACH.miss=[];COACH.clicks=[];
+ const who=kind==='bagunca'?'stan':coachWho(loc);const L=COACH_LINES[kind==='bagunca'?'bagunca':'dificil'];
+ COACH.note=kind==='bagunca'?'Você percebeu que a criança estava clicando muito rápido, meio no chute. Ajude com bom humor a desacelerar e ler com atenção.':'Você percebeu que a criança errou algumas vezes seguidas neste desafio. Explique de um jeito simples e dê uma pista, sem dar a resposta.';
+ setTimeout(()=>{if(S.player)showSay(who,pick(L[who]||L.onix||L.stan),true)},700)}
+function coachMiss(){if(!CUR||!$('#ov').classList.contains('on'))return;const now=Date.now();COACH.miss=COACH.miss.filter(m=>now-m.t<180000&&m.loc===CUR.loc);COACH.miss.push({t:now,loc:CUR.loc});
+ if(COACH.miss.length>=3)coachFire(COACH.miss.slice(-3).every(m=>now-m.t<6000)?'bagunca':'dificil')}
+const CLICKY=['biblioteca','escola','museu','universo','lago','loja','fogueira','observatorio','oficina','torre','cofre','estacao','idiomas'];
+document.addEventListener('pointerdown',e=>{if(!CUR||!CLICKY.includes(CUR.loc)||!e.target.closest('#pBody'))return;const now=Date.now();COACH.clicks=COACH.clicks.filter(t=>now-t<4000);COACH.clicks.push(now);if(COACH.clicks.length>=14)coachFire('bagunca')},true);
+{const b0=sfx.bad,o0=sfx.ok;sfx.bad=()=>{b0();try{coachMiss()}catch(e){}};sfx.ok=()=>{o0();COACH.miss=[]}}
+
+/* ----- Botão "?" com as regras do desafio ----- */
+$('#pClose').insertAdjacentHTML('beforebegin','<button class="x" id="pHelp" aria-label="Como funciona?" title="Como funciona?">?</button>');
+function showHelp(force){const old=$('#helpBox');if(old&&!force){old.remove();return}if(old)old.remove();const k=CUR?.loc;const who=helperId();
+ const t=HELP[k]||'Escolha um lugar no mapa e toque nele para começar. Cada lugar tem um tipo de enigma diferente. No Diário você encontra suas páginas, recompensas e presentes.';
+ $('#pBody').insertAdjacentHTML('afterbegin',`<div class="fact helpbox" id="helpBox"><div class="row" style="flex-wrap:nowrap;align-items:flex-start;gap:12px">${faceHTML(who,54)}<div><b>${esc(CH[who]?.name||'Ônix')} explica: ${esc(k?placeName(k):'como jogar')}</b><p style="margin:.3em 0 .6em">${esc(t)}</p><div class="row" style="gap:8px"><button class="btn" id="hq">Perguntar no rádio</button><button class="btn ghost" id="hc">Entendi</button></div></div></div></div>`);
+ $('#hc').onclick=()=>$('#helpBox').remove();$('#hq').onclick=()=>openChat(who);$('#ov').scrollTop=0}
+$('#pHelp').onclick=()=>showHelp();
+
+/* ----- Tempo de jogo ----- */
+let lastAct=Date.now();['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{lastAct=Date.now()},{passive:true,capture:true}));
+if(!S.time){S.time={total:0,lv1:0,lv2:0};if(S.player&&!VISITA)S.timeLegacy=true}
+let tick=0;setInterval(()=>{if(document.visibilityState!=='visible'||Date.now()-lastAct>60000||!S.player)return;const T=S.time;T.total+=5000;T[S.level===2?'lv2':'lv1']+=5000;tick++;if(tick%6===0)save();if(tick%120===0)rankSubmit()},5000);
+const fmtDur=ms=>{const s=Math.floor((ms||0)/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=n=>String(n).padStart(2,'0');return h?`${h}:${p(m)}:${p(x)}`:`${p(m)}:${p(x)}`};
+function speedBonus(lv){if(S.timeLegacy)return 0;const min=(S.time?.['lv'+lv]||0)/60000;return Math.max(0,Math.round(400-min))}
+
+/* ----- Ranking global (estilo fliperama) ----- */
+const RANK_URL='';
+const BAD_X=['cu','pau','rola','puta','puto','fdp','sex','bunda','pinto','foda','lixo','burro','burra','idiota','merda','bosta','porra','nazi','gay','chato'],BAD_S=['caralh','bucet','xoxot','piroc','vagabund','arromb','fuder','foder','cacet','otari','imbecil','hitler','viad','merd','porr','bost','safad','desgrac'];
+function cleanName(n){n=String(n||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9 ]/g,'').replace(/\s+/g,' ').trim().slice(0,14);
+ const low=n.toLowerCase().replace(/0/g,'o').replace(/1/g,'i').replace(/3/g,'e').replace(/4/g,'a').replace(/5/g,'s');
+ if(n.replace(/ /g,'').length<2||low.split(' ').some(w=>BAD_X.includes(w))||BAD_S.some(w=>low.replace(/ /g,'').includes(w)))return'';return n}
+const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+const rankName=()=>S.rname||cleanName(S.player?.nick)||cleanName(S.player?.name)||'DETETIVE';
+const lvTag=()=>L2().finished?'Aurora ★':lv2Open()?'Monte Aurora':S.finished?'Vale ★':'Vale Sussurro';
+let rankT=null;
+function rankSubmit(now){if(VISITA||!RANK_URL||!S.player||S.settings.rankOff)return Promise.resolve();clearTimeout(rankT);
+ return new Promise(res=>{rankT=setTimeout(async()=>{try{S.rid=S.rid||rid();S.rtok=S.rtok||rid()+rid();save();
+  const q=new URLSearchParams({a:'submit',id:S.rid,tk:S.rtok,n:rankName(),p:S.points,t:Math.round((S.time?.total||0)/1000),l:lvTag()});
+  const r=await fetch(RANK_URL+'?'+q);const j=await r.json();if(j.ok){S.rankCache={top:j.top,me:j.me,total:j.total,at:Date.now()};save()}}catch(e){}res()},now?0:4000)})}
+{const a0=addLog;addLog=t=>{a0(t);rankSubmit()}}
+const RIVAIS=[['ONIX',820,14400],['FORD',640,12600],['MABEL',480,11700],['DIPPER',360,10800],['SOOS',240,9900],['STAN',120,9000]];
+const ORD=['1º','2º','3º','4º','5º','6º','7º','8º','9º','10º'];
+function rankRows(){const me={n:rankName(),p:S.points,t:Math.round((S.time?.total||0)/1000),me:true};const C=S.rankCache;
+ let rows;if(C&&C.top&&RANK_URL&&!S.settings.rankOff){rows=C.top.map(r=>({n:r.n,p:+r.p,t:+r.t,me:r.me,pos:r.pos}));if(!rows.some(r=>r.me))rows.push(me);if(rows.length<4)RIVAIS.forEach(([n,p,t])=>rows.push({n,p,t,cpu:true}))}
+ else rows=[...RIVAIS.map(([n,p,t])=>({n,p,t,cpu:true})),me];
+ rows.sort((a,b)=>(a.pos||0)-(b.pos||0)||b.p-a.p||a.t-b.t);return rows}
+function openRanking(){if(!S.player)return onboarding();
+ const draw=(status)=>{const rows=rankRows(),cols=['#ff5050','#ffb000','#ffef40','#50ff70','#40f0ff','#5090ff','#c070ff','#ff70c8'];const pos=rows.findIndex(r=>r.me);const top=rows.slice(0,10);
+  const line=(r,i)=>`<div class="arow ${r.me?'me':''} ${r.cpu?'cpu':''}" style="color:${cols[i%cols.length]}"><span>${r.pos?r.pos+'º':ORD[i]||(i+1)+'º'}</span><span>${esc(r.n)}${r.cpu?' ★':''}</span><span>${String(r.p).padStart(5,'0')}</span><span>${fmtDur(r.t*1000)}</span></div>`;
+  $('#arc').innerHTML=`<div class="atitle">RANKING GLOBAL</div><div class="asub">${status}</div>
+  <div class="arow ahead"><span>POS</span><span>NOME</span><span>PONTOS</span><span>TEMPO</span></div>${top.map(line).join('')}
+  ${pos>=10?`<div class="arow adots"><span>...</span></div>${line(rows[pos],pos)}`:''}
+  <div class="ablink">${pos===0?'VOCÊ É O NÚMERO 1!':'INSIRA MAIS MISTÉRIOS PARA SUBIR!'}</div>
+  <p class="anote">★ = personagens do jogo. Empate em pontos: fica na frente quem gastou menos tempo. Terminar uma região rápido dá bônus de rapidez.</p>`};
+ const b=openPanel('Ranking dos Detetives',`<div class="arcade" id="arc"></div>
+  <div class="row" style="margin-top:14px;align-items:flex-end"><div><label for="rn" style="margin-top:0">Seu nome no ranking (apelido, nunca o nome completo)</label><input type="text" id="rn" maxlength="14" value="${esc(rankName())}" style="text-transform:uppercase;width:220px"></div><button class="btn main" id="rs">Salvar nome</button></div><div class="fb" id="rfb"></div>`);
+ CUR=null;draw(RANK_URL?'CARREGANDO...':'RANKING DO VALE · MODO LOCAL');
+ $('#rs',b).onclick=()=>{const n=cleanName($('#rn',b).value);if(!n)return fbk($('#rfb',b),false,'Escolha outro nome (de 2 a 14 letras, sem palavras feias).');S.rname=n;save();fbk($('#rfb',b),true,'Nome salvo!');draw(RANK_URL?'ATUALIZANDO...':'RANKING DO VALE · MODO LOCAL');rankSubmit(true).then(()=>$('#arc')&&draw(RANK_URL?'JOGADORES DO MUNDO TODO':'RANKING DO VALE · MODO LOCAL'))};
+ if(RANK_URL){(async()=>{try{if(!S.settings.rankOff&&!VISITA)await rankSubmit(true);else{const r=await fetch(RANK_URL+'?a=top&id='+(S.rid||''));const j=await r.json();if(j.ok){S.rankCache={top:j.top,me:j.me,total:j.total,at:Date.now()};save()}}
+  if($('#arc'))draw(S.settings.rankOff?'VOCÊ ESTÁ FORA DO RANKING (AJUSTES)':`${S.rankCache?.total||0} DETETIVES NO MUNDO`)}catch(e){if($('#arc'))draw('SEM CONEXÃO · MOSTRANDO O ÚLTIMO PLACAR')}})()}}
+
+/* ----- Chefão do Vale: xadrez contra o Eclipso ----- */
+const GLY={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+const isW=p=>p&&p===p.toUpperCase(),side=p=>p?(isW(p)?'w':'b'):null;
+const DIAG=[[1,1],[1,-1],[-1,1],[-1,-1]],ORTH=[[1,0],[-1,0],[0,1],[0,-1]],ALL8=[...DIAG,...ORTH],KN=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
+function chessStart(){const b=Array(64).fill(null),back='rnbqkbnr';for(let c=0;c<8;c++){b[c]=back[c];b[8+c]='p';b[48+c]='P';b[56+c]=back[c].toUpperCase()}return{b,turn:'w',cs:{K:1,Q:1,k:1,q:1},ep:-1,half:0}}
+function attacked(b,sq,by){const r=sq>>3,c=sq&7,on=(rr,cc)=>rr>=0&&rr<8&&cc>=0&&cc<8;
+ const pr=by==='w'?r+1:r-1;for(const dc of[-1,1])if(on(pr,c+dc)){const p=b[pr*8+c+dc];if(p===(by==='w'?'P':'p'))return true}
+ for(const[dr,dc]of KN)if(on(r+dr,c+dc)){const p=b[(r+dr)*8+c+dc];if(p===(by==='w'?'N':'n'))return true}
+ for(const[dr,dc]of ALL8)if(on(r+dr,c+dc)){const p=b[(r+dr)*8+c+dc];if(p===(by==='w'?'K':'k'))return true}
+ for(const[dr,dc]of ALL8){const diag=dr&&dc;let rr=r+dr,cc=c+dc;while(on(rr,cc)){const p=b[rr*8+cc];if(p){if(side(p)===by){const t=p.toLowerCase();if(t==='q'||(diag?t==='b':t==='r'))return true}break}rr+=dr;cc+=dc}}
+ return false}
+function pseudo(s){const M=[],b=s.b,me=s.turn,op=me==='w'?'b':'w';
+ for(let i=0;i<64;i++){const p=b[i];if(!p||side(p)!==me)continue;const r=i>>3,c=i&7,t=p.toLowerCase();
+  const add=(j,x)=>M.push(Object.assign({f:i,t:j,p,cap:b[j]},x||{}));
+  const addP=(j,x)=>{const rr=j>>3;if(rr===0||rr===7)add(j,Object.assign({promo:me==='w'?'Q':'q'},x||{}));else add(j,x)};
+  if(t==='p'){const d=me==='w'?-1:1,r1=r+d;if(r1<0||r1>7)continue;if(!b[r1*8+c]){addP(r1*8+c);const sr=me==='w'?6:1;if(r===sr&&!b[(r+2*d)*8+c])add((r+2*d)*8+c,{dbl:1})}
+   for(const dc of[-1,1]){const cc=c+dc;if(cc<0||cc>7)continue;const j=r1*8+cc;if(b[j]&&side(b[j])===op)addP(j);else if(j===s.ep)add(j,{epc:r*8+cc,cap:b[r*8+cc]})}}
+  else if(t==='n'||t==='k'){for(const[dr,dc]of(t==='n'?KN:ALL8)){const rr=r+dr,cc=c+dc;if(rr<0||rr>7||cc<0||cc>7)continue;const j=rr*8+cc;if(!b[j]||side(b[j])===op)add(j)}
+   if(t==='k'){const home=me==='w'?60:4,K=me==='w'?'K':'k',Q=me==='w'?'Q':'q',R=me==='w'?'R':'r';
+    if(i===home&&!attacked(b,home,op)){if(s.cs[K]&&b[home+3]===R&&!b[home+1]&&!b[home+2]&&!attacked(b,home+1,op)&&!attacked(b,home+2,op))add(home+2,{castle:[home+3,home+1]});
+     if(s.cs[Q]&&b[home-4]===R&&!b[home-1]&&!b[home-2]&&!b[home-3]&&!attacked(b,home-1,op)&&!attacked(b,home-2,op))add(home-2,{castle:[home-4,home-1]})}}}
+  else{for(const[dr,dc]of(t==='b'?DIAG:t==='r'?ORTH:ALL8)){let rr=r+dr,cc=c+dc;while(rr>=0&&rr<8&&cc>=0&&cc<8){const j=rr*8+cc;if(!b[j])add(j);else{if(side(b[j])===op)add(j);break}rr+=dr;cc+=dc}}}}
+ return M}
+function make(s,m){const b=s.b.slice();b[m.t]=m.promo||m.p;b[m.f]=null;if(m.epc!=null)b[m.epc]=null;if(m.castle){b[m.castle[1]]=b[m.castle[0]];b[m.castle[0]]=null}
+ const cs=Object.assign({},s.cs);if(m.p==='K')cs.K=cs.Q=0;if(m.p==='k')cs.k=cs.q=0;[[63,'K'],[56,'Q'],[7,'k'],[0,'q']].forEach(([q,k])=>{if(m.f===q||m.t===q)cs[k]=0});
+ return{b,turn:s.turn==='w'?'b':'w',cs,ep:m.dbl?(m.f+m.t)/2:-1,half:(m.cap||m.p.toLowerCase()==='p')?0:s.half+1}}
+const kingSq=(b,sd)=>b.indexOf(sd==='w'?'K':'k');
+const inCheck=s=>attacked(s.b,kingSq(s.b,s.turn),s.turn==='w'?'b':'w');
+function legal(s){return pseudo(s).filter(m=>{const n=make(s,m);return !attacked(n.b,kingSq(n.b,s.turn),n.turn)})}
+const VAL={p:100,n:310,b:325,r:500,q:900,k:0};
+function evalB(b){let v=0;for(let i=0;i<64;i++){const p=b[i];if(!p)continue;const t=p.toLowerCase(),r=i>>3,c=i&7,cent=3.5-Math.max(Math.abs(3.5-r),Math.abs(3.5-c));let x=VAL[t];
+  if(t==='n'||t==='b')x+=cent*8;if(t==='p')x+=(isW(p)?6-r:r-1)*6+(c>=2&&c<=5?6:0);if(t==='q')x+=cent*2;v+=isW(p)?x:-x}return v}
+function search(s,d,a,bt){const ms=legal(s);if(!ms.length)return inCheck(s)?(s.turn==='w'?-99999+(10-d):99999-(10-d)):0;if(d===0)return evalB(s.b);
+ ms.sort((x,y)=>(y.cap?VAL[y.cap.toLowerCase()]:0)-(x.cap?VAL[x.cap.toLowerCase()]:0));
+ if(s.turn==='w'){let best=-1e9;for(const m of ms){best=Math.max(best,search(make(s,m),d-1,a,bt));a=Math.max(a,best);if(a>=bt)break}return best}
+ let best=1e9;for(const m of ms){best=Math.min(best,search(make(s,m),d-1,a,bt));bt=Math.min(bt,best);if(a>=bt)break}return best}
+function bestMove(s,depth,noise){const ms=legal(s);let best=null,bv=0;const sg=s.turn==='w'?1:-1;
+ for(const m of ms){const v=sg*search(make(s,m),depth-1,-1e9,1e9)+(Math.random()*2-1)*noise;if(!best||v>bv){best=m;bv=v}}return best}
+function aiMove(s,lv){const ms=legal(s);if(!ms.length)return null;
+ if(lv===0){if(Math.random()<.35)return pick(ms);return bestMove(s,1,70)}
+ if(lv===1)return bestMove(s,2,25);return bestMove(s,3,6)}
+const ECL_TALK={start:['Ha-ha-há! Então você abriu o cofre? Que fofo! O verdadeiro segredo do Vale só sai daqui se você me vencer no xadrez!','Bem-vindo ao meu tabuleiro, pequeno detetive! Aqui quem manda é a lógica... e eu sou ótimo em lógica. Ha-ha-há!','Ah, você voltou! Pronto para perder de novo? Digo... pronto para jogar?'],
+ youcap:['Ei! Essa peça era a minha favorita!','Hmpf. Sorte de principiante!','Tá bom, tá bom... essa foi boa.','Como você viu isso?!'],
+ icap:['Nhac! Mais uma para a minha coleção!','Ha-ha! Distraiu, perdeu!','Ops, essa peça agora é minha!'],
+ youcheck:['Xeque?! Como ousa?!','Ai, ai, meu rei está suando a coroa!','Ei! Isso foi um xeque? Que falta de educação... e que jogada boa!'],
+ icheck:['Xeque! Proteja seu rei, detetive!','Xeque! Ha-ha-há! E agora?'],
+ think:['Hmmm... deixa eu pensar...','Calculando a minha jogada genial...','Que jogada interessante... para mim!'],
+ win:'NÃÃÃÃO! Xeque-mate em mim?! Inacreditável! Tá bom, tá bom: você venceu, detetive. O Vale Sussurro está livre... e eu admito que foi uma partida linda.',
+ lose:'Ha-ha-há! Xeque-mate! Mas não fique chateado: até os maiores detetives perdem algumas. Bora revanche? Experimente o nível Aprendiz.',
+ draw:'Empate?! Ninguém venceu? Isso não vale! Exijo uma revanche!'};
+function puzEclipso(){const LVN=['Aprendiz','Desafiante','Mestre'];let lv=S.chessLv??0,s=chessStart(),hist=[],sel=null,last=null,over=false,thinking=false,ply=0;
+ CUR={loc:'eclipso',desc:'Partida de xadrez contra o Eclipso, o chefão do Vale. A criança joga de brancas. Ajude com dicas de estratégia (proteger o rei, não deixar peças sozinhas, atacar com cavalos e bispos), sem jogar por ela.'};
+ const b=openPanel('Lua do Eclipso · Duelo de Xadrez',`<div class="chessw"><div><div class="boss">${eclipsoSVG('class="eclf"')}<div class="bsay" id="bsay"></div></div>
+  <p class="muted" style="margin:.4em 0">Nível do Eclipso:</p><div class="chips" id="clv">${LVN.map((n,i)=>`<button class="${i===lv?'on':''}" data-l="${i}">${n}</button>`).join('')}</div>
+  <div class="row" style="margin-top:12px"><button class="btn" id="chn">Dica</button><button class="btn" id="cud">Desfazer</button><button class="btn ghost" id="crs">Recomeçar</button></div><div class="fb" id="cfb"></div>
+  <p class="muted" style="font-size:14px">Vitórias contra o Eclipso: <b>${S.chessWins||0}</b>${S.bossWon?'':' · Vença uma vez para libertar o Vale!'}</p></div>
+  <div><div class="board" id="bd"></div><p class="muted" style="text-align:center;margin:.4em 0 0;font-size:14px">Você: brancas (embaixo) · Eclipso: pretas</p></div></div>`);
+ const say=t=>{$('#bsay',b).textContent=t};say(pick(ECL_TALK.start));
+ const draw=(hint)=>{const leg=sel!=null?legal(s).filter(m=>m.f===sel):[];const ck=inCheck(s)?kingSq(s.b,s.turn):-1;
+  $('#bd',b).innerHTML=s.b.map((p,i)=>{const r=i>>3,c=i&7,cl=['sq',(r+c)%2?'d':'l'];if(i===sel)cl.push('sel');if(last&&(i===last.f||i===last.t))cl.push('last');if(i===ck)cl.push('chk');const mv=leg.find(m=>m.t===i);if(mv)cl.push(s.b[i]||mv.epc!=null?'cap':'mv');if(hint&&(i===hint.f||i===hint.t))cl.push('hint');
+   return `<button class="${cl.join(' ')}" data-i="${i}" aria-label="${'abcdefgh'[c]}${8-r}${p?' '+p:''}">${p?`<span class="pc ${isW(p)?'w':'b'}">${GLY[p.toLowerCase()]}︎</span>`:''}${c===0?`<i class="co r">${8-r}</i>`:''}${r===7?`<i class="co f">${'abcdefgh'[c]}</i>`:''}</button>`}).join('')};
+ const finish=()=>{const ms=legal(s);const dr=s.half>=100||ply>=300||s.b.filter(Boolean).length===2;if(ms.length&&!dr)return false;over=true;
+  if(!ms.length&&inCheck(s)){if(s.turn==='b'){say(ECL_TALK.win);fbk($('#cfb',b),true,'XEQUE-MATE! Você venceu o Eclipso!');setTimeout(()=>bossWin(lv),1800)}else{say(ECL_TALK.lose);fbk($('#cfb',b),false,'O Eclipso deu xeque-mate. Recomece e tente de novo!');S.chessLoss=(S.chessLoss||0)+1;save()}}
+  else{say(ECL_TALK.draw);fbk($('#cfb',b),false,'Empate! Para libertar o Vale, precisa de xeque-mate. Recomece!')}return true};
+ const ai=()=>{thinking=true;say(pick(ECL_TALK.think));setTimeout(()=>{const m=aiMove(s,lv);if(!m){thinking=false;finish();return}hist.push({s,last});s=make(s,m);last=m;ply++;thinking=false;
+   tone(m.cap?220:330,.09,'triangle',.05);if(m.cap)say(pick(ECL_TALK.icap));if(inCheck(s))say(pick(ECL_TALK.icheck));draw();finish()},450+rnd(500))};
+ $('#bd',b).onclick=e=>{const q=e.target.closest('.sq');if(!q||over||thinking)return;const i=+q.dataset.i,p=s.b[i];
+  if(sel!=null){const m=legal(s).find(x=>x.f===sel&&x.t===i);if(m){hist.push({s,last});s=make(s,m);last=m;sel=null;ply++;tone(m.cap?520:440,.08,'triangle',.05);$('#cfb',b).textContent='';
+    if(m.cap)say(pick(ECL_TALK.youcap));if(inCheck(s))say(pick(ECL_TALK.youcheck));draw();if(!finish())ai();return}}
+  if(p&&isW(p)){sel=sel===i?null:i;sfx.step();draw()}else if(sel!=null){sel=null;draw();tone(170,.12,'square',.02)}};
+ $('#clv',b).onclick=e=>{const x=e.target.closest('[data-l]');if(!x)return;if(hist.length&&!over&&!x.dataset.sure){x.dataset.sure=1;x.textContent='Trocar? A partida recomeça';return}lv=+x.dataset.l;S.chessLv=lv;save();restart()};
+ const restart=()=>{s=chessStart();hist=[];sel=null;last=null;over=false;ply=0;$$('#clv button',b).forEach((x,i)=>{x.classList.toggle('on',i===lv);x.textContent=LVN[i];delete x.dataset.sure});$('#cfb',b).textContent='';say(pick(ECL_TALK.start));draw()};
+ $('#crs',b).onclick=restart;
+ $('#cud',b).onclick=()=>{if(thinking||!hist.length)return;let h=hist.pop();if(h.s.turn==='b'&&hist.length)h=hist.pop();s=h.s;last=h.last;sel=null;over=false;ply=Math.max(0,ply-2);$('#cfb',b).textContent='';draw()};
+ $('#chn',b).onclick=()=>{if(thinking||over||s.turn!=='w')return;const m=bestMove(s,2,0);if(m){sel=null;draw(m);fbk($('#cfb',b),true,'Que tal mover a peça marcada para a casa marcada?')}};
+ draw()}
+function bossWin(lv){const pts=[150,220,300][lv];const first=!S.bossWon;S.chessWins=(S.chessWins||0)+1;
+ if(first){const bonus=speedBonus(1);S.bossWon=true;S.finished=true;S.vaultOpen=true;S.gifts.eclipso={at:Date.now()};S.points+=pts+bonus;S.lastBonus=bonus;addLog(`Venceu o Eclipso no xadrez (nível ${['Aprendiz','Desafiante','Mestre'][lv]}) e libertou o Vale Sussurro!`);save();ending(true)}
+ else{const p2=Math.round(pts/3);S.points+=p2;addLog(`Venceu o Eclipso de novo no xadrez (+${p2}).`);save();sfx.win();renderAll();
+  const b=openPanel('Vitória no xadrez!',`<div class="two"><div style="display:grid;place-items:center">${eclipsoSVG('style="width:min(100%,220px)"')}</div><div><p class="big">+${p2}</p><p>O Eclipso resmungou e pediu revanche. Você já tem <b>${S.chessWins}</b> vitórias contra ele!</p><div class="row"><button class="btn main" id="toMap">Voltar ao mapa</button><button class="btn" id="again">Jogar de novo</button></div></div></div>`);$('#toMap',b).onclick=closePanel;$('#again',b).onclick=puzEclipso}}
+function vaultOpened(){const first=!S.vaultOpen;S.vaultOpen=true;if(first){S.points+=LOC.cofre.pts;addLog('Abriu o Cofre do Sétimo Símbolo... e a lua escureceu!')}save();sfx.door();renderAll();
+ const b=openPanel('O cofre abriu… e a lua escureceu!',`<div class="two"><div style="display:grid;place-items:center">${eclipsoSVG('class="eclf" style="width:min(100%,260px)"')}</div><div>
+  ${first?`<p class="big" style="font-size:40px">+${LOC.cofre.pts}</p>`:''}<p style="font-size:19px;margin-top:0">A porta de pedra girou. Lá dentro havia só uma folha... mas antes que você pudesse ler, a lua ficou escura e uma voz ecoou pelo Vale:</p>
+  <p class="fact" style="font-size:19px"><b>Eclipso:</b> "Ha-ha-há! Achou que era só abrir o cofre? Eu sou o Eclipso, o rei das sombras tortas! A folha do cofre fica comigo... a não ser que você me vença numa partida de <b>xadrez</b>!"</p>
+  <p class="muted">Ônix sussurra: "Não tenha medo. Ele é mais barulhento do que perigoso. Pense em cada jogada."</p>
+  <div class="row"><button class="btn main" id="ac">Aceitar o desafio</button><button class="btn" id="lt">Depois</button></div></div></div>`);
+ $('#ac',b).onclick=puzEclipso;$('#lt',b).onclick=closePanel}
+
+/* ----- Ita: presente valioso + Ateliê ----- */
+function itaGift(after){if(hasIta()){after&&after();return}S.gifts.ita={at:Date.now()};addLog('Ganhou um presente valioso: a professora Ita!');save();sfx.win();renderFab();
+ const b=openPanel('Presente valioso!',`<div class="two"><div style="display:grid;place-items:center">${itaSVG(itaLook(),'class="giftpop" style="width:min(100%,260px)"')}</div><div>
+  <p class="muted" style="margin:0">Você venceu o Vale Sussurro e ganhou uma nova companheira:</p><h3 style="font-size:34px;margin:.2em 0">Ita, a professora dos mil anos</h3>
+  <p>Ita é uma tartaruga muito sábia. Ela sabe <b>português, história, ciências e um monte de curiosidades</b>, e agora mora no seu rádio e no botão redondo do canto da tela. Tem dúvida? É só chamar!</p>
+  <div class="fact"><b>Prêmio especial:</b> crie o visual da Ita no <b>Ateliê</b>. Ao salvar, você ganha <b>50 pontos</b> e ela vira o rosto do seu rádio flutuante.</div>
+  <div class="row" style="margin-top:12px"><button class="btn main" id="at">Abrir o Ateliê da Ita</button><button class="btn" id="dp">Depois</button></div></div></div>`);
+ $('#at',b).onclick=()=>openAtelie(after);$('#dp',b).onclick=()=>{closePanel();after&&after()}}
+const ATL={hat:[['none','Sem chapéu'],['flor','Chapéu de flor'],['mago','Chapéu de mago'],['boina','Boina de artista'],['explorador','Chapéu de explorador'],['folhas','Coroa de folhas',3],['capelo','Capelo de formatura','farol']],
+ shell:[['classico','Casco clássico'],['casa','Casinha nas costas'],['musgo','Musgo e cogumelos'],['jardim','Jardim florido'],['livros','Pilha de livros'],['estrelado','Casco de galáxia',6]],
+ glasses:[['none','Sem óculos'],['redondo','Óculos redondos'],['estrela','Óculos de estrela'],['monoculo','Monóculo']],
+ acc:[['none','Nada'],['cachecol','Cachecol'],['livro','Livro'],['lanterna','Lanterna'],['luneta','Luneta'],['laco','Laço'],['medalha','Medalha de ouro',8]],
+ shellC:['#4f8f63','#c98b5a','#6c7fd1','#d16c9a','#e0a83a','#5fb3b3','#8d6bc7'],skin:['#9fd3a8','#b9e3a0','#8fd1c6','#c8b4e8','#f0c98a']};
+const lockOf=r=>r===undefined?null:r==='farol'?(L2().finished?null:'Vença a Paciência do Farol'):(n2()>=r?null:`Precisa de ${r} cristais`);
+function openAtelie(after){if(!hasIta())return;const L=itaLook();
+ const b=openPanel('Ateliê da Ita',`<div class="two"><div style="display:grid;place-items:center;align-content:start"><div class="atpv" id="pv"></div><button class="btn" id="rd" style="margin-top:10px">Surpresa! (sortear)</button></div><div id="opts"></div></div>
+  <div class="row" style="margin-top:14px"><button class="btn main" id="sv">Salvar o visual da Ita</button><button class="btn ghost" id="cx">Cancelar</button></div><div class="fb" id="afb"></div>`);
+ CUR={loc:'atelie',desc:'Está no Ateliê da Ita, criando o visual da tartaruga Ita (chapéu, casco, cores, óculos e acessório).'};
+ const groups=[['hat','Chapéu'],['shell','Casco'],['shellC','Cor do casco'],['skin','Cor da pele'],['glasses','Óculos'],['acc','Acessório']];
+ const draw=()=>{$('#pv',b).innerHTML=itaSVG(L,'style="width:100%;height:100%"');
+  $('#opts',b).innerHTML=groups.map(([g,t])=>`<label style="margin-top:${g==='hat'?0:12}px">${t}</label>`+(g==='shellC'||g==='skin'?`<div class="swatches">${ATL[g].map(c=>`<button data-g="${g}" data-v="${c}" style="background:${c}" class="${L[g]===c?'on':''}" aria-label="Cor ${c}"></button>`).join('')}</div>`:`<div class="chips">${ATL[g].map(([v,n,r])=>{const lk=lockOf(r);return`<button data-g="${g}" data-v="${v}" class="${L[g]===v?'on':''}" ${lk?`data-lk="${esc(lk)}" style="opacity:.55"`:''}>${lk?'🔒 ':''}${esc(n)}</button>`}).join('')}</div>`)).join('')};
+ draw();
+ $('#opts',b).onclick=e=>{const x=e.target.closest('[data-g]');if(!x)return;if(x.dataset.lk){sfx.bad();return fbk($('#afb',b),false,`Item especial: ${x.dataset.lk}.`)}L[x.dataset.g]=x.dataset.v;tone(600+rnd(300),.06,'triangle',.04);$('#afb',b).textContent='';draw()};
+ $('#rd',b).onclick=()=>{groups.forEach(([g])=>{const opts=ATL[g].filter(o=>typeof o==='string'||!lockOf(o[2])).map(o=>typeof o==='string'?o:o[0]);L[g]=pick(opts)});sfx.pick();draw()};
+ $('#cx',b).onclick=()=>{closePanel();after&&after()};
+ $('#sv',b).onclick=()=>{S.itaLook=Object.assign({},L);const first=!S.gifts.ita.styled;if(first){S.gifts.ita.styled=Date.now();S.points+=50;addLog('Criou o visual da Ita no Ateliê e virou Estilista da Aurora (+50).')}save();renderFab();renderAll();sfx.win();
+  const bb=openPanel(first?'Estilista da Aurora!':'Visual salvo!',`<div class="two"><div style="display:grid;place-items:center">${itaSVG(L,'class="giftpop" style="width:min(100%,240px)"')}</div><div>${first?'<p class="big">+50</p><p>Prêmio de <b>Estilista da Aurora</b>! A Ita agora é o rosto do seu rádio flutuante.</p>':'<p>A Ita adorou o visual novo!</p>'}<p class="fact"><b>Ita:</b> "${pick(['Que elegância! Nem em mil anos eu me vesti tão bem.','Devagarinho eu me acostumo... e já estou adorando!','Agora sim! Uma professora precisa de estilo.'])}"</p><div class="row"><button class="btn main" id="ok">${after?'Continuar':'Voltar'}</button></div></div></div>`);
+  $('#ok',bb).onclick=()=>{closePanel();after&&after()}}}
+
+/* ----- Paciência (Klondike, embaralhamentos com solução garantida) ----- */
+const SOL_SEEDS=[7932,15851,31689,39608,63365,71284,79203,87122,95041,102960,110879,118798,126717,150474,158393,166312,174231,190069,197988,205907,213826,221745,229664,237583,253421,261340,269259,277178,285097,293016,300935,308854,324692,332611,340530,348449,356368,364287,380125,388044,395963,411801,419720,435558,443477,467234,475153,483072,490991,498910,506829,514748,530586,546424,554343,570181,578100,586019,593938,609776,617695,625614,633533,649371,657290,665209,673128,681047,696885,704804,712723,752318,760237,776075,783994,791913,807751,831508,855265,863184];
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function solDeal(seed){const r=mulberry32(seed),d=[...Array(52).keys()];for(let i=51;i>0;i--){const j=Math.floor(r()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
+ const piles=[];let k=0;for(let c=0;c<7;c++){const p=[];for(let j=0;j<=c;j++)p.push(d[k++]);piles.push({down:p.slice(0,-1),up:p.slice(-1)})}return{piles,stock:d.slice(28),waste:[],found:[[],[],[],[]]}}
+const cS=c=>Math.floor(c/13),cR=c=>c%13+1,cRed=c=>cS(c)===1||cS(c)===2,SU=['♠','♥','♦','♣'],RK=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+function puzPaciencia(final){const st=L2();st.solIdx=(st.solIdx||0)%SOL_SEEDS.length;let seed=SOL_SEEDS[st.solIdx],G=solDeal(seed),undo=[],sel=null,moves=0,won=false,t0=Date.now(),hintMv=null;
+ CUR={loc:'paciencia',desc:`Jogando Paciência (Klondike, virando 1 carta por vez)${final?' como desafio final do Monte Aurora':''}. Ajude com estratégia: virar as cartas viradas para baixo, levar Ases para as casas, guardar espaço vazio para um Rei. Não jogue por ela.`};
+ const b=openPanel(final?'Farol da Aurora · Paciência':'Paciência da Aurora',`<div class="row" style="justify-content:space-between;margin-bottom:10px"><span>Jogadas: <b id="pm">0</b> · Tempo: <b id="pt">00:00</b></span>
+  <div class="row" style="gap:8px"><button class="btn" id="pd">Desfazer</button><button class="btn" id="ph">Dica</button><button class="btn" id="pa" hidden>Completar sozinho</button><button class="btn ghost" id="pn">Outro embaralhamento</button></div></div>
+  <div class="sol" id="sol"></div><div class="fb" id="pfb"></div><p class="muted" style="font-size:14px;margin:.3em 0 0">Toque numa carta e depois no lugar. Dois toques na mesma carta mandam ela sozinha para o melhor lugar. Todo embaralhamento tem solução!</p>`);
+ const iv=setInterval(()=>{const e=$('#pt',b);if(!e)return clearInterval(iv);if(!won)e.textContent=fmtDur(Date.now()-t0)},1000);cleanup=()=>clearInterval(iv);
+ const snap=()=>{undo.push(JSON.stringify(G));if(undo.length>300)undo.shift()};
+ const topOf=pile=>pile[pile.length-1];
+ const canF=(c,fi)=>{const f=G.found[fi];return cS(c)===fi&&cR(c)===(f.length?cR(topOf(f))+1:1)};
+ const canT=(c,ti)=>{const p=G.piles[ti];if(!p.up.length)return !p.down.length&&cR(c)===13;const t=topOf(p.up);return cRed(t)!==cRed(c)&&cR(t)===cR(c)+1};
+ const cardsOf=s=>s.from==='w'?[topOf(G.waste)]:s.from==='f'?[topOf(G.found[s.pile])]:G.piles[s.pile].up.slice(s.idx);
+ const take=s=>{if(s.from==='w')G.waste.pop();else if(s.from==='f')G.found[s.pile].pop();else{const p=G.piles[s.pile];p.up.splice(s.idx);if(!p.up.length&&p.down.length)p.up.push(p.down.pop())}};
+ const doMove=(s,to)=>{const cs=cardsOf(s);if(to.t==='f'){if(cs.length!==1||!canF(cs[0],to.i))return false}else{if(!canT(cs[0],to.i))return false;if(s.from==='t'&&s.pile===to.i)return false}
+  snap();take(s);if(to.t==='f')G.found[to.i].push(cs[0]);else G.piles[to.i].up.push(...cs);moves++;sel=null;hintMv=null;tone(to.t==='f'?880:520,.06,'triangle',.04);draw();checkWin();return true};
+ const autoMove=s=>{const cs=cardsOf(s);if(!cs.length)return false;if(cs.length===1)for(let i=0;i<4;i++)if(canF(cs[0],i))return doMove(s,{t:'f',i});
+  const opts=[...Array(7).keys()].filter(i=>!(s.from==='t'&&s.pile===i)&&canT(cs[0],i));const pref=opts.find(i=>G.piles[i].up.length)??opts.find(()=>!(s.from==='t'&&s.idx===0&&!G.piles[s.pile].down.length));
+  if(pref!=null)return doMove(s,{t:'t',i:pref});sel=null;draw();tone(170,.15,'square',.02);return false};
+ const flip=()=>{snap();if(G.stock.length)G.waste.push(G.stock.pop());else{if(!G.waste.length){undo.pop();return}G.stock=G.waste.reverse();G.waste=[]}sel=null;hintMv=null;moves++;tone(380,.04,'triangle',.03);draw()};
+ const findHint=()=>{const srcs=[];if(G.waste.length)srcs.push({from:'w'});G.piles.forEach((p,i)=>p.up.forEach((_,j)=>srcs.push({from:'t',pile:i,idx:j})));
+  for(const s of srcs){const cs=cardsOf(s);if(cs.length===1)for(let i=0;i<4;i++)if(canF(cs[0],i))return{s,to:{t:'f',i}}}
+  for(const s of srcs){if(s.from!=='t')continue;const p=G.piles[s.pile];if(s.idx!==0||!p.down.length)continue;for(let i=0;i<7;i++)if(i!==s.pile&&canT(p.up[0],i))return{s,to:{t:'t',i}}}
+  if(G.waste.length){const c=topOf(G.waste);for(let i=0;i<7;i++)if(canT(c,i))return{s:{from:'w'},to:{t:'t',i}}}
+  return(G.stock.length||G.waste.length)?{stock:1}:null};
+ const checkWin=()=>{const all=G.found.every(f=>f.length===13);const easy=!G.stock.length&&!G.waste.length&&G.piles.every(p=>!p.down.length);$('#pa',b).hidden=!easy||all;
+  if(all&&!won){won=true;clearInterval(iv);fbk($('#pfb',b),true,`Você venceu a Paciência em ${moves} jogadas!`);st.solIdx=(st.solIdx+1)%SOL_SEEDS.length;st.solWins=(st.solWins||0)+1;save();setTimeout(()=>solWin(final,moves,Date.now()-t0),1500)}};
+ const cardHTML=(c,attrs,cls='')=>`<div class="cd ${cRed(c)?'red':''} ${cls}" ${attrs}><b>${RK[cR(c)]}<br>${SU[cS(c)]}︎</b><span>${SU[cS(c)]}︎</span></div>`;
+ const isSel=(from,pile,idx)=>sel&&sel.from===from&&(from==='w'||sel.pile===pile)&&(from!=='t'||idx>=sel.idx);
+ const draw=()=>{const H=hintMv;const hs=(f,p,i)=>H&&H.s&&H.s.from===f&&(f==='w'||H.s.pile===p)&&(f!=='t'||i===H.s.idx);
+  $('#pm',b).textContent=moves;
+  const top=`<div class="solTop"><div class="slot0 ${H&&H.stock?'hint':''}" data-a="stock">${G.stock.length?'<div class="cd back"></div>':'<span>↺</span>'}</div>
+   <div class="slot0" data-a="waste">${G.waste.length?cardHTML(topOf(G.waste),'data-a="w"',(isSel('w')?'sel ':'')+(hs('w')?'hint':'')):''}</div><div></div>
+   ${G.found.map((f,i)=>`<div class="slot0 fnd ${H&&H.to&&H.to.t==='f'&&H.to.i===i?'hint':''}" data-a="f" data-i="${i}">${f.length?cardHTML(topOf(f),`data-a="f" data-i="${i}"`,isSel('f',i)?'sel':''):`<span>${SU[i]}︎</span>`}</div>`).join('')}</div>`;
+  const cols=G.piles.map((p,i)=>`<div class="col ${H&&H.to&&H.to.t==='t'&&H.to.i===i?'hint':''}" data-a="t" data-i="${i}">${p.down.map((_,j)=>`<div class="cd back" style="top:calc(var(--dn)*${j})"></div>`).join('')}${p.up.map((c,j)=>cardHTML(c,`data-a="c" data-i="${i}" data-j="${j}" style="top:calc(var(--dn)*${p.down.length} + var(--up)*${j})"`,(isSel('t',i,j)?'sel ':'')+(hs('t',i,j)?'hint':''))).join('')}</div>`).join('');
+  $('#sol',b).innerHTML=top+`<div class="solCols">${cols}</div>`;
+  const mx=Math.max(...G.piles.map(p=>p.down.length*.18+p.up.length*.3));$('#sol',b).style.setProperty('--colh',(1.45+mx).toFixed(2))};
+ let lastTap={k:'',t:0};
+ $('#sol',b).onclick=e=>{if(won)return;const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,i=+el.dataset.i;
+  if(a==='stock'){flip();return}
+  let src=null;if(a==='w'&&G.waste.length)src={from:'w'};else if(a==='f'&&G.found[i]?.length&&el.classList.contains('cd'))src={from:'f',pile:i};else if(a==='c')src={from:'t',pile:i,idx:+el.dataset.j};
+  const k=src?JSON.stringify(src):'',now=Date.now();
+  if(src&&k===lastTap.k&&now-lastTap.t<450){lastTap={k:'',t:0};sel=null;autoMove(src);return}lastTap={k,t:now};
+  if(sel){const to=a==='f'?{t:'f',i}:(a==='t'||a==='c')?{t:'t',i}:null;if(to&&!(src&&sel&&JSON.stringify(sel)===k)&&doMove(sel,to))return;if(src&&JSON.stringify(sel)===k){autoMove(src);return}}
+  if(src){sel=src;sfx.step()}else sel=null;draw()};
+ $('#pd',b).onclick=()=>{if(!undo.length||won)return;G=JSON.parse(undo.pop());moves++;sel=null;hintMv=null;draw();checkWin()};
+ $('#ph',b).onclick=()=>{if(won)return;hintMv=findHint();if(!hintMv)fbk($('#pfb',b),false,'Hmm, parece que travou. Use Desfazer para voltar algumas jogadas.');else{$('#pfb',b).textContent=hintMv.stock?'Dica: vire uma carta do monte.':'Dica: olhe as cartas marcadas.';$('#pfb',b).className='fb ok'}draw()};
+ $('#pn',b).onclick=e=>{const t=e.currentTarget;if(moves&&!t.dataset.sure){t.dataset.sure=1;t.textContent='Clique de novo para trocar';return}delete t.dataset.sure;t.textContent='Outro embaralhamento';st.solIdx=(st.solIdx+1)%SOL_SEEDS.length;save();seed=SOL_SEEDS[st.solIdx];G=solDeal(seed);undo=[];sel=null;moves=0;t0=Date.now();hintMv=null;$('#pfb',b).textContent='';draw();checkWin()};
+ $('#pa',b).onclick=()=>{let n=0;const step=()=>{for(let i=0;i<7;i++){const p=G.piles[i];if(!p.up.length)continue;const c=topOf(p.up);for(let f=0;f<4;f++)if(canF(c,f)){snap();p.up.pop();G.found[f].push(c);moves++;draw();if(++n<60)setTimeout(step,90);checkWin();return}}};step()};
+ draw();checkWin()}
+function solWin(final,moves,ms){if(final){fim2();return}const p=40;S.points+=p;addLog(`Venceu a Paciência da Aurora em ${moves} jogadas (+${p}).`);save();sfx.win();renderAll();
+ const b=openPanel('Paciência vencida!',`<div class="two"><div style="display:grid;place-items:center">${itaSVG(itaLook(),'style="width:min(100%,200px)"')}</div><div><p class="big">+${p}</p><p>${moves} jogadas em ${fmtDur(ms)}. Vitórias na Paciência: <b>${L2().solWins}</b>.</p><div class="row"><button class="btn main" id="toMap">Voltar ao mapa</button><button class="btn" id="again">Jogar de novo</button></div></div></div>`);
+ $('#toMap',b).onclick=closePanel;$('#again',b).onclick=()=>puzPaciencia(false)}
+function farolLit(){const st=L2();st.farolLit=true;save();
+ const b=openPanel('A luz voltou… mas está piscando!',`<div class="two"><div style="display:grid;place-items:center">${itaSVG(itaLook(),'style="width:min(100%,220px)"')}</div><div>
+  <p style="font-size:19px;margin-top:0">O Farol acendeu, mas a luz ainda pisca, fraquinha. ${hasIta()?'Ita':'Uma voz antiga'} explica:</p>
+  <p class="fact" style="font-size:18px">"A frase que você leu fala de calma. Para a luz ficar firme, falta mostrar a maior virtude da Aurora: a <b>paciência</b>. Organize as cartas, uma de cada vez, sem pressa. Quem pensa antes de mexer, vence."</p>
+  <div class="row"><button class="btn main" id="go">Jogar a Paciência</button><button class="btn" id="lt">Depois</button></div></div></div>`);
+ $('#go',b).onclick=()=>puzPaciencia(true);$('#lt',b).onclick=closePanel}
+
+/* ----- Recompensas (jogos) e Presentes valiosos ----- */
+const GAMES=[['loja','Cifra de César',()=>S.pages.loja,()=>PUZ.loja()],['floresta','Labirinto da Floresta',()=>S.pages.floresta,()=>PUZ.floresta()],['biblioteca','Quiz do Livro sem Título',()=>S.pages.biblioteca,()=>PUZ.biblioteca()],
+ ['caverna','Cristais da Caverna',()=>S.pages.caverna,()=>PUZ.caverna()],['torre','Sequências e Quadrado Mágico',()=>S.pages.torre,()=>PUZ.torre()],['lago','Espelho e Atbash',()=>S.pages.lago,()=>PUZ.lago()],
+ ['observatorio','Código Estelar A=1',()=>S.pages.observatorio,()=>PUZ.observatorio()],['musica','Treino de Ouvido',()=>S.selos.musica,()=>PUZ.musica()],['universo','Planetário',()=>S.selos.universo,()=>PUZ.universo()],
+ ['idiomas','Ponte dos Idiomas',()=>S.selos.ingles||S.selos.espanhol,()=>PUZ.idiomas()],['eclipso','Xadrez contra o Eclipso',()=>S.bossWon,()=>puzEclipso()],
+ ['escola','Escola das Palavras',()=>L2().crystals.escola,()=>PUZ2.escola()],['anfiteatro','Leitura no Anfiteatro',()=>L2().crystals.anfiteatro,()=>PUZ2.anfiteatro()],['museu','Museu do Tempo',()=>L2().crystals.museu,()=>PUZ2.museu()],
+ ['oficina','Oficina do X',()=>L2().crystals.oficina,()=>PUZ2.oficina()],['padaria','Padaria das Frações',()=>L2().crystals.padaria,()=>PUZ2.padaria()],['estacao','Estação dos Idiomas',()=>L2().crystals.estacao,()=>PUZ2.estacao()],
+ ['jardim','Jardim da Calma',()=>L2().crystals.jardim,()=>PUZ2.jardim()],['fogueira','Círculo da Fogueira',()=>L2().crystals.fogueira,()=>PUZ2.fogueira()],['paciencia','Paciência da Aurora',()=>L2().finished,()=>puzPaciencia(false)]];
+const gameIcon=id=>id==='eclipso'?eclipsoSVG('style="width:72px;height:72px"'):id==='paciencia'?`<svg viewBox="0 0 72 72" style="width:72px;height:72px" aria-hidden="true"><rect x="10" y="14" width="30" height="42" rx="4" fill="#efeaff" transform="rotate(-12 25 35)"/><rect x="24" y="12" width="30" height="42" rx="4" fill="#fff" stroke="#c4b8e3"/><text x="39" y="40" text-anchor="middle" font-size="22" fill="#e3423f">♥︎</text><text x="29" y="26" font-size="10" font-weight="900" fill="#e3423f">A</text></svg>`:`<svg viewBox="-60 -70 120 120" style="width:72px;height:72px" aria-hidden="true">${ICONS[id]||ICONS2[id]||''}</svg>`;
+function gamesHTML(){const got=GAMES.filter(g=>g[2]());return `<p class="muted" style="margin-top:0">Cada jogo que você conquista vira uma recompensa. Volte e jogue quando quiser! (${got.length} de ${GAMES.length})</p><div class="rewards">${GAMES.map(([id,n,ok])=>ok()?`<button class="rw" data-g="${id}">${gameIcon(id)}<b>${esc(n)}</b><small>${esc(placeName(id))}</small><span class="btn main" style="min-height:38px;padding:6px 14px">Jogar</span></button>`:`<div class="rw lock"><span style="font-size:40px">?</span><b>Jogo secreto</b><small>Conquiste: ${esc(placeName(id))}</small></div>`).join('')}</div>`}
+function giftsHTML(){const card=(id,name,desc,ok,lockTxt,extra)=>ok?`<div class="gift"><div class="gport">${faceHTML(id,150)}</div><div><h3>${esc(name)}</h3><p>${desc}</p><div class="row" style="gap:8px"><button class="btn main" data-chat="${id}">Conversar</button>${extra||''}</div></div></div>`:`<div class="gift lock"><div class="gport"><span>?</span></div><div><h3>Presente misterioso</h3><p class="muted">${lockTxt}</p></div></div>`;
+ return `<p class="muted" style="margin-top:0">Os personagens que você ganha na aventura ficam guardados aqui para sempre.</p><div class="gifts">
+ ${card('ita','Ita, a professora dos mil anos','Tartaruga sábia do Monte Aurora. Explica português, história, ciências e curiosidades, e é o rosto do seu rádio flutuante.',hasIta(),'Vença o chefão do Vale e abra o Monte Aurora para ganhar este presente.','<button class="btn" id="gat">Ateliê da Ita</button>')}
+ ${card('eclipso','Eclipso, o rival derrotado','O rei das sombras tortas perdeu no xadrez e agora é seu rival de charadas. Ele adora revanches!',hasEcl(),'Derrote o chefão escondido no Vale Sussurro.','<button class="btn" id="gre">Revanche no xadrez</button>')}
+ <div class="gift lock"><div class="gport"><span>?</span></div><div><h3>Uma nova amiga</h3><p class="muted">Ela chega no Módulo 3. Dizem que entende muito de coração e de coragem...</p></div></div></div>`}
+
+/* ----- Ajustes de quem está jogando no ranking ----- */
+function rankSettingsHTML(){return `<h3 style="font-size:24px;margin-top:18px">Ranking global</h3><label style="display:flex;gap:10px;align-items:center;margin-top:0"><input type="checkbox" id="rko" ${S.settings.rankOff?'':'checked'} style="width:24px;height:24px"> Participar do ranking (mostra só o nome de fliperama "${esc(rankName())}", os pontos e o tempo)</label>`}
+
+function enterL2(){const go=()=>{if(!L2().visited){L2().visited=true;save();intro2()}};if(!hasIta())itaGift(go);else go()}
 
 /* ========= Cadastro do detetive ========= */
 const COLORS=['#ff6b8b','#7fd8ff','#ffd166','#b9e769','#b9a4ff','#ff9f5a'];
@@ -1668,7 +2139,7 @@ function openSettings(){
   <label for="gk">Chave da API</label><input type="password" id="gk" value="${esc(st.key)}" autocomplete="off" placeholder="AIza…">
   <label for="gm">Modelo</label><input type="text" id="gm" value="${esc(st.model)}">
   <div class="row" style="margin-top:10px"><button class="btn main" id="gs">Salvar chave</button><button class="btn" id="gt">Testar conexão</button></div><div class="fb" id="gfb"></div>
-  <label style="display:flex;gap:10px;align-items:center;margin-top:18px"><input type="checkbox" id="snd" ${st.sound?'checked':''} style="width:24px;height:24px"> Sons do jogo</label>
+  <label style="display:flex;gap:10px;align-items:center;margin-top:18px"><input type="checkbox" id="snd" ${st.sound?'checked':''} style="width:24px;height:24px"> Sons do jogo</label>${rankSettingsHTML()}
   <h3 style="font-size:24px;margin-top:18px">Uso da IA</h3><div id="usage">${usageHTML()}</div><div class="row" style="margin-top:8px"><button class="btn ghost" id="ur">Zerar contador</button></div></div>
   <div><h3 style="font-size:24px">Salvar progresso</h3><p class="muted">O jogo salva sozinho neste navegador. Para guardar uma cópia (ou levar para outro computador), baixe o arquivo de salvamento.</p>
   <div class="row"><button class="btn lamp" id="ex">Baixar salvamento</button><label class="btn" style="margin:0">Carregar salvamento<input type="file" id="im" accept=".json,application/json" hidden></label></div><div class="fb" id="sfb"></div>
@@ -1676,7 +2147,7 @@ function openSettings(){
  $('#gs',b).onclick=()=>{st.key=$('#gk',b).value.trim();st.model=$('#gm',b).value.trim()||'gemini-flash-latest';save();fbk($('#gfb',b),true,'Chave salva.');setTimeout(aiWarm,1000)};
  $('#gt',b).onclick=async()=>{st.key=$('#gk',b).value.trim();st.model=$('#gm',b).value.trim()||'gemini-flash-latest';save();$('#gfb',b).className='fb';$('#gfb',b).textContent='Testando…';
   try{const t=await gemini('Responda em português, numa frase curta e alegre.',[{role:'user',parts:[{text:'Diga olá para um jovem detetive.'}]}]);fbk($('#gfb',b),true,'Funcionou! Resposta: '+t.slice(0,120));$('#usage',b).innerHTML=usageHTML()}catch(e){fbk($('#gfb',b),false,'Não funcionou: '+errMsg(e))}};
- $('#snd',b).onchange=e=>{st.sound=e.target.checked;save()};
+ $('#snd',b).onchange=e=>{st.sound=e.target.checked;save()};$('#rko',b).onchange=e=>{st.rankOff=!e.target.checked;save();if(!st.rankOff)rankSubmit(true)};
  $('#ur',b).onclick=()=>{S.usage={calls:0,in:0,out:0,days:{}};save();$('#usage',b).innerHTML=usageHTML()};
  $('#ex',b).onclick=()=>{const data=JSON.parse(JSON.stringify(S));data.settings.key='';const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`diario-dos-misterios-${(S.player?.name||'save').replace(/\W+/g,'')}-${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);fbk($('#sfb',b),true,'Arquivo baixado.')};
@@ -1690,9 +2161,12 @@ function openSettings(){
 $('#bJournal').onclick=()=>S.player?openJournal('pages'):onboarding();
 $('#bChat').onclick=()=>openChat();
 $('#bSet').onclick=openSettings;
+$('#bRank').onclick=openRanking;
+if(S.finished&&!S.bossWon&&!S.mig3){S.vaultOpen=true;L2().unlocked=true;S.finished=false}S.mig3=1;save();
 if(VISITA){if(!S.player)S.player={name:'Visitante',nick:'Visitante',age:9,color:'#ff9e7a',animal:'',inst:'',topics:['Matemática','Universo','Música','Inglês']};L2().unlocked=true;L2().visited=true;if(!S.vmode){S.level=2;S.vmode=1}save();$('.brand').insertAdjacentHTML('beforeend','<span style="font:800 13px Nunito,sans-serif;background:var(--pink);color:#2a0711;border-radius:999px;padding:4px 10px">Modo visita</span>');setTimeout(()=>toast('Modo visita: tudo liberado e separado do jogo dele.'),800)}
-drawMap();renderAll();
+drawMap();renderAll();renderFab();
 if(!S.player)onboarding();
+else if(S.level===2&&lv2Open()&&!hasIta())setTimeout(enterL2,900);
 setTimeout(aiWarm,4000);
 }
 </script>
