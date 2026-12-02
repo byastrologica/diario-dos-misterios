@@ -189,8 +189,8 @@ small,.muted{color:var(--muted)}
 .selo svg{width:56px;height:56px;flex:none}
 :root[data-level="2"]{--bg:#1b1430;--bg2:#2a2047;--moss:#3b2e63;--line:#4d3d7a;--muted:#c4b8e3;--pink:#ff9e7a;--lamp:#ffd27a;--sky:#6fe3c9}
 :root[data-level="2"] .top{background:rgba(27,20,48,.92)}
-.regions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-.reg{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;padding:8px 16px;border-radius:16px;border:2px solid var(--line);background:var(--bg2);font-weight:800;text-align:left}
+.regions{display:grid;grid-template-columns:repeat(2,minmax(0,300px));gap:10px;margin-top:14px}@media(max-width:560px){.regions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.reg{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;padding:8px 16px;border-radius:16px;border:2px solid var(--line);background:var(--bg2);font-weight:800;text-align:left}
 .reg small{font-weight:600;color:var(--muted)}.reg.on{border-color:var(--lamp);box-shadow:0 0 0 3px rgba(255,209,102,.25)}.reg.lock{opacity:.55}
 .bar{height:26px;border-radius:13px;background:#0a0716;border:2px solid var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--lamp)}
 .g10{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;width:min(100%,320px);touch-action:none;user-select:none}
@@ -1059,8 +1059,6 @@ function openJournal(tab){jTab=tab||jTab;const b=openPanel('Meu Diário',`<div c
 const CHARS=[
  {id:'dipper',name:'Dipper',ini:'D',color:'#7fd8ff',persona:'Dipper Pines, de Gravity Falls: menino curioso de 12 anos, adora investigar mistérios, anota tudo num diário, é esperto, um pouco ansioso e muito leal. Fala de teorias, pistas e lógica.',hello:'E aí, colega investigador! Achei umas coisas muito estranhas por aqui. O que você já descobriu?'},
  {id:'mabel',name:'Mabel',ini:'M',color:'#ff9ec4',persona:'Mabel Pines, de Gravity Falls: irmã gêmea do Dipper, alegre, criativa, otimista e engraçada, ama suéteres coloridos, purpurina, desenhos e trocadilhos. Anima a criança e celebra cada conquista.',hello:'Oiiii! Que alegria! Você gosta de purpurina, enigmas ou as duas coisas? (A resposta certa é as duas!)'},
- {id:'stan',name:'Tio Stan',ini:'S',color:'#ffd166',persona:'Tio-avô Stan, de Gravity Falls: dono rabugento e engraçado de uma loja de curiosidades, faz piadas e conta causos exagerados, mas tem bom coração. Com a criança é sempre honesto e carinhoso por baixo da casca grossa.',hello:'Ô, garoto! Chegou num bom dia. Quer ouvir sobre a vez que eu enganei um... digo, ajudei um monstro do lago?'},
- {id:'soos',name:'Soos',ini:'So',color:'#b9e769',persona:'Soos, de Gravity Falls: faz-tudo gentil, ingênuo e muito bondoso, ama videogames, comida e consertar coisas. Fala de um jeito tranquilo e animado, diz "cara" de vez em quando.',hello:'Cara! Que demais você aparecer. Tô consertando uma coisa aqui, mas sempre tenho tempo pra um amigo.'},
  {id:'ford',name:'Tio Ford',ini:'F',color:'#b9a4ff',persona:'Tio-avô Ford, de Gravity Falls: cientista genial e autor de diários de anomalias, adora matemática, física, astronomia e criaturas estranhas. Ensina com entusiasmo, propõe experimentos simples e desafios de lógica.',hello:'Saudações, jovem pesquisador! A curiosidade é o instrumento científico mais poderoso que existe. Qual pergunta está na sua cabeça hoje?'},
  {id:'onix',name:'Ônix',ini:'Ô',color:'#8f7fc2',persona:'Ônix, a coruja guardiã do Vale Sussurro, personagem deste jogo: sábia, calma, gentil e um pouco misteriosa. Conhece todos os lugares do mapa, guia a criança e dá dicas em forma de pergunta.',hello:'Huu-huu. Eu observo o Vale há muitas luas. Em que posso iluminar seu caminho, detetive?'}];
 const CH=Object.fromEntries(CHARS.map(c=>[c.id,c]));
@@ -1312,9 +1310,8 @@ function renderTopLv(two){
  $('#heroText').textContent=two?'No alto do Monte Aurora, onde o sol nasce primeiro, o Farol se apagou. Dez cristais de luz guardam dez palavras, em 12 etapas: primeiro a razão, depois os sentidos, as emoções e, por fim, a paciência. Aqui a pressa não ajuda: quem vai com calma enxerga mais longe.':'Sete páginas do Diário dos Mistérios foram arrancadas e escondidas pela cidade. Resolva os enigmas de cada lugar, recupere as páginas e abra o Cofre do Sétimo Símbolo.'}
 function renderRegions(){let r=$('#regions');if(!r){$('#heroText').insertAdjacentHTML('afterend','<div class="regions" id="regions"></div>');r=$('#regions')}
  const o=lv2Open();
- r.innerHTML=`<button class="reg ${S.level!==2?'on':''}" data-lv="1">Vale Sussurro<small>Módulo 1 · Curiosidade e raciocínio · ${nDone1()}/12 etapas</small></button>
- <button class="reg ${S.level===2?'on':''} ${o?'':'lock'}" data-lv="2">Monte Aurora${o?'':' · trancado'}<small>Módulo 2 · Razão, emoção e paciência · ${o?nDone2()+'/12 etapas':'vença o chefão do Vale'}</small></button>
- <button class="reg lock" data-lv="3">Módulo 3 · em breve<small>Acolhimento e identificação</small></button>`}
+ r.innerHTML=`<button class="reg ${S.level!==2?'on':''}" data-lv="1">Vale Sussurro<small>Módulo 1 · ${nDone1()}/12 etapas</small></button>
+ <button class="reg ${S.level===2?'on':''} ${o?'':'lock'}" data-lv="2">Monte Aurora${o?'':' · trancado'}<small>Módulo 2 · ${o?nDone2()+'/12 etapas':'vença o chefão do Vale'}</small></button>`}
 function goLoc(id){(S.level===2&&lv2Open()?openLoc2:openLoc)(id)}
 let mapLv=0;
 function renderAll(){renderRegions();const two=S.level===2&&lv2Open();if(!two)S.level=1;document.documentElement.dataset.level=two?'2':'1';
@@ -1855,20 +1852,19 @@ const SUBJ={loja:'cifra',lago:'cifra',biblioteca:'quiz',observatorio:'mat',torre
 function coachWho(loc){const s=SUBJ[loc];
  if(['port','hist'].includes(s))return hasIta()?'ita':'onix';
  if(s==='idioma')return S.level===2&&hasIta()?'ita':'mabel';
- return {mat:'ford',logica:'ford',ciencia:'ford',xadrez:'ford',cifra:'dipper',quiz:'dipper',musica:'mabel',cartas:'stan'}[s]||helperId()}
+ return {mat:'ford',logica:'ford',ciencia:'ford',xadrez:'ford',cifra:'dipper',quiz:'dipper',musica:'mabel',cartas:hasIta()?'ita':'onix'}[s]||helperId()}
 const COACH_LINES={
  dificil:{ford:['Hmm, vi umas tentativas que não deram certo. Isso é normal na ciência! Quer pensar comigo passo a passo?','Cientista bom erra, anota e tenta de outro jeito. Posso te ajudar a achar o caminho?','Interessante! Esse desafio está resistindo. Vamos quebrar ele em pedaços menores?'],
   dipper:['Ei! Esse enigma está dando trabalho, né? Comigo também acontece. Quer revisar as pistas juntos?','Calma, detetive. Todo mistério parece impossível antes da pista certa. Quer uma ajudinha?'],
   mabel:['Ei, ei! Respira e sorri! Erro é só um passo de dança fora do ritmo. Quer uma dica brilhante?','Nada de desanimar! Eu acho que você consegue, e eu sou especialista em achar coisas. Bora tentar juntos?'],
   ita:['Devagarinho… Percebi que algumas respostas escaparam. Quer que eu explique esse assunto de outro jeito?','Errar é um jeito de aprender, sabia? Vamos olhar com calma, palavra por palavra?','Hmm, a nossa língua tem umas pegadinhas mesmo. Quer que eu te mostre o truque?'],
-  stan:['Ô garoto, cartas são comigo! Quer uma dica de profissional?','Paciência é jogo de malandro velho. Quer que eu te mostre onde olhar?'],
   onix:['Huu-huu. Vejo que este desafio está difícil. Quer que eu explique como ele funciona?','Até as corujas erram o voo às vezes. Quer uma pista?']},
- bagunca:{stan:['Ei, ei, ei! Calma aí, campeão! Clicar em tudo ao mesmo tempo não abre enigma nenhum. Para, lê a pergunta e escolhe uma coisa só.','Opa! Isso tá parecendo a minha loja depois de uma excursão escolar! Um clique pensado vale mais que dez apressados.','Garoto, nem eu chuto tanto assim! Respira, lê de novo e escolhe com cuidado. Eu confio em você.']}};
+ bagunca:{ford:['Opa, opa! Na ciência, a pressa é inimiga da descoberta. Para, respira, lê a pergunta com atenção e escolhe uma resposta só.','Hmm, muitos cliques e pouca observação! Todo bom cientista olha primeiro, pensa depois e só então age. Vamos com calma?','Chutar não é investigar! Leia de novo, procure a pista e escolha com cuidado. Eu confio em você.']}};
 function coachFire(kind){const now=Date.now(),loc=CUR?.loc;if(!loc||!$('#ov').classList.contains('on'))return;if(now-COACH.last<(kind==='bagunca'?40000:80000))return;const k=loc+':'+kind;if((COACH.per[k]||0)>=2)return;
  COACH.per[k]=(COACH.per[k]||0)+1;COACH.last=now;COACH.miss=[];COACH.clicks=[];
- const who=kind==='bagunca'?'stan':coachWho(loc);const L=COACH_LINES[kind==='bagunca'?'bagunca':'dificil'];
+ const who=kind==='bagunca'?'ford':coachWho(loc);const L=COACH_LINES[kind==='bagunca'?'bagunca':'dificil'];
  COACH.note=kind==='bagunca'?'Você percebeu que a criança estava clicando muito rápido, meio no chute. Ajude com bom humor a desacelerar e ler com atenção.':'Você percebeu que a criança errou algumas vezes seguidas neste desafio. Explique de um jeito simples e dê uma pista, sem dar a resposta.';
- setTimeout(()=>{if(S.player)showSay(who,pick(L[who]||L.onix||L.stan),true)},700)}
+ setTimeout(()=>{if(S.player)showSay(who,pick(L[who]||L.onix||L.ford),true)},700)}
 function coachMiss(){if(!CUR||!$('#ov').classList.contains('on'))return;const now=Date.now();COACH.miss=COACH.miss.filter(m=>now-m.t<180000&&m.loc===CUR.loc);COACH.miss.push({t:now,loc:CUR.loc});
  if(COACH.miss.length>=3)coachFire(CUR.loc!=='cascata'&&COACH.miss.slice(-3).every(m=>now-m.t<6000)?'bagunca':'dificil')}
 const CLICKY=['biblioteca','escola','museu','universo','lago','loja','fogueira','observatorio','oficina','torre','cofre','estacao','idiomas'];
@@ -1905,7 +1901,7 @@ function rankSubmit(now){if(VISITA||!RANK_URL||!S.player||S.settings.rankOff)ret
   const q=new URLSearchParams({a:'submit',id:S.rid,tk:S.rtok,n:rankName(),p:S.points,t:Math.round((S.time?.total||0)/1000),l:lvTag()});
   const r=await fetch(RANK_URL+'?'+q);const j=await r.json();if(j.ok){S.rankCache={top:j.top,me:j.me,total:j.total,at:Date.now()};save()}}catch(e){}res()},now?0:4000)})}
 {const a0=addLog;addLog=t=>{a0(t);rankSubmit()}}
-const RIVAIS=[['ONIX',820,14400],['FORD',640,12600],['MABEL',480,11700],['DIPPER',360,10800],['SOOS',240,9900],['STAN',120,9000]];
+const RIVAIS=[['ONIX',820,14400],['FORD',640,12600],['MABEL',480,11700],['DIPPER',360,10800],['ITA',240,9900],['ECLIPSO',120,9000]];
 const ORD=['1º','2º','3º','4º','5º','6º','7º','8º','9º','10º'];
 function rankRows(){const me={n:rankName(),p:S.points,t:Math.round((S.time?.total||0)/1000),me:true};const C=S.rankCache;
  let rows;if(C&&C.top&&RANK_URL&&!S.settings.rankOff){rows=C.top.map(r=>({n:r.n,p:+r.p,t:+r.t,me:r.me,pos:r.pos}));if(!rows.some(r=>r.me))rows.push(me);if(rows.length<4)RIVAIS.forEach(([n,p,t])=>rows.push({n,p,t,cpu:true}))}
