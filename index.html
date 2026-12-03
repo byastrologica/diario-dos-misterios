@@ -630,7 +630,7 @@ const KEYQ={1:'quantas luas tem a Terra',2:'quantas asas tem um passarinho',3:'q
 const shiftS=(s,k)=>s.replace(/[A-Z]/g,c=>String.fromCharCode((c.charCodeAt(0)-65+k+260)%26+65));
 function puzLoja(){
  const [msg,word]=aiTake('caesar')||rot1('caesar',CAESAR),k=1+rnd(8),enc=shiftS(msg,k);
- CUR={loc:'loja',desc:`Decifrando uma mensagem com Cifra de César. A chave é a resposta de: "${KEYQ[k]}?". Depois de decifrar, precisa digitar a palavra secreta da mensagem.`};
+ CUR={loc:'loja',desc:`Decifrando uma mensagem com Cifra de César. A chave é a resposta de: "${KEYQ[k]}?". Depois de decifrar, precisa digitar a palavra secreta da mensagem.`,gab:`Mensagem original: "${msg}". Palavra secreta: ${word}. A chave é ${k}: cada letra foi andando ${k} casas para frente no alfabeto; para decifrar, volte ${k} casas (com chave 3, D vira A).`};
  const b=openPanel('Loja de Curiosidades · Cifra de César',`
   <p style="margin-top:0">Cada letra do bilhete foi <b>empurrada</b> algumas casas no alfabeto. Descubra quantas casas e volte cada letra.</p>
   <p class="fact" style="margin-top:0"><b>Pista da chave:</b> a chave é ${KEYQ[k]}?</p>
@@ -789,7 +789,7 @@ function puzBiblioteca(custom){
  if(custom)qs=custom;else qs=rotN('quiz',pool,8);
  let n=0,right=0;
  const b=openPanel('Biblioteca · O livro das perguntas','<div id="qz"></div>');
- const show=()=>{const q=qs[n];CUR={loc:'biblioteca',desc:`Respondendo a pergunta ${n+1} de 8 do quiz: "${q.q}". Não diga a resposta, só dê dicas.`};
+ const show=()=>{const q=qs[n];CUR={loc:'biblioteca',desc:`Respondendo a pergunta ${n+1} de 8 do quiz: "${q.q}". Não diga a resposta, só dê dicas.`,gab:`Resposta certa: ${q.a}.`};
   $('#qz',b).innerHTML=`<div class="row" style="justify-content:space-between"><span class="muted">Pergunta ${n+1} de ${qs.length}</span><b style="color:var(--ok)">${right} acerto${right!==1?'s':''}</b></div>
    <h3 style="font-size:clamp(24px,3.4vw,32px);margin-top:10px">${esc(q.q)}</h3><div class="opts">${shuffle(q.opts).map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div><div id="after"></div>`;
   $$('.opt',b).forEach(o=>o.onclick=()=>{if(o.parentNode.dataset.done)return;o.parentNode.dataset.done=1;const ok=o.dataset.o===q.a;if(ok){right++;sfx.ok()}else sfx.bad();track(ok,q,'biblioteca');
@@ -821,7 +821,7 @@ function puzCaverna(){
  const lit=Array(N*N).fill(true),sol=new Set();
  const tog=i=>{const x=i%N,y=Math.floor(i/N);[[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const a=x+dx,c=y+dy;if(a>=0&&c>=0&&a<N&&c<N)lit[c*N+a]=!lit[c*N+a]})};
  presses.forEach(i=>{tog(i);sol.add(i)});const start=[...lit],startSol=new Set(sol);let moves=0;
- CUR={loc:'caverna',desc:'Jogo de lógica: grade 5x5 de cristais. Tocar num cristal inverte ele e os vizinhos de cima, baixo, esquerda e direita. Objetivo: acender todos.'};
+ CUR={loc:'caverna',desc:'Jogo de lógica: grade 5x5 de cristais. Tocar num cristal inverte ele e os vizinhos de cima, baixo, esquerda e direita. Objetivo: acender todos.',gab:'Método do detetive ("empurrar as luzes para baixo"): olhe a linha de cima; embaixo de cada cristal apagado dela, toque o cristal da linha 2. Agora a linha de cima fica toda acesa. Faça o mesmo com a linha 2 tocando na linha 3, e assim até a última. Se sobrar algo apagado na última linha, existe o botão de dica que faz um cristal pulsar dourado.'};
  const b=openPanel('Caverna dos Cristais',`<div class="two"><div><p style="margin-top:0">Tocar num cristal acende ou apaga <b>ele e os vizinhos</b> (cima, baixo, esquerda, direita). Acenda <b>todos</b> para revelar o símbolo.</p>
   <p>Movimentos: <b id="mv">0</b> · Apagados: <b id="off" style="color:var(--pink)"></b></p>
   <div class="row"><button class="btn" id="rs">Recomeçar</button><button class="btn" id="hn">Dica</button></div><div class="fb" id="fb"></div>
@@ -851,14 +851,14 @@ function magicBase(){let m=[[2,7,6],[9,5,1],[4,3,8]];const r=rnd(4);for(let i=0;
 function puzTorre(){
  const seqs=rotN('torre',[0,1,2,3,4,5,6,7,8],3).map(t=>seqQ(t));let si=0;
  const b=openPanel('Torre do Relógio',`<div id="tw"></div>`);
- const stage1=()=>{const q=seqs[si];CUR={loc:'torre',desc:`Sequência numérica ${si+1}/3: ${q.show.join(', ')}, ? — precisa descobrir o próximo número. Não dê a resposta.`};
+ const stage1=()=>{const q=seqs[si];CUR={loc:'torre',desc:`Sequência numérica ${si+1}/3: ${q.show.join(', ')}, ? — precisa descobrir o próximo número. Não dê a resposta.`,gab:`Próximo número: ${q.a}. Como pensar: ${q.h||'veja quanto muda de um número para o outro'}.`};
   $('#tw',b).innerHTML=`<p class="muted" style="margin-top:0">Parte 1 de 2 · Engrenagem ${si+1} de 3</p><h3 style="font-size:30px">Qual é o próximo número?</h3>
    <div class="seq">${q.show.map(n=>`<span>${n}</span>`).join('')}<span class="q">?</span></div>
    <div class="row"><input type="number" id="sa" inputmode="numeric" style="width:160px;font-size:22px"><button class="btn main" id="sc">Girar engrenagem</button><button class="btn" id="sh">Dica</button></div><div class="fb" id="fb"></div>`;
   const chk=()=>{if(+$('#sa',b).value===q.a&&$('#sa',b).value!==''){actAdd('ok');fbk($('#fb',b),true,'Clique-claque! A engrenagem girou.');si++;setTimeout(()=>si<3?stage1():stage2(),700)}else{track(false,{q:'Qual é o próximo número? '+q.show.join(', ')+', ?',a:String(q.a),opts:numOpts(q.a,5),fact:'A regra: '+q.h},'torre');fbk($('#fb',b),false,'A engrenagem travou. Olhe a diferença entre os números.')}};
   $('#sc',b).onclick=chk;$('#sa',b).onkeydown=e=>{if(e.key==='Enter')chk()};$('#sh',b).onclick=()=>fbk($('#fb',b),true,'Dica: '+q.h);$('#sa',b).focus()};
  const stage2=()=>{const base=magicBase(),fixed=new Set([4,...shuffle([0,1,2,3,5,6,7,8]).slice(0,2)]);const v=base.map((n,i)=>fixed.has(i)?n:0);let sel=null;
-  CUR={loc:'torre',desc:'Quadrado mágico 3x3 com os números de 1 a 9, cada um uma vez; toda linha, coluna e diagonal precisa somar 15. Alguns números já vêm prontos. Não dê a resposta inteira.'};
+  CUR={loc:'torre',gab:'Segredos do quadrado mágico de 1 a 9: o 5 SEMPRE fica no centro; os números pares (2, 4, 6, 8) ficam nos cantos; os ímpares 1, 3, 7, 9 ficam no meio das bordas; dois números em lados opostos do centro sempre somam 10. Uma solução: 2 7 6 / 9 5 1 / 4 3 8 (pode estar girada ou espelhada; confira com os números que já vêm prontos).',desc:'Quadrado mágico 3x3 com os números de 1 a 9, cada um uma vez; toda linha, coluna e diagonal precisa somar 15. Alguns números já vêm prontos. Não dê a resposta inteira.'};
   $('#tw',b).innerHTML=`<p class="muted" style="margin-top:0">Parte 2 de 2 · O mostrador do relógio</p><h3 style="font-size:30px">Quadrado mágico</h3>
    <p>Use os números de <b>1 a 9</b>, cada um <b>uma vez só</b>. Cada linha, coluna e diagonal precisa somar <b style="color:var(--lamp)">15</b>. Toque num quadrado vazio e depois num número.</p>
    <div class="two"><div><div class="magic" id="mg"></div></div><div><div class="pad" id="pd"></div><div class="row" style="margin-top:10px"><button class="btn" id="cl">Apagar</button><button class="btn" id="mh">Dica</button><button class="btn main" id="mc">Conferir</button></div><div class="fb" id="fb"></div><div id="sums" class="muted"></div></div></div>`;
@@ -887,12 +887,12 @@ const atbash=s=>s.replace(/[A-Z]/g,c=>String.fromCharCode(155-c.charCodeAt(0)));
 function puzLago(){
  const[m,q,opts]=aiTake('mirror')||rot1('mirror',MIRROR),w=aiTake('atbash')||rot1('atb',ATB_WORDS);
  const b=openPanel('Lago Espelhado','<div id="lw"></div>');
- const s1=()=>{CUR={loc:'lago',desc:`Lendo uma frase escrita de trás para frente no reflexo do lago e respondendo: "${q}".`};
+ const s1=()=>{CUR={loc:'lago',desc:`Lendo uma frase escrita de trás para frente no reflexo do lago e respondendo: "${q}".`,gab:`Frase do lago lida do jeito normal: "${m}". Resposta certa: ${opts[0]}.`};
   $('#lw',b).innerHTML=`<p class="muted" style="margin-top:0">Parte 1 de 2 · O reflexo</p><p>No reflexo da água, a frase aparece <b>de trás para frente</b>. Comece pela última letra e vá voltando.</p>
   <div class="cipher">${esc([...m].reverse().join(''))}</div>
   <h3 style="font-size:26px;margin-top:14px">${esc(q)}</h3><div class="opts">${shuffle(opts).map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="fb" id="fb"></div>`;
   $$('.opt',b).forEach(o=>o.onclick=()=>{if(o.dataset.o===opts[0]){o.classList.add('right');fbk($('#fb',b),true,'Isso! Você leu o espelho.');setTimeout(s2,800)}else{o.classList.add('wrong');fbk($('#fb',b),false,'Leia a frase de novo, da última letra para a primeira.')}})};
- const s2=()=>{CUR={loc:'lago',desc:`Decifrando a palavra "${atbash(w)}" escrita em código Atbash (A vira Z, B vira Y, C vira X...). Não diga a palavra, só ajude com letras.`};
+ const s2=()=>{CUR={loc:'lago',desc:`Decifrando a palavra "${atbash(w)}" escrita em código Atbash (A vira Z, B vira Y, C vira X...). Não diga a palavra, só ajude com letras.`,gab:`A palavra é ${w}. Letra por letra: ${[...atbash(w)].map((c,i)=>c+' vira '+w[i]).join(', ')}.`};
   $('#lw',b).innerHTML=`<p class="muted" style="margin-top:0">Parte 2 de 2 · O alfabeto ao contrário</p><p>Este código se chama <b>Atbash</b>: o alfabeto é dobrado no meio. <b>A</b> vira <b>Z</b>, <b>B</b> vira <b>Y</b>, <b>C</b> vira <b>X</b>… e o contrário também.</p>
   <div class="cipher">${esc(atbash(w))}</div>
   <div class="az">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c=>`<div>${c}<b>${atbash(c)}</b></div>`).join('')}</div>
@@ -912,7 +912,7 @@ function conta(v){const f=[];
  return v===1?pick(['3 − 2','5 − 4','10 ÷ 10']):pick(f)}
 function puzObservatorio(){
  const w=aiTake('obs')||rot1('obs',OBS_WORDS),eqs=[...w].map(c=>conta(c.charCodeAt(0)-64));
- CUR={loc:'observatorio',desc:`Código numérico: cada letra virou um número (A=1, B=2... Z=26) e cada número foi escondido numa conta: ${eqs.join(' | ')}. Ajude com as contas, sem dizer a palavra.`};
+ CUR={loc:'observatorio',desc:`Código numérico: cada letra virou um número (A=1, B=2... Z=26) e cada número foi escondido numa conta: ${eqs.join(' | ')}. Ajude com as contas, sem dizer a palavra.`,gab:`A palavra é ${w}. ${[...w].map(c=>c+'='+(c.charCodeAt(0)-64)).join(', ')}.`};
  const b=openPanel('Observatório da Colina',`<p style="margin-top:0">O painel do telescópio trocou cada letra por um número: <b>A=1, B=2, C=3… Z=26</b>. E pior: cada número virou uma conta! Resolva a conta, descubra a letra e escreva no espaço.</p>
   <div class="slots" id="sl">${eqs.map((e,i)=>`<div class="slot"><div class="eq">${esc(e)}</div><input type="text" maxlength="1" data-i="${i}" aria-label="Letra ${i+1}" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>`).join('')}</div>
   <div class="row"><button class="btn" id="tb">Mostrar tabela A=1</button><button class="btn" id="oh">Dica</button></div>
@@ -931,7 +931,7 @@ function puzCofre(){
  const sec=S.secrets,L=PAGE_IDS.map(id=>({id,sym:LOC[id].sym,n:sec[id]}));
  if(!S.vault){const pairs=shuffle(L.flatMap((a,i)=>L.slice(i+1).map(b=>[a.id,b.id]))).slice(0,4);S.vault=pairs.map(([a,c],i)=>({a,b:c,op:i%2?'×':'+'}));save()}
  const digs=S.vault.map(r=>(r.op==='+'?sec[r.a]+sec[r.b]:sec[r.a]*sec[r.b])%10);
- CUR={loc:'cofre',desc:'Desafio final: abrir um cofre de 4 dígitos. Cada dígito é o último algarismo de uma soma ou multiplicação entre os números secretos das páginas (cada página tem um símbolo e um número). Não dê o código, ajude a pensar.'};
+ CUR={loc:'cofre',desc:'Desafio final: abrir um cofre de 4 dígitos. Cada dígito é o último algarismo de uma soma ou multiplicação entre os números secretos das páginas (cada página tem um símbolo e um número). Não dê o código, ajude a pensar.',gab:`Código do cofre: ${digs.join(' ')}. Cada dígito: ${S.vault.map(r=>`${LOC[r.a].sym} (${sec[r.a]}) ${r.op} ${LOC[r.b].sym} (${sec[r.b]}) = ${r.op==='+'?sec[r.a]+sec[r.b]:sec[r.a]*sec[r.b]}, vale o último algarismo`).join('; ')}. Os números secretos de cada página ficam no Diário.`};
  const b=openPanel('Cofre do Sétimo Símbolo',`<p style="margin-top:0">${esc(LOC.cofre.intro)}</p>
   <div class="seq">${L.map(x=>`<span title="${esc(LOC[x.id].name)}" style="font-size:18px"><b style="color:var(--pink);font-size:26px">${x.sym}</b><br>${x.n}</span>`).join('')}</div>
   <p class="muted">Esses são os símbolos e números secretos das sete páginas do seu Diário.</p>
@@ -989,7 +989,7 @@ function puzMusica(){
  /* etapa 2: qual é a nota? */
  const st2=()=>{let r=0,ok=0,t;
   const round=()=>{t=1+rnd(6);
-   CUR={loc:'musica',desc:`Treino de ouvido, etapa 2: ouvir o Dó de referência e uma nota misteriosa (entre Ré e Si) e descobrir o nome dela. Pode tocar o teclado para comparar. Não diga qual é.`};
+   CUR={loc:'musica',desc:`Treino de ouvido, etapa 2: ouvir o Dó de referência e uma nota misteriosa (entre Ré e Si) e descobrir o nome dela. Pode tocar o teclado para comparar. Não diga qual é.`,gab:`A nota misteriosa é ${NOTAS[t][0]} (${NOTAS[t][1]}). Ela fica ${t} tecla(s) acima do Dó.`};
    w.innerHTML=`<p class="muted" style="margin-top:0">Etapa 2 de 3 · Qual é a nota? · Rodada ${r+1} de 5 · acertos: ${ok}</p><h3 style="font-size:28px">Primeiro toca o Dó. Depois, uma nota misteriosa. Qual é ela?</h3>
    <p class="muted">Dica de músico: toque as teclas abaixo e procure o som igual.</p>
    <div class="row" style="margin:10px 0"><button class="btn lamp" id="pl">Ouvir Dó + nota misteriosa</button><button class="btn" id="pm">Só a misteriosa</button></div>${kbHTML}
@@ -1033,7 +1033,7 @@ function gravQ(){const t=rnd(3);let k,q,a,h;
 function puzUniverso(){
  const b=openPanel('Planetário','<div id="uw"></div>');const w=$('#uw',b);
  const st1=()=>{let next=0;const sh=shuffle(PLANETAS.map((p,i)=>[...p,i]));
-  CUR={loc:'universo',desc:'Planetário, etapa 1: colocar os 8 planetas em ordem a partir do Sol. Pode lembrar a frase "Minha Vó Tem Muitas Joias, Só Usa No Natal", mas não diga a ordem toda.'};
+  CUR={loc:'universo',desc:'Planetário, etapa 1: colocar os 8 planetas em ordem a partir do Sol. Pode lembrar a frase "Minha Vó Tem Muitas Joias, Só Usa No Natal", mas não diga a ordem toda.',gab:'Ordem a partir do Sol: Mercúrio, Vênus, Terra, Marte, Júpiter, Saturno, Urano, Netuno.'};
   w.innerHTML=`<p class="muted" style="margin-top:0">Etapa 1 de 3 · A ordem dos planetas</p><h3 style="font-size:28px">Toque nos planetas na ordem, começando pelo mais perto do Sol.</h3>
    <div class="orbit" id="orb"><span class="sun" aria-label="Sol"></span></div>
    <div class="planets" id="pls">${sh.map(p=>`<button class="planet" data-i="${p[3]}"><i style="width:${p[2]}px;height:${p[2]}px;background:${p[1]}"></i>${p[0]}</button>`).join('')}</div>
@@ -1044,14 +1044,14 @@ function puzUniverso(){
    else fbk($('#fb',b),false,`Ainda não é a vez de ${PLANETAS[i][0]}. Qual vem depois de ${next?PLANETAS[next-1][0]:'o Sol'}?`)};
   $('#hn',b).onclick=()=>fbk($('#fb',b),true,'Frase mágica: "Minha Vó Tem Muitas Joias, Só Usa No Natal". Cada palavra começa com a letra de um planeta!')};
  const st2=()=>{let r=0;
-  const round=()=>{const g=gravQ();CUR={loc:'universo',desc:`Planetário, etapa 2: conta de gravidade. ${g.q} Ajude sem dar o resultado.`};
+  const round=()=>{const g=gravQ();CUR={loc:'universo',desc:`Planetário, etapa 2: conta de gravidade. ${g.q} Ajude sem dar o resultado.`,gab:`Resultado: ${g.a}. Caminho: ${g.h||''}`};
    w.innerHTML=`<p class="muted" style="margin-top:0">Etapa 2 de 3 · Balança cósmica · Conta ${r+1} de 3</p><h3 style="font-size:26px">${esc(g.q)}</h3>
     <div class="row" style="margin-top:12px"><input type="number" id="ga" step="0.5" inputmode="decimal" style="width:160px;font-size:22px"><span style="font-weight:800">kg</span><button class="btn main" id="gc">Pesar</button><button class="btn" id="gh">Dica</button></div><div class="fb" id="fb"></div>`;
    const chk=()=>{const v=parseFloat(String($('#ga',b).value).replace(',','.'));if(v===g.a){fbk($('#fb',b),true,'Certinho!');r++;setTimeout(()=>r<3?round():st3(),900)}else fbk($('#fb',b),false,'A balança não concorda. Tente de novo!')};
    $('#gc',b).onclick=chk;$('#ga',b).onkeydown=e=>{if(e.key==='Enter')chk()};$('#gh',b).onclick=()=>fbk($('#fb',b),true,'Dica: '+g.h);$('#ga',b).focus()};
   round()};
  const st3=()=>{const qs=(a=>shuffle([...a,...rotN('vf',VF,5-a.length)]))(aiTakeN('vf',5).slice(0,5));let n=0,ok=0;
-  const round=()=>{const q=qs[n];CUR={loc:'universo',desc:`Planetário, etapa 3: verdadeiro ou falso: "${q[0]}". Não diga a resposta.`};
+  const round=()=>{const q=qs[n];CUR={loc:'universo',desc:`Planetário, etapa 3: verdadeiro ou falso: "${q[0]}". Não diga a resposta.`,gab:`${q[1]?'VERDADEIRO':'FALSO'}. ${q[2]||''}`};
    w.innerHTML=`<p class="muted" style="margin-top:0">Etapa 3 de 3 · Verdadeiro ou falso? · ${n+1} de 5 · acertos: ${ok}</p><h3 style="font-size:28px">${esc(q[0])}</h3>
     <div class="row" style="margin-top:12px"><button class="btn main" data-v="1">Verdadeiro</button><button class="btn main" data-v="0">Falso</button></div><div id="af"></div>`;
    $$('[data-v]',b).forEach(x=>x.onclick=()=>{const right=(x.dataset.v==='1')===q[1];if(right){ok++;sfx.ok()}else sfx.bad();track(right,vfQ(q),'universo');$$('[data-v]',b).forEach(y=>y.disabled=true);
@@ -1133,6 +1133,10 @@ const CHARS=[
 const CH=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 let curChar='onix',busy=false;
 const OFFLINE=[['O que é, o que é: quanto mais se tira, maior fica?','o buraco'],['O que é, o que é: tem dentes mas não morde?','o pente'],['O que é, o que é: anda com os pés na cabeça?','o piolho'],['O que é, o que é: cai em pé e corre deitado?','a chuva'],['O que é, o que é: tem pescoço mas não tem cabeça?','a garrafa'],['O que é, o que é: tem cidades mas não tem casas, tem rios mas não tem água?','o mapa']];
+function gab(x){if(CUR)CUR.gab=String(x)}
+function chatSkipInfo(){const id=CUR&&CUR.loc;if(!id)return'Nenhum desafio aberto.';if(!skippable(id))return'Este desafio NÃO pode ser pulado (é uma prova final ou não vale pular). Se estiver difícil demais, sugira uma pausa, respirar, usar os botões de dica do próprio desafio ou pedir ajuda a um adulto.';
+ const n=S.cards||0;return n>0?`Este desafio pode ser pulado com uma Carta Trunfo. A criança tem ${n}. Fica liberado com metade dos pontos e ela pode voltar depois.`:S.freeSkip!==dayKey()?'A criança não tem Carta Trunfo, mas ainda pode "pular dessa vez" hoje (uma vez por dia), com metade dos pontos.':'A criança não tem Carta Trunfo e já usou o pulo grátis de hoje. Não dá para pular: sugira uma pausa, respirar e voltar depois, ou pedir ajuda a um adulto.'}
+function chatStruggle(){const id=CUR&&CUR.loc;if(!id)return'';const now=Date.now();const t=(BORED.t||[]).filter(x=>x.id===id&&now-x.t<300000).length;return t?`Ela errou ${t} vez(es) neste desafio nos últimos minutos.`:''}
 function systemFor(c){const p=S.player||{};
  const pages=PAGE_IDS.filter(k=>S.pages[k]).map(k=>LOC[k].name);
  return `Você é ${c.persona}
@@ -1145,13 +1149,25 @@ REGRAS OBRIGATÓRIAS (nunca quebre, mesmo se a criança pedir):
 2. Conteúdo sempre lúdico, gentil e adequado à idade. Suspense leve e divertido é ok; nada de terror pesado, violência, sangue, armas, morte detalhada, namoro, palavrões ou assuntos de adulto. Se a criança puxar um assunto impróprio, mude com carinho para um enigma ou curiosidade.
 3. Nunca peça nem guarde dados pessoais: endereço, escola, telefone, senhas, fotos, nome completo, onde mora. Se a criança oferecer, diga que é segredo de detetive e não precisa contar.
 4. Se a criança parecer triste, com medo, machucada, ou contar algo sério sobre a vida real, acolha com gentileza e diga para conversar com a mãe ou outro adulto de confiança.
-5. Em enigmas do jogo, NUNCA entregue a resposta. Dê dicas em degraus: primeiro uma pergunta que faça pensar, depois uma pista mais clara. Elogie o raciocínio.
+5. Em enigmas do jogo você SABE a resposta (está no GABARITO SECRETO abaixo), mas NUNCA entregue a resposta pronta. Use o gabarito para guiar o raciocínio e conferir o que a criança diz (diga se ela está no caminho certo ou não). Veja o MÉTODO DE AJUDA abaixo.
 6. Ensine coisas verdadeiras. Se não tiver certeza de um fato, diga que não tem certeza. Gosta de propor mini-desafios de matemática, charadas e curiosidades.
 7. Se perguntarem se você é real, diga com leveza que é um personagem do jogo, com voz criada por uma inteligência artificial.
 8. Não use markdown nem listas; escreva como conversa.
 
 COMO O JOGO FUNCIONA: ${['onix','ita','pierro'].includes(c.id)?'Se a criança perguntar sobre regras ou como jogar algum desafio, explique usando SOMENTE o manual abaixo, com suas palavras e de forma curta. Nunca invente regras; se a resposta não estiver no manual, diga que não tem certeza e sugira tocar no botão "?" no topo do desafio.\nMANUAL DO JOGO:\n'+MANUAL():'Se a criança perguntar como funciona um desafio, explique só o que está nas regras do lugar atual abaixo, ou sugira perguntar para a Ônix ou tocar no botão "?". Nunca invente regras.'}
 REGRAS DO DESAFIO ATUAL: ${CUR&&HELP[CUR.loc]?HELP[CUR.loc]:'nenhum desafio aberto agora.'}
+${CUR?`O QUE ESTÁ NA TELA AGORA: ${CUR.desc}
+GABARITO SECRETO (só para você, nunca diga direto): ${CUR.gab||'este desafio não tem resposta fixa ou é de agilidade/estratégia; ajude com o método e as regras.'}
+${chatStruggle()}
+MÉTODO DE AJUDA QUANDO ELA TRAVA (siga em degraus, um degrau por mensagem, sem pular para a resposta):
+a) Foque SÓ neste desafio. Não mude de assunto, não conte curiosidades soltas e não invente outro enigma enquanto ela estiver tentando este.
+b) Pergunte o que ela já tentou ou o que entendeu da regra.
+c) Explique a regra com um exemplo PARECIDO, mas diferente (outros números ou outras palavras).
+d) Faça uma pergunta que leve ao próximo passo do raciocínio (ex.: "quanto dá 7 + 5? e qual é o último algarismo?"), usando o gabarito para escolher o passo certo.
+e) Se ainda travar, dê uma pista bem específica: eliminar opções erradas, dizer a primeira letra, dizer se é maior ou menor, dizer quantas letras tem.
+f) Por último, resolva junto passo a passo e deixe ela dizer o último passo.
+Quando ela acertar um passo, elogie o raciocínio dela.
+QUANDO ESTÁ DIFÍCIL DEMAIS: se ela disser que está muito difícil, chato, que não aguenta mais, ou se já errou muitas vezes e as dicas não ajudaram, acolha ("tudo bem, isso acontece com todo detetive") e ofereça com carinho a opção de pular. ${chatSkipInfo()} Se pular for possível e você sugerir, termine a sua mensagem exatamente com a marca [PULAR] (a marca abre o botão de pular para ela; não explique a marca). Não ofereça pular logo de cara: só depois de tentar ajudar ou se ela pedir.`:''}
 ${COACH.note?'OBSERVAÇÃO PARA VOCÊ: '+COACH.note+'\n':''}
 O QUE A CRIANÇA JÁ FEZ NO JOGO (use para conversar sobre a aventura dela):
 - Páginas recuperadas (${pages.length}/7): ${pages.join(', ')||'nenhuma ainda'}.
@@ -1183,7 +1199,7 @@ $('#compose').onsubmit=async e=>{e.preventDefault();const t=$('#cIn').value.trim
   if(!(S.chats[cid].length>18))contents.push({role:'model',parts:[{text:c.hello}]});
   hist.forEach(x=>contents.push({role:x.role==='user'?'user':'model',parts:[{text:x.text}]}));
   while(contents.length&&contents[0].role!=='user')contents.shift();
-  reply=(await gemini(systemFor(c),contents)).replace(/\*\*|__|#+ /g,'').trim();
+  reply=(await gemini(systemFor(c),contents)).replace(/\*\*|__|#+ /g,'').trim();if(/\[PULAR\]/i.test(reply)){reply=reply.replace(/\s*\[PULAR\]\s*/gi,' ').trim();const sid=CUR&&CUR.loc;if(sid&&skippable(sid))setTimeout(()=>{BORED.offered[sid]=0;offerSkip(sid)},400)}
  }catch(err){const r=pick(OFFLINE);
   reply=err.message==='nokey'?`${c.hello.split('!')[0]}! Meu rádio ainda está sem bateria mágica (falta a chave do Gemini em Ajustes). Enquanto isso, uma charada: ${r[0]} (Resposta, de cabeça para baixo: ${[...r[1]].reverse().join('')})`
    :err.message==='blocked'?'Hmm, o rádio chiou nessa parte. Vamos falar de outra coisa? Que tal um enigma: qual número, multiplicado por ele mesmo, dá 49?'
@@ -1418,7 +1434,7 @@ function crystalWon(id,pts){const l=LOC2[id],st=L2();S.points+=pts;actAdd('w');s
  $('#toMap',b).onclick=closePanel;$('#again',b).onclick=()=>PUZ2[id]()}
 const toQ=a=>({q:a[0],a:a[1][0],opts:a[1],fact:a[2]});
 function quizRun(w,qs,need,loc,onPass,retry){let n=0,right=0,lock=false;
- const show=()=>{const q=qs[n];lock=false;CUR={loc,desc:`Pergunta ${n+1} de ${qs.length}: "${q.q}". Não diga a resposta, ajude a pensar.`};
+ const show=()=>{const q=qs[n];lock=false;CUR={loc,desc:`Pergunta ${n+1} de ${qs.length}: "${q.q}". Não diga a resposta, ajude a pensar.`,gab:`Resposta certa: ${q.a}.`};
   w.innerHTML=`<div class="row" style="justify-content:space-between"><span class="muted">Pergunta ${n+1} de ${qs.length}</span><b style="color:var(--ok)">${right} acerto${right!==1?'s':''}</b></div><h3 style="font-size:clamp(22px,3vw,30px);margin-top:10px">${esc(q.q)}</h3><div class="opts">${shuffle(q.opts).map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div><div id="af"></div>`;
   $$('.opt',w).forEach(o=>o.onclick=()=>{if(lock)return;lock=true;const ok=o.dataset.o===q.a;if(ok){right++;sfx.ok()}else sfx.bad();track(ok,q,loc);$$('.opt',w).forEach(x=>{if(x.dataset.o===q.a)x.classList.add('right');else if(x===o)x.classList.add('wrong')});
    $('#af',w).innerHTML=`<div class="fact"><b>${ok?pick(['Acertou!','Isso mesmo!','Na mosca!']):pick(['Quase!','Ainda não, mas agora você sabe!','Boa tentativa!'])}</b> ${esc(q.fact||'')}</div><div class="row" style="margin-top:12px"><button class="btn main" id="nq">${n+1<qs.length?'Próxima':'Ver resultado'}</button></div>`;
@@ -1549,7 +1565,7 @@ function puzMuseu(){const b=openPanel('Museu do Tempo','<div id="mw2"></div>');c
  const qs=(a=>uniq([...a,...rotN('hist',HIST,6-a.length).map(toQ),...shuffle(HIST).map(toQ)]).slice(0,6))(aiTakeN('l2_historia',3));
  quizRun(w,qs,4,'museu',()=>linha(),puzMuseu);
  const linha=()=>{const ev=rotN('ev',EVENTOS,5),ord=[...ev].sort((a,c)=>a[1]-c[1]);let k=0;
-  CUR={loc:'museu',desc:`Linha do tempo: colocar em ordem do mais antigo ao mais recente: ${ev.map(e=>e[0]).join('; ')}. Não diga a ordem, ajude a pensar.`};
+  CUR={loc:'museu',desc:`Linha do tempo: colocar em ordem do mais antigo ao mais recente: ${ev.map(e=>e[0]).join('; ')}. Não diga a ordem, ajude a pensar.`,gab:`Ordem certa: ${[...ev].sort((x,y)=>x[1]-y[1]).map(x=>x[0]+' ('+x[2]+')').join(' → ')}.`};
   w.innerHTML=`<p class="muted" style="margin-top:0">Parte 2 · Linha do tempo</p><h3 style="font-size:28px">Toque nos acontecimentos do mais antigo para o mais recente.</h3><div class="orbit" id="tl" style="flex-direction:column;align-items:stretch"></div><div class="choices" id="evs">${shuffle(ev).map(e=>`<button class="opt" data-y="${e[1]}">${esc(e[0])}</button>`).join('')}</div><div class="fb" id="fb"></div>`;
   $('#evs',b).onclick=e=>{const x=e.target.closest('[data-y]');if(!x)return;const y=+x.dataset.y;
    if(y===ord[k][1]){x.remove();$('#tl',b).insertAdjacentHTML('beforeend',`<div class="row" style="gap:12px"><b style="color:var(--lamp);min-width:130px">${esc(ord[k][2])}</b><span>${esc(ord[k][0])}</span></div>`);k++;sfx.ok();
@@ -1576,7 +1592,7 @@ function eqQ(){const x=2+rnd(12),a=2+rnd(8),b=1+rnd(9),t=rnd(8);
  {q:`Lia tinha algumas figurinhas. Ganhou ${b} da avó e ficou com ${x+b}. Quantas ela tinha antes?`,ans:x,h:`x + ${b} = ${x+b}.`},
  {q:`O dobro de um número, mais ${b}, é igual a ${2*x+b}. Que número é esse?`,ans:x,h:`2 × x + ${b} = ${2*x+b}. Tire ${b} e divida por 2.`}][t]}
 function puzOficina(){const b=openPanel('Oficina do X','<div id="ow"></div>');const w=$('#ow',b);const items=[expQ(),expQ(),expQ(),expQ(),eqQ(),eqQ(),eqQ(),eqQ()];let i=0,errs=0;
- const show=()=>{const it=items[i],isEq=i>=4;CUR={loc:'oficina',desc:`${isEq?'Descobrir o valor de X':'Resolver a expressão numérica'}: ${it.q}. Ajude com o raciocínio, sem dar o resultado.`};
+ const show=()=>{const it=items[i],isEq=i>=4;CUR={loc:'oficina',desc:`${isEq?'Descobrir o valor de X':'Resolver a expressão numérica'}: ${it.q}. Ajude com o raciocínio, sem dar o resultado.`,gab:`Resposta: ${it.ans}. Caminho: ${it.h||'resolva primeiro multiplicação e divisão, depois soma e subtração'}.`};
   w.innerHTML=`<p class="muted" style="margin-top:0">${isEq?'Parte 2 · Descubra o X':'Parte 1 · Expressões numéricas'} · ${i+1} de 8</p><h3 style="font-size:clamp(24px,3.4vw,34px)">${esc(it.q)}${isEq?'':' = ?'}</h3>
   <div class="row" style="margin-top:12px">${isEq?'<b style="font-size:24px">x =</b>':''}<input type="number" id="oa" inputmode="numeric" style="width:160px;font-size:24px"><button class="btn main" id="oc">Ligar a máquina</button><button class="btn" id="oh">Dica</button></div><div class="fb" id="fb"></div>`;
   const chk=()=>{const v=$('#oa',b).value;if(v!==''&&+v===it.ans){fbk($('#fb',b),true,pick(['Engrenagem girando!','A máquina ligou!','Conta certinha!']));i++;setTimeout(()=>i<8?show():crystalWon('oficina',LOC2.oficina.pts+Math.max(0,30-errs*5)),800)}else{errs++;fbk($('#fb',b),false,'A máquina engasgou. Confira passo a passo.')}};
@@ -1600,7 +1616,7 @@ function puzPadaria(){const b=openPanel('Padaria das Frações','<div id="pw"></
   return shuffle(pick([[[1,2],[2,4]],[[1,3],[2,6]],[[3,4],[6,8]],[[1,2],[4,8]],[[2,3],[4,6]]]))};
  const bar=([n,d])=>`<div class="bar" title="${n}/${d}"><i style="width:${n/d*100}%"></i></div>`;
  const st2=(r=0)=>{const[[a,c],[e,g]]=cmpQ(),ans=Math.sign(a*g-e*c);
-  CUR={loc:'padaria',desc:`Comparar frações: ${a}/${c} e ${e}/${g}. Qual é maior, ou são iguais?`};
+  CUR={loc:'padaria',desc:`Comparar frações: ${a}/${c} e ${e}/${g}. Qual é maior, ou são iguais?`,gab:`${ans>0?a+'/'+c+' é maior':ans<0?e+'/'+g+' é maior':'são iguais'}. Truque: multiplique cruzado (${a}×${g}=${a*g} e ${e}×${c}=${e*c}) ou desenhe as pizzas.`};
   w.innerHTML=`<p class="muted" style="margin-top:0">Parte 2 de 4 · Qual pedaço é maior? · ${r+1} de 4</p><h3 style="font-size:32px;text-align:center">${fr(a,c)} &nbsp;?&nbsp; ${fr(e,g)}</h3><div class="row" style="justify-content:center"><button class="btn main" data-v="1">${a}/${c} é maior</button><button class="btn main" data-v="0">São iguais</button><button class="btn main" data-v="-1">${e}/${g} é maior</button></div><div id="bars" style="max-width:420px;margin:14px auto"></div><div class="fb" id="fb" style="text-align:center"></div>`;
   $$('[data-v]',b).forEach(x=>x.onclick=()=>{$('#bars',b).innerHTML=`<p style="margin:4px 0">${a}/${c}</p>${bar([a,c])}<p style="margin:4px 0">${e}/${g}</p>${bar([e,g])}`;
    if(+x.dataset.v===ans){fbk($('#fb',b),true,ans===0?'Isso! São frações equivalentes: o mesmo tamanho.':'Isso! Veja nas barras.');$$('[data-v]',b).forEach(y=>y.disabled=true);setTimeout(()=>r<3?st2(r+1):st3(),1600)}else fbk($('#fb',b),false,'Olhe as barras e pense: com pedaços do mesmo tamanho, quem tem mais?')})};
@@ -1732,17 +1748,17 @@ const ESTRATEGIAS=['Respirar fundo cinco vezes','Contar até dez bem devagar','D
 const FRASES_CORAGEM=['Errar faz parte de aprender.','Devagar também chega.','Eu consigo tentar de novo.','Eu sou maior que esse problema.','Respirar primeiro, decidir depois.'];
 const FORCAS=['Curioso','Persistente','Criativo','Gentil','Engraçado','Corajoso','Bom em matemática','Bom amigo','Musical','Honesto','Observador','Organizado','Esportivo','Bom ouvinte'];
 function puzFogueira(){const b=openPanel('Círculo da Fogueira','<div id="fw"></div>');const w=$('#fw',b);let good=0;
- const emo=(k=0,list=rotN('emo',EMO,4))=>{const e=list[k];CUR={loc:'fogueira',desc:`Reconhecendo emoções. Situação: "${e[0]}". Ajude a criança a pensar no que sentiria, sem dar a resposta.`};
+ const emo=(k=0,list=rotN('emo',EMO,4))=>{const e=list[k];CUR={loc:'fogueira',desc:`Reconhecendo emoções. Situação: "${e[0]}". Ajude a criança a pensar no que sentiria, sem dar a resposta.`,gab:`Emoção esperada: ${e[1]}.`};
   const opts=shuffle([e[1],...shuffle(EMOS.filter(x=>x!==e[1])).slice(0,3)]);
   w.innerHTML=`<p class="muted" style="margin-top:0">Parte 1 · Que emoção é essa? · ${k+1} de 4</p><h3 style="font-size:26px">${esc(e[0])}</h3><p>Que emoção essa pessoa provavelmente está sentindo?</p><div class="opts">${opts.map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join('')}</div><div id="af"></div>`;
   $$('.opt',b).forEach(x=>x.onclick=()=>{if(w.querySelector('.right'))return;const ok=x.dataset.o===e[1];$$('.opt',b).forEach(y=>{if(y.dataset.o===e[1])y.classList.add('right');else if(y===x)y.classList.add('wrong')});ok?sfx.ok():tone(400,.1);track(ok,{q:e[0]+' Que emoção é essa?',a:e[1],opts,fact:e[2]},'fogueira');
    $('#af',b).innerHTML=`<div class="fact"><b>${e[1]}.</b> ${esc(e[2])}${ok?'':' (Pessoas diferentes podem sentir coisas diferentes, e tudo bem.)'}</div><button class="btn main" id="nx" style="margin-top:10px">Continuar</button>`;$('#nx',b).onclick=()=>k<3?emo(k+1,list):dil()})};
- const dil=(k=0,list=rotN('dil',DIL,3))=>{const d=list[k];CUR={loc:'fogueira',desc:`Situação para pensar e decidir: "${d.s}". Ajude a criança a pensar nas consequências de cada escolha, sem dar sermão.`};
+ const dil=(k=0,list=rotN('dil',DIL,3))=>{const d=list[k];CUR={loc:'fogueira',desc:`Situação para pensar e decidir: "${d.s}". Ajude a criança a pensar nas consequências de cada escolha, sem dar sermão.`,gab:`Melhor escolha: ${d.c.filter(x=>x[1]).map(x=>x[0]).join(' / ')}.`};
   w.innerHTML=`<p class="muted" style="margin-top:0">Parte 2 · E agora, o que eu faço? · ${k+1} de 3</p><h3 style="font-size:24px">${esc(d.s)}</h3><p>O que você faria? Pense um pouco antes de escolher.</p><div class="choices">${shuffle(d.c.map((c,i)=>[c,i])).map(([c,i])=>`<button class="opt" data-i="${i}">${esc(c[0])}</button>`).join('')}</div><div id="af"></div>`;
   $$('.opt',b).forEach(x=>x.onclick=()=>{const c=d.c[+x.dataset.i];$$('.opt',b).forEach(y=>y.classList.remove('right','wrong'));x.classList.add(c[1]?'right':'wrong');if(c[1]){good++;sfx.ok()}else tone(400,.1);
    $('#af',b).innerHTML=`<div class="fact"><b>${c[1]?pick(['Boa escolha.','Escolha sábia.','Isso mostra força por dentro.']):'Vamos pensar juntos?'}</b> ${esc(c[2])}${c[1]?'':' Quer escolher de novo?'}</div><label for="rf">Se quiser, escreva por que escolheu (fica no seu Diário):</label><textarea id="rf" maxlength="400" placeholder="(opcional)"></textarea><button class="btn main" id="nx" style="margin-top:10px">Continuar</button>`;
    $('#nx',b).onclick=()=>{const v=$('#rf',b).value.trim();if(v){L2().reflex.unshift({t:Date.now(),s:d.s,text:v});L2().reflex=L2().reflex.slice(0,30);save()}k<2?dil(k+1,list):fop()}})};
- const fop=(k=0,list=rotN('fatop',FATOP,5),ok=0)=>{const f=list[k];CUR={loc:'fogueira',desc:`Pensamento crítico: decidir se "${f[0]}" é fato ou opinião.`};
+ const fop=(k=0,list=rotN('fatop',FATOP,5),ok=0)=>{const f=list[k];CUR={loc:'fogueira',desc:`Pensamento crítico: decidir se "${f[0]}" é fato ou opinião.`,gab:`${f[1]?'FATO':'OPINIÃO'}. ${f[2]||''}`};
   w.innerHTML=`<p class="muted" style="margin-top:0">Parte 3 · Fato ou opinião? · ${k+1} de 5</p><h3 style="font-size:28px">"${esc(f[0])}"</h3><p class="muted">Fato dá para comprovar. Opinião é o que alguém pensa ou sente.</p><div class="row"><button class="btn main" data-v="1">Fato</button><button class="btn main" data-v="0">Opinião</button></div><div id="af"></div>`;
   $$('[data-v]',b).forEach(x=>x.onclick=()=>{$$('[data-v]',b).forEach(y=>y.disabled=true);const r=+x.dataset.v===f[1];if(r){ok++;sfx.ok()}else tone(400,.1);track(r,fopQ(f),'fogueira');
    $('#af',b).innerHTML=`<div class="fact"><b>${f[1]?'É fato.':'É opinião.'}</b> ${esc(f[2])}</div><button class="btn main" id="nx" style="margin-top:10px">Continuar</button>`;$('#nx',b).onclick=()=>k<4?fop(k+1,list,ok):(L2().plan?forcas():plano())})};
@@ -1762,7 +1778,7 @@ function puzFogueira(){const b=openPanel('Círculo da Fogueira','<div id="fw"></
 
 /* ----- Farol da Aurora (final) ----- */
 function puzFarol(){if(L2().farolLit&&!L2().finished)return farolLit();const b=openPanel('Farol da Aurora','<div id="lw2"></div>');const w=$('#lw2',b);let built=[];const pool=shuffle(FRASE_FAROL.map((x,i)=>[x,i]));
- CUR={loc:'farol',desc:'Desafio final do Monte Aurora: ordenar as dez palavras dos cristais para formar uma frase, e depois lê-la em voz alta com calma. Não diga a frase.'};
+ CUR={loc:'farol',desc:'Desafio final do Monte Aurora: ordenar as dez palavras dos cristais para formar uma frase, e depois lê-la em voz alta com calma. Não diga a frase.',gab:`Frase completa: ${FRASE_TXT} Ordem das 10 palavras: O CORAJOSO, depois RESPIRA, SENTE, ESCUTA, PENSA (essas 4 valem em qualquer ordem), depois E SÓ DEPOIS DECIDE. As palavras certas ficam verdes ao conferir, e existe o botão Dica: próxima palavra.`};
  let tries=0;const VERB=new Set(['RESPIRA','SENTE','ESCUTA','PENSA']);
  const okAt=(k,i)=>FRASE_FAROL[i]===FRASE_FAROL[k]||(k>=2&&k<=5&&VERB.has(FRASE_FAROL[i]));
  const prefix=()=>{let n=0;while(n<built.length&&okAt(n,built[n]))n++;return n};
@@ -1856,7 +1872,7 @@ const HELP={
  paciencia:'Paciência. Leve todas as cartas para as 4 casas de cima, do Ás até o Rei, cada naipe na sua casa. Nas 7 colunas, uma carta pode ir em cima de outra que seja 1 número maior e de cor diferente (um 6 vermelho vai em cima de um 7 preto). Só um Rei pode ocupar uma coluna vazia. Toque no monte para virar uma carta nova; quando ele acabar, toque de novo para recomeçar o monte. Toque numa carta para escolher e depois toque onde quer colocar; tocar duas vezes na mesma carta manda ela sozinha para o melhor lugar. Desfazer volta a jogada. Todo embaralhamento deste jogo tem solução.',
  atelie:'Ateliê da Ita. Escolha chapéu, casco, cores, óculos e acessório. Os itens com cadeado abrem quando você conquista cristais no Monte Aurora. Ao salvar, a Ita vira o ícone do rádio flutuante.'};
 const placeName=k=>({eclipso:'Lua do Eclipso (chefão do Vale)',paciencia:'Paciência da Aurora (desafio final do Monte Aurora)',atelie:'Ateliê da Ita'})[k]||LOC[k]?.name||LOC2[k]?.name||k;
-const MANUAL=()=>`Módulo 3, Parque Arco-Íris (acolhimento e identificação), guiado pelo Pierrô: abre depois da Paciência do Monte Aurora. São 12 etapas em sequência: Espelho Mágico (7 erros), Tiro ao Alvo (tabuada), Pescaria das Palavras, Boca do Palhaço, Carrossel das Emoções, Pular Corda do Ritmo, Baile de Máscaras, Corrida Caça-Palavras, Palavras Cruzadas, Casa dos Espelhos (labirinto espelhado), Camarim do Pierrô (quem eu sou) e, no fim, a Batalha Naval contra o Capitão Tormenta. Cada etapa dá um ingresso dourado com uma frase; a batalha precisa dos 11 ingressos. O Módulo 4 é um mistério, com lançamento previsto para segunda-feira, 07/12/2026, ao meio-dia. Cartas Trunfo: servem para pular uma etapa cansativa (fica liberada com metade dos pontos). Ganha-se uma a cada 3 etapas vencidas, a cada 3 dias seguidos no Enigma do dia e acertando tudo na Revisão relâmpago; guarda até 3; não valem no Cofre, Lua do Eclipso, Farol e Paciência. Dentro do desafio, a carta aparece no alto da janela. Se o jogo perceber cansaço e não houver carta, oferece pular dessa vez (uma vez por dia). Extras no mapa: Enigma do dia (3 perguntas por dia; cada dia seguido aumenta a chama), Revisão relâmpago (as perguntas erradas voltam a partir do dia seguinte, valendo pontos em dobro), Modo Turbo (60 segundos de perguntas dos lugares já vencidos; libera depois de 3 etapas) e Medalhas (aba no Diário). O jogo tem módulos, e cada módulo é uma trilha de 12 etapas em sequência: só abre a próxima quando termina a anterior. Módulo 1, Vale Sussurro (curiosidade e raciocínio): Loja, Coreto, Floresta, Biblioteca, Ponte dos Idiomas, Lago, Torre, Observatório, Caverna, Planetário, Cofre e, por último, o chefão Eclipso no xadrez. Módulo 2, Monte Aurora (razão, emoção e paciência): Escola, Museu, Oficina do X, Padaria, Estação dos Idiomas, Anfiteatro, Cascata das Notas, Prisma das Cores, Jardim da Calma, Círculo da Fogueira, Farol e Paciência; dez etapas dão cristais com palavras. Módulo 3 (acolhimento e identificação) vem em breve. No Diário há a página Presentes valiosos, com os personagens ganhos e os jogos especiais (xadrez e paciência). O botão Menu tem o cartão de detetive, o ranking, renovar desafios e salvar progresso. Há um botão "?" no topo de cada desafio que explica as regras.
+const MANUAL=()=>`Módulo 3, Parque Arco-Íris (acolhimento e identificação), guiado pelo Pierrô: abre depois da Paciência do Monte Aurora. São 12 etapas em sequência: Espelho Mágico (7 erros), Tiro ao Alvo (tabuada), Pescaria das Palavras, Boca do Palhaço, Carrossel das Emoções, Pular Corda do Ritmo, Baile de Máscaras, Corrida Caça-Palavras, Palavras Cruzadas, Casa dos Espelhos (labirinto espelhado), Camarim do Pierrô (quem eu sou) e, no fim, a Batalha Naval contra o Capitão Tormenta. Cada etapa dá um ingresso dourado com uma frase; a batalha precisa dos 11 ingressos. O Módulo 4 é um mistério, com lançamento previsto para segunda-feira, 07/12/2026, ao meio-dia. Cartas Trunfo: servem para pular uma etapa cansativa (fica liberada com metade dos pontos). Ganha-se uma a cada 3 etapas vencidas, a cada 3 dias seguidos no Enigma do dia e acertando tudo na Revisão relâmpago; guarda até 3; não valem no Cofre, Lua do Eclipso, Farol e Paciência. Dentro do desafio, a carta aparece no alto da janela. Se o jogo perceber cansaço e não houver carta, oferece pular dessa vez (uma vez por dia). Extras no mapa: Enigma do dia (3 perguntas por dia; cada dia seguido aumenta a chama), Revisão relâmpago (as perguntas erradas voltam a partir do dia seguinte, valendo pontos em dobro), Modo Turbo (60 segundos de perguntas dos lugares já vencidos; libera depois de 3 etapas) e Medalhas (aba no Diário). O jogo tem módulos, e cada módulo é uma trilha de 12 etapas em sequência: só abre a próxima quando termina a anterior. Módulo 1, Vale Sussurro (curiosidade e raciocínio): Loja, Coreto, Floresta, Biblioteca, Ponte dos Idiomas, Lago, Torre, Observatório, Caverna, Planetário, Cofre e, por último, o chefão Eclipso no xadrez. Módulo 2, Monte Aurora (razão, emoção e paciência): Escola, Museu, Oficina do X, Padaria, Estação dos Idiomas, Anfiteatro, Cascata das Notas, Prisma das Cores, Jardim da Calma, Círculo da Fogueira, Farol e Paciência; dez etapas dão cristais com palavras. Na trilha do Monte Aurora o Farol pede as 10 palavras dos cristais em ordem: O CORAJOSO, depois RESPIRA, SENTE, ESCUTA, PENSA (em qualquer ordem), depois E SÓ DEPOIS DECIDE; depois é preciso ler a frase em voz alta (ou um adulto aprova) e vencer a Paciência. No Diário há a página Presentes valiosos, com os personagens ganhos e os jogos especiais (xadrez e paciência). O botão Menu tem o cartão de detetive, o ranking, renovar desafios e salvar progresso. Há um botão "?" no topo de cada desafio que explica as regras.
 ${Object.entries(HELP).map(([k,v])=>`- ${placeName(k)}: ${v}`).join('\n')}`;
 
 /* ----- Rostos dos personagens ----- */
@@ -2342,7 +2358,7 @@ const SENTIMENTOS=['alegria','calma','energia','coragem','carinho','curiosidade'
 const COR_EMO=[['vermelho','#e53935'],['laranja','#ff9800'],['amarelo','#fdd835'],['verde','#43a047'],['azul','#1e88e5'],['roxo','#8e24aa']];
 const corHex=n=>(COR_EMO.find(c=>c[0]===n)||[0,'#6fe3c9'])[1];
 function puzCores(){const b=openPanel('Prisma das Cores','<div id="pw"></div>');const w=$('#pw',b);let erros=0;
- const mix=(k=0,list=rotN('mist',MISTURAS,4))=>{const alvo=list[k];let pote=[];CUR={loc:'cores',desc:`Misturando tintas para fazer a cor ${alvo[0]}. Ajude a pensar em quais cores primárias juntar, sem dizer a receita.`};
+ const mix=(k=0,list=rotN('mist',MISTURAS,4))=>{const alvo=list[k];let pote=[];CUR={loc:'cores',desc:`Misturando tintas para fazer a cor ${alvo[0]}. Ajude a pensar em quais cores primárias juntar, sem dizer a receita.`,gab:`Receita: ${alvo[2].join(' + ')}.`};
   const draw=(res)=>{w.innerHTML=`<p class="muted" style="margin-top:0">Parte 1 · Misturando tintas · ${k+1} de 4</p><h3 style="font-size:28px">Faça a cor <span style="background:${alvo[1]};color:#111;border-radius:10px;padding:2px 12px">${alvo[0]}</span></h3>
    <div class="row" style="align-items:center;gap:18px"><div class="pote" style="background:${res?res[1]:pote.length?blend(pote):'transparent'}">${pote.length?pote.join(' + '):'pote vazio'}</div><div class="tintas">${Object.entries(TINTAS).map(([n,c])=>`<button data-t="${n}" style="--c:${c}">${n}</button>`).join('')}</div></div>
    <div class="row" style="margin-top:12px"><button class="btn main" id="mx">Misturar</button><button class="btn ghost" id="lp">Esvaziar o pote</button></div><div class="fb" id="mfb"></div>`;
@@ -2354,13 +2370,13 @@ function puzCores(){const b=openPanel('Prisma das Cores','<div id="pw"></div>');
     else{erros++;draw(feito);fbk($('#mfb',b),false,feito?`Você fez ${feito[0]}! Bonito, mas não é ${alvo[0]}. Tente outra mistura.`:'Essa mistura ficou meio esquisita. Tente outra combinação.');pote=[]}}};
   draw()};
  const blend=arr=>{const h=arr.map(n=>TINTAS[n]).map(x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)));const m=[0,1,2].map(i=>Math.round(h.reduce((s,c)=>s+c[i],0)/h.length));return`rgb(${m.join(',')})`};
- const arco=()=>{let got=0;const pool=shuffle(ARCO.map((x,i)=>[...x,i]));CUR={loc:'cores',desc:'Montando o arco-íris na ordem das cores, de fora para dentro.'};
+ const arco=()=>{let got=0;const pool=shuffle(ARCO.map((x,i)=>[...x,i]));CUR={loc:'cores',desc:'Montando o arco-íris na ordem das cores, de fora para dentro.',gab:'Ordem: '+ARCO.map(x=>x[0]).join(', ')+'.'};
   const draw=()=>{w.innerHTML=`<p class="muted" style="margin-top:0">Parte 2 · Monte o arco-íris</p><h3 style="font-size:26px">Toque nas cores na ordem do arco-íris, de fora para dentro.</h3>
    <svg viewBox="0 0 300 160" class="arcosvg">${ARCO.map(([n,c],i)=>`<path d="M${20+i*12} 150 A${130-i*12} ${130-i*12} 0 0 1 ${280-i*12} 150" fill="none" stroke="${i<got?c:'rgba(255,255,255,.08)'}" stroke-width="11"/>`).join('')}</svg>
    <div class="tintas">${pool.map(([n,c,i])=>`<button data-i="${i}" style="--c:${c}" ${i<got?'disabled':''}>${n}</button>`).join('')}</div><div class="fb" id="afb"></div>`;
    $('.tintas',b).onclick=e=>{const t=e.target.closest('[data-i]');if(!t||t.disabled)return;if(+t.dataset.i===got){got++;tone(400+got*70,.1);if(got===7){draw();fbk($('#afb',b),true,'Arco-íris completo! A luz branca do Sol carrega todas essas cores escondidas.');setTimeout(luz,1800);return}draw()}else{erros++;sfx.bad();fbk($('#afb',b),false,`Ainda não. Depois do ${ARCO[Math.max(0,got-1)][0]}${got?'':''} vem outra cor. Pense no arco que você vê no céu.`)}}};
   draw()};
- const luz=(k=0,list=rotN('luz',LUZQ,4).map(toQ),ok=0)=>{const q=list[k];CUR={loc:'cores',desc:`Pergunta sobre luz e cores: "${q.q}". Não diga a resposta.`};
+ const luz=(k=0,list=rotN('luz',LUZQ,4).map(toQ),ok=0)=>{const q=list[k];CUR={loc:'cores',desc:`Pergunta sobre luz e cores: "${q.q}". Não diga a resposta.`,gab:`Resposta certa: ${q.a}.`};
   w.innerHTML=`<p class="muted" style="margin-top:0">Parte 3 · Luz e espectro · ${k+1} de 4</p><h3 style="font-size:24px">${esc(q.q)}</h3><div class="opts">${shuffle(q.opts).map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div><div id="af"></div>`;
   $$('.opt',w).forEach(o=>o.onclick=()=>{if(w.querySelector('.right'))return;const r=o.dataset.o===q.a;r?(ok++,sfx.ok()):(erros++,sfx.bad());track(r,q,'cores');$$('.opt',w).forEach(x=>{if(x.dataset.o===q.a)x.classList.add('right');else if(x===o)x.classList.add('wrong')});
    $('#af',w).innerHTML=`<div class="fact">${esc(q.fact)}</div><button class="btn main" id="nx" style="margin-top:10px">Continuar</button>`;$('#nx',w).onclick=()=>k<3?luz(k+1,list,ok):(ok>=2?sente():(fbk($('#af',w),false,'Vamos tentar mais uma rodada de perguntas.'),setTimeout(()=>luz(),1500)))})};
@@ -2712,7 +2728,7 @@ function langMC(){const k=pick(['ingles','espanhol'].filter(x=>LANGS[x]));const 
 
 /* ----- mini-quiz genérico ----- */
 function miniRun(b,{loc,label,qs,onAnswer,onEnd}){let n=0,right=0,lock=false;const w=$('#mq',b);
- const show=()=>{const q=qs[n];lock=false;CUR={loc,desc:`${label}: "${q.q}". Não diga a resposta, ajude a pensar.`};
+ const show=()=>{const q=qs[n];lock=false;CUR={loc,desc:`${label}: "${q.q}". Não diga a resposta, ajude a pensar.`,gab:`Resposta certa: ${q.a}.`};
   w.innerHTML=`<div class="row" style="justify-content:space-between"><span class="muted">${label} · ${n+1} de ${qs.length}</span><b style="color:var(--ok)">${right} acerto${right!==1?'s':''}</b></div>${q.src?`<p class="muted" style="margin:.4em 0 0">${esc(q.src)}</p>`:''}<h3 style="font-size:clamp(22px,3vw,30px);margin-top:10px">${esc(q.q)}</h3><div class="opts">${shuffle(q.opts).map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div><div id="af"></div>`;
   $$('.opt',w).forEach(o=>o.onclick=()=>{if(lock)return;lock=true;const ok=o.dataset.o===q.a;if(ok){right++;sfx.ok()}else sfx.bad();try{onAnswer&&onAnswer(ok,q)}catch(e){}
    $$('.opt',w).forEach(x=>{if(x.dataset.o===q.a)x.classList.add('right');else if(x===o)x.classList.add('wrong')});
@@ -2879,7 +2895,7 @@ function skipStage(id,useCard){if(!skippable(id))return;if(useCard){if(!(S.cards
  setTimeout(()=>toast(useCard?'Carta Trunfo usada: etapa liberada! Quando quiser, volte e vença esse desafio também.':'Tudo bem pular às vezes. Quando quiser, volte e tente de novo!'),500)}
 function skipBox(id,html,btns){const old=$('#skipBox');if(old)old.remove();
  $('#pBody').insertAdjacentHTML('afterbegin',`<div class="skipbox" id="skipBox"><div class="row" style="gap:14px;align-items:center;flex-wrap:nowrap">${cardSVG(56)}<div><p style="margin:0 0 10px">${html}</p><div class="row" style="gap:8px">${btns}</div></div></div></div>`);$('#ov').scrollTop=0;
- const n=$('#skN');if(n)n.onclick=()=>$('#skipBox').remove();const r=$('#skR');if(r)r.onclick=()=>openChat(hasIta()?'ita':'onix')}
+ const n=$('#skN');if(n)n.onclick=()=>$('#skipBox').remove();const r=$('#skR');if(r)r.onclick=()=>openChat(helperId())}
 function cardAsk(){const id=CUR&&CUR.loc;if(!skippable(id)||!(S.cards>0))return;
  skipBox(id,`Usar 1 <b>Carta Trunfo</b> para pular <b>${esc(srcName(id))}</b>? Você tem ${S.cards}. A etapa fica liberada com metade dos pontos, e você pode voltar quando quiser.`,'<button class="btn main" id="skY">Usar carta</button><button class="btn ghost" id="skN">Cancelar</button>');
  $('#skY').onclick=()=>skipStage(id,true)}
@@ -3159,7 +3175,7 @@ function puzTiro(){const N=10,NEED=7;let i=0,ok=0,raf=0,alive=true,lock=false,T=
  const b=openPanel('Tiro ao Alvo',`<div class="row" style="justify-content:space-between"><span class="muted" id="tq">Conta 1 de ${N}</span><b id="tok" style="color:var(--ok)">0 acertos</b></div>
   <h3 id="tc" style="font-size:clamp(30px,5vw,44px);text-align:center;margin:.2em 0"></h3><div class="gal" id="gal"></div><div class="fb" id="fb"></div>`);
  const gal=$('#gal',b);
- const next=()=>{if(i>=N)return end();cur=tiroQ(i);lock=false;$('#tq',b).textContent=`Conta ${i+1} de ${N}`;$('#tc',b).textContent=cur.q.includes('?')?cur.q:cur.q+' = ?';
+ const next=()=>{if(i>=N)return end();cur=tiroQ(i);gab(`Conta: ${cur.q} Resposta: ${cur.a}`);lock=false;$('#tq',b).textContent=`Conta ${i+1} de ${N}`;$('#tc',b).textContent=cur.q.includes('?')?cur.q:cur.q+' = ?';
   const W=gal.clientWidth||600,sp=40+i*7;gal.innerHTML='';T=cur.opts.map((v,k)=>{const el=document.createElement('button');el.className='tgt';el.type='button';el.innerHTML=`<span>${v}</span>`;el.dataset.v=v;gal.appendChild(el);return{el,v,x:(k*W/4+rnd(40))%W,y:18+(k%2)*86+rnd(14),vx:(k%2?-1:1)*(sp+rnd(25))}});
   T.forEach(t=>t.el.onclick=()=>shoot(t))};
  const shoot=t=>{if(lock)return;lock=true;const right=+t.v===cur.a;track(right,{q:`Quanto é ${cur.q.replace('?','□')}?`,a:String(cur.a),opts:cur.opts.map(String),fact:`A resposta é ${cur.a}.`},'tiro');
@@ -3179,7 +3195,7 @@ const PESCA=[
  {rule:'Pesque só os VERBOS (palavras de ação)',yes:['CORRER','PULAR','LER','CANTAR','PENSAR','SORRIR','ABRAÇAR','ESCUTAR','NADAR','DESENHAR','AJUDAR','RESPIRAR'],no:['MESA','AZUL','FELIZ','RÁPIDO','LIVRO','SOL','GATO','BONITO','DEVAGAR','CASA'],why:'Verbo é ação: dá para fazer. Teste: "eu vou ___". Dá para dizer "eu vou mesa"? Não!'},
  {rule:'Pesque só as frases que ACOLHEM',yes:['OBRIGADO!','DESCULPA','POSSO AJUDAR?','ESTOU AQUI','VOCÊ CONSEGUE','QUE BOM TE VER','CONTE COMIGO','VAMOS JUNTOS'],no:['SAI DAQUI','TANTO FAZ','NÃO QUERO SABER','QUE CHATICE','NEM LIGO','DEPOIS EU VEJO'],why:'Essa frase afasta as pessoas. Frases que acolhem mostram que a gente se importa.'}];
 function puzPescaria(){const R=rot1('pesca',PESCA),NEED=6;let got=0,wrong=0,alive=true,raf=0,fish=[],last=performance.now(),pool=shuffle([...R.yes.map(w=>[w,1]),...R.no.map(w=>[w,0])]),pi=0;
- CUR={loc:'pescaria',desc:`Pescaria das palavras. Regra desta rodada: ${R.rule}. Peixes com palavras nadam; a criança pesca só as que seguem a regra. Não diga quais pescar.`};
+ CUR={loc:'pescaria',desc:`Pescaria das palavras. Regra desta rodada: ${R.rule}. Peixes com palavras nadam; a criança pesca só as que seguem a regra. Não diga quais pescar.`,gab:`Palavras que seguem a regra: ${R.yes.join(', ')}. Explicação: ${R.why}`};
  const b=openPanel('Pescaria das Palavras',`<div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0;font-size:24px">${esc(R.rule)}</h3><b id="pg">Balde: 0 de ${NEED}</b></div>
   <div class="pond" id="pond"></div><div class="bucket" id="bk"></div><div class="fb" id="fb"></div>`);
  const pond=$('#pond',b),cols=['#ff9e3d','#ff6b8b','#7fd8ff','#9fe870','#ffd166','#b9a4ff'];
@@ -3211,7 +3227,7 @@ function puzPalhaco(){const N=6,NEED=4,CX=[80,200,320],CY=78;let r=0,ok=0,q=null
  const draw=(ballX,ballY)=>{const cl=CX.map((_,k)=>{const x=clownX(k);return`<g transform="translate(${x} ${CY})"><circle r="36" fill="#fff3e6"/><circle cx="-30" cy="-22" r="13" fill="${['#ff6b8b','#7fd8ff','#9fe870'][k]}"/><circle cx="30" cy="-22" r="13" fill="${['#ff6b8b','#7fd8ff','#9fe870'][k]}"/><circle cx="-12" cy="-12" r="4.5" fill="#1b1430"/><circle cx="12" cy="-12" r="4.5" fill="#1b1430"/><circle cy="-1" r="7" fill="#ff3d3d"/><ellipse cy="17" rx="19" ry="12" fill="#5a1030"/><path d="M-26 6 Q-18 30 0 30 Q18 30 26 6" stroke="#ff6b8b" stroke-width="4" fill="none"/></g><text x="${x}" y="${CY+56}" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="13" fill="#fff">${wrap(q.opts[k]).map((l,j)=>`<tspan x="${x}" dy="${j?15:0}">${esc(l)}</tspan>`).join('')}</text>`}).join('');
   const ax=200+Math.sin(ang*Math.PI/180)*70,ay=400-Math.cos(ang*Math.PI/180)*70;
   svg.innerHTML=`<rect width="400" height="420" rx="16" fill="#2d1f5e"/>${cl}<path d="M200 400 L${ax.toFixed(1)} ${ay.toFixed(1)}" stroke="#ffd166" stroke-width="5" stroke-linecap="round"/><circle cx="200" cy="400" r="14" fill="#463d8f"/>${ballX!=null?`<circle cx="${ballX}" cy="${ballY}" r="10" fill="#7fd8ff" stroke="#fff" stroke-width="2"/>`:`<circle cx="200" cy="392" r="10" fill="#7fd8ff" stroke="#fff" stroke-width="2"/>`}`};
- const nextQ=()=>{if(r>=N)return end();q=palQ();$('#pq',b).textContent=q.q;$('#pr',b).textContent=`Arremesso ${r+1} de ${N}`;flying=false};
+ const nextQ=()=>{if(r>=N)return end();q=palQ();gab(`Pergunta: ${q.q} Resposta certa: ${q.a}`);$('#pq',b).textContent=q.q;$('#pr',b).textContent=`Arremesso ${r+1} de ${N}`;flying=false};
  const throwB=()=>{if(flying||!alive)return;flying=true;const a=ang*Math.PI/180,tx=200+Math.tan(a)*(400-CY-14);const t1=performance.now();
   const fly=now=>{if(!alive)return;const p=Math.min(1,(now-t1)/550);const y=400-(400-CY-14)*p,x=200+(tx-200)*p;draw(x,y);
    if(p<1)return requestAnimationFrame(fly);const k=CX.findIndex((_,j)=>Math.abs(clownX(j)-tx)<30);
@@ -3234,7 +3250,7 @@ function puzCarrossel(){const N=5,NEED=4,list=rotN('car_emo',EMO,N);let r=0,ok=0
  const b=openPanel('Carrossel das Emoções',`<div class="row" style="justify-content:space-between"><span class="muted" id="cr">História 1 de ${N}</span><b id="cok" style="color:var(--ok)">0 acertos</b></div>
   <p id="cs" style="font-size:20px;margin:.4em 0"></p><svg viewBox="0 0 400 260" class="carw" id="cw"></svg><div class="row" style="justify-content:center"><button class="btn main" id="cm">Montar no cavalinho da frente!</button></div><div class="fb" id="fb"></div>`);
  const svg=$('#cw',b),cols=['#ff6b8b','#7fd8ff','#9fe870','#ffd166','#b9a4ff','#ff9e3d'];
- const setup=()=>{if(r>=N)return end();const e=list[r];const others=shuffle(Object.keys(EMOFACE).filter(n=>n!==e[1]&&EMOS.includes(n))).slice(0,5);horses=shuffle([e[1],...others]);lock=false;
+ const setup=()=>{if(r>=N)return end();const e=list[r];gab(`História: ${e[0]} Emoção certa: ${e[1]}`);const others=shuffle(Object.keys(EMOFACE).filter(n=>n!==e[1]&&EMOS.includes(n))).slice(0,5);horses=shuffle([e[1],...others]);lock=false;
   $('#cs',b).textContent=e[0];$('#cr',b).textContent=`História ${r+1} de ${N}`;$('#fb',b).textContent='Que emoção é essa? Monte no cavalinho certo quando ele estiver na frente, no foco de luz.'};
  const front=()=>{let best=0,bd=9;horses.forEach((_,i)=>{const a=((th+i*60)%360+360)%360;const d=Math.abs(a-90);if(d<bd){bd=d;best=i}});return best};
  const draw=()=>{const items=horses.map((n,i)=>{const a=(th+i*60)*Math.PI/180,x=200+Math.cos(a)*140,y=150+Math.sin(a)*42,s=.72+(Math.sin(a)+1)*.18;return{n,i,x,y,s,z:Math.sin(a)}}).sort((p,q)=>p.z-q.z);
@@ -3308,7 +3324,7 @@ function puzMascaras(){const N=4,NEED=3,list=rotN('mask',MASK,N);let r=0,ok=0,ac
  CUR={loc:'mascaras',desc:'Baile de máscaras: cada convidado mostra uma emoção na máscara, mas a história conta outra coisa. A criança descobre o sentimento escondido e escolhe um jeito de acolher. Ajude a pensar no que a pessoa sente por dentro.'};
  const b=openPanel('Baile de Máscaras',`<div id="mw"></div>`);const w=$('#mw',b);
  const guest=(g,reveal)=>`<svg viewBox="-60 -70 120 140" style="width:min(100%,200px)" aria-hidden="true"><path d="M-40 70 Q-40 20 0 16 Q40 20 40 70Z" fill="${['#ff6b8b','#7fd8ff','#9fe870','#b9a4ff'][r%4]}"/><circle cy="-14" r="30" fill="#ffe0c2"/><g transform="translate(0 -14)">${emoFace(reveal?g.hid:g.mask,24)}</g>${reveal?'':`<path d="M-34 -30 Q0 -44 34 -30 Q34 2 0 10 Q-34 2 -34 -30Z" fill="#fff" fill-opacity=".14" stroke="#ffd166" stroke-width="3"/><path d="M34 -28 l16 -12" stroke="#ffd166" stroke-width="3"/><circle cx="50" cy="-40" r="4" fill="#ff6b8b"/>`}</svg>`;
- const step1=()=>{if(r>=N)return end();const g=list[r];
+ const step1=()=>{if(r>=N)return end();const g=list[r];gab(`${g.who}: ${g.s} A máscara mostra ${g.mask}, mas por dentro sente ${g.hid}. Jeito certo de acolher: ${g.acol.filter(a=>a[1]).map(a=>a[0]).join(' / ')}.`);
   w.innerHTML=`<div class="row" style="justify-content:space-between"><span class="muted">Convidado ${r+1} de ${N}</span><b style="color:var(--ok)">${ok} acerto${ok!==1?'s':''}</b></div><div class="two"><div style="display:grid;place-items:center">${guest(g,false)}<p class="muted" style="margin:.3em 0 0">A máscara de ${esc(g.who)} mostra: <b>${esc(g.mask)}</b></p></div>
    <div><p style="font-size:20px;margin-top:0">${esc(g.s)}</p><p><b>O que ${esc(g.who)} sente de verdade, por dentro?</b></p><div class="opts">${shuffle(g.o).map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="fb" id="fb"></div></div></div>`;
   $$('.opt',w).forEach(x=>x.onclick=()=>{const right=x.dataset.o===g.hid;track(right,{q:`${g.s} O que ${g.who} sente por dentro?`,a:g.hid,opts:g.o,fact:g.ex},'mascaras');if(right){ok++;sfx.ok()}else sfx.bad();
@@ -3366,7 +3382,7 @@ function genCross(bank){for(let att=0;att<80;att++){const pickW=shuffle(bank).sl
  P.forEach(p=>{p.r-=r0;p.c-=c0m});const starts=[...new Set(P.map(p=>p.r*100+p.c))].sort((a,b)=>a-b);P.forEach(p=>p.n=starts.indexOf(p.r*100+p.c)+1);return{P,R,C}}return null}
 function puzCruzadas(){const X=genCross(CRUZ);if(!X){toast('Ops, tente de novo.');return}const{P,R,C}=X;const cell={};let dir=0,hints=3;
  P.forEach(p=>{for(let i=0;i<p.w.length;i++){const r=p.r+(p.d?i:0),c=p.c+(p.d?0:i),k=r*C+c;cell[k]=cell[k]||{ch:p.w[i],words:[]};cell[k].words.push(p)}});
- CUR={loc:'cruzadas',desc:`Palavras cruzadas sobre sentimentos e saberes da aventura. Dicas: ${P.map(p=>p.clue).join('; ')}. Não diga as palavras, dê pistas.`};
+ CUR={loc:'cruzadas',desc:`Palavras cruzadas sobre sentimentos e saberes da aventura. Dicas: ${P.map(p=>p.clue).join('; ')}. Não diga as palavras, dê pistas.`,gab:`${P.map(p=>p.n+(p.d?' vertical':' horizontal')+': '+p.clue+' = '+p.w).join('; ')}.`};
  const num={};P.forEach(p=>num[p.r*C+p.c]=p.n);
  const b=openPanel('Palavras Cruzadas',`<p class="muted" style="margin-top:0">Toque num quadradinho e escreva. Aqui não usamos acento nem cedilha (ABRAÇO vira ABRACO).</p><div class="two" style="align-items:start"><div class="cw" id="cwg" style="grid-template-columns:repeat(${C},1fr);max-width:${C*44}px">${[...Array(R*C)].map((_,k)=>cell[k]?`<div class="cwc">${num[k]?`<small>${num[k]}</small>`:''}<input maxlength="1" data-k="${k}" autocomplete="off" autocapitalize="characters" aria-label="Letra"></div>`:'<div class="cwx"></div>').join('')}</div>
   <div><h3 style="margin:0">Horizontais</h3><ol class="cl">${P.filter(p=>!p.d).sort((a,b)=>a.n-b.n).map(p=>`<li value="${p.n}" data-n="${p.n}d0">${esc(p.clue)} (${p.w.length})</li>`).join('')}</ol><h3 style="margin:8px 0 0">Verticais</h3><ol class="cl">${P.filter(p=>p.d).sort((a,b)=>a.n-b.n).map(p=>`<li value="${p.n}" data-n="${p.n}d1">${esc(p.clue)} (${p.w.length})</li>`).join('')}</ol>
