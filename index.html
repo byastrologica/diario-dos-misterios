@@ -333,6 +333,8 @@ details summary{cursor:pointer;margin:.3em 0}
 .replist{margin:.5em 0 0;padding-left:1.2em}.replist li{margin:.25em 0}
 .vdig{display:flex;flex-direction:column;align-items:center;gap:4px}.vdig input{width:100px;text-align:center;font-size:30px;font-weight:900;letter-spacing:2px}.vdig small{color:var(--muted);font-size:13px}.vdig small b{color:var(--lamp);font-size:18px}
 .ckeys button{transition:opacity .2s,transform .15s}.ckeys button.dim{opacity:.22;filter:grayscale(.7)}.ckeys button.cand{transform:translateY(-6px);box-shadow:0 0 0 3px #ffd166}
+.skipbox{border:2px solid var(--lamp);background:var(--bg2);border-radius:16px;padding:12px 14px;margin:0 0 14px;font-size:17px}
+#pCard{display:inline-flex;align-items:center;gap:5px;width:auto;padding:0 10px}#pCard[hidden]{display:none}#pCard b{color:var(--lamp);font-size:16px}
 </style>
 </head>
 <body>
@@ -549,7 +551,7 @@ function renderTop(){
 
 /* ========= painel ========= */
 let cleanup=null;let CUR=null;
-function openPanel(title,html){if(cleanup){cleanup();cleanup=null}$('#pTitle').textContent=title;$('#pBody').innerHTML=html;$('#ov').classList.add('on');$('#ov').scrollTop=0;return $('#pBody')}
+function openPanel(title,html){if(cleanup){cleanup();cleanup=null}$('#pTitle').textContent=title;$('#pBody').innerHTML=html;$('#ov').classList.add('on');$('#ov').scrollTop=0;setTimeout(()=>{try{updateCardBtn()}catch(e){}},0);return $('#pBody')}
 function closePanel(){if(cleanup){cleanup();cleanup=null}CUR=null;try{hideSay()}catch(e){}$('#ov').classList.remove('on');renderAll()}
 $('#pClose').onclick=closePanel;
 $('#ov').addEventListener('mousedown',e=>{if(e.target.id==='ov'&&!PICKING)closePanel()});
@@ -1353,7 +1355,7 @@ function goLoc(id){(S.level===2&&lv2Open()?openLoc2:openLoc)(id)}
 let mapLv=0;
 function renderAll(){renderRegions();const two=S.level===2&&lv2Open();if(!two)S.level=1;document.documentElement.dataset.level=two?'2':'1';
  const sig=two?2:'1'+!!S.vaultOpen+!!S.bossWon;if(mapLv!==sig){mapLv=sig;two?drawMap2():drawMap()}
- renderTop();renderTopLv(two);if(two){renderNodes2();renderCards2();guideLine2()}else{renderNodes();renderCards();owlLine()}try{renderFab()}catch(e){}try{renderXbar();checkMedals()}catch(e){}}
+ renderTop();renderTopLv(two);if(two){renderNodes2();renderCards2();guideLine2()}else{renderNodes();renderCards();owlLine()}try{renderFab()}catch(e){}try{cardCheck();renderXbar();checkMedals()}catch(e){}}
 $('main').addEventListener('click',e=>{const b=e.target.closest('.reg');if(!b)return;const lv=+b.dataset.lv;
  if(lv===3){sfx.bad();toast('O Módulo 3 (acolhimento e identificação) está sendo preparado. Em breve!');return}
  if(lv===2&&!lv2Open()){sfx.bad();toast('O Monte Aurora aparece quando você vencer o chefão do Vale Sussurro.');return}
@@ -1809,7 +1811,7 @@ const HELP={
  paciencia:'Paciência. Leve todas as cartas para as 4 casas de cima, do Ás até o Rei, cada naipe na sua casa. Nas 7 colunas, uma carta pode ir em cima de outra que seja 1 número maior e de cor diferente (um 6 vermelho vai em cima de um 7 preto). Só um Rei pode ocupar uma coluna vazia. Toque no monte para virar uma carta nova; quando ele acabar, toque de novo para recomeçar o monte. Toque numa carta para escolher e depois toque onde quer colocar; tocar duas vezes na mesma carta manda ela sozinha para o melhor lugar. Desfazer volta a jogada. Todo embaralhamento deste jogo tem solução.',
  atelie:'Ateliê da Ita. Escolha chapéu, casco, cores, óculos e acessório. Os itens com cadeado abrem quando você conquista cristais no Monte Aurora. Ao salvar, a Ita vira o ícone do rádio flutuante.'};
 const placeName=k=>({eclipso:'Lua do Eclipso (chefão do Vale)',paciencia:'Paciência da Aurora (desafio final do Monte Aurora)',atelie:'Ateliê da Ita'})[k]||LOC[k]?.name||LOC2[k]?.name||k;
-const MANUAL=()=>`Extras no mapa: Enigma do dia (3 perguntas por dia; cada dia seguido aumenta a chama), Revisão relâmpago (as perguntas erradas voltam a partir do dia seguinte, valendo pontos em dobro), Modo Turbo (60 segundos de perguntas dos lugares já vencidos; libera depois de 3 etapas) e Medalhas (aba no Diário). O jogo tem módulos, e cada módulo é uma trilha de 12 etapas em sequência: só abre a próxima quando termina a anterior. Módulo 1, Vale Sussurro (curiosidade e raciocínio): Loja, Coreto, Floresta, Biblioteca, Ponte dos Idiomas, Lago, Torre, Observatório, Caverna, Planetário, Cofre e, por último, o chefão Eclipso no xadrez. Módulo 2, Monte Aurora (razão, emoção e paciência): Escola, Museu, Oficina do X, Padaria, Estação dos Idiomas, Anfiteatro, Cascata das Notas, Prisma das Cores, Jardim da Calma, Círculo da Fogueira, Farol e Paciência; dez etapas dão cristais com palavras. Módulo 3 (acolhimento e identificação) vem em breve. No Diário há a página Presentes valiosos, com os personagens ganhos e os jogos especiais (xadrez e paciência). O botão Menu tem o cartão de detetive, o ranking, renovar desafios e salvar progresso. Há um botão "?" no topo de cada desafio que explica as regras.
+const MANUAL=()=>`Cartas Trunfo: servem para pular uma etapa cansativa (fica liberada com metade dos pontos). Ganha-se uma a cada 3 etapas vencidas, a cada 3 dias seguidos no Enigma do dia e acertando tudo na Revisão relâmpago; guarda até 3; não valem no Cofre, Lua do Eclipso, Farol e Paciência. Dentro do desafio, a carta aparece no alto da janela. Se o jogo perceber cansaço e não houver carta, oferece pular dessa vez (uma vez por dia). Extras no mapa: Enigma do dia (3 perguntas por dia; cada dia seguido aumenta a chama), Revisão relâmpago (as perguntas erradas voltam a partir do dia seguinte, valendo pontos em dobro), Modo Turbo (60 segundos de perguntas dos lugares já vencidos; libera depois de 3 etapas) e Medalhas (aba no Diário). O jogo tem módulos, e cada módulo é uma trilha de 12 etapas em sequência: só abre a próxima quando termina a anterior. Módulo 1, Vale Sussurro (curiosidade e raciocínio): Loja, Coreto, Floresta, Biblioteca, Ponte dos Idiomas, Lago, Torre, Observatório, Caverna, Planetário, Cofre e, por último, o chefão Eclipso no xadrez. Módulo 2, Monte Aurora (razão, emoção e paciência): Escola, Museu, Oficina do X, Padaria, Estação dos Idiomas, Anfiteatro, Cascata das Notas, Prisma das Cores, Jardim da Calma, Círculo da Fogueira, Farol e Paciência; dez etapas dão cristais com palavras. Módulo 3 (acolhimento e identificação) vem em breve. No Diário há a página Presentes valiosos, com os personagens ganhos e os jogos especiais (xadrez e paciência). O botão Menu tem o cartão de detetive, o ranking, renovar desafios e salvar progresso. Há um botão "?" no topo de cada desafio que explica as regras.
 ${Object.entries(HELP).map(([k,v])=>`- ${placeName(k)}: ${v}`).join('\n')}`;
 
 /* ----- Rostos dos personagens ----- */
@@ -1897,7 +1899,7 @@ const COACH_LINES={
   ita:['Devagarinho… Percebi que algumas respostas escaparam. Quer que eu explique esse assunto de outro jeito?','Errar é um jeito de aprender, sabia? Vamos olhar com calma, palavra por palavra?','Hmm, a nossa língua tem umas pegadinhas mesmo. Quer que eu te mostre o truque?'],
   onix:['Huu-huu. Vejo que este desafio está difícil. Quer que eu explique como ele funciona?','Até as corujas erram o voo às vezes. Quer uma pista?']},
  bagunca:{ford:['Opa, opa! Na ciência, a pressa é inimiga da descoberta. Para, respira, lê a pergunta com atenção e escolhe uma resposta só.','Hmm, muitos cliques e pouca observação! Todo bom cientista olha primeiro, pensa depois e só então age. Vamos com calma?','Chutar não é investigar! Leia de novo, procure a pista e escolha com cuidado. Eu confio em você.']}};
-function coachFire(kind){const now=Date.now(),loc=CUR?.loc;if(!loc||!$('#ov').classList.contains('on'))return;if(now-COACH.last<(kind==='bagunca'?40000:80000))return;const k=loc+':'+kind;if((COACH.per[k]||0)>=2)return;
+function coachFire(kind){if(kind==='bagunca')try{boredWatch('bag')}catch(e){}const now=Date.now(),loc=CUR?.loc;if(!loc||!$('#ov').classList.contains('on'))return;if(now-COACH.last<(kind==='bagunca'?40000:80000))return;const k=loc+':'+kind;if((COACH.per[k]||0)>=2)return;
  COACH.per[k]=(COACH.per[k]||0)+1;COACH.last=now;COACH.miss=[];COACH.clicks=[];
  const who=kind==='bagunca'?'ford':coachWho(loc);const L=COACH_LINES[kind==='bagunca'?'bagunca':'dificil'];
  COACH.note=kind==='bagunca'?'Você percebeu que a criança estava clicando muito rápido, meio no chute. Ajude com bom humor a desacelerar e ler com atenção.':'Você percebeu que a criança errou algumas vezes seguidas neste desafio. Explique de um jeito simples e dê uma pista, sem dar a resposta.';
@@ -1906,7 +1908,7 @@ function coachMiss(){if(!CUR||CUR.loc==='turbo'||!$('#ov').classList.contains('o
  if(COACH.miss.length>=3)coachFire(CUR.loc!=='cascata'&&COACH.miss.slice(-3).every(m=>now-m.t<6000)?'bagunca':'dificil')}
 const CLICKY=['biblioteca','escola','museu','universo','lago','loja','fogueira','observatorio','oficina','torre','cofre','estacao','idiomas'];
 document.addEventListener('pointerdown',e=>{if(!CUR||!CLICKY.includes(CUR.loc)||!e.target.closest('#pBody'))return;const now=Date.now();COACH.clicks=COACH.clicks.filter(t=>now-t<4000);COACH.clicks.push(now);if(COACH.clicks.length>=14)coachFire('bagunca')},true);
-{const b0=sfx.bad,o0=sfx.ok;sfx.bad=()=>{b0();try{coachMiss()}catch(e){}};sfx.ok=()=>{o0();COACH.miss=[]}}
+{const b0=sfx.bad,o0=sfx.ok;sfx.bad=()=>{b0();try{coachMiss()}catch(e){}try{boredWatch()}catch(e){}};sfx.ok=()=>{o0();COACH.miss=[]}}
 
 /* ----- Botão "?" com as regras do desafio ----- */
 $('#pClose').insertAdjacentHTML('beforebegin','<button class="x" id="pHelp" aria-label="Como funciona?" title="Como funciona?">?</button>');
@@ -2689,7 +2691,7 @@ function puzDaily(){const d=dailyState();const b=openPanel('Enigma do dia','<div
  const cs=streakOf(S);
  $('#mq',b).innerHTML=`<div class="two"><div style="display:grid;place-items:center">${flameSVG(cs)}</div><div><p style="margin-top:0;font-size:19px">Três perguntas rápidas: uma de conhecimento, uma de lógica e uma de palavras. Resolva todo dia para a chama crescer!</p><p>${cs?`Sua chama está com <b>${cs}</b> dia${cs>1?'s':''}. Não deixe apagar!`:'Sua chama está apagada. Acenda hoje!'}</p><div class="row"><button class="btn main" id="dgo">Começar</button></div></div></div>`;
  $('#dgo',b).onclick=()=>miniRun(b,{loc:'enigma',label:'Enigma do dia',qs:dailyQs(),onAnswer:(ok,q)=>track(ok,q,'enigma'),onEnd:right=>{
-  const y=dayKey(Date.now()-864e5);d.streak=d.last===y?d.streak+1:1;d.last=dayKey();d.best=Math.max(d.best||0,d.streak);d.days=(d.days||0)+1;
+  const y=dayKey(Date.now()-864e5);d.streak=d.last===y?d.streak+1:1;d.last=dayKey();d.best=Math.max(d.best||0,d.streak);d.days=(d.days||0)+1;if(d.streak%3===0)giveCard(`por ${d.streak} dias seguidos no Enigma do dia`);
   const pts=right*10+Math.min(d.streak,7)*5;S.points+=pts;actAdd('w');addLog(`Enigma do dia: ${right} de 3 (+${pts}). Chama de ${d.streak} dia${d.streak>1?'s':''}.`);save();sfx.win();checkMedals();
   $('#mq',b).innerHTML=`<div class="two"><div style="display:grid;place-items:center">${flameSVG(d.streak)}</div><div><p class="big">+${pts}</p><p>${right} de 3 acertos. Sua chama está com <b>${d.streak}</b> dia${d.streak>1?'s':''} seguido${d.streak>1?'s':''}${d.streak===d.best&&d.streak>1?'. É o seu recorde!':'.'}</p><p class="muted">Amanhã tem enigma novo.</p><div class="row"><button class="btn main" id="dm">Voltar ao mapa</button></div></div></div>`;$('#dm',b).onclick=closePanel}})}
 
@@ -2700,7 +2702,7 @@ function puzRevisao(){const due=revDue();const b=openPanel('Revisão relâmpago'
  const qs=shuffle([...due].sort((x,y)=>(y.n-x.n)||(x.t-y.t)).slice(0,5)).map(m=>({q:m.q,a:m.a,opts:m.opts,fact:m.fact,src:'Você errou esta em: '+srcName(m.loc),_m:m}));let fixed=0;
  $('#mq',b).innerHTML=`<div class="two"><div style="display:grid;place-items:center">${boltSVG().replace('width:22px;height:26px','width:120px;height:140px')}</div><div><p style="margin-top:0;font-size:19px">${qs.length} pergunta${qs.length>1?'s':''} que você errou antes. Cada acerto vale <b>pontos em dobro</b> e tira a pergunta da lista, porque agora você sabe!</p><div class="row"><button class="btn main" id="dgo">Começar</button></div></div></div>`;
  $('#dgo',b).onclick=()=>miniRun(b,{loc:'revisao',label:'Revisão relâmpago',qs,onAnswer:(ok,q)=>{actAdd(ok?'ok':'e');if(ok){S.miss=(S.miss||[]).filter(m=>m!==q._m);S.revFixed=(S.revFixed||0)+1;fixed++}else{q._m.t=Date.now();q._m.n++}save()},onEnd:right=>{
-  const pts=right*20;S.points+=pts;actAdd('w');addLog(`Revisão relâmpago: ${right} de ${qs.length} (+${pts}).`);save();sfx.win();checkMedals();
+  if(right===qs.length&&qs.length>=3)giveCard('por acertar tudo na Revisão relâmpago');const pts=right*20;S.points+=pts;actAdd('w');addLog(`Revisão relâmpago: ${right} de ${qs.length} (+${pts}).`);save();sfx.win();checkMedals();
   $('#mq',b).innerHTML=`<p class="big">+${pts}</p><p>${right} de ${qs.length} acertos. ${fixed?`${fixed} pergunta${fixed>1?'s saíram':' saiu'} da lista: agora você sabe!`:''} ${right<qs.length?'As que ainda escaparam voltam outro dia.':''}</p><div class="row"><button class="btn main" id="dm">Voltar ao mapa</button></div>`;$('#dm',b).onclick=closePanel}})}
 
 /* ----- 3. Modo Turbo ----- */
@@ -2764,8 +2766,9 @@ function renderXbar(){const el=$('#xbar');if(!el)return;if(!S.player){el.innerHT
  const done=dailyDone(),cs=streakOf(S),due=revDue().length,nm=(S.miss||[]).length,tOk=turboOpen();
  el.innerHTML=`<button class="xb ${done?'':'hot'}" id="xbD" type="button">${flameSVG(cs,22)}<span><b>Enigma do dia</b><small>${done?'Feito hoje · chama de '+cs:(cs?'Chama de '+cs+' dia'+(cs>1?'s':'')+': não deixe apagar!':'3 perguntas rápidas')}</small></span></button>`
   +`<button class="xb ${due?'hot':''}" id="xbR" type="button">${boltSVG(due?'#ffd166':'#5d6b66')}<span><b>Revisão relâmpago</b><small>${due?due+' pergunta'+(due>1?'s':'')+' · pontos em dobro':(nm?'Pronta amanhã':'Nenhum erro guardado')}</small></span></button>`
-  +`<button class="xb ${tOk?'':'lock'}" id="xbT" type="button">${clockSVG(tOk?'#8fd3ff':'#5d6b66')}<span><b>Modo Turbo</b><small>${tOk?'Recorde: '+(S.turbo?.best||0)+' · 60 segundos':'Libera após 3 etapas'}</small></span></button>`;
- $('#xbD').onclick=puzDaily;$('#xbR').onclick=puzRevisao;$('#xbT').onclick=puzTurbo}
+  +`<button class="xb ${tOk?'':'lock'}" id="xbT" type="button">${clockSVG(tOk?'#8fd3ff':'#5d6b66')}<span><b>Modo Turbo</b><small>${tOk?'Recorde: '+(S.turbo?.best||0)+' · 60 segundos':'Libera após 3 etapas'}</small></span></button>`
+  +`<button class="xb ${S.cards?'':'lock'}" id="xbC" type="button">${cardSVG(19)}<span><b>Cartas Trunfo</b><small>${S.cards||0} de 3 · pula um desafio</small></span></button>`;
+ $('#xbD').onclick=puzDaily;$('#xbR').onclick=puzRevisao;$('#xbT').onclick=puzTurbo;$('#xbC').onclick=openCards}
 
 /* ----- 5. Relatório para os pais ----- */
 function openReport(){const days=[...Array(7)].map((_,i)=>dayKey(Date.now()-(6-i)*864e5));const WD=['D','S','T','Q','Q','S','S'];
@@ -2782,6 +2785,7 @@ function openReport(){const days=[...Array(7)].map((_,i)=>dayKey(Date.now()-(6-i
    <div class="repg"><div><small>Tempo nos últimos 7 dias</small><b>${min} min</b></div><div><small>Acertos / erros (7 dias)</small><b>${ok} / ${er}</b>${ok+er?`<small>${Math.round(ok/(ok+er)*100)}% de acerto</small>`:''}</div><div><small>Vitórias (7 dias)</small><b>${wins}</b></div><div><small>Enigma do dia</small><b>${st} dia${st!==1?'s':''}</b><small>recorde: ${best}</small></div></div>
    <div class="rbars">${bars}</div>
    <p style="margin:.6em 0"><b>Progresso:</b> Vale Sussurro ${pg}/7 páginas${s.bossWon?' e Eclipso vencido':''} · Monte Aurora ${cr}/${NCRIS} cristais${s.l2?.finished?' (concluído)':''} · ${md}/${MEDALS.length} medalhas · ${cd}/${CURIOS.length} curiosidades · Turbo: recorde ${s.turbo?.best||0}</p>
+   ${Object.keys(s.skipped||{}).length?`<p style="margin:.4em 0"><b>Etapas puladas:</b> ${Object.keys(s.skipped).map(k=>esc(srcName(k))).join(', ')} · Cartas Trunfo guardadas: ${s.cards||0}</p>`:`<p style="margin:.4em 0"><b>Cartas Trunfo guardadas:</b> ${s.cards||0} · nenhuma etapa pulada</p>`}
    ${tops?`<p style="margin:.4em 0"><b>Onde passa mais tempo:</b> ${tops}</p>`:''}
    ${att?`<p style="margin:.4em 0"><b>Onde mais erra:</b> ${att}</p>`:''}
    ${pend?`<details><summary>Perguntas que ainda escapam (${(s.miss||[]).length})</summary><ul class="replist">${pend}</ul></details>`:''}</div>`};
@@ -2801,6 +2805,56 @@ try{speechSynthesis.onvoiceschanged=()=>{VOX={}};speechSynthesis.getVoices()}cat
 HELP.enigma='Enigma do dia. Três perguntas rápidas (conhecimento, lógica e palavras), uma vez por dia. Cada dia seguido aumenta a chama e dá pontos extras. Se pular um dia, a chama recomeça do 1.';
 HELP.revisao='Revisão relâmpago. As perguntas que você errou nos desafios ficam guardadas e voltam a partir do dia seguinte. Cada acerto vale pontos em dobro e tira a pergunta da lista.';
 HELP.turbo='Modo Turbo. Você tem 60 segundos para acertar o máximo de perguntas. Elas vêm dos lugares que você já venceu. Errar não tira ponto, mas gasta tempo. Cada acerto vale 2 pontos e recorde novo ganha bônus.';
+
+/* ================================================================
+   CARTAS TRUNFO: pular um desafio quando a criança cansar
+   ================================================================ */
+const cardSVG=(sz=40)=>`<svg viewBox="0 0 60 84" style="width:${sz}px;height:${Math.round(sz*1.4)}px;flex:none" aria-hidden="true"><rect x="2" y="2" width="56" height="80" rx="7" fill="#123a32" stroke="#f2b84b" stroke-width="3"/><rect x="8" y="8" width="44" height="68" rx="4" fill="none" stroke="#f2b84b" stroke-width="1" opacity=".6"/><path d="M30 18l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ffd166"/><circle cx="30" cy="37" r="3" fill="#123a32"/><text x="30" y="70" text-anchor="middle" font-size="10" font-weight="900" fill="#ffd166" font-family="sans-serif" letter-spacing=".5">TRUNFO</text></svg>`;
+const SKIP_NO=['cofre','eclipso','farol','paciencia'];
+function skippable(id){if(!id||SKIP_NO.includes(id))return false;
+ if(SEQ1.includes(id))return S.level!==2&&!!LOC[id]&&!isDone(LOC[id]);
+ if(SEQ2.includes(id))return S.level===2&&!!S.l2&&!!LOC2[id]&&!isDone2(LOC2[id]);
+ return false}
+function giveCard(reason){S.cards=S.cards||0;if(S.cards>=3){setTimeout(()=>toast('Seu baralho já tem 3 Cartas Trunfo, o máximo!'),900);return}
+ S.cards++;S.cardsEver=(S.cardsEver||0)+1;addLog(`Ganhou uma Carta Trunfo ${reason}.`);save();sfx.pick();
+ setTimeout(()=>toast(`Você ganhou uma Carta Trunfo ${reason}! Agora tem ${S.cards}.`),900);try{renderXbar()}catch(e){}}
+function cardCheck(){if(!S.player||PICKING)return;const n=nDone1()+(S.l2?nDone2():0)-Object.keys(S.skipped||{}).length;const due=Math.floor(Math.max(0,n)/3);
+ if(S.cardsGiven==null){S.cardsGiven=due;S.cards=Math.max(S.cards||0,1);save();setTimeout(()=>toast('Presente: você ganhou uma Carta Trunfo! Ela fica no mapa, embaixo da coruja.'),1600);return}
+ if(due>S.cardsGiven){const k=due-S.cardsGiven;S.cardsGiven=due;for(let i=0;i<k;i++)giveCard('por vencer mais 3 etapas')}}
+function skipStage(id,useCard){if(!skippable(id))return;if(useCard){if(!(S.cards>0))return;S.cards--}else S.freeSkip=dayKey();
+ S.skipped=S.skipped||{};S.skipped[id]=Date.now();addLog(`${useCard?'Usou uma Carta Trunfo':'Pulou dessa vez'} em ${srcName(id)}.`);
+ if(SEQ2.includes(id))crystalWon(id,Math.round(LOC2[id].pts/2));
+ else if(id==='musica'||id==='universo')seloWon(id,id,Math.round(LOC[id].pts/2));
+ else if(id==='idiomas')seloWon('idiomas',S.selos.ingles?'espanhol':'ingles',Math.round(LOC.idiomas.pts/2));
+ else solved(id,Math.round(LOC[id].pts/2));
+ setTimeout(()=>toast(useCard?'Carta Trunfo usada: etapa liberada! Quando quiser, volte e vença esse desafio também.':'Tudo bem pular às vezes. Quando quiser, volte e tente de novo!'),500)}
+function skipBox(id,html,btns){const old=$('#skipBox');if(old)old.remove();
+ $('#pBody').insertAdjacentHTML('afterbegin',`<div class="skipbox" id="skipBox"><div class="row" style="gap:14px;align-items:center;flex-wrap:nowrap">${cardSVG(56)}<div><p style="margin:0 0 10px">${html}</p><div class="row" style="gap:8px">${btns}</div></div></div></div>`);$('#ov').scrollTop=0;
+ const n=$('#skN');if(n)n.onclick=()=>$('#skipBox').remove();const r=$('#skR');if(r)r.onclick=()=>openChat(hasIta()?'ita':'onix')}
+function cardAsk(){const id=CUR&&CUR.loc;if(!skippable(id)||!(S.cards>0))return;
+ skipBox(id,`Usar 1 <b>Carta Trunfo</b> para pular <b>${esc(srcName(id))}</b>? Você tem ${S.cards}. A etapa fica liberada com metade dos pontos, e você pode voltar quando quiser.`,'<button class="btn main" id="skY">Usar carta</button><button class="btn ghost" id="skN">Cancelar</button>');
+ $('#skY').onclick=()=>skipStage(id,true)}
+function offerSkip(id){if(!CUR||CUR.loc!==id||!$('#ov').classList.contains('on')||!skippable(id))return;try{hideSay()}catch(e){}
+ const has=(S.cards||0)>0,free=!has&&S.freeSkip!==dayKey();
+ if(has)skipBox(id,`Parece que esse desafio está cansativo. Quer usar uma <b>Carta Trunfo</b> para pular? Você tem ${S.cards}. A etapa fica liberada (com metade dos pontos) e você pode voltar quando quiser.`,'<button class="btn main" id="skY">Usar Carta Trunfo</button><button class="btn ghost" id="skN">Continuar tentando</button>');
+ else if(free)skipBox(id,'Parece que esse desafio está cansativo hoje. Quer <b>pular dessa vez</b>? Tudo bem! A etapa fica liberada com metade dos pontos, e você pode voltar quando quiser.','<button class="btn main" id="skY">Pular dessa vez</button><button class="btn ghost" id="skN">Continuar tentando</button>');
+ else skipBox(id,'Esse desafio está puxado, né? Que tal uma pausa, ou pedir uma pista no rádio? Respirar e voltar depois também é coisa de detetive.','<button class="btn" id="skR">Pedir pista no rádio</button><button class="btn ghost" id="skN">Continuar tentando</button>');
+ const y=$('#skY');if(y)y.onclick=()=>skipStage(id,has)}
+const BORED={t:[],bag:[],offered:{}};
+function boredWatch(kind){if(!CUR||!$('#ov').classList.contains('on'))return;const id=CUR.loc;if(!skippable(id))return;const now=Date.now();
+ (kind==='bag'?BORED.bag:BORED.t).push({t:now,id});
+ BORED.t=BORED.t.filter(x=>x.id===id&&now-x.t<150000);BORED.bag=BORED.bag.filter(x=>x.id===id&&now-x.t<180000);
+ if((BORED.t.length>=6||BORED.bag.length>=2)&&!(BORED.offered[id]&&now-BORED.offered[id]<600000)){BORED.offered[id]=now;BORED.t=[];BORED.bag=[];setTimeout(()=>offerSkip(id),1000)}}
+function updateCardBtn(){const btn=$('#pCard');if(!btn)return;const id=CUR&&CUR.loc;const show=!PICKING&&!!S.player&&(S.cards||0)>0&&skippable(id);btn.hidden=!show;if(show)btn.innerHTML=cardSVG(16)+`<b>${S.cards}</b>`}
+$('#pClose').insertAdjacentHTML('beforebegin','<button class="x" id="pCard" hidden aria-label="Usar Carta Trunfo" title="Usar Carta Trunfo"></button>');
+$('#pCard').onclick=cardAsk;
+function openCards(){const n=S.cards||0;const b=openPanel('Cartas Trunfo',`<div class="two"><div style="display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;min-height:150px">${n?Array(n).fill(cardSVG(96)).join(''):`<div style="opacity:.35">${cardSVG(96)}</div>`}</div>
+ <div><p style="margin-top:0;font-size:19px">Você tem <b>${n}</b> Carta${n!==1?'s':''} Trunfo (pode guardar até 3).</p>
+ <p><b>Para que serve:</b> quando um desafio cansar, use a carta para pular a etapa. Ela fica liberada com metade dos pontos, e você pode voltar quando quiser. Dentro do desafio, toque na cartinha no alto da janela.</p>
+ <p><b>Como ganhar:</b> a cada 3 etapas vencidas; a cada 3 dias seguidos no Enigma do dia; acertando tudo na Revisão relâmpago.</p>
+ <p class="muted">Não vale para os desafios finais: Cofre, Lua do Eclipso, Farol e Paciência.</p>
+ <div class="row"><button class="btn main" id="cbk">Voltar ao mapa</button></div></div></div>`);$('#cbk',b).onclick=closePanel}
+HELP.cartas='Cartas Trunfo. Servem para pular uma etapa difícil ou cansativa: a etapa fica liberada com metade dos pontos. Ganha-se uma carta a cada 3 etapas vencidas, a cada 3 dias seguidos no Enigma do dia e acertando tudo na Revisão relâmpago. Dá para guardar até 3. Não vale no Cofre, na Lua do Eclipso, no Farol e na Paciência. Se o jogo perceber que você está cansado e você não tiver carta, ele pergunta se quer pular dessa vez (uma vez por dia).';
 
 function renovar(){S.aiPool={};S.quizSeen=[];for(const k in RUM)delete RUM[k];COACH.per={};save();renderAll();
  if(S.settings.key){Object.keys(AIGEN).filter(k=>lv2Open()||!L2KEYS.includes(k)).forEach((k,i)=>setTimeout(()=>aiFill(k),i*2500));toast('Desafios renovados! A IA está criando perguntas e textos novos.')}
