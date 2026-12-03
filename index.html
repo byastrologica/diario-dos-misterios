@@ -1330,7 +1330,7 @@ const LOCS2=[
  {id:'farol',name:'Farol da Aurora',type:'Desafio final: frase, leitura e Paciência',need:8,x:500,y:110,word:'',color:'#ffd27a',pts:250,
   intros:['O Farol está apagado. Oito cristais de luz guardam oito palavras. Juntas, elas formam a frase que acende o Farol.'],facts:[]}];
 const LOC2=Object.fromEntries(LOCS2.map(l=>[l.id,l]));
-const FRASE_FAROL=['O','CORAJOSO','RESPIRA','PENSA','E','SÓ','DEPOIS','DECIDE'];
+const FRASE_FAROL=['O','CORAJOSO','RESPIRA','SENTE','ESCUTA','PENSA','E','SÓ','DEPOIS','DECIDE'];
 const isOpen2=l=>VISITA||(l.id==='farol'?n2()>=NCRIS&&seqOpen(SEQ2,LOC2,isDone2,'farol'):seqOpen(SEQ2,LOC2,isDone2,l.id));
 const isDone2=l=>l.id==='paciencia'?!!L2().finished:l.id==='farol'?!!(L2().farolLit||L2().finished):!!L2().crystals[l.id];
 const ICONS2={
@@ -1763,10 +1763,19 @@ function puzFogueira(){const b=openPanel('Círculo da Fogueira','<div id="fw"></
 /* ----- Farol da Aurora (final) ----- */
 function puzFarol(){if(L2().farolLit&&!L2().finished)return farolLit();const b=openPanel('Farol da Aurora','<div id="lw2"></div>');const w=$('#lw2',b);let built=[];const pool=shuffle(FRASE_FAROL.map((x,i)=>[x,i]));
  CUR={loc:'farol',desc:'Desafio final do Monte Aurora: ordenar as dez palavras dos cristais para formar uma frase, e depois lê-la em voz alta com calma. Não diga a frase.'};
- const draw=()=>{w.innerHTML=`<p style="margin-top:0">Os dez cristais brilham à sua volta. Toque nas palavras na ordem certa para formar a frase que acende o Farol.</p><div class="sentence">${built.map(i=>esc(FRASE_FAROL[i])).join(' ')||'&nbsp;'}</div><div class="wordchips">${pool.filter(([,i])=>!built.includes(i)).map(([x,i])=>`<button data-i="${i}">${esc(x)}</button>`).join('')}</div><div class="row"><button class="btn" id="ud">Desfazer</button><button class="btn main" id="ck">Conferir a frase</button></div><div class="fb" id="fb"></div>`;
+ let tries=0;const VERB=new Set(['RESPIRA','SENTE','ESCUTA','PENSA']);
+ const okAt=(k,i)=>FRASE_FAROL[i]===FRASE_FAROL[k]||(k>=2&&k<=5&&VERB.has(FRASE_FAROL[i]));
+ const prefix=()=>{let n=0;while(n<built.length&&okAt(n,built[n]))n++;return n};
+ const draw=(msg)=>{const pf=prefix();w.innerHTML=`<p style="margin-top:0">Os dez cristais brilham à sua volta. Toque nas palavras na ordem certa para formar a frase que acende o Farol.</p>
+  <p class="muted" style="margin:4px 0 8px">Pista: a frase conta o que uma pessoa <b>corajosa</b> faz antes de decidir. Começa com <b>O CORAJOSO…</b> e termina com <b>…SÓ DEPOIS DECIDE</b>. As 4 ações do meio podem vir em qualquer ordem.</p>
+  <div class="sentence">${built.map((i,k)=>`<span style="${tries&&k<pf?'color:#2f9e5b;font-weight:700':''}">${esc(FRASE_FAROL[i])}</span>`).join(' ')||'&nbsp;'}</div><div class="wordchips">${pool.filter(([,i])=>!built.includes(i)).map(([x,i])=>`<button data-i="${i}">${esc(x)}</button>`).join('')}</div><div class="row"><button class="btn" id="ud">Desfazer</button><button class="btn" id="dc">Dica: próxima palavra</button><button class="btn main" id="ck">Conferir a frase</button></div><div class="fb" id="fb"></div>`;
+  if(msg)fbk($('#fb',b),false,msg);
   $('.wordchips',b).onclick=e=>{const x=e.target.closest('[data-i]');if(!x)return;built.push(+x.dataset.i);tone(520+built.length*40,.08);draw()};
   $('#ud',b).onclick=()=>{built.pop();draw()};
-  $('#ck',b).onclick=()=>{const s=built.map(i=>FRASE_FAROL[i]).join(' ');if(built.length===FRASE_FAROL.length&&s===FRASE_FAROL.join(' ')){fbk($('#fb',b),true,'A frase está certa! Agora, a última prova: leia em voz alta, com calma.');setTimeout(ler,1500)}else fbk($('#fb',b),false,built.length<FRASE_FAROL.length?'Use as dez palavras.':'Quase! Pense: quem faz o quê, e em que ordem?')}};
+  $('#dc',b).onclick=()=>{built=built.slice(0,prefix());const k=built.length;if(k>=FRASE_FAROL.length)return;const nx=FRASE_FAROL.findIndex((x,i)=>!built.includes(i)&&okAt(k,i));if(nx>=0)built.push(nx);tries=Math.max(tries,1);tone(660,.1);draw()};
+  $('#ck',b).onclick=()=>{if(built.length<FRASE_FAROL.length)return fbk($('#fb',b),false,`Use as dez palavras. Faltam ${FRASE_FAROL.length-built.length}.`);
+   const pf=prefix();if(pf===FRASE_FAROL.length){fbk($('#fb',b),true,'A frase está certa! Agora, a última prova: leia em voz alta, com calma.');setTimeout(ler,1500);return}
+   tries++;draw(pf?`As ${pf} primeiras palavras (em verde) estão certas. Use "Desfazer" e arrume a partir daí, ou peça uma dica.`:'Comece pelo começo: O CORAJOSO…')}};
  const ler=()=>{const frase=FRASE_TXT;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   w.innerHTML=`<p style="margin-top:0">Leia a frase em voz alta, bem devagar. Na vírgula, respire.</p><div class="sentence" style="text-align:center">${esc(frase)}</div><div class="row" style="justify-content:center;margin-top:12px"><button class="btn lamp" id="hr">Ouvir</button><button class="btn main mic" id="mc">Ler em voz alta</button><button class="btn" id="ad">Um adulto ouviu e aprovou</button></div><div class="fb" id="fb"></div>`;
   $('#hr',b).onclick=()=>speak(frase,'pt-BR',.8);$('#ad',b).onclick=farolLit;
