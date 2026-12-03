@@ -332,6 +332,7 @@ details summary{cursor:pointer;margin:.3em 0}
 .rbars{display:flex;gap:8px;align-items:flex-end;height:90px;max-width:360px}.rb{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}.rb i{display:block;width:100%;background:var(--lamp);border-radius:6px 6px 2px 2px;min-height:0}.rb small{font-size:11px;color:var(--muted)}
 .replist{margin:.5em 0 0;padding-left:1.2em}.replist li{margin:.25em 0}
 .vdig{display:flex;flex-direction:column;align-items:center;gap:4px}.vdig input{width:100px;text-align:center;font-size:30px;font-weight:900;letter-spacing:2px}.vdig small{color:var(--muted);font-size:13px}.vdig small b{color:var(--lamp);font-size:18px}
+.ckeys button{transition:opacity .2s,transform .15s}.ckeys button.dim{opacity:.22;filter:grayscale(.7)}.ckeys button.cand{transform:translateY(-6px);box-shadow:0 0 0 3px #ffd166}
 </style>
 </head>
 <body>
@@ -2214,38 +2215,54 @@ function nextStage(seq,map,done,open){return seq.map(k=>map[k]).find(l=>open(l)&
 /* ----- Cascata das Notas (Tetris musical) ----- */
 const NCOL=['#ff5a5a','#ff9e3d','#ffd84d','#5fd16a','#4fd6e0','#4f7dff','#a56bff','#ff6bd0'];
 function puzCascata(){const ROWS=10,COLS=8,PH=[['nome','Fase 1 · com o nome da nota',650],['cor','Fase 2 · só a cor',700],['ouvido','Fase 3 · só o ouvido',950]];
- let ph=0,grid,fall=null,bag=[],timer=null,scales=0,alive=true,paused=false,stones=0;
+ let ph=0,grid,fall=null,bag=[],timer=null,scales=0,alive=true,paused=false,stones=0,help=false,hintBusy=false,hints=0;
  CUR={loc:'cascata',desc:'Jogando a Cascata das Notas: um Tetris musical em que cada bloco é uma nota e precisa cair na coluna da tecla certa (Dó, Ré, Mi, Fá, Sol, Lá, Si, Dó agudo). Ajude a criança a comparar o som com o Dó de referência e perceber se a nota é mais aguda ou mais grave, sem dizer qual é a nota.'};
  const b=openPanel('Cascata das Notas',`<div class="cascw"><div><div class="row" style="justify-content:space-between;margin-bottom:8px"><b id="cph"></b><span class="muted" id="csc"></span></div>
   <div class="cboard" id="cb"></div><div class="ckeys">${NOTAS.map((n,i)=>`<button data-k="${i}" style="--c:${NCOL[i]}">${n[0]}${i===7?'<small>agudo</small>':''}</button>`).join('')}</div></div>
   <div><p style="margin-top:0">Cada bloco toca a sua nota. Leve-o até a tecla certa e solte. Notas certas ficam coloridas; erradas viram pedra.</p>
   <div class="row" style="gap:8px"><button class="btn" id="cl" aria-label="Esquerda">◀</button><button class="btn" id="cr" aria-label="Direita">▶</button><button class="btn main" id="cd">Soltar</button></div>
   <div class="row" style="gap:8px;margin-top:8px"><button class="btn lamp" id="ch">Ouvir de novo</button><button class="btn" id="cref">Dó de referência</button><button class="btn ghost" id="cp">Pausar</button></div>
-  <p class="muted" style="font-size:14px">Teclado: ← → movem, ↓ desce mais rápido, espaço solta, R repete o som. Também dá para tocar direto na coluna.</p><div class="fb" id="cfb"></div></div></div>`);
- const need=()=>ph===2?2:1;
+  <div class="row" id="chrow" style="gap:8px;margin-top:8px" hidden><button class="btn lamp" id="chint">Dica</button><button class="btn" id="chelp">Modo ajuda: desligado</button></div>
+  <p class="muted" style="font-size:14px">Teclado: ← → movem, ↓ desce mais rápido, espaço solta, R repete o som, D pede dica. Também dá para tocar direto na coluna.</p><div class="fb" id="cfb"></div></div></div>`);
+ const need=()=>ph===2?(help?1:2):1;
  const reset=()=>{grid=Array.from({length:ROWS},()=>Array(COLS).fill(null));fall=null;bag=[];scales=0;stones=0;$('#cfb',b).textContent='';spawn()};
  const nextNote=()=>{if(!bag.length)bag=shuffle([0,1,2,3,4,5,6,7]);return bag.pop()};
  const hear=()=>fall&&playNote(NOTAS[fall.n][2],.8);
- const spawn=()=>{const n=nextNote();fall={n,c:3+rnd(2),r:0};if(grid[0][fall.c]){over();return}hear();draw()};
- const over=()=>{clearInterval(timer);timer=null;fbk($('#cfb',b),false,'A cascata transbordou! Respira… e vamos de novo esta fase.');setTimeout(()=>{if(alive){reset();loop()}},2200)};
- const land=()=>{const {n,c,r}=fall;const ok=c===n;grid[r][c]={n,ok};fall=null;if(ok){playNote(NOTAS[n][2],.5)}else{stones++;sfx.bad();$('#cfb',b).className='fb';$('#cfb',b).textContent=`Essa nota era ${NOTAS[n][0]}${n===7?' agudo':''}. Virou pedra.`}
+ const spawn=()=>{const n=nextNote();fall={n,c:3+rnd(2),r:0,h:0};$$('.ckeys button',b).forEach(x=>x.classList.remove('dim','cand'));if(grid[0][fall.c]){over();return}hear();draw()};
+ const over=()=>{clearInterval(timer);timer=null;fbk($('#cfb',b),false,'A cascata transbordou! Respira… e vamos de novo esta fase.');if(ph===2&&!help)setTimeout(offerHelp,2300);setTimeout(()=>{if(alive){reset();loop()}},2200)};
+ const land=()=>{const {n,c,r}=fall;const ok=c===n;
+  if(!ok&&help&&ph===2){fall=null;bag.unshift(n);sfx.bad();const el=$$('.ckeys button',b)[n];el.classList.add('cand');setTimeout(()=>{playNote(NOTAS[n][2],.6);setTimeout(()=>el.classList.remove('cand'),700)},250);$('#cfb',b).className='fb';$('#cfb',b).textContent=`Essa era ${NOTAS[n][0]}${n===7?' agudo':''} (ouça a tecla piscando). No modo ajuda ela não vira pedra: vai voltar daqui a pouco!`;draw();setTimeout(()=>{if(alive&&!fall&&timer)spawn()},1300);return}
+  grid[r][c]={n,ok};fall=null;if(ok){playNote(NOTAS[n][2],.5)}else{stones++;sfx.bad();$('#cfb',b).className='fb';$('#cfb',b).textContent=`Essa nota era ${NOTAS[n][0]}${n===7?' agudo':''}. Virou pedra.`;if(ph===2&&!help&&stones>=2)setTimeout(offerHelp,1200)}
   for(let y=ROWS-1;y>=0;y--){if(grid[y].every(Boolean)){const perfect=grid[y].every(x=>x.ok);grid.splice(y,1);grid.unshift(Array(COLS).fill(null));
     if(perfect){scales++;NOTAS.forEach((nn,i)=>setTimeout(()=>playNote(nn[2],.35),i*140));fbk($('#cfb',b),true,`Escala completa! (${scales} de ${need()})`)}else{tone(180,.2,'triangle',.05);$('#cfb',b).textContent='Linha com pedras: sumiu, mas não conta.'}y++}}
-  draw();if(scales>=need()){clearInterval(timer);timer=null;setTimeout(()=>{if(!alive)return;if(ph<2){ph++;sfx.win();fbk($('#cfb',b),true,ph===1?'Fase 2: agora os blocos só mostram a cor!':'Fase 3: agora é só o ouvido! Compare com o Dó de referência.');setTimeout(()=>{if(alive){reset();loop()}},1800)}else crystalWon('cascata',LOC2.cascata.pts+Math.max(0,20-stones*2))},900);return}
+  draw();if(scales>=need()){finish();return}
   setTimeout(()=>{if(alive&&!fall&&timer)spawn()},350)};
- const step=()=>{if(!fall||paused)return;if(fall.r+1<ROWS&&!grid[fall.r+1][fall.c]){fall.r++;draw()}else land()};
+ const finish=()=>{clearInterval(timer);timer=null;setTimeout(()=>{if(!alive)return;if(ph<2){ph++;sfx.win();fbk($('#cfb',b),true,ph===1?'Fase 2: agora os blocos só mostram a cor!':'Fase 3: agora é só o ouvido! Compare com o Dó de referência. Se precisar, use o botão Dica ou ligue o Modo ajuda.');setTimeout(()=>{if(alive){reset();loop()}},1800)}else crystalWon('cascata',LOC2.cascata.pts+Math.max(0,20-stones*2-hints))},900)};
+ const offerHelp=()=>{if(!alive||ph!==2||help)return;$('#cfb',b).className='fb';$('#cfb',b).innerHTML='Está difícil? No <b>Modo ajuda</b> os blocos caem mais devagar, os erros não viram pedra e basta 1 escala. <button class="btn lamp" id="cofh" style="margin-top:6px">Ligar modo ajuda</button>';$('#cofh',b).onclick=()=>setHelp(true)};
+ const setHelp=v=>{help=v;$('#chelp',b).textContent='Modo ajuda: '+(v?'ligado':'desligado');$('#chelp',b).classList.toggle('lamp',v);
+  $('#cfb',b).className='fb';$('#cfb',b).textContent=v?'Modo ajuda ligado! Os blocos caem devagar, erros não viram pedra e nesta fase basta 1 escala. Use a Dica e toque nas teclas para comparar os sons.':'Modo ajuda desligado: agora vale o desafio completo (2 escalas).';
+  if(timer)loop();draw();if(scales>=need())finish()};
+ const hint=()=>{if(!fall||hintBusy||ph!==2)return;const n=fall.n;fall.h=(fall.h||0)+1;const h=Math.min(3,fall.h);hints++;hintBusy=true;const keys=$$('.ckeys button',b);const seq=[0,'n'];let msg;
+  if(h===1){const low=n<=3;keys.forEach((k,i)=>k.classList.toggle('dim',low?i>3:i<4));msg=`Dica 1: ouça o Dó de referência e depois a nota do bloco. Ela está ${low?'na metade da <b>esquerda</b> (Dó, Ré, Mi ou Fá): mais grave, mais grossa':'na metade da <b>direita</b> (Sol, Lá, Si ou Dó agudo): mais aguda, mais fininha'}.`}
+  else if(h===2){const a=n%2?n-1:n;keys.forEach((k,i)=>k.classList.toggle('dim',i!==a&&i!==a+1));seq.splice(0,2,a,a+1,'n');msg=`Dica 2: sobraram duas teclas, <b>${NOTAS[a][0]}</b> e <b>${NOTAS[a+1][0]}${a+1===7?' agudo':''}</b>. Ouça as duas e depois o bloco: qual é igual?`}
+  else{seq.splice(0,2,'n');msg='Dica 3: o bloco mostrou a cor da tecla certa. Procure a tecla da mesma cor!'}
+  $('#cfb',b).className='fb';$('#cfb',b).innerHTML=msg;draw();
+  seq.forEach((x,i)=>setTimeout(()=>{if(!alive)return;const k=x==='n'?n:x;playNote(NOTAS[k][2],.6);if(x!=='n'){const el=keys[k];el.classList.add('cand');setTimeout(()=>el.classList.remove('cand'),550)}},i*800));
+  setTimeout(()=>{hintBusy=false},seq.length*800+200)};
+ const step=()=>{if(!fall||paused||hintBusy)return;if(fall.r+1<ROWS&&!grid[fall.r+1][fall.c]){fall.r++;draw()}else land()};
  const move=d=>{if(!fall||paused)return;const c=fall.c+d;if(c<0||c>=COLS||grid[fall.r][c])return;fall.c=c;tone(300,.03,'triangle',.02);draw()};
  const drop=()=>{if(!fall||paused)return;while(fall.r+1<ROWS&&!grid[fall.r+1][fall.c])fall.r++;land()};
  const toCol=c=>{if(!fall||paused)return;const d=Math.sign(c-fall.c);while(fall.c!==c){const nc=fall.c+d;if(grid[fall.r][nc])break;fall.c=nc}draw()};
- const lab=(n,mode)=>mode==='nome'?NOTAS[n][0]+(n===7?'↑':''):mode==='cor'?'':'?';
- const draw=()=>{const mode=PH[ph][0];$('#cph',b).textContent=PH[ph][1];$('#csc',b).textContent=`Escalas: ${scales}/${need()}`;
-  $('#cb',b).innerHTML=grid.map((row,y)=>row.map((cell,x)=>{let cls='cc',st='',t='';if(fall&&fall.r===y&&fall.c===x){cls+=' fall';st=mode==='ouvido'?'':`style="--c:${NCOL[fall.n]}"`;t=lab(fall.n,mode)}else if(cell){cls+=cell.ok?' ok':' stone';st=cell.ok?`style="--c:${NCOL[cell.n]}"`:'';t=cell.ok?NOTAS[cell.n][0]:''}else if(fall&&x===fall.c&&y>fall.r)cls+=' guide';return `<div class="${cls}" data-x="${x}" ${st}>${t}</div>`}).join('')).join('')};
- const loop=()=>{clearInterval(timer);timer=setInterval(step,PH[ph][2])};
- const key=e=>{if(!$('#cb'))return;const k=e.key;if(['ArrowLeft','ArrowRight','ArrowDown',' ','ArrowUp'].includes(k))e.preventDefault();if(k==='ArrowLeft')move(-1);else if(k==='ArrowRight')move(1);else if(k==='ArrowDown')step();else if(k===' '||k==='ArrowUp')drop();else if(k==='r'||k==='R')hear()};
+ const lab=(n,mode)=>mode==='ouvido'&&fall&&fall.h>=3?'':mode==='nome'?NOTAS[n][0]+(n===7?'↑':''):mode==='cor'?'':'?';
+ const draw=()=>{const mode=PH[ph][0];$('#cph',b).textContent=PH[ph][1]+(ph===2&&help?' · modo ajuda':'');$('#chrow',b).hidden=ph!==2;$('#csc',b).textContent=`Escalas: ${scales}/${need()}`;
+  $('#cb',b).innerHTML=grid.map((row,y)=>row.map((cell,x)=>{let cls='cc',st='',t='';if(fall&&fall.r===y&&fall.c===x){cls+=' fall';st=mode==='ouvido'&&fall.h<3?'':`style="--c:${NCOL[fall.n]}"`;t=lab(fall.n,mode)}else if(cell){cls+=cell.ok?' ok':' stone';st=cell.ok?`style="--c:${NCOL[cell.n]}"`:'';t=cell.ok?NOTAS[cell.n][0]:''}else if(fall&&x===fall.c&&y>fall.r)cls+=' guide';return `<div class="${cls}" data-x="${x}" ${st}>${t}</div>`}).join('')).join('')};
+ const loop=()=>{clearInterval(timer);timer=setInterval(step,ph===2&&help?1600:PH[ph][2])};
+ const key=e=>{if(!$('#cb'))return;const k=e.key;if(['ArrowLeft','ArrowRight','ArrowDown',' ','ArrowUp'].includes(k))e.preventDefault();if(k==='ArrowLeft')move(-1);else if(k==='ArrowRight')move(1);else if(k==='ArrowDown')step();else if(k===' '||k==='ArrowUp')drop();else if(k==='r'||k==='R')hear();else if(k==='d'||k==='D')hint()};
  document.addEventListener('keydown',key);cleanup=()=>{alive=false;clearInterval(timer);document.removeEventListener('keydown',key)};
  $('#cb',b).onclick=e=>{const c=e.target.closest('[data-x]');if(c)toCol(+c.dataset.x)};
  $('.ckeys',b).onclick=e=>{const k=e.target.closest('[data-k]');if(!k)return;playNote(NOTAS[+k.dataset.k][2],.5);toCol(+k.dataset.k)};
  $('#cl',b).onclick=()=>move(-1);$('#cr',b).onclick=()=>move(1);$('#cd',b).onclick=drop;$('#ch',b).onclick=hear;$('#cref',b).onclick=()=>playNote(NOTAS[0][2],.8);
+ $('#chint',b).onclick=hint;$('#chelp',b).onclick=()=>setHelp(!help);
  $('#cp',b).onclick=e=>{paused=!paused;e.currentTarget.textContent=paused?'Continuar':'Pausar'};
  reset();loop()}
 
@@ -2599,7 +2616,7 @@ function renderVsb(force){const el=$('#vsb');if(!el||!S.player)return el&&(el.in
  $('#vsbN').onclick=e=>{e.stopPropagation();renderVsb(true)}}
 
 HELP.farol='Farol da Aurora. Precisa dos 10 cristais. Toque nas 10 palavras dos cristais na ordem certa para montar a frase e depois leia a frase em voz alta, com calma. Quando o Farol acender, ainda falta a última etapa: a Paciência da Aurora, que firma a luz.';
-HELP.cascata='Cascata das Notas (Tetris musical). Cada bloco que cai toca uma nota. Leve o bloco até a coluna da tecla certa (Dó, Ré, Mi, Fá, Sol, Lá, Si, Dó agudo) e solte. Nota certa fica colorida; nota errada vira pedra. Uma linha inteira só de notas certas vira uma escala. Fase 1: o bloco mostra o nome da nota (1 escala). Fase 2: só a cor (1 escala). Fase 3: só o som (2 escalas). Dica: compare com o Dó de referência; quanto mais aguda (fininha) a nota, mais para a direita ela fica.';
+HELP.cascata='Cascata das Notas (Tetris musical). Cada bloco que cai toca uma nota. Leve o bloco até a coluna da tecla certa (Dó, Ré, Mi, Fá, Sol, Lá, Si, Dó agudo) e solte. Nota certa fica colorida; nota errada vira pedra. Uma linha inteira só de notas certas vira uma escala. Fase 1: o bloco mostra o nome da nota. Fase 2: só a cor. Fase 3: só o som (2 escalas). Na fase 3 há o botão Dica (1ª dica: diz se a nota está na metade grave ou aguda; 2ª: sobram 2 teclas; 3ª: o bloco mostra a cor) e o Modo ajuda (blocos mais lentos, erro não vira pedra e basta 1 escala). Tocar numa tecla também toca o som dela, para comparar.';
 HELP.cores='Prisma das Cores. Parte 1: misture 2 ou 3 tintas no pote para fazer a cor pedida (4 cores). Parte 2: toque nas cores do arco-íris na ordem, de fora para dentro: vermelho, laranja, amarelo, verde, azul, anil e violeta. Parte 3: 4 perguntas sobre luz; precisa acertar 2. Parte 4: conte o que cada cor faz você sentir e escolha sua cor da calma e da coragem. Aqui não tem resposta errada, e tudo fica guardado no Diário.';
 HELP.biblioteca='Quiz. O livro faz 8 perguntas de curiosidades, cada uma com 4 opções. Acertando 6 ou mais, a página é sua. As perguntas mudam a cada vez: as que você já viu só voltam depois que todas as outras passarem.';
 
