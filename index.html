@@ -2831,8 +2831,9 @@ function renderXbar(){const el=$('#xbar');if(!el)return;if(!S.player){el.innerHT
  el.innerHTML=`<button class="xb ${done?'':'hot'}" id="xbD" type="button">${flameSVG(cs,22)}<span><b>Enigma do dia</b><small>${done?'Feito hoje · chama de '+cs:(cs?'Chama de '+cs+' dia'+(cs>1?'s':'')+': não deixe apagar!':'3 perguntas rápidas')}</small></span></button>`
   +`<button class="xb ${due?'hot':''}" id="xbR" type="button">${boltSVG(due?'#ffd166':'#5d6b66')}<span><b>Revisão relâmpago</b><small>${due?due+' pergunta'+(due>1?'s':'')+' · pontos em dobro':(nm?'Pronta amanhã':'Nenhum erro guardado')}</small></span></button>`
   +`<button class="xb ${tOk?'':'lock'}" id="xbT" type="button">${clockSVG(tOk?'#8fd3ff':'#5d6b66')}<span><b>Modo Turbo</b><small>${tOk?'Recorde: '+(S.turbo?.best||0)+' · 60 segundos':'Libera após 3 etapas'}</small></span></button>`
-  +`<button class="xb ${S.cards?'':'lock'}" id="xbC" type="button">${cardSVG(19)}<span><b>Cartas Trunfo</b><small>${S.cards||0} de 3 · pula um desafio</small></span></button>`;
- $('#xbD').onclick=puzDaily;$('#xbR').onclick=puzRevisao;$('#xbT').onclick=puzTurbo;$('#xbC').onclick=openCards}
+  +`<button class="xb ${S.cards?'':'lock'}" id="xbC" type="button">${cardSVG(19)}<span><b>Cartas Trunfo</b><small>${S.cards||0} de 3 · pula um desafio</small></span></button>`
+  +(S.level===3&&hasPierro()?`<button class="xb ${S.pieLook?'':'hot'}" id="xbP" type="button"><span style="display:inline-grid;width:26px;height:26px;overflow:hidden">${pieSVG(pieLook(),'style="width:26px;height:26px"')}</span><span><b>Ateliê do Pierrô</b><small>${S.pieLook?'Mudar o visual de '+esc(pieLook().name):'Ainda não criado: toque aqui!'}</small></span></button>`:'');
+ $('#xbD').onclick=puzDaily;$('#xbR').onclick=puzRevisao;$('#xbT').onclick=puzTurbo;$('#xbC').onclick=openCards;const xp=$('#xbP');if(xp)xp.onclick=()=>openPieAtelie()}
 
 /* ----- 5. Relatório para os pais ----- */
 function openReport(){const days=[...Array(7)].map((_,i)=>dayKey(Date.now()-(6-i)*864e5));const WD=['D','S','T','Q','Q','S','S'];
@@ -3095,7 +3096,7 @@ function openPieAtelie(after){if(!hasPierro())return;const L=pieLook();
  $('#opts',b).onclick=e=>{const x=e.target.closest('[data-g]');if(!x)return;L[x.dataset.g]=x.dataset.v;tone(600+rnd(300),.06,'triangle',.04);draw()};
  $('#rd',b).onclick=()=>{groups.forEach(([g])=>{const o=PATL[g];L[g]=typeof o[0]==='string'?pick(o):pick(o)[0]});sfx.pick();draw()};
  $('#cx',b).onclick=()=>{closePanel();after&&after()};
- $('#sv',b).onclick=()=>{let nm=($('#pnm',b).value||'').trim().replace(/[<>]/g,'').slice(0,14);try{const c=cleanName(nm);nm=c&&c.toUpperCase()===nm.toUpperCase()?nm:(c?c.charAt(0)+c.slice(1).toLowerCase():'')}catch(e){}L.name=nm||'Pierrô';S.pieLook=Object.assign({},L);PIERRO_CHAR.name=L.name;
+ $('#sv',b).onclick=()=>{let nm=($('#pnm',b).value||'').trim().replace(/[<>]/g,'').slice(0,14);try{const c=cleanName(nm);const na=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();nm=c&&na(c)===na(nm)?nm:(c?c.charAt(0)+c.slice(1).toLowerCase():'')}catch(e){}L.name=nm||'Pierrô';S.pieLook=Object.assign({},L);PIERRO_CHAR.name=L.name;
   const first=!S.gifts.pierro.styled;if(first){S.gifts.pierro.styled=Date.now();S.points+=50;addLog(`Criou o visual do ${L.name} no Ateliê do Pierrô (+50).`)}save();renderFab();renderAll();sfx.win();checkMedals();
   const bb=openPanel(first?'Que Pierrô lindo!':'Visual salvo!',`<div class="two"><div style="display:grid;place-items:center">${pieSVG(L,'class="giftpop" style="width:min(100%,240px)"')}</div><div>${first?'<p class="big">+50</p>':''}<p><b>${esc(L.name)}</b> agora mora no seu rádio${S.level===3?' e no botão redondo do canto da tela':''}. Quando o coração apertar, é só chamar.</p><p class="fact"><b>${esc(L.name)}:</b> "${pick(['Obrigado! Eu me sinto tão especial agora.','Uau... é assim que eu sou? Que alegria!','Você me deixou do jeitinho que eu sempre sonhei.'])}"</p><div class="row"><button class="btn main" id="ok">${after?'Continuar':'Voltar'}</button></div></div></div>`);
   $('#ok',bb).onclick=()=>{closePanel();after&&after()}}}
