@@ -390,6 +390,8 @@ details summary{cursor:pointer;margin:.3em 0}
  .rotme .ph{font-size:64px;animation:rot 2.2s ease-in-out infinite}
  @keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 }
+.psay{display:none}body.jr .psay{display:inline-grid;place-items:center}.psay[data-st="play"]{background:var(--lamp);color:#2b2000}.psay[data-st="paused"]{outline:2px solid var(--lamp)}
+body.jr .pbody{font-size:19px}body.jr .pbody h3{font-size:clamp(24px,3.4vw,32px)}body.jr .opt{font-size:20px;min-height:58px}body.jr .cipher{letter-spacing:.12em}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .vsb{margin-top:8px;font-size:15px;line-height:1.45;color:var(--muted)}.vsb b{color:var(--ink)}.vsbn{display:inline-block;margin-left:6px;font-size:12px;opacity:.75}.vsbb{margin-left:8px;font:inherit;font-size:13px;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:2px 10px;cursor:pointer}
 .xbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -465,7 +467,7 @@ details summary{cursor:pointer;margin:.3em 0}
   </section>
 </main>
 
-<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="panel"><div class="phead"><h2 id="pTitle">…</h2><button class="x" id="pClose" aria-label="Fechar">×</button></div><div class="pbody" id="pBody"></div></div></div>
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="panel"><div class="phead"><h2 id="pTitle">…</h2><button class="x psay" id="pSay" aria-label="Ouvir o desafio" title="Ouvir o desafio">🔊</button><button class="x" id="pClose" aria-label="Fechar">×</button></div><div class="pbody" id="pBody"></div></div></div>
 
 <aside class="chat" id="chat" aria-label="Conversa com personagens">
   <div class="phead"><h2 style="font-size:28px">Rádio dos Mistérios</h2><label class="ck" style="margin-left:auto;margin-right:10px;font-size:14px;white-space:nowrap" title="Ler as respostas em voz alta automaticamente"><input type="checkbox" id="cAuto"> 🔊 Ler respostas</label><button class="x" id="cClose" aria-label="Fechar conversa">×</button></div>
@@ -663,6 +665,9 @@ let cleanup=null;let CUR=null;
 function openPanel(title,html){trail('abriu',title);if(cleanup){cleanup();cleanup=null}$('#pTitle').textContent=title;$('#pBody').innerHTML=html;$('#ov').classList.add('on');$('#ov').scrollTop=0;setTimeout(()=>{try{updateCardBtn()}catch(e){}},0);return $('#pBody')}
 function closePanel(){if(cleanup){cleanup();cleanup=null}CUR=null;try{hideSay()}catch(e){}$('#ov').classList.remove('on');renderAll()}
 $('#pClose').onclick=closePanel;
+$('#pSay').onclick=()=>{const bt=$('#pSay');if(VC.btn===bt&&bt.dataset.st==='play')return pauseVoices();if(VC.btn===bt&&bt.dataset.st==='paused')return resumeVoices();
+ const parts=[...$('#pBody').querySelectorAll('h3,p,label,li')].filter(e=>e.offsetParent&&!e.closest('button')&&!e.closest('.fact')).map(e=>e.innerText.trim()).filter(Boolean);
+ let t=parts.join('. ').replace(/\s+/g,' ').slice(0,500);if(!t)t=$('#pTitle').textContent;bt.dataset.lbl='0';sayBtn(bt,t,'ita')};
 $('#ov').addEventListener('mousedown',e=>{if(e.target.id==='ov'&&!PICKING)closePanel()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#chat').classList.contains('on'))closeChat();else if($('#ov').classList.contains('on')&&S.player&&!PICKING)closePanel()}});
 
@@ -694,7 +699,19 @@ function solved(id,pts){
   <div class="row"><button class="btn main" id="toMap">Voltar ao mapa</button><button class="btn" id="again">Jogar de novo</button></div></div></div>`);
  $('#toMap',b).onclick=closePanel;$('#again',b).onclick=()=>PUZ[id]();
 }
-function fbk(el,ok,txt){trail(ok?'acerto':'erro',txt);el.className='fb '+(ok?'ok':'bad');el.textContent=txt;ok?sfx.ok():sfx.bad()}
+/* ===== Nível dos desafios: idade do cartão + desempenho (o adulto pode fixar) ===== */
+const NV_NOME={1:'Explorador (7 anos)',2:'Aprendiz (8 anos)',3:'Detetive (9 e 10 anos)',4:'Mestre (11 anos ou mais)'};
+function nvBase(){const a=+((S&&S.player&&S.player.age)||9);return a<=7?1:a===8?2:a<=10?3:4}
+function NV(){try{const f=+(S.settings&&S.settings.nvFix||0);if(f>=1&&f<=4)return f;const adj=Math.max(-1,Math.min(1,+(S.nvAdj||0)));return Math.max(1,Math.min(4,nvBase()+adj))}catch(e){return 3}}
+const byNv=(...v)=>v[Math.min(v.length,NV())-1];
+let nvLastT=0;
+function nvPerf(ok){try{if(!S||!S.player||!(typeof CUR!=='undefined'&&CUR&&CUR.loc))return;const now=Date.now();if(now-nvLastT<400)return;nvLastT=now;
+ const P=S.perf=(S.perf||[]);P.push(ok?1:0);if(P.length>14)P.splice(0,P.length-14);if(S.settings&&+S.settings.nvFix)return;if(P.length<10)return;
+ const r=P.reduce((a,b)=>a+b,0)/P.length,adj=+(S.nvAdj||0),antes=NV();
+ if(r>=.85&&adj<1){S.nvAdj=adj+1;S.perf=[]}else if(r<=.4&&adj>-1){S.nvAdj=adj-1;S.perf=[]}else return;
+ const depois=NV();if(depois!==antes){trail('marco',`Nível dos desafios: ${NV_NOME[depois]}`);nvBody();setTimeout(()=>toast(depois>antes?'Você está mandando muito bem! Os próximos desafios vão ficar um pouquinho mais difíceis.':'Vamos com desafios um pouco mais leves por enquanto. Você consegue!'),900)}save()}catch(e){}}
+function nvBody(){try{document.body.classList.toggle('jr',NV()<=2);document.body.dataset.nv=NV()}catch(e){}}
+function fbk(el,ok,txt){trail(ok?'acerto':'erro',txt);if(!/^\s*(dica|experimente|a coruja colocou|conferindo|testando)/i.test(String(txt||'')))nvPerf(ok);el.className='fb '+(ok?'ok':'bad');el.textContent=txt;ok?sfx.ok():sfx.bad()}
 
 /* ========= ENIGMA 1: Cifra de César ========= */
 const CAESAR=[
@@ -706,9 +723,10 @@ const CAESAR=[
  ['O CORACAO DO BEIJA FLOR BATE MAIS DE MIL VEZES POR MINUTO. PALAVRA SECRETA: ASAS','ASAS'],
  ['NAO CONFIE NO RELOGIO DA TORRE. PALAVRA SECRETA: ENGRENAGEM','ENGRENAGEM']];
 const KEYQ={1:'quantas luas tem a Terra',2:'quantas asas tem um passarinho',3:'quantos lados tem um triângulo',4:'quantas patas tem um gato',5:'quantos dedos tem uma mão',6:'quantas patas tem um inseto',7:'quantos dias tem uma semana',8:'quantas patas tem uma aranha'};
+const CAESAR_JR=[['O GATO DORME. PALAVRA SECRETA: GATO','GATO'],['A LUA E BRANCA. PALAVRA SECRETA: LUA','LUA'],['O SAPO PULA. PALAVRA SECRETA: SAPO','SAPO'],['A BOLA ROLA. PALAVRA SECRETA: BOLA','BOLA'],['O PATO NADA. PALAVRA SECRETA: PATO','PATO'],['O SOL ESQUENTA. PALAVRA SECRETA: SOL','SOL'],['A FADA VOA. PALAVRA SECRETA: FADA','FADA']];
 const shiftS=(s,k)=>s.replace(/[A-Z]/g,c=>String.fromCharCode((c.charCodeAt(0)-65+k+260)%26+65));
 function puzLoja(){
- const [msg,word]=aiTake('caesar')||rot1('caesar',CAESAR),k=1+rnd(8),enc=shiftS(msg,k);
+ const [msg,word]=NV()===1?rot1('caesarJr',CAESAR_JR):(NV()===2?rot1('caesar',CAESAR):(aiTake('caesar')||rot1('caesar',CAESAR))),k=1+rnd(byNv(2,5,8,8)),enc=shiftS(msg,k);
  CUR={loc:'loja',desc:`Decifrando uma mensagem com Cifra de César. A chave é a resposta de: "${KEYQ[k]}?". Depois de decifrar, precisa digitar a palavra secreta da mensagem.`,gab:`Mensagem original: "${msg}". Palavra secreta: ${word}. A chave é ${k}: cada letra foi andando ${k} casas para frente no alfabeto; para decifrar, volte ${k} casas (com chave 3, D vira A).`};
  const b=openPanel('Loja de Curiosidades · Cifra de César',`
   <p style="margin-top:0">Cada letra do bilhete foi <b>empurrada</b> algumas casas no alfabeto. Descubra quantas casas e volte cada letra.</p>
@@ -742,7 +760,7 @@ function genMaze(cw,ch){
 function bfs(g,W,H,sx,sy){const D=Array.from({length:H},()=>Array(W).fill(-1)),P={};D[sy][sx]=0;const q=[[sx,sy]];
  while(q.length){const[x,y]=q.shift();for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,c=y+dy;if(a<0||c<0||a>=W||c>=H||g[c][a]||D[c][a]>=0)continue;D[c][a]=D[y][x]+1;P[a+','+c]=[x,y];q.push([a,c])}}return{D,P}}
 function puzFloresta(){
- const lvIdx=S.pages.floresta?2:Math.min(S.mazeLevel,2),LV=MAZE_LV[lvIdx];
+ const lvIdx=S.pages.floresta?2:Math.min(S.mazeLevel,2),LV0=MAZE_LV[lvIdx],LV={...LV0,c:Math.max(5,LV0.c-byNv(4,2,0,-1)*1-(NV()===1?lvIdx:0)),g:NV()===1?Math.min(1,LV0.g):LV0.g};
  const{g,W,H}=genMaze(LV.c,LV.c),{D,P}=bfs(g,W,H,1,1);
  let ex=1,ey=1;for(let y=1;y<H;y+=2)for(let x=1;x<W;x+=2)if(D[y][x]>D[ey][ex]){ex=x;ey=y}
  const path=[];let cur=[ex,ey];while(cur){path.unshift(cur);cur=P[cur[0]+','+cur[1]]}
@@ -754,7 +772,7 @@ function puzFloresta(){
  const free=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if(!g[y][x]&&!(x===1&&y===1)&&!(x===ex&&y===ey)&&!gates[x+','+y]&&!runes.includes(x+','+y))free.push(x+','+y);
  const flies=new Set(shuffle(free).slice(0,4+lvIdx*2));
  const items={};runes.forEach(r=>items[r]='rune');flies.forEach(f=>items[f]='fly');
- const M={g,W,H,px:1,py:1,vx:1,vy:1,ex,ey,gates,items,runes:0,flies:0,steps:0,seen:new Set(),R:3.4};
+ const M={g,W,H,px:1,py:1,vx:1,vy:1,ex,ey,gates,items,runes:0,flies:0,steps:0,seen:new Set(),R:byNv(5,4.2,3.4,3)};
  const reveal=()=>{const r=Math.ceil(M.R);for(let y=M.py-r;y<=M.py+r;y++)for(let x=M.px-r;x<=M.px+r;x++)if(x>=0&&y>=0&&x<W&&y<H&&(x-M.px)**2+(y-M.py)**2<=M.R*M.R)M.seen.add(x+','+y)};reveal();
  CUR={loc:'floresta',desc:`Explorando o labirinto escuro "${LV.name}" (trilha ${lvIdx+1} de 3) com uma lanterna. Precisa juntar 3 runas e chegar à porta de saída. No caminho há portões que só abrem com uma conta de matemática.`};
  const b=openPanel(`Floresta · ${LV.name} (${lvIdx+1}/3)`,`
@@ -808,7 +826,10 @@ function puzFloresta(){
  let t0=null;cv.addEventListener('touchstart',e=>{t0=e.touches[0]},{passive:true});cv.addEventListener('touchend',e=>{if(!t0)return;const t=e.changedTouches[0],dx=t.clientX-t0.clientX,dy=t.clientY-t0.clientY;if(Math.max(Math.abs(dx),Math.abs(dy))>24)Math.abs(dx)>Math.abs(dy)?move(Math.sign(dx),0):move(0,Math.sign(dy));t0=null});
  cleanup=()=>{cancelAnimationFrame(raf);document.removeEventListener('keydown',key)};
 }
-function mathQ(lv){const t=rnd(lv>=1?5:4);let a,b;
+function mathQ(lv){const nv=NV();let a,b;
+ if(nv===1){if(rnd(2)){a=1+rnd(9);b=1+rnd(10-a);return{q:`${a} + ${b}`,a:a+b}}a=3+rnd(8);b=1+rnd(a-1);return{q:`${a} − ${b}`,a:a-b}}
+ if(nv===2){const u=rnd(4);if(u===0){a=5+rnd(30);b=2+rnd(15);return{q:`${a} + ${b}`,a:a+b}}if(u===1){a=15+rnd(35);b=2+rnd(12);return{q:`${a} − ${b}`,a:a-b}}if(u===2){a=pick([2,5,10]);b=1+rnd(10);return{q:`${a} × ${b}`,a:a*b}}a=10+rnd(10);b=10+rnd(10);return{q:`${a} + ${b}`,a:a+b}}
+ const t=rnd(lv>=1||nv>=4?5:4);
  if(t===0){a=2+rnd(8);b=2+rnd(8);return{q:`${a} × ${b}`,a:a*b}}
  if(t===1){a=12+rnd(70);b=9+rnd(60);return{q:`${a} + ${b}`,a:a+b}}
  if(t===2){a=40+rnd(60);b=6+rnd(30);return{q:`${a} − ${b}`,a:a-b}}
@@ -816,6 +837,31 @@ function mathQ(lv){const t=rnd(lv>=1?5:4);let a,b;
  a=2+rnd(6);b=2+rnd(6);const c=1+rnd(9);return{q:`${a} × ${b} + ${c}`,a:a*b+c}}
 
 /* ========= ENIGMA 3: Quiz ========= */
+const QUIZ_JR=[
+ ['Qual animal faz "miau"?',['Gato','Cachorro','Vaca','Pato'],'O gato mia para conversar, principalmente com as pessoas.'],
+ ['Quantas patas tem um cachorro?',['4','2','6','8'],'Cachorros, gatos e cavalos andam com 4 patas.'],
+ ['Que cor fica quando misturamos azul e amarelo?',['Verde','Roxo','Laranja','Rosa'],'Azul mais amarelo dá verde!'],
+ ['Onde o peixe vive?',['Na água','Na árvore','Na areia do deserto','Nas nuvens'],'Os peixes respiram dentro da água pelas brânquias.'],
+ ['Quantos dias tem uma semana?',['7','5','10','12'],'Domingo, segunda, terça, quarta, quinta, sexta e sábado: 7 dias.'],
+ ['O que a abelha faz?',['Mel','Leite','Pão','Suco'],'As abelhas fazem mel com o néctar das flores.'],
+ ['Quanto é 2 + 3?',['5','4','6','23'],'Dois dedos mais três dedos: cinco dedos!'],
+ ['Qual destes é uma fruta?',['Banana','Cenoura','Alface','Batata'],'A banana nasce de uma planta e é uma fruta.'],
+ ['O que aparece no céu durante o dia e esquenta a Terra?',['O Sol','A Lua','Uma estrela cadente','Um cometa'],'O Sol é uma estrela, e é ele que ilumina e esquenta a Terra.'],
+ ['Que animal tem uma tromba comprida?',['Elefante','Girafa','Leão','Zebra'],'O elefante usa a tromba para beber água, pegar comida e até cumprimentar.'],
+ ['Quantas rodas tem uma bicicleta?',['2','3','4','1'],'Bi quer dizer dois: bicicleta tem 2 rodas.'],
+ ['Qual animal bota ovos e diz "có-có-có"?',['Galinha','Gato','Coelho','Cachorro'],'A galinha bota ovos e cacareja.'],
+ ['Quanto é 10 − 4?',['6','5','7','14'],'Se você tem 10 balas e come 4, sobram 6.'],
+ ['O que usamos para escovar os dentes?',['Escova de dente','Pente','Garfo','Lápis'],'Escovar os dentes depois de comer ajuda a não ter cárie.'],
+ ['Qual estação do ano costuma ser mais quente?',['Verão','Inverno','Outono','Nenhuma'],'No verão os dias ficam mais longos e mais quentes.'],
+ ['Que animal é conhecido por ser muito lento?',['Bicho-preguiça','Guepardo','Cavalo','Coelho'],'O bicho-preguiça se mexe bem devagar e passa muito tempo nas árvores.'],
+ ['Quantos olhos nós temos?',['2','1','3','4'],'Temos 2 olhos, e eles trabalham juntos para enxergar.'],
+ ['Qual destas palavras começa com a letra B?',['Bola','Casa','Dado','Pato'],'B de bola, de barco e de banana!'],
+ ['De que cor é o céu num dia sem nuvens?',['Azul','Verde','Vermelho','Marrom'],'O céu parece azul por causa de como a luz do Sol se espalha no ar.'],
+ ['Que animal pula e carrega o filhote numa bolsa na barriga?',['Canguru','Macaco','Tartaruga','Pinguim'],'A mãe canguru carrega o filhote numa bolsa na barriga.'],
+ ['Quanto é 5 + 5?',['10','55','9','11'],'Cinco dedos de uma mão mais cinco da outra: dez!'],
+ ['Onde a gente guarda o sorvete para ele não derreter?',['No freezer','No forno','Na gaveta','No varal'],'O freezer é bem gelado e mantém o sorvete durinho.'],
+ ['Qual destes animais voa?',['Passarinho','Peixe','Cobra','Tartaruga'],'Os passarinhos têm asas e penas para voar.'],
+ ['Quantas cores tem o arco-íris?',['7','3','10','2'],'Vermelho, laranja, amarelo, verde, azul, anil e violeta: 7 cores.']];
 const QUIZ=[
  ['Qual é o maior planeta do Sistema Solar?',['Júpiter','Saturno','Terra','Netuno'],'Júpiter é tão grande que caberiam mais de 1.300 Terras dentro dele.'],
  ['Quantos corações tem um polvo?',['3','1','2','5'],'Dois corações bombeiam sangue para as brânquias e um para o resto do corpo. E o sangue dele é azul!'],
@@ -863,19 +909,19 @@ const QUIZ=[
  ['Como se diz "estrela" em espanhol?',['Estrella','Estela','Astro','Sol'],'Estrella, com dois L, que em espanhol soa parecido com "lh" ou "i".']
 ];
 function puzBiblioteca(custom){
- let pool=QUIZ.map((q,i)=>({q:q[0],a:q[1][0],opts:q[1],fact:q[2],i}));
+ const QB=NV()===1?QUIZ_JR:NV()===2?[...QUIZ_JR,...QUIZ.slice(0,20)]:QUIZ;let pool=QB.map((q,i)=>({q:q[0],a:q[1][0],opts:q[1],fact:q[2],i}));
  let qs;
- if(custom)qs=custom;else qs=rotN('quiz',pool,8);
+ if(custom)qs=custom;else qs=rotN(NV()<=2?'quizJr'+NV():'quiz',pool,byNv(5,6,8,8));
  let n=0,right=0;
  const b=openPanel('Biblioteca · O livro das perguntas','<div id="qz"></div>');
- const show=()=>{const q=qs[n];CUR={loc:'biblioteca',desc:`Respondendo a pergunta ${n+1} de 8 do quiz: "${q.q}". Não diga a resposta, só dê dicas.`,gab:`Resposta certa: ${q.a}.`};
+ const show=()=>{const q=qs[n];CUR={loc:'biblioteca',desc:`Respondendo a pergunta ${n+1} de ${qs.length} do quiz: "${q.q}". Não diga a resposta, só dê dicas.`,gab:`Resposta certa: ${q.a}.`};
   $('#qz',b).innerHTML=`<div class="row" style="justify-content:space-between"><span class="muted">Pergunta ${n+1} de ${qs.length}</span><b style="color:var(--ok)">${right} acerto${right!==1?'s':''}</b></div>
    <h3 style="font-size:clamp(24px,3.4vw,32px);margin-top:10px">${esc(q.q)}</h3><div class="opts">${shuffle(q.opts).map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div><div id="after"></div>`;
   $$('.opt',b).forEach(o=>o.onclick=()=>{if(o.parentNode.dataset.done)return;o.parentNode.dataset.done=1;const ok=o.dataset.o===q.a;if(ok){right++;sfx.ok()}else sfx.bad();track(ok,q,'biblioteca');
    $$('.opt',b).forEach(x=>{if(x.dataset.o===q.a)x.classList.add('right');else if(x===o)x.classList.add('wrong')});
    $('#after',b).innerHTML=`<div class="fact"><b>${ok?'Acertou!':'Quase!'}</b> ${esc(q.fact)}</div><div class="row" style="margin-top:12px"><button class="btn main" id="nq">${n+1<qs.length?'Próxima':'Ver resultado'}</button></div>`;
    $('#nq',b).onclick=()=>{n++;n<qs.length?show():end()};$('#nq',b).focus()})};
- const end=()=>{const need=Math.ceil(qs.length*.75);if(right===qs.length)markPerfect('biblioteca');
+ const end=()=>{const need=Math.ceil(qs.length*(NV()<=2?.6:.75));if(right===qs.length)markPerfect('biblioteca');
   if(right>=need){addLog(`Acertou ${right} de ${qs.length} no quiz da Biblioteca.`);solved('biblioteca',LOC.biblioteca.pts+right*5);return}
   $('#qz',b).innerHTML=`<p class="big">${right}/${qs.length}</p><p>O livro precisa de pelo menos ${need} acertos para devolver a página. Cada tentativa traz perguntas novas!</p><div class="row"><button class="btn main" id="rt">Tentar de novo</button>${S.settings.key?'<button class="btn lamp" id="ai">Perguntas novas com IA</button>':''}</div>`;
   $('#rt',b).onclick=()=>puzBiblioteca();if($('#ai',b))$('#ai',b).onclick=aiQuiz};
@@ -885,7 +931,7 @@ function puzBiblioteca(custom){
 async function aiQuiz(){
  const b=openPanel('Biblioteca · O livro está escrevendo…','<p>O livro está escrevendo perguntas novas só para você…</p><div class="typing"><i></i><i></i><i></i></div>');
  const p=S.player,topics=(p.topics||[]).join(', ')||'ciência, animais e matemática';
- try{const txt=await gemini(`Você cria quizzes educativos em português do Brasil para uma criança de ${p.age||9} anos. Conteúdo sempre correto, gentil e adequado à idade; nada assustador, violento ou impróprio.`,
+ try{const txt=await gemini(`Você cria quizzes educativos em português do Brasil para uma criança de ${p.age||9} anos.${NV()<=2?' A criança está aprendendo a ler: perguntas com no máximo 10 palavras, palavras simples, respostas curtas, contas só de somar e subtrair até 20.':''} Conteúdo sempre correto, gentil e adequado à idade; nada assustador, violento ou impróprio.`,
   [{role:'user',parts:[{text:`Crie 8 perguntas de múltipla escolha sobre: ${topics}. Misture curiosidades surpreendentes e pelo menos 2 de matemática para a idade. Responda só com JSON: {"perguntas":[{"pergunta":"...","certa":"...","erradas":["...","...","..."],"curiosidade":"uma frase curta explicando"}]}`}]}],true);
   const j=JSON.parse(txt.replace(/^```json|```$/g,'').trim());const arr=(j.perguntas||j).filter(q=>q&&q.pergunta&&q.certa&&Array.isArray(q.erradas)&&q.erradas.length>=3).slice(0,8);
   if(arr.length<5)throw new Error('poucas');
@@ -896,11 +942,11 @@ async function aiQuiz(){
 
 /* ========= ENIGMA 4: Cristais (lógica) ========= */
 function puzCaverna(){
- const N=5,presses=shuffle([...Array(N*N).keys()]).slice(0,4+Math.min(3,S.solves.caverna||0));
+ const N=byNv(3,4,5,5),presses=shuffle([...Array(N*N).keys()]).slice(0,byNv(2,3,4,5)+Math.min(byNv(0,1,3,3),S.solves.caverna||0));
  const lit=Array(N*N).fill(true),sol=new Set();
  const tog=i=>{const x=i%N,y=Math.floor(i/N);[[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const a=x+dx,c=y+dy;if(a>=0&&c>=0&&a<N&&c<N)lit[c*N+a]=!lit[c*N+a]})};
  presses.forEach(i=>{tog(i);sol.add(i)});const start=[...lit],startSol=new Set(sol);let moves=0;
- CUR={loc:'caverna',desc:'Jogo de lógica: grade 5x5 de cristais. Tocar num cristal inverte ele e os vizinhos de cima, baixo, esquerda e direita. Objetivo: acender todos.',gab:'Método do detetive ("empurrar as luzes para baixo"): olhe a linha de cima; embaixo de cada cristal apagado dela, toque o cristal da linha 2. Agora a linha de cima fica toda acesa. Faça o mesmo com a linha 2 tocando na linha 3, e assim até a última. Se sobrar algo apagado na última linha, existe o botão de dica que faz um cristal pulsar dourado.'};
+ CUR={loc:'caverna',desc:`Jogo de lógica: grade ${N}x${N} de cristais.`+' Tocar num cristal inverte ele e os vizinhos de cima, baixo, esquerda e direita. Objetivo: acender todos.',gab:'Método do detetive ("empurrar as luzes para baixo"): olhe a linha de cima; embaixo de cada cristal apagado dela, toque o cristal da linha 2. Agora a linha de cima fica toda acesa. Faça o mesmo com a linha 2 tocando na linha 3, e assim até a última. Se sobrar algo apagado na última linha, existe o botão de dica que faz um cristal pulsar dourado.'};
  const b=openPanel('Caverna dos Cristais',`<div class="two"><div><p style="margin-top:0">Tocar num cristal acende ou apaga <b>ele e os vizinhos</b> (cima, baixo, esquerda, direita). Acenda <b>todos</b> para revelar o símbolo.</p>
   <p>Movimentos: <b id="mv">0</b> · Apagados: <b id="off" style="color:var(--pink)"></b></p>
   <div class="row"><button class="btn" id="rs">Recomeçar</button><button class="btn" id="hn">Dica</button></div><div class="fb" id="fb"></div>
@@ -927,8 +973,14 @@ function seqQ(t=rnd(9)){let s=[],h;
  else{const a=60+rnd(40),d=3+rnd(6);for(let i=0;i<6;i++)s.push(a-d*i);h='Diminui sempre o mesmo tanto.'}
  return{show:s.slice(0,5),a:s[5],h}}
 function magicBase(){let m=[[2,7,6],[9,5,1],[4,3,8]];const r=rnd(4);for(let i=0;i<r;i++)m=m[0].map((_,c)=>m.map(row=>row[c]).reverse());if(rnd(2))m=m.map(row=>[...row].reverse());return m.flat()}
+function seqJr(nv){let s=[],h;const u=rnd(nv===1?3:4);
+ if(u===0){const a=1+rnd(5),d=nv===1?1+rnd(2):2+rnd(4);for(let i=0;i<6;i++)s.push(a+d*i);h=`Some ${d} cada vez.`}
+ else if(u===1){const d=nv===1?10:pick([5,10]);for(let i=1;i<=6;i++)s.push(d*i);h=`Conte de ${d} em ${d}.`}
+ else if(u===2){const a=nv===1?10+rnd(6):20+rnd(20),d=nv===1?1:2+rnd(3);for(let i=0;i<6;i++)s.push(a-d*i);h=`Diminua ${d} cada vez.`}
+ else{const a=1+rnd(2);for(let i=0;i<6;i++)s.push(a*2**i);h='Cada número é o dobro do anterior.'}
+ return{show:s.slice(0,5),a:s[5],h}}
 function puzTorre(){
- const seqs=rotN('torre',[0,1,2,3,4,5,6,7,8],3).map(t=>seqQ(t));let si=0;
+ const seqs=NV()<=2?[0,1,2].map(()=>seqJr(NV())):rotN('torre',[0,1,2,3,4,5,6,7,8],3).map(t=>seqQ(t));let si=0;
  const b=openPanel('Torre do Relógio',`<div id="tw"></div>`);
  const stage1=()=>{const q=seqs[si];CUR={loc:'torre',desc:`Sequência numérica ${si+1}/3: ${q.show.join(', ')}, ? — precisa descobrir o próximo número. Não dê a resposta.`,gab:`Próximo número: ${q.a}. Como pensar: ${q.h||'veja quanto muda de um número para o outro'}.`};
   $('#tw',b).innerHTML=`<p class="muted" style="margin-top:0">Parte 1 de 2 · Engrenagem ${si+1} de 3</p><h3 style="font-size:30px">Qual é o próximo número?</h3>
@@ -936,7 +988,7 @@ function puzTorre(){
    <div class="row"><input type="number" id="sa" inputmode="numeric" style="width:160px;font-size:22px"><button class="btn main" id="sc">Girar engrenagem</button><button class="btn" id="sh">Dica</button></div><div class="fb" id="fb"></div>`;
   const chk=()=>{if(+$('#sa',b).value===q.a&&$('#sa',b).value!==''){actAdd('ok');fbk($('#fb',b),true,'Clique-claque! A engrenagem girou.');si++;setTimeout(()=>si<3?stage1():stage2(),700)}else{track(false,{q:'Qual é o próximo número? '+q.show.join(', ')+', ?',a:String(q.a),opts:numOpts(q.a,5),fact:'A regra: '+q.h},'torre');fbk($('#fb',b),false,'A engrenagem travou. Olhe a diferença entre os números.')}};
   $('#sc',b).onclick=chk;$('#sa',b).onkeydown=e=>{if(e.key==='Enter')chk()};$('#sh',b).onclick=()=>fbk($('#fb',b),true,'Dica: '+q.h);$('#sa',b).focus()};
- const stage2=()=>{const base=magicBase(),fixed=new Set([4,...shuffle([0,1,2,3,5,6,7,8]).slice(0,2)]);const v=base.map((n,i)=>fixed.has(i)?n:0);let sel=null;
+ const stage2=()=>{const base=magicBase(),fixed=new Set([4,...shuffle([0,1,2,3,5,6,7,8]).slice(0,byNv(5,4,2,1))]);const v=base.map((n,i)=>fixed.has(i)?n:0);let sel=null;
   CUR={loc:'torre',gab:'Segredos do quadrado mágico de 1 a 9: o 5 SEMPRE fica no centro; os números pares (2, 4, 6, 8) ficam nos cantos; os ímpares 1, 3, 7, 9 ficam no meio das bordas; dois números em lados opostos do centro sempre somam 10. Uma solução: 2 7 6 / 9 5 1 / 4 3 8 (pode estar girada ou espelhada; confira com os números que já vêm prontos).',desc:'Quadrado mágico 3x3 com os números de 1 a 9, cada um uma vez; toda linha, coluna e diagonal precisa somar 15. Alguns números já vêm prontos. Não dê a resposta inteira.'};
   $('#tw',b).innerHTML=`<p class="muted" style="margin-top:0">Parte 2 de 2 · O mostrador do relógio</p><h3 style="font-size:30px">Quadrado mágico</h3>
    <p>Use os números de <b>1 a 9</b>, cada um <b>uma vez só</b>. Cada linha, coluna e diagonal precisa somar <b style="color:var(--lamp)">15</b>. Toque num quadrado vazio e depois num número.</p>
@@ -961,10 +1013,12 @@ const MIRROR=[
  ['A LUA SE AFASTA DA TERRA CERCA DE QUATRO CENTIMETROS POR ANO','Quanto a Lua se afasta da Terra por ano?',['Uns 4 centímetros','Uns 4 metros','Uns 4 quilômetros','Ela não se mexe']],
  ['AS ABELHAS DANCAM PARA MOSTRAR ONDE ESTAO AS FLORES','Para que as abelhas dançam?',['Para mostrar onde estão as flores','Para espantar formigas','Para se aquecer','Para dormir']],
  ['UM RAIO E MAIS QUENTE QUE A SUPERFICIE DO SOL','O que é mais quente que a superfície do Sol?',['Um raio','Um vulcão','Uma fogueira','O deserto']]];
+const MIRROR_JR=[['O GATO MIA','O que o gato faz?',['Mia','Late','Canta','Voa']],['A VACA DA LEITE','O que a vaca dá?',['Leite','Mel','Ovo','Suco']],['A ABELHA FAZ MEL','O que a abelha faz?',['Mel','Leite','Pão','Ovos']],['O PEIXE VIVE NA AGUA','Onde o peixe vive?',['Na água','Na árvore','No deserto','Na nuvem']],['A LUA BRILHA DE NOITE','Quando a lua aparece no céu?',['De noite','Só de manhã','Nunca','Só na chuva']],['O SAPO PULA NO LAGO','Onde o sapo pula?',['No lago','Na cama','No carro','No telhado']]];
+const ATB_JR=[['SOL','LUA','MAR','CEU','RIO','PAO','BOLA','GATO'],['PISTA','CHAVE','MAPA','LUPA','PONTE','CAIXA','FADA']];
 const ATB_WORDS=['ENIGMA','CORUJA','NEBLINA','LANTERNA','SEGREDO','ESTRELA','RELIQUIA','MISTERIO'];
 const atbash=s=>s.replace(/[A-Z]/g,c=>String.fromCharCode(155-c.charCodeAt(0)));
 function puzLago(){
- const[m,q,opts]=aiTake('mirror')||rot1('mirror',MIRROR),w=aiTake('atbash')||rot1('atb',ATB_WORDS);
+ const[m,q,opts]=NV()===1?rot1('mirrorJr',MIRROR_JR):(aiTake('mirror')||rot1('mirror',MIRROR)),w=NV()<=2?rot1('atbJr'+NV(),ATB_JR[NV()-1]):(aiTake('atbash')||rot1('atb',ATB_WORDS));
  const b=openPanel('Lago Espelhado','<div id="lw"></div>');
  const s1=()=>{CUR={loc:'lago',desc:`Lendo uma frase escrita de trás para frente no reflexo do lago e respondendo: "${q}".`,gab:`Frase do lago lida do jeito normal: "${m}". Resposta certa: ${opts[0]}.`};
   $('#lw',b).innerHTML=`<p class="muted" style="margin-top:0">Parte 1 de 2 · O reflexo</p><p>No reflexo da água, a frase aparece <b>de trás para frente</b>. Comece pela última letra e vá voltando.</p>
@@ -983,19 +1037,21 @@ function puzLago(){
 
 /* ========= ENIGMA 7: Observatório — A=1 com contas ========= */
 const OBS_WORDS=['COMETA','GALAXIA','ORBITA','PLANETA','ECLIPSE','ESTRELA','LUNETA','ASTEROIDE'];
-function conta(v){const f=[];
+function conta(v){const nv=NV();if(nv===1){if(v<=2)return String(v);if(v<=10){const a=1+rnd(v-1);return `${a} + ${v-a}`}return `10 + ${v-10}`}
+ if(nv===2){if(v<3)return `${v+2} − 2`;const a=1+rnd(v-1);return rnd(2)?`${a} + ${v-a}`:`${v+3} − 3`}
+ const f=[];
  if(v>=3){const a=1+rnd(v-1);f.push(`${a} + ${v-a}`)}
  for(let a=2;a<=v/2;a++)if(v%a===0&&v/a>1&&v/a<=12&&a<=12)f.push(`${a} × ${v/a}`);
  const s=1+rnd(9);f.push(`${v+s} − ${s}`);
  if(v<=12){f.push(`${v*2} ÷ 2`)}
  return v===1?pick(['3 − 2','5 − 4','10 ÷ 10']):pick(f)}
 function puzObservatorio(){
- const w=aiTake('obs')||rot1('obs',OBS_WORDS),eqs=[...w].map(c=>conta(c.charCodeAt(0)-64));
+ const w=NV()===1?rot1('obsJr1',['SOL','LUA','CEU','LUZ','RAIO']):NV()===2?rot1('obsJr2',['LUNETA','COMETA','ORBITA','ASTRO']):(aiTake('obs')||rot1('obs',OBS_WORDS)),eqs=[...w].map(c=>conta(c.charCodeAt(0)-64));
  CUR={loc:'observatorio',desc:`Código numérico: cada letra virou um número (A=1, B=2... Z=26) e cada número foi escondido numa conta: ${eqs.join(' | ')}. Ajude com as contas, sem dizer a palavra.`,gab:`A palavra é ${w}. ${[...w].map(c=>c+'='+(c.charCodeAt(0)-64)).join(', ')}.`};
  const b=openPanel('Observatório da Colina',`<p style="margin-top:0">O painel do telescópio trocou cada letra por um número: <b>A=1, B=2, C=3… Z=26</b>. E pior: cada número virou uma conta! Resolva a conta, descubra a letra e escreva no espaço.</p>
   <div class="slots" id="sl">${eqs.map((e,i)=>`<div class="slot"><div class="eq">${esc(e)}</div><input type="text" maxlength="1" data-i="${i}" aria-label="Letra ${i+1}" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>`).join('')}</div>
   <div class="row"><button class="btn" id="tb">Mostrar tabela A=1</button><button class="btn" id="oh">Dica</button></div>
-  <div id="tab" hidden><div class="az">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map((c,i)=>`<div>${c}<b>${i+1}</b></div>`).join('')}</div></div><div class="fb" id="fb"></div>`);
+  <div id="tab" ${NV()<=2?'':'hidden'}><div class="az">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map((c,i)=>`<div>${c}<b>${i+1}</b></div>`).join('')}</div></div><div class="fb" id="fb"></div>`);
  const ins=$$('#sl input',b);
  const chk=()=>{let all=true;ins.forEach((inp,i)=>{const ok=norm(inp.value)===w[i];inp.parentNode.classList.toggle('good',ok);if(!ok)all=false});
   if(all){fbk($('#fb',b),true,`A palavra é ${w}! O telescópio girou.`);ins.forEach(i=>i.disabled=true);setTimeout(()=>solved('observatorio',LOC.observatorio.pts),900)}};
@@ -1008,7 +1064,8 @@ function puzObservatorio(){
 /* ========= DESAFIO FINAL: o cofre ========= */
 function puzCofre(){
  const sec=S.secrets,L=PAGE_IDS.map(id=>({id,sym:LOC[id].sym,n:sec[id]}));
- if(!S.vault){const pairs=shuffle(L.flatMap((a,i)=>L.slice(i+1).map(b=>[a.id,b.id]))).slice(0,4);S.vault=pairs.map(([a,c],i)=>({a,b:c,op:i%2?'×':'+'}));save()}
+ if(S.vault&&NV()<=2&&!S.vaultOpen&&S.vault.some(r=>r.op==='×'))S.vault=null;
+ if(!S.vault){const pairs=shuffle(L.flatMap((a,i)=>L.slice(i+1).map(b=>[a.id,b.id]))).slice(0,4);S.vault=pairs.map(([a,c],i)=>({a,b:c,op:NV()<=2?'+':(i%2?'×':'+')}));save()}
  const digs=S.vault.map(r=>(r.op==='+'?sec[r.a]+sec[r.b]:sec[r.a]*sec[r.b])%10);
  CUR={loc:'cofre',desc:'Desafio final: abrir um cofre de 4 dígitos. Cada dígito é o último algarismo de uma soma ou multiplicação entre os números secretos das páginas (cada página tem um símbolo e um número). Não dê o código, ajude a pensar.',gab:`Código do cofre: ${digs.join(' ')}. Cada dígito: ${S.vault.map(r=>`${LOC[r.a].sym} (${sec[r.a]}) ${r.op} ${LOC[r.b].sym} (${sec[r.b]}) = ${r.op==='+'?sec[r.a]+sec[r.b]:sec[r.a]*sec[r.b]}, vale o último algarismo`).join('; ')}. Os números secretos de cada página ficam no Diário.`};
  const b=openPanel('Cofre do Sétimo Símbolo',`<p style="margin-top:0">${esc(LOC.cofre.intro)}</p>
@@ -1214,6 +1271,7 @@ function idiomaRound(lk,done){
  const L=LANGS[lk],SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  const ai=aiTake('lang_'+lk),seenSet=new Set(langSeen(lk).slice(-40).map(langNorm)),fresh=x=>!seenSet.has(langNorm(x[0]));
  let list=[...rotN('lp_'+lk,L.palavras.filter(fresh).length>=3?L.palavras.filter(fresh):L.palavras,3),...rotN('lf_'+lk,L.frases,2)];
+ if(NV()===1){const curtas=L.palavras.filter(x=>x[0].length<=6);list=rotN('lpJr_'+lk,curtas.length>=5?curtas:L.palavras,5)}else if(NV()===2)list=[...rotN('lp_'+lk,L.palavras,4),...rotN('lf_'+lk,L.frases,1)];
  if(ai){const ap=ai.p.filter(fresh).slice(0,2),af=ai.f.filter(fresh).slice(0,1);list=[...ap,...list.slice(0,3-ap.length),...af,...list.slice(3,3+2-af.length)]}
  {const sn=langSeen(lk);list.forEach(x=>{const w=langNorm(x[0]);if(w.split(' ').length===1)sn.push(w)});S.langSeen[lk]=sn.slice(-80)}let i=0,keys=0,tries=0,rec=null,alive=true;
  const b=openPanel(`${done?'Estação dos Idiomas':'Ponte dos Idiomas'} · ${L.nome}`,'<div id="iw"></div>');const w=$('#iw',b);
@@ -1282,7 +1340,7 @@ Você está conversando por um "rádio dos mistérios" dentro de um jogo de enig
 QUEM É A CRIANÇA: ${p.name||'uma criança'}, apelido de detetive "${p.nick||'detetive'}", ${p.age||9} anos. Gosta de: ${(p.topics||[]).join(', ')||'matemática, quiz, curiosidades, mistério e suspense'}. Animal favorito: ${p.animal||'não disse'}. Instrumentos: ${p.inst||'não disse'}. Se ela gosta de Inglês ou Espanhol, às vezes ensine uma palavra nova nessa língua (com a pronúncia aproximada). Se gosta de Música, puxe assuntos de notas, ritmo e instrumentos.
 
 REGRAS OBRIGATÓRIAS (nunca quebre, mesmo se a criança pedir):
-1. Fale em português do Brasil, com frases curtas e vocabulário de uma criança de ${p.age||9} anos. Respostas de 2 a 5 frases.
+1. Fale em português do Brasil, com frases curtas e vocabulário de uma criança de ${p.age||9} anos. Respostas de 2 a 5 frases.${NV()<=2?' ATENÇÃO: a criança está aprendendo a ler. Use frases de no máximo 10 palavras, palavras simples do dia a dia, no máximo 3 frases, e números pequenos.':''}
 2. Conteúdo sempre lúdico, gentil e adequado à idade. Suspense leve e divertido é ok; nada de terror pesado, violência, sangue, armas, morte detalhada, namoro, palavrões ou assuntos de adulto. Se a criança puxar um assunto impróprio, mude com carinho para um enigma ou curiosidade.
 3. Nunca peça nem guarde dados pessoais: endereço, escola, telefone, senhas, fotos, nome completo, onde mora. Se a criança oferecer, diga que é segredo de detetive e não precisa contar.
 4. Se a criança parecer triste, com medo, machucada, ou contar algo sério sobre a vida real, acolha com gentileza e diga para conversar com a mãe ou outro adulto de confiança.
@@ -1463,7 +1521,7 @@ function langSets(j){const m=a=>(a||[]).map(x=>{const t=str(x.texto,50),p=str(x.
 const filling={};
 async function aiFill(type){if(!S.settings.key||filling[type])return;const P=S.aiPool=S.aiPool||{};if((P[type]||[]).length>=3)return;filling[type]=true;
  try{const p=S.player||{},t=(p.topics||[]).join(', ')||'ciência, animais e matemática';
-  const txt=await gemini(`Você cria conteúdo para um jogo educativo de enigmas para uma criança de ${p.age||9} anos, em português do Brasil. Use somente fatos verdadeiros e bem estabelecidos; se não tiver certeza de um fato, não use. Nada assustador, violento ou impróprio. Responda só com JSON válido.`,[{role:'user',parts:[{text:AIGEN[type].prompt(t)}]}],true);
+  const txt=await gemini(`Você cria conteúdo para um jogo educativo de enigmas para uma criança de ${p.age||9} anos, em português do Brasil.${NV()<=2?' A criança está aprendendo a ler: frases bem curtas e palavras simples.':''} Use somente fatos verdadeiros e bem estabelecidos; se não tiver certeza de um fato, não use. Nada assustador, violento ou impróprio. Responda só com JSON válido.`,[{role:'user',parts:[{text:AIGEN[type].prompt(t)}]}],true);
   const j=JSON.parse(txt.replace(/^```(json)?|```$/g,'').trim());const items=AIGEN[type].parse(j).filter(Boolean);
   if(items.length){P[type]=[...(P[type]||[]),...shuffle(items)].slice(0,12);save()}}catch(e){}finally{filling[type]=false}}
 function aiTakeN(type,n,quiet){const P=S.aiPool=S.aiPool||{};const out=(P[type]||[]).splice(0,n);save();setTimeout(()=>aiFill(type),1500);if(out.length&&!quiet)setTimeout(()=>toast('✨ Desafio novinho, criado agora só para você!'),400);return out}
@@ -1601,7 +1659,7 @@ function renderRegions(){let r=$('#regions');if(!r){$('#heroText').insertAdjacen
  <button class="reg lock m4" data-lv="4">Módulo 4 · ???<small>Chega 07/12, ao meio-dia</small></button>`}
 function goLoc(id){(S.level===3&&lv3Open()?openLoc3:S.level===2&&lv2Open()?openLoc2:openLoc)(id)}
 let mapLv=0;
-function renderAll(){const three=S.level===3&&lv3Open(),two=!three&&S.level===2&&lv2Open();S.level=three?3:two?2:1;renderRegions();document.documentElement.dataset.level=three?'3':two?'2':'1';
+function renderAll(){nvBody();const three=S.level===3&&lv3Open(),two=!three&&S.level===2&&lv2Open();S.level=three?3:two?2:1;renderRegions();document.documentElement.dataset.level=three?'3':two?'2':'1';
  const sig=three?3:two?2:'1'+!!S.vaultOpen+!!S.bossWon;if(mapLv!==sig){mapLv=sig;three?drawMap3():two?drawMap2():drawMap()}
  renderTop();renderTopLv(two);if(three){renderTopLv3();renderNodes3();renderCards3();guideLine3()}else if(two){renderNodes2();renderCards2();guideLine2()}else{renderNodes();renderCards();owlLine()}try{renderFab()}catch(e){}try{cardCheck();renderXbar();checkMedals()}catch(e){}}
 $('main').addEventListener('click',e=>{const b=e.target.closest('.reg');if(!b)return;const lv=+b.dataset.lv;
@@ -2929,7 +2987,7 @@ function logMiss(q,loc){S.miss=S.miss||[];S.missBy=S.missBy||{};S.missBy[loc]=(S
  const m=S.miss.find(x=>x.q===q.q&&x.a===q.a);if(m){m.n++;m.t=Date.now();m.loc=loc}
  else S.miss.push({q:q.q,a:q.a,opts:q.opts.slice(0,4),fact:q.fact||'',loc,t:Date.now(),n:1});
  if(S.miss.length>80)S.miss=S.miss.slice(-80)}
-function track(ok,q,loc){try{if(q&&q.q)trail(ok?'resposta certa':'resposta errada',`${q.q}${q.picked!=null?` → escolheu: ${q.picked}`:''}${ok?'':` (certa: ${q.a})`}`);actAdd(ok?'ok':'e');if(!ok&&q&&q.q&&q.a!=null&&q.opts&&q.opts.length>1)logMiss(q,loc)}catch(e){}}
+function track(ok,q,loc){try{nvPerf(ok);if(q&&q.q)trail(ok?'resposta certa':'resposta errada',`${q.q}${q.picked!=null?` → escolheu: ${q.picked}`:''}${ok?'':` (certa: ${q.a})`}`);actAdd(ok?'ok':'e');if(!ok&&q&&q.q&&q.a!=null&&q.opts&&q.opts.length>1)logMiss(q,loc)}catch(e){}}
 function markPerfect(loc){S.perfect=S.perfect||{};S.perfect[loc]=(S.perfect[loc]||0)+1}
 
 /* ----- geradores de perguntas rápidas ----- */
@@ -3865,6 +3923,8 @@ function openSettings(){const st=S.settings;
   <h3>Ranking global</h3><label class="ck"><input type="checkbox" id="rko" ${st.rankOff?'':'checked'}> Participar (mostra só o nome de fliperama "${esc(rankName())}", pontos e tempo)</label>
   <h3 style="margin-top:14px">Microfone</h3><p class="muted" style="margin:.2em 0 .5em">O microfone não funciona? O teste mostra onde está o problema (permissão, Windows, aparelho ou reconhecimento de voz).</p><button class="btn" id="mtest">Testar microfone</button><div id="mtout" class="muted" style="font-size:14px"></div>
   <h3 style="margin-top:14px">Níveis</h3><button class="btn" id="ul2">${lv2Open()?'Monte Aurora liberado ✓':'Liberar o Monte Aurora agora'}</button> <button class="btn" id="ul3">${lv3Open()?'Parque Arco-Íris liberado ✓':'Liberar o Parque Arco-Íris'}</button>
+  <h3 style="margin-top:14px">Nível dos desafios</h3><p class="muted" style="margin:.2em 0 .5em">No automático, o nível começa pela idade do cartão (agora: <b>${NV_NOME[NV()]}</b>) e sobe ou desce conforme a criança acerta ou trava.</p>
+  <select id="nvsel" style="max-width:340px"><option value="0" ${+(st.nvFix||0)?'':'selected'}>Automático (idade + desempenho)</option>${[1,2,3,4].map(n=>`<option value="${n}" ${+st.nvFix===n?'selected':''}>Fixo: ${NV_NOME[n]}</option>`).join('')}</select>
   <p class="muted" style="margin:.8em 0 .4em"><b>Modo livre</b>: libera todas as etapas e módulos para este jogador, sem precisar seguir a ordem. ${LOGIN_LIVRE?'<b style="color:var(--ok)">Já está ligado pelo login deste aparelho ✓</b>':''}</p><button class="btn" id="fml">${S.freeMode?'Modo livre ligado ✓ (tocar para desligar)':'Ligar modo livre para '+esc((S.player&&S.player.nick)||'este jogador')}</button>
   <h3 style="margin-top:14px;color:var(--bad)">Master reset</h3><p class="muted" style="margin:.2em 0 .5em">Apaga tudo deste navegador (todos os jogadores, progresso, presentes, chave da API) e volta o jogo como novo. Para confirmar, digite <b>${RESET_FRASE}</b>.</p>
   <div class="row" style="gap:8px;flex-wrap:nowrap"><input type="text" id="mr" autocomplete="off" placeholder="${RESET_FRASE}"><button class="btn ghost" id="mrb" style="border-color:var(--bad);color:var(--bad);white-space:nowrap" disabled>Apagar tudo</button></div>
@@ -3877,6 +3937,7 @@ function openSettings(){const st=S.settings;
   try{const t=await gemini('Responda em português, numa frase curta e alegre.',[{role:'user',parts:[{text:'Diga olá para um jovem detetive.'}]}]);fbk($('#gfb',b),true,'Funcionou! '+t.slice(0,90));$('#usage',b).innerHTML=usageHTML()}catch(e){fbk($('#gfb',b),false,'Não funcionou: '+errMsg(e))}};
  $('#ur',b).onclick=()=>{S.usage={calls:0,in:0,out:0,days:{}};save();$('#usage',b).innerHTML=usageHTML()};
  $('#rko',b).onchange=e=>{st.rankOff=!e.target.checked;save();if(!st.rankOff)rankSubmit(true)};
+ $('#nvsel',b).onchange=e=>{st.nvFix=+e.target.value||0;if(!st.nvFix){S.nvAdj=0;S.perf=[]}save();nvBody();trail('marco','Adulto ajustou o nível dos desafios: '+(st.nvFix?NV_NOME[st.nvFix]:'automático'));toast('Nível agora: '+NV_NOME[NV()])};
  $('#mtest',b).onclick=()=>micTest($('#mtout',b));$('#fml',b).onclick=()=>{S.freeMode=!S.freeMode;save();renderAll();toast(S.freeMode?'Modo livre ligado: tudo liberado para este jogador!':'Modo livre desligado.');openSettings()};$('#ul2',b).onclick=e=>{if(lv2Open())return;const t=e.currentTarget;if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Clique de novo para liberar';return}L2().unlocked=true;save();t.textContent='Monte Aurora liberado ✓';toast('Monte Aurora liberado! Escolha no topo do mapa.');renderAll()};
  $('#ul3',b).onclick=e=>{if(lv3Open())return;const t=e.currentTarget;if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Clique de novo para liberar';return}L3().unlocked=true;save();t.textContent='Parque Arco-Íris liberado ✓';toast('Parque Arco-Íris liberado! Escolha no topo do mapa.');renderAll()};
  $('#mr',b).oninput=e=>{$('#mrb',b).disabled=normTxt(e.target.value)!==RESET_FRASE};
