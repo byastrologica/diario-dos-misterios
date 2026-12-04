@@ -433,7 +433,10 @@ function load(){let out=fresh();try{const r=localStorage.getItem(KEY);if(r){cons
 let S=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
  if(!VISITA&&PID&&S.player&&!PICKING){try{let e=PERF.list.find(p=>p.id===PID);if(!e){e={id:PID};PERF.list.push(e)}Object.assign(e,{nick:S.player.nick,name:S.player.name,color:S.player.color,pts:S.points});localStorage.setItem(PKEY,JSON.stringify(PERF))}catch(e){}}}
-function addLog(t){S.log.unshift({t:Date.now(),text:t});S.log=S.log.slice(0,200);save()}
+function addLog(t){S.log.unshift({t:Date.now(),text:t});S.log=S.log.slice(0,200);save();trail('marco',t)}
+/* Rastro completo do jogador (para o relatório dos pais) */
+function trail(ty,tx){try{if(!S||!S.player)return;S.trail=S.trail||[];const loc=(typeof CUR!=='undefined'&&CUR&&CUR.loc)||'';const last=S.trail[S.trail.length-1];
+ if(last&&last.ty===ty&&last.tx===tx&&Date.now()-last.t<1500)return;S.trail.push({t:Date.now(),ty,lv:S.level||1,loc,tx:String(tx).slice(0,400)});if(S.trail.length>5000)S.trail=S.trail.slice(-5000)}catch(e){}}
 
 /* ========= som ========= */
 let AC=null;
@@ -585,7 +588,7 @@ function renderTop(){
 
 /* ========= painel ========= */
 let cleanup=null;let CUR=null;
-function openPanel(title,html){if(cleanup){cleanup();cleanup=null}$('#pTitle').textContent=title;$('#pBody').innerHTML=html;$('#ov').classList.add('on');$('#ov').scrollTop=0;setTimeout(()=>{try{updateCardBtn()}catch(e){}},0);return $('#pBody')}
+function openPanel(title,html){trail('abriu',title);if(cleanup){cleanup();cleanup=null}$('#pTitle').textContent=title;$('#pBody').innerHTML=html;$('#ov').classList.add('on');$('#ov').scrollTop=0;setTimeout(()=>{try{updateCardBtn()}catch(e){}},0);return $('#pBody')}
 function closePanel(){if(cleanup){cleanup();cleanup=null}CUR=null;try{hideSay()}catch(e){}$('#ov').classList.remove('on');renderAll()}
 $('#pClose').onclick=closePanel;
 $('#ov').addEventListener('mousedown',e=>{if(e.target.id==='ov'&&!PICKING)closePanel()});
@@ -606,7 +609,7 @@ function openLoc(id){
 
 /* ========= recompensa ========= */
 function solved(id,pts){
- const l=LOC[id];S.points+=pts;actAdd('w');S.solves[id]=(S.solves[id]||0)+1;
+ const l=LOC[id];trail('vitória',`Completou ${l.name} (+${pts} pontos)`);S.points+=pts;actAdd('w');S.solves[id]=(S.solves[id]||0)+1;
  const first=id!=='cofre'&&!S.pages[id];
  if(first){S.pages[id]={at:Date.now()};addLog(`Recuperou a página "${l.name}" (número secreto ${S.secrets[id]}).`)}
  else addLog(`Resolveu de novo o enigma de ${l.name} (+${pts} pontos).`);
@@ -619,7 +622,7 @@ function solved(id,pts){
   <div class="row"><button class="btn main" id="toMap">Voltar ao mapa</button><button class="btn" id="again">Jogar de novo</button></div></div></div>`);
  $('#toMap',b).onclick=closePanel;$('#again',b).onclick=()=>PUZ[id]();
 }
-function fbk(el,ok,txt){el.className='fb '+(ok?'ok':'bad');el.textContent=txt;ok?sfx.ok():sfx.bad()}
+function fbk(el,ok,txt){trail(ok?'acerto':'erro',txt);el.className='fb '+(ok?'ok':'bad');el.textContent=txt;ok?sfx.ok():sfx.bad()}
 
 /* ========= ENIGMA 1: Cifra de César ========= */
 const CAESAR=[
@@ -1136,7 +1139,7 @@ function idiomaRound(lk,done){
   $('#mic',b).onclick=()=>{try{rec&&rec.abort()}catch(e){}
    rec=new SR();rec.lang=L.code;rec.interimResults=false;rec.maxAlternatives=1;rec.continuous=false;
    const mic=$('#mic',b);mic.classList.add('rec');mic.textContent='Ouvindo… fale agora';
-   rec.onresult=e=>{const r0=e.results[0][0],heard=r0.transcript,conf=r0.confidence||0;const pc=pronCheck(heard,t);const clara=!(conf>0&&conf<.7);
+   rec.onresult=e=>{const r0=e.results[0][0],heard=r0.transcript,conf=r0.confidence||0;const pc=pronCheck(heard,t);trail('fala',`Falou "${heard}" (tinha que falar "${t}")`);const clara=!(conf>0&&conf<.7);
     $('#heard',b).textContent=`Lumi ouviu: "${heard}"`;
     if(pc.ok&&clara)win();else if(pc.ok&&!clara){tries++;fbk($('#fb',b),false,'Quase! As palavras estavam certas, mas a pronúncia não ficou bem clara. Ouça de novo e fale devagar, caprichando em cada som.');if(tries>=3)adultBtn('Se um adulto achar que a pronúncia ficou boa, pode aprovar.')}else{tries++;const tw=t.split(/\s+/),bw=pc.bad.map(x=>tw.find(y=>simpl(y.toLowerCase().replace(/ñ/g,'nh'))===x)||x);fbk($('#fb',b),false,(bw.length&&tw.length>1?`Faltou caprichar em: ${bw.join(', ')}. `:`Ainda não saiu "${t}". Preste atenção no final da palavra. `)+(tries<3?'Ouça de novo e repita devagar.':'Está difícil essa! Ouça devagar, ou troque de palavra.'));if(tries>=3)adultBtn('Se um adulto achar que a pronúncia ficou boa, pode aprovar.')}};
    rec.onerror=e=>{const m=micErr(e.error);fbk($('#fb',b),false,m);if(e.error==='not-allowed')adultBtn('Você também pode pedir para um adulto ouvir e aprovar.')};
@@ -1258,7 +1261,7 @@ $('#compose').onsubmit=async e=>{e.preventDefault();const t=$('#cIn').value.trim
    :err.message==='famcode'?'O rádio pediu o código da família de novo. Digite o código aqui embaixo, por favor (peça a um adulto).'
    :err.message==='blocked'?'Hmm, o rádio chiou nessa parte. Vamos falar de outra coisa? Que tal um enigma: qual número, multiplicado por ele mesmo, dá 49?'
    :`O rádio chiou (${errMsg(err)}). Tente de novo daqui a pouquinho!`}
- COACH.note='';S.chats[cid].push({role:'model',text:reply,t:Date.now()});S.chats[cid]=S.chats[cid].slice(-200);save();if(autoRead())speak(reply,'pt-BR',.95);busy=false;if(curChar===cid)renderMsgs();tone(520,.08,'triangle',.04)};
+ COACH.note='';S.chats[cid].push({role:'model',text:reply,t:Date.now()});S.chats[cid]=S.chats[cid].slice(-1000);save();if(autoRead())speak(reply,'pt-BR',.95);busy=false;if(curChar===cid)renderMsgs();tone(520,.08,'triangle',.04)};
 
 /* ========= Gemini ========= */
 function errMsg(e){const m=String(e?.message||e);if(/API key not valid|API_KEY_INVALID/i.test(m))return'a chave parece inválida';if(/quota|RESOURCE_EXHAUSTED|429/i.test(m))return'limite de uso atingido';if(/high demand|overloaded|UNAVAILABLE|503/i.test(m))return'o Gemini está lotado agora, tente em alguns minutos';if(/Failed to fetch|NetworkError/i.test(m))return'sem conexão com o Gemini';return m.slice(0,90)}
@@ -1521,7 +1524,7 @@ function openLoc2(id){const l=LOC2[id];if(!S.player)return onboarding();
  CUR={loc:id,desc:`Está no Monte Aurora, na entrada de ${l.name} (${l.type}).`};
  $('#go',b).onclick=()=>PUZ2[id]();$('#askHelp',b).onclick=()=>openChat('ita')}
 const crystalSVG=c=>`<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 8 L92 40 L76 108 L44 108 L28 40Z" fill="${c}" stroke="#fff" stroke-opacity=".7" stroke-width="2"/><path d="M60 8 L60 108 M28 40 L92 40 M44 108 L60 40 L76 108" stroke="#fff" stroke-opacity=".35" stroke-width="2" fill="none"/></svg>`;
-function crystalWon(id,pts){const l=LOC2[id],st=L2();S.points+=pts;actAdd('w');st.solves[id]=(st.solves[id]||0)+1;const first=!st.crystals[id];
+function crystalWon(id,pts){const l=LOC2[id],st=L2();trail('vitória',`Completou ${l.name} (+${pts} pontos)`);S.points+=pts;actAdd('w');st.solves[id]=(st.solves[id]||0)+1;const first=!st.crystals[id];
  if(first){st.crystals[id]={at:Date.now()};addLog(`Monte Aurora: conquistou o cristal de ${l.name} (palavra "${l.word}").`)}else addLog(`Monte Aurora: treinou de novo em ${l.name} (+${pts}).`);
  save();sfx.win();renderAll();
  const b=openPanel(first?pick(['Cristal de luz conquistado!','O Farol ficou um pouco mais claro!','Mais um cristal brilhando!']):pick(['Treino concluído!','Muito bem, de novo!','Ita sorriu devagarinho.']),`<div class="two"><div class="paper pg" style="text-align:center"><div class="crystal">${crystalSVG(l.color)}</div><h3>${esc(l.name)}</h3>${first?`<p>Este cristal guarda a palavra <b style="font-size:24px">${esc(l.word)}</b>. Guarde bem: o Farol vai precisar dela.</p>`:''}<p><b>Você sabia?</b> ${esc(factOf(l))}</p></div>
@@ -2829,7 +2832,7 @@ function logMiss(q,loc){S.miss=S.miss||[];S.missBy=S.missBy||{};S.missBy[loc]=(S
  const m=S.miss.find(x=>x.q===q.q&&x.a===q.a);if(m){m.n++;m.t=Date.now();m.loc=loc}
  else S.miss.push({q:q.q,a:q.a,opts:q.opts.slice(0,4),fact:q.fact||'',loc,t:Date.now(),n:1});
  if(S.miss.length>80)S.miss=S.miss.slice(-80)}
-function track(ok,q,loc){try{actAdd(ok?'ok':'e');if(!ok&&q&&q.q&&q.a!=null&&q.opts&&q.opts.length>1)logMiss(q,loc)}catch(e){}}
+function track(ok,q,loc){try{if(q&&q.q)trail(ok?'resposta certa':'resposta errada',`${q.q}${q.picked!=null?` → escolheu: ${q.picked}`:''}${ok?'':` (certa: ${q.a})`}`);actAdd(ok?'ok':'e');if(!ok&&q&&q.q&&q.a!=null&&q.opts&&q.opts.length>1)logMiss(q,loc)}catch(e){}}
 function markPerfect(loc){S.perfect=S.perfect||{};S.perfect[loc]=(S.perfect[loc]||0)+1}
 
 /* ----- geradores de perguntas rápidas ----- */
@@ -3017,7 +3020,7 @@ function giveCard(reason){S.cards=S.cards||0;if(S.cards>=3){setTimeout(()=>toast
 function cardCheck(){if(!S.player||PICKING)return;const n=nDone1()+(S.l2?nDone2():0)+(S.l3?nDone3():0)-Object.keys(S.skipped||{}).length;const due=Math.floor(Math.max(0,n)/3);
  if(S.cardsGiven==null){S.cardsGiven=due;S.cards=Math.max(S.cards||0,1);save();setTimeout(()=>toast('Presente: você ganhou uma Carta Trunfo! Ela fica no mapa, embaixo da coruja.'),1600);return}
  if(due>S.cardsGiven){const k=due-S.cardsGiven;S.cardsGiven=due;for(let i=0;i<k;i++)giveCard('por vencer mais 3 etapas')}}
-function skipStage(id,useCard){if(!skippable(id))return;if(useCard){if(!(S.cards>0))return;S.cards--}else S.freeSkip=dayKey();
+function skipStage(id,useCard){if(!skippable(id))return;trail('pulou',`Pulou a etapa ${id}${useCard?' com Carta Trunfo':''}`);if(useCard){if(!(S.cards>0))return;S.cards--}else S.freeSkip=dayKey();
  S.skipped=S.skipped||{};S.skipped[id]=Date.now();addLog(`${useCard?'Usou uma Carta Trunfo':'Pulou dessa vez'} em ${srcName(id)}.`);
  if(SEQ2.includes(id))crystalWon(id,Math.round(LOC2[id].pts/2));
  else if(id==='musica'||id==='universo')seloWon(id,id,Math.round(LOC[id].pts/2));
@@ -3160,7 +3163,7 @@ function openLoc3(id){const l=LOC3[id];if(!S.player)return onboarding();
  CUR={loc:id,desc:`Está no Parque Arco-Íris, na entrada de ${l.name} (${l.type}).`};
  $('#go',b).onclick=()=>PUZ3[id]();$('#askHelp',b).onclick=()=>openChat(hasPierro()?'pierro':'onix')}
 const ticketSVG=(txt,sz=220)=>`<svg viewBox="0 0 220 110" style="width:${sz}px;max-width:100%" aria-hidden="true"><defs><linearGradient id="tkg" x1="0" x2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset=".5" stop-color="#ffc94d"/><stop offset="1" stop-color="#f2a93b"/></linearGradient></defs><path d="M10 6 H210 a4 4 0 0 1 4 4 V40 a15 15 0 0 0 0 30 V100 a4 4 0 0 1 -4 4 H10 a4 4 0 0 1 -4 -4 V70 a15 15 0 0 0 0 -30 V10 a4 4 0 0 1 4 -4Z" fill="url(#tkg)" stroke="#b8860b" stroke-width="2"/><path d="M160 10 V100" stroke="#b8860b" stroke-dasharray="4 4"/><text x="84" y="34" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="15" fill="#7a4a0a" letter-spacing="2">INGRESSO DOURADO</text><text x="84" y="64" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="${txt.length>24?11:13}" fill="#5a2a00">${esc(txt)}</text><text x="84" y="88" text-anchor="middle" font-family="Nunito,sans-serif" font-size="11" fill="#7a4a0a">Parque Arco-Íris</text><path d="M187 42 l5 10 11 1.6 -8 7.6 2 11 -10 -5.2 -10 5.2 2 -11 -8 -7.6 11 -1.6z" fill="#ff6b8b"/></svg>`;
-function ticketWon(id,pts){const l=LOC3[id],st=L3();S.points+=pts;actAdd('w');st.solves[id]=(st.solves[id]||0)+1;const first=!st.tickets[id];
+function ticketWon(id,pts){const l=LOC3[id],st=L3();trail('vitória',`Completou ${l.name} (+${pts} pontos)`);S.points+=pts;actAdd('w');st.solves[id]=(st.solves[id]||0)+1;const first=!st.tickets[id];
  if(first){st.tickets[id]={at:Date.now()};addLog(`Parque Arco-Íris: ganhou o ingresso dourado de ${l.name} ("${l.frase}").`)}else addLog(`Parque Arco-Íris: brincou de novo em ${l.name} (+${pts}).`);
  save();sfx.win();renderAll();const nx=nextStage(SEQ3,LOC3,isDone3,isOpen3);
  const b=openPanel(first?pick(['Ingresso dourado!','Um brinquedo voltou a sorrir!','O parque ficou mais colorido!']):pick(['Muito bem!','Brincou e aprendeu de novo!','Que show!']),`<div class="two"><div class="paper pg" style="text-align:center">${ticketSVG(l.frase)}<h3>${esc(l.name)}</h3><p><b>Você sabia?</b> ${esc(factOf(l))}</p></div>
@@ -3694,7 +3697,7 @@ function openSettings(){const st=S.settings;
   <p class="muted" style="margin:.8em 0 .4em"><b>Modo livre</b>: libera todas as etapas e módulos para este jogador, sem precisar seguir a ordem. ${LOGIN_LIVRE?'<b style="color:var(--ok)">Já está ligado pelo login deste aparelho ✓</b>':''}</p><button class="btn" id="fml">${S.freeMode?'Modo livre ligado ✓ (tocar para desligar)':'Ligar modo livre para '+esc((S.player&&S.player.nick)||'este jogador')}</button>
   <h3 style="margin-top:14px;color:var(--bad)">Master reset</h3><p class="muted" style="margin:.2em 0 .5em">Apaga tudo deste navegador (todos os jogadores, progresso, presentes, chave da API) e volta o jogo como novo. Para confirmar, digite <b>${RESET_FRASE}</b>.</p>
   <div class="row" style="gap:8px;flex-wrap:nowrap"><input type="text" id="mr" autocomplete="off" placeholder="${RESET_FRASE}"><button class="btn ghost" id="mrb" style="border-color:var(--bad);color:var(--bad);white-space:nowrap" disabled>Apagar tudo</button></div>
- </div></div><div class="row" style="margin-top:12px"><button class="btn" id="bkm">← Voltar ao Menu</button><button class="btn lamp" id="rep">Relatório dos jogadores</button></div>`);
+ </div></div><div class="row" style="margin-top:12px"><button class="btn" id="bkm">← Voltar ao Menu</button><button class="btn lamp" id="rep">Relatório dos jogadores</button><button class="btn" id="frep">Relatório completo (rastro + conversas)</button></div>`);
  const fcs=$('#fcs',b);if(fcs)fcs.onclick=async()=>{$('#fcfb',b).className='fb';$('#fcfb',b).textContent='Conferindo…';const ok=await tryFam($('#fc',b).value);fbk($('#fcfb',b),ok,ok?'Código ativado! O chat com os amigos já funciona.':'Código não aceito. Confira e tente de novo.')};
  const fcx=$('#fcx',b);if(fcx)fcx.onclick=()=>{try{localStorage.removeItem(FAMKEY)}catch(e){}fbk($('#fcfb',b),true,'Código desativado neste navegador.')};
  $('#gs',b).onclick=()=>{st.key=$('#gk',b).value.trim();st.model=$('#gm',b).value.trim()||'gemini-flash-latest';save();shareKey();fbk($('#gfb',b),true,'Chave salva para todos os jogadores deste navegador.');setTimeout(aiWarm,1000)};
@@ -3706,8 +3709,35 @@ function openSettings(){const st=S.settings;
  $('#ul3',b).onclick=e=>{if(lv3Open())return;const t=e.currentTarget;if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Clique de novo para liberar';return}L3().unlocked=true;save();t.textContent='Parque Arco-Íris liberado ✓';toast('Parque Arco-Íris liberado! Escolha no topo do mapa.');renderAll()};
  $('#mr',b).oninput=e=>{$('#mrb',b).disabled=normTxt(e.target.value)!==RESET_FRASE};
  $('#mrb',b).onclick=()=>{if(normTxt($('#mr',b).value)!==RESET_FRASE)return;try{if(VISITA)localStorage.removeItem(KEY);else{Object.keys(localStorage).filter(k=>k.startsWith('diario-misterios')&&k!=='diario-misterios-visita').forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('dm-pid');sessionStorage.removeItem('dm-new')}}catch(e){}S=fresh();location.hash=VISITA?'#visita':'';location.reload()};
- $('#bkm',b).onclick=openMenu;$('#rep',b).onclick=openReport}
+ $('#bkm',b).onclick=openMenu;$('#rep',b).onclick=openReport;$('#frep',b).onclick=openFullReport}
 
+
+/* ----- Relatório completo com rastro e conversas ----- */
+const TRAIL_ROT={abriu:'📂 Abriu',acerto:'✅ Acertou','resposta certa':'✅ Resposta certa',erro:'❌ Errou','resposta errada':'❌ Resposta errada','vitória':'🏆 Vitória',pulou:'⏭️ Pulou',fala:'🎤 Falou',marco:'⭐ Marco',chat_eu:'💬 Escreveu para',chat_ia:'🗨️ Resposta de'};
+function fullReportHTML(){const p=S.player||{},nick=p.nick||'Jogador';const fmt=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+ const ev=[...(S.trail||[])].map(x=>({t:x.t,ty:x.ty,tx:x.tx,loc:x.loc,lv:x.lv}));
+ for(const [cid,msgs] of Object.entries(S.chats||{})){const nm=(CH[cid]&&CH[cid].name)||cid;(msgs||[]).forEach(m=>ev.push({t:m.t||0,ty:m.role==='user'?'chat_eu':'chat_ia',tx:m.text,who:nm}))}
+ ev.sort((a,b)=>a.t-b.t);
+ const byDay={};ev.forEach(e=>{const d=e.t?new Date(e.t).toLocaleDateString('pt-BR'):'sem data';(byDay[d]=byDay[d]||[]).push(e)});
+ const nPg=Object.keys(S.pages||{}).length,c2=S.l2?Object.keys(L2().crystals||{}).length:0,t3=S.l3?Object.keys(L3().tickets||{}).length:0;
+ const css=`body{font-family:system-ui,Segoe UI,Arial,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;color:#222;line-height:1.45}h1{margin:.2em 0}h2{margin-top:1.6em;border-bottom:2px solid #eee;padding-bottom:.2em}h3{margin:1.2em 0 .4em;color:#555}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #eee;padding:5px 6px;text-align:left;vertical-align:top}td.h{white-space:nowrap;color:#777;width:70px}td.k{white-space:nowrap;width:150px}.eu{background:#eef6ff}.ia{background:#fff8e6}.chat{border:1px solid #eee;border-radius:10px;padding:8px 12px;margin:6px 0}.who{font-weight:700;font-size:13px;color:#555}.t{font-size:12px;color:#999}.muted{color:#777}@media print{button{display:none}}`;
+ const row=e=>`<tr class="${e.ty==='chat_eu'?'eu':e.ty==='chat_ia'?'ia':''}"><td class="h">${e.t?new Date(e.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):''}</td><td class="k">${esc(TRAIL_ROT[e.ty]||e.ty)}${e.who?' '+esc(e.who):''}</td><td>${esc(e.tx||'')}${e.loc&&!e.who?` <span class="muted">· ${esc(e.loc)}</span>`:''}</td></tr>`;
+ const conv=Object.entries(S.chats||{}).filter(([,m])=>m&&m.length).map(([cid,msgs])=>`<h3>Conversa com ${esc((CH[cid]&&CH[cid].name)||cid)} (${msgs.length} mensagens)</h3>${msgs.map(m=>`<div class="chat ${m.role==='user'?'eu':'ia'}"><div class="who">${m.role==='user'?esc(nick):esc((CH[cid]&&CH[cid].name)||cid)} <span class="t">${m.t?fmt(m.t):''}</span></div>${esc(m.text).replace(/\n/g,'<br>')}</div>`).join('')}`).join('')||'<p class="muted">Nenhuma conversa ainda.</p>';
+ const act=Object.entries(S.act||{}).sort().map(([d,a])=>`<tr><td>${esc(d)}</td><td>${a.w||0}</td><td>${a.ok||0}</td><td>${a.e||0}</td><td>${Math.round((a.s||0)/60)} min</td></tr>`).join('');
+ return `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Relatório de ${esc(nick)}</title><style>${css}</style><body>
+ <button onclick="print()" style="float:right;padding:8px 14px">Imprimir / salvar PDF</button>
+ <h1>Relatório completo · ${esc(nick)}</h1><p class="muted">Gerado em ${fmt(Date.now())} · Diário dos Mistérios${freeMode()?' · modo livre ligado':''}</p>
+ <h2>Resumo</h2><p>Pontos: <b>${S.points||0}</b> · Módulo 1: <b>${nPg}</b> páginas · Módulo 2: <b>${c2}</b> cristais · Módulo 3: <b>${t3}</b> ingressos · Cartas Trunfo: <b>${S.cards||0}</b></p>
+ ${act?`<h3>Por dia</h3><table><tr><th>Dia</th><th>Etapas vencidas</th><th>Acertos</th><th>Erros</th><th>Tempo</th></tr>${act}</table>`:''}
+ <h2>Linha do tempo (tudo o que aconteceu)</h2><p class="muted">O rastro detalhado (aberturas, acertos, erros, falas no microfone) começou a ser registrado em 04/12/2026; as conversas aparecem desde o início.</p>
+ ${Object.entries(byDay).map(([d,es])=>`<h3>${esc(d)}</h3><table>${es.map(row).join('')}</table>`).join('')||'<p class="muted">Nada registrado ainda.</p>'}
+ <h2>Conversas completas no Rádio dos Mistérios</h2>${conv}
+ ${(S.miss||[]).length?`<h2>Perguntas que errou (para revisar)</h2><table>${S.miss.slice(-100).map(m=>`<tr><td>${esc(m.q||'')}</td><td>certa: ${esc(m.a||'')}</td></tr>`).join('')}</table>`:''}
+ </body></html>`}
+function openFullReport(){const nick=(S.player&&S.player.nick)||'jogador';const html=fullReportHTML();const blob=new Blob([html],{type:'text/html'});const url=URL.createObjectURL(blob);
+ const nT=(S.trail||[]).length,nC=Object.values(S.chats||{}).reduce((a,m)=>a+(m?m.length:0),0);
+ const b=openPanel('Relatório completo',`<p style="margin-top:0">Rastro de <b>${esc(nick)}</b>: ${nT} registros de atividade e ${nC} mensagens de conversa.</p><p class="muted">Inclui a linha do tempo dia a dia (o que abriu, acertou, errou, falou no microfone, venceu e pulou) e as conversas completas com cada amigo do rádio.</p><div class="row"><a class="btn main" href="${url}" target="_blank" rel="noopener">Abrir relatório</a><a class="btn" href="${url}" download="relatorio-${esc(nick.toLowerCase().replace(/[^a-z0-9]+/gi,'-'))}-${dayKey()}.html">Baixar arquivo</a><button class="btn ghost" id="frb">← Voltar</button></div>`);
+ $('#frb',b).onclick=openSettings}
 /* ----- Presentes valiosos (com jogos especiais) ----- */
 function giftsHTML2(){const fin=!!L2().finished;
  const game=(id,name,desc,ok,lockTxt,btn)=>ok?`<div class="gift"><div class="gport">${gameIcon(id).replace(/width:72px;height:72px/,'width:120px;height:120px')}</div><div><h3>${esc(name)}</h3><p>${desc}</p><div class="row"><button class="btn main" id="${btn}">Jogar</button></div></div></div>`:`<div class="gift lock"><div class="gport"><span>?</span></div><div><h3>Jogo especial secreto</h3><p class="muted">${lockTxt}</p></div></div>`;
