@@ -1731,9 +1731,27 @@ const PORT=[
  ['Qual é o plural de "pão"?',['pães','pãos','pões','pãoes'],'Pão vira pães, assim como cão vira cães.'],
  ['Qual é o plural de "animal"?',['animais','animals','animales','animaus'],'Palavras terminadas em -al trocam por -ais.'],
  ['Qual destas palavras é um adjetivo?',['bonito','correr','mesa','ontem'],'Adjetivo dá qualidade a alguma coisa: bonito.']];
+const PORT_JR=[
+ ['Qual palavra começa com a letra M?',['Macaco','Bola','Pato','Sapo'],'M de macaco, de mamãe e de mel.'],
+ ['Quantas sílabas tem a palavra BO-LA?',['2','1','3','4'],'BO + LA: duas sílabas.'],
+ ['Qual é o contrário de GRANDE?',['Pequeno','Alto','Forte','Bonito'],'Grande e pequeno são opostos.'],
+ ['Qual é o contrário de QUENTE?',['Frio','Morno','Rápido','Feliz'],'Quente e frio são opostos.'],
+ ['Qual palavra está escrita certo?',['Casa','Kasa','Caza','Cassa'],'Casa: C-A-S-A.'],
+ ['Qual palavra está escrita certo?',['Gato','Gatu','Guato','Jato'],'Gato: G-A-T-O.'],
+ ['Qual destas é o nome de um animal?',['Cavalo','Cadeira','Janela','Sapato'],'Cavalo é um animal.'],
+ ['Qual é o plural de BOLA?',['Bolas','Bolaes','Bolis','Boles'],'Uma bola, duas bolas.'],
+ ['Qual palavra rima com MÃO?',['Pão','Pé','Sol','Mesa'],'Mão e pão terminam com o mesmo som: ão.'],
+ ['Qual palavra rima com GATO?',['Pato','Bola','Casa','Lua'],'Gato e pato terminam com -ato.'],
+ ['Qual destas palavras é uma ação (verbo)?',['Pular','Mesa','Azul','Bola'],'Pular é uma ação: dá para fazer!'],
+ ['Qual letra vem depois do A?',['B','C','D','Z'],'A, B, C, D…'],
+ ['Qual palavra tem 3 letras?',['Sol','Casa','Bola','Pato'],'S-O-L: três letras.'],
+ ['Qual é o contrário de ALEGRE?',['Triste','Contente','Feliz','Animado'],'Alegre e triste são opostos.'],
+ ['Qual palavra começa com a mesma letra de PATO?',['Pipoca','Bola','Gato','Rato'],'P de pato e P de pipoca.'],
+ ['Qual destas palavras é o nome de uma cor?',['Amarelo','Correr','Mesa','Cedo'],'Amarelo é uma cor.']];
 function puzEscola(){const b=openPanel('Escola das Palavras','<div id="ew"></div>');
- const qs=(a=>uniq([...a,...rotN('port',PORT,10-a.length).map(toQ),...shuffle(PORT).map(toQ)]).slice(0,10))(aiTakeN('l2_portugues',4));
- quizRun($('#ew',b),qs,7,'escola',r=>crystalWon('escola',LOC2.escola.pts+r*3),puzEscola)}
+ const nq=byNv(5,7,10,10),bank=NV()===1?PORT_JR:NV()===2?[...PORT_JR,...PORT.slice(8,20)]:PORT;
+ const qs=NV()<=2?rotN('portJr'+NV(),bank,nq).map(toQ):(a=>uniq([...a,...rotN('port',PORT,10-a.length).map(toQ),...shuffle(PORT).map(toQ)]).slice(0,10))(aiTakeN('l2_portugues',4));
+ quizRun($('#ew',b),qs,byNv(3,5,7,8),'escola',r=>crystalWon('escola',LOC2.escola.pts+r*3),puzEscola)}
 
 /* ----- 2. Anfiteatro das Vozes (leitura em voz alta) ----- */
 const PARAGRAFOS=[
@@ -1751,8 +1769,9 @@ const PARAGRAFOS=[
  'Os povos indígenas já viviam no Brasil muito antes da chegada dos portugueses. Eles conheciam as plantas, os rios e os animais da floresta como ninguém. Muitas palavras que usamos hoje, como pipoca e capivara, vieram das línguas indígenas. Quantas outras palavras assim você conhece?'];
 const NUMW={'0':'zero','1':'um','2':'dois','3':'tres','4':'quatro','5':'cinco','6':'seis','7':'sete','8':'oito','9':'nove','10':'dez','11':'onze','12':'doze','13':'treze','14':'catorze','15':'quinze','16':'dezesseis','20':'vinte','30':'trinta','100':'cem','1000':'mil'};
 const wsim=(a,b)=>a===b||(b.length>=3&&a.length>=2&&1-lev(a,b)/Math.max(a.length,b.length)>=.72);
+const PARAG_JR=['O gato dorme no sofá. Ele sonha com um peixe.','A lua brilha no céu. As estrelas piscam.','O sapo pula no lago. Splash! Que água fria!','Eu gosto de ler. Os livros contam histórias.','A abelha voa até a flor. Ela leva o pólen.','O sol nasceu. Bom dia, Vale Sussurro!','Meu amigo me deu um abraço. Fiquei feliz.','A tartaruga anda devagar. Mas ela chega lá.'];
 function puzLeitura(){
- const par=aiTake('l2_leitura')||rot1('parag',PARAGRAFOS);const sents=(par.match(/[^.!?]+[.!?]+/g)||[par]).map(s=>s.trim());
+ const par=NV()===1?rot1('paragJr',PARAG_JR):(aiTake('l2_leitura')||rot1('parag',PARAGRAFOS));let sents=(par.match(/[^.!?]+[.!?]+/g)||[par]).map(s=>s.trim());if(NV()===2)sents=sents.slice(0,3);
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let si=0,rec=null,alive=true,speeds=[];
  const b=openPanel('Anfiteatro das Vozes','<div id="rw"></div>');const w=$('#rw',b);
  cleanup=()=>{alive=false;try{rec&&rec.abort()}catch(e){}try{speechSynthesis.cancel()}catch(e){}};
@@ -1817,15 +1836,25 @@ const HIST=[
  ['Quem foi Zumbi dos Palmares?',['Líder do Quilombo dos Palmares, que lutou contra a escravidão','Um rei português','Um inventor','Um navegador espanhol'],'O Dia da Consciência Negra, 20 de novembro, homenageia Zumbi.'],
  ['O que era um quilombo?',['Comunidade de pessoas que fugiam da escravidão','Um tipo de navio','Uma escola de música','Um castelo'],'Palmares foi o maior quilombo do Brasil.']];
 const EVENTOS=[['Invenção da escrita na Mesopotâmia',-3200,'por volta de 3200 a.C.'],['Construção das grandes pirâmides do Egito',-2500,'por volta de 2500 a.C.'],['Primeiros Jogos Olímpicos na Grécia',-776,'776 a.C.'],['Gutenberg cria a prensa de imprimir livros',1450,'por volta de 1450'],['Colombo chega à América',1492,'1492'],['Portugueses chegam ao Brasil',1500,'1500'],['Independência do Brasil',1822,'1822'],['Lei Áurea acaba com a escravidão no Brasil',1888,'1888'],['Santos Dumont voa com o 14-Bis',1906,'1906'],['Inauguração de Brasília',1960,'1960'],['O ser humano pisa na Lua',1969,'1969']];
+const HIST_JR=[
+ ['Quem já morava no Brasil antes dos portugueses chegarem?',['Os povos indígenas','Os dinossauros','Os astronautas','Ninguém'],'Os povos indígenas vivem aqui há milhares de anos.'],
+ ['Como as pessoas viajavam pelo mar antigamente?',['De barco a vela','De avião','De foguete','De trem'],'Os navegadores usavam barcos com velas, empurrados pelo vento.'],
+ ['O que os egípcios antigos construíram?',['Pirâmides','Arranha-céus','Shoppings','Pontes de aço'],'As pirâmides do Egito são muito, muito antigas.'],
+ ['Que inventor brasileiro voou num avião chamado 14-Bis?',['Santos Dumont','Pedro Álvares Cabral','Tiradentes','Monteiro Lobato'],'Santos Dumont voou em 1906.'],
+ ['O que existia antes da luz elétrica para iluminar as casas?',['Velas e lampiões','Lâmpadas de LED','Celulares','Televisão'],'Antigamente, as pessoas usavam velas e lampiões.'],
+ ['Quem foi a primeira pessoa a pisar na Lua?',['Neil Armstrong','Santos Dumont','Um astronauta brasileiro','Ninguém'],'Neil Armstrong pisou na Lua em 1969.'],
+ ['Qual árvore deu nome ao Brasil?',['Pau-brasil','Bananeira','Coqueiro','Pinheiro'],'Do pau-brasil se tirava uma tinta vermelha.'],
+ ['Em que dia comemoramos a Independência do Brasil?',['7 de setembro','25 de dezembro','1º de janeiro','12 de outubro'],'Em 7 de setembro tem desfile para lembrar a Independência.']];
+const EVENTOS_JR=[['Os dinossauros viviam na Terra',-66000000,'há milhões de anos'],['Construção das pirâmides do Egito',-2500,'há uns 4.500 anos'],['Os portugueses chegam ao Brasil',1500,'1500'],['Santos Dumont voa com o 14-Bis',1906,'1906'],['Uma pessoa pisa na Lua pela primeira vez',1969,'1969'],['Surgem os celulares com tela de tocar',2007,'2007']];
 function puzMuseu(){const b=openPanel('Museu do Tempo','<div id="mw2"></div>');const w=$('#mw2',b);
- const qs=(a=>uniq([...a,...rotN('hist',HIST,6-a.length).map(toQ),...shuffle(HIST).map(toQ)]).slice(0,6))(aiTakeN('l2_historia',3));
- quizRun(w,qs,4,'museu',()=>linha(),puzMuseu);
- const linha=()=>{const ev=rotN('ev',EVENTOS,5),ord=[...ev].sort((a,c)=>a[1]-c[1]);let k=0;
+ const qs=NV()<=2?rotN('histJr',HIST_JR,byNv(4,5)).map(toQ):(a=>uniq([...a,...rotN('hist',HIST,6-a.length).map(toQ),...shuffle(HIST).map(toQ)]).slice(0,6))(aiTakeN('l2_historia',3));
+ quizRun(w,qs,byNv(3,4,4,5),'museu',()=>linha(),puzMuseu);
+ const linha=()=>{const nE=byNv(3,4,5,6),ev=NV()<=2?rotN('evJr',EVENTOS_JR,nE):rotN('ev',EVENTOS,nE),ord=[...ev].sort((a,c)=>a[1]-c[1]);let k=0;
   CUR={loc:'museu',desc:`Linha do tempo: colocar em ordem do mais antigo ao mais recente: ${ev.map(e=>e[0]).join('; ')}. Não diga a ordem, ajude a pensar.`,gab:`Ordem certa: ${[...ev].sort((x,y)=>x[1]-y[1]).map(x=>x[0]+' ('+x[2]+')').join(' → ')}.`};
   w.innerHTML=`<p class="muted" style="margin-top:0">Parte 2 · Linha do tempo</p><h3 style="font-size:28px">Toque nos acontecimentos do mais antigo para o mais recente.</h3><div class="orbit" id="tl" style="flex-direction:column;align-items:stretch"></div><div class="choices" id="evs">${shuffle(ev).map(e=>`<button class="opt" data-y="${e[1]}">${esc(e[0])}</button>`).join('')}</div><div class="fb" id="fb"></div>`;
   $('#evs',b).onclick=e=>{const x=e.target.closest('[data-y]');if(!x)return;const y=+x.dataset.y;
    if(y===ord[k][1]){x.remove();$('#tl',b).insertAdjacentHTML('beforeend',`<div class="row" style="gap:12px"><b style="color:var(--lamp);min-width:130px">${esc(ord[k][2])}</b><span>${esc(ord[k][0])}</span></div>`);k++;sfx.ok();
-    if(k===5){fbk($('#fb',b),true,'A linha do tempo está em ordem!');setTimeout(()=>crystalWon('museu',LOC2.museu.pts),1200)}else fbk($('#fb',b),true,'Isso! E depois?')}
+    if(k===ev.length){fbk($('#fb',b),true,'A linha do tempo está em ordem!');setTimeout(()=>crystalWon('museu',LOC2.museu.pts),1200)}else fbk($('#fb',b),true,'Isso! E depois?')}
    else fbk($('#fb',b),false,'Hmm, ainda tem algo mais antigo que isso.')}}}
 
 /* ----- 4. Oficina do X ----- */
@@ -1847,11 +1876,13 @@ function eqQ(){const x=2+rnd(12),a=2+rnd(8),b=1+rnd(9),t=rnd(8);
  {q:`Pensei em um número. Multipliquei por ${a} e somei ${b}. Deu ${a*x+b}. Que número eu pensei?`,ans:x,h:`Escreva assim: ${a} × x + ${b} = ${a*x+b}. Desfaça de trás para frente: tire ${b}, depois divida por ${a}.`},
  {q:`Lia tinha algumas figurinhas. Ganhou ${b} da avó e ficou com ${x+b}. Quantas ela tinha antes?`,ans:x,h:`x + ${b} = ${x+b}.`},
  {q:`O dobro de um número, mais ${b}, é igual a ${2*x+b}. Que número é esse?`,ans:x,h:`2 × x + ${b} = ${2*x+b}. Tire ${b} e divida por 2.`}][t]}
-function puzOficina(){const b=openPanel('Oficina do X','<div id="ow"></div>');const w=$('#ow',b);const items=[expQ(),expQ(),expQ(),expQ(),eqQ(),eqQ(),eqQ(),eqQ()];let i=0,errs=0;
- const show=()=>{const it=items[i],isEq=i>=4;CUR={loc:'oficina',desc:`${isEq?'Descobrir o valor de X':'Resolver a expressão numérica'}: ${it.q}. Ajude com o raciocínio, sem dar o resultado.`,gab:`Resposta: ${it.ans}. Caminho: ${it.h||'resolva primeiro multiplicação e divisão, depois soma e subtração'}.`};
-  w.innerHTML=`<p class="muted" style="margin-top:0">${isEq?'Parte 2 · Descubra o X':'Parte 1 · Expressões numéricas'} · ${i+1} de 8</p><h3 style="font-size:clamp(24px,3.4vw,34px)">${esc(it.q)}${isEq?'':' = ?'}</h3>
-  <div class="row" style="margin-top:12px">${isEq?'<b style="font-size:24px">x =</b>':''}<input type="number" id="oa" inputmode="numeric" style="width:160px;font-size:24px"><button class="btn main" id="oc">Ligar a máquina</button><button class="btn" id="oh">Dica</button></div><div class="fb" id="fb"></div>`;
-  const chk=()=>{const v=$('#oa',b).value;if(v!==''&&+v===it.ans){fbk($('#fb',b),true,pick(['Engrenagem girando!','A máquina ligou!','Conta certinha!']));i++;setTimeout(()=>i<8?show():crystalWon('oficina',LOC2.oficina.pts+Math.max(0,30-errs*5)),800)}else{errs++;fbk($('#fb',b),false,'A máquina engasgou. Confira passo a passo.')}};
+function oficJr(nv,eq){if(nv===1){const a=1+rnd(6),b=1+rnd(4);return eq?{q:`? + ${b} = ${a+b}`,ans:a,h:`Que número com mais ${b} dá ${a+b}? Conte nos dedos a partir de ${b}.`}:{q:`${a} + ${b}`,ans:a+b,h:'Junte as duas quantidades e conte tudo.'}}
+ const a=2+rnd(8),b=2+rnd(5),c=1+rnd(9);return eq?{q:`x + ${c} = ${a+c}`,ans:a,h:`Tire ${c} dos dois lados.`}:{q:`${a} + ${b} × 2`,ans:a+b*2,h:'Primeiro a multiplicação, depois a soma.'}}
+function puzOficina(){const b=openPanel('Oficina do X','<div id="ow"></div>');const w=$('#ow',b);const items=NV()<=2?[0,1,2,3,4,5].slice(0,byNv(4,6)).map((_,k,arr)=>oficJr(NV(),k>=arr.length/2)):[expQ(),expQ(),expQ(),expQ(),eqQ(),eqQ(),eqQ(),eqQ()];let i=0,errs=0;const NI=items.length,HALF=NI/2;
+ const show=()=>{const it=items[i],isEq=i>=HALF;CUR={loc:'oficina',desc:`${isEq?'Descobrir o valor de X':'Resolver a expressão numérica'}: ${it.q}. Ajude com o raciocínio, sem dar o resultado.`,gab:`Resposta: ${it.ans}. Caminho: ${it.h||'resolva primeiro multiplicação e divisão, depois soma e subtração'}.`};
+  w.innerHTML=`<p class="muted" style="margin-top:0">${isEq?(NV()===1?'Parte 2 · Qual número falta?':'Parte 2 · Descubra o X'):(NV()===1?'Parte 1 · Somas':'Parte 1 · Expressões numéricas')} · ${i+1} de ${NI}</p><h3 style="font-size:clamp(24px,3.4vw,34px)">${esc(it.q)}${isEq?'':' = ?'}</h3>
+  <div class="row" style="margin-top:12px">${isEq?`<b style="font-size:24px">${String(it.q).startsWith('?')?'? =':'x ='}</b>`:''}<input type="number" id="oa" inputmode="numeric" style="width:160px;font-size:24px"><button class="btn main" id="oc">Ligar a máquina</button><button class="btn" id="oh">Dica</button></div><div class="fb" id="fb"></div>`;
+  const chk=()=>{const v=$('#oa',b).value;if(v!==''&&+v===it.ans){fbk($('#fb',b),true,pick(['Engrenagem girando!','A máquina ligou!','Conta certinha!']));i++;setTimeout(()=>i<NI?show():crystalWon('oficina',LOC2.oficina.pts+Math.max(0,30-errs*5)),800)}else{errs++;fbk($('#fb',b),false,'A máquina engasgou. Confira passo a passo.')}};
   $('#oc',b).onclick=chk;$('#oa',b).onkeydown=e=>{if(e.key==='Enter')chk()};$('#oh',b).onclick=()=>fbk($('#fb',b),true,'Dica: '+it.h);$('#oa',b).focus()};
  show()}
 
@@ -1861,21 +1892,21 @@ function pizzaSVG(n,f){let s='';for(let i=0;i<n;i++){const a0=i/n*2*Math.PI-Math
  return `<svg viewBox="0 0 200 200" style="width:min(100%,260px)" id="pz"><circle cx="100" cy="100" r="96" fill="#c98a45"/>${s}</svg>`}
 const fr=(n,d)=>`<b style="font-size:1.15em">${n}/${d}</b>`;
 function puzPadaria(){const b=openPanel('Padaria das Frações','<div id="pw"></div>');const w=$('#pw',b);
- const st1=(r=0)=>{const d=pick([2,3,4,6,8]),n=1+rnd(d-1),f=Array(d).fill(false);
+ const st1=(r=0)=>{const d=pick(byNv([2,4],[2,3,4],[2,3,4,6,8],[3,5,6,8,10])),n=1+rnd(d-1),f=Array(d).fill(false);
   CUR={loc:'padaria',desc:`Frações: pintar ${n}/${d} de uma pizza dividida em ${d} pedaços.`};
-  w.innerHTML=`<p class="muted" style="margin-top:0">Parte 1 de 4 · Monte a pizza · pedido ${r+1} de 3</p><h3 style="font-size:28px">O cliente pediu ${fr(n,d)} da pizza com molho. Toque nos pedaços!</h3><div class="two"><div>${pizzaSVG(d,f)}</div><div><p>Pedaços com molho: <b id="cnt">0</b> de ${d}</p><button class="btn main" id="ok">Entregar o pedido</button><div class="fb" id="fb"></div></div></div>`;
+  w.innerHTML=`<p class="muted" style="margin-top:0">Parte 1 de ${byNv(1,2,4,4)} · Monte a pizza · pedido ${r+1} de 3</p><h3 style="font-size:28px">O cliente pediu ${fr(n,d)} da pizza com molho. Toque nos pedaços!</h3><div class="two"><div>${pizzaSVG(d,f)}</div><div><p>Pedaços com molho: <b id="cnt">0</b> de ${d}</p><button class="btn main" id="ok">Entregar o pedido</button><div class="fb" id="fb"></div></div></div>`;
   const redraw=()=>{$('#pz',b).outerHTML=pizzaSVG(d,f);bind();$('#cnt',b).textContent=f.filter(Boolean).length};
   const bind=()=>{$('#pz',b).onclick=e=>{const p=e.target.closest('[data-i]');if(!p)return;f[+p.dataset.i]=!f[+p.dataset.i];tone(500,.05);redraw()}};bind();
-  $('#ok',b).onclick=()=>{if(f.filter(Boolean).length===n){fbk($('#fb',b),true,`Isso! ${n} de ${d} pedaços.`);setTimeout(()=>r<2?st1(r+1):st2(),900)}else fbk($('#fb',b),false,`O pedido é ${n}/${d}: ${n} pedaços de um total de ${d}.`)}};
+  $('#ok',b).onclick=()=>{if(f.filter(Boolean).length===n){fbk($('#fb',b),true,`Isso! ${n} de ${d} pedaços.`);setTimeout(()=>r<2?st1(r+1):(NV()===1?crystalWon('padaria',LOC2.padaria.pts):st2()),900)}else fbk($('#fb',b),false,`O pedido é ${n}/${d}: ${n} pedaços de um total de ${d}.`)}};
  const cmpQ=()=>{const t=rnd(3);if(t===0){const d=3+rnd(6),a=1+rnd(d-1);let c;do{c=1+rnd(d-1)}while(c===a);return[[a,d],[c,d]]}
   if(t===1){const n=1+rnd(2);const d1=n+1+rnd(5);let d2;do{d2=n+1+rnd(6)}while(d2===d1);return[[n,d1],[n,d2]]}
   return shuffle(pick([[[1,2],[2,4]],[[1,3],[2,6]],[[3,4],[6,8]],[[1,2],[4,8]],[[2,3],[4,6]]]))};
  const bar=([n,d])=>`<div class="bar" title="${n}/${d}"><i style="width:${n/d*100}%"></i></div>`;
  const st2=(r=0)=>{const[[a,c],[e,g]]=cmpQ(),ans=Math.sign(a*g-e*c);
   CUR={loc:'padaria',desc:`Comparar frações: ${a}/${c} e ${e}/${g}. Qual é maior, ou são iguais?`,gab:`${ans>0?a+'/'+c+' é maior':ans<0?e+'/'+g+' é maior':'são iguais'}. Truque: multiplique cruzado (${a}×${g}=${a*g} e ${e}×${c}=${e*c}) ou desenhe as pizzas.`};
-  w.innerHTML=`<p class="muted" style="margin-top:0">Parte 2 de 4 · Qual pedaço é maior? · ${r+1} de 4</p><h3 style="font-size:32px;text-align:center">${fr(a,c)} &nbsp;?&nbsp; ${fr(e,g)}</h3><div class="row" style="justify-content:center"><button class="btn main" data-v="1">${a}/${c} é maior</button><button class="btn main" data-v="0">São iguais</button><button class="btn main" data-v="-1">${e}/${g} é maior</button></div><div id="bars" style="max-width:420px;margin:14px auto"></div><div class="fb" id="fb" style="text-align:center"></div>`;
+  w.innerHTML=`<p class="muted" style="margin-top:0">Parte 2 de ${byNv(1,2,4,4)} · Qual pedaço é maior? · ${r+1} de 4</p><h3 style="font-size:32px;text-align:center">${fr(a,c)} &nbsp;?&nbsp; ${fr(e,g)}</h3><div class="row" style="justify-content:center"><button class="btn main" data-v="1">${a}/${c} é maior</button><button class="btn main" data-v="0">São iguais</button><button class="btn main" data-v="-1">${e}/${g} é maior</button></div><div id="bars" style="max-width:420px;margin:14px auto"></div><div class="fb" id="fb" style="text-align:center"></div>`;
   $$('[data-v]',b).forEach(x=>x.onclick=()=>{$('#bars',b).innerHTML=`<p style="margin:4px 0">${a}/${c}</p>${bar([a,c])}<p style="margin:4px 0">${e}/${g}</p>${bar([e,g])}`;
-   if(+x.dataset.v===ans){fbk($('#fb',b),true,ans===0?'Isso! São frações equivalentes: o mesmo tamanho.':'Isso! Veja nas barras.');$$('[data-v]',b).forEach(y=>y.disabled=true);setTimeout(()=>r<3?st2(r+1):st3(),1600)}else fbk($('#fb',b),false,'Olhe as barras e pense: com pedaços do mesmo tamanho, quem tem mais?')})};
+   if(+x.dataset.v===ans){fbk($('#fb',b),true,ans===0?'Isso! São frações equivalentes: o mesmo tamanho.':'Isso! Veja nas barras.');$$('[data-v]',b).forEach(y=>y.disabled=true);setTimeout(()=>r<3?st2(r+1):(NV()===2?crystalWon('padaria',LOC2.padaria.pts):st3()),1600)}else fbk($('#fb',b),false,'Olhe as barras e pense: com pedaços do mesmo tamanho, quem tem mais?')})};
  const grid=(on,id)=>`<div class="g10" id="${id}">${Array.from({length:100},(_,i)=>`<b data-i="${i}" class="${on(i)?'on':''}"></b>`).join('')}</div>`;
  const st3=()=>{const p=pick([10,20,25,30,40,50]),f=Array(100).fill(false);let mode=null;
   CUR={loc:'padaria',desc:`Porcentagem: pintar ${p}% de um quadrado com 100 quadradinhos.`};
@@ -2033,7 +2064,7 @@ function puzFogueira(){const b=openPanel('Círculo da Fogueira','<div id="fw"></
  emo()}
 
 /* ----- Farol da Aurora (final) ----- */
-function puzFarol(){if(L2().farolLit&&!L2().finished)return farolLit();const b=openPanel('Farol da Aurora','<div id="lw2"></div>');const w=$('#lw2',b);let built=[];const pool=shuffle(FRASE_FAROL.map((x,i)=>[x,i]));
+function puzFarol(){if(L2().farolLit&&!L2().finished)return farolLit();const b=openPanel('Farol da Aurora','<div id="lw2"></div>');const w=$('#lw2',b);let built=[];const pool=shuffle(FRASE_FAROL.map((x,i)=>[x,i]));if(NV()<=2)built=[0,1];
  CUR={loc:'farol',desc:'Desafio final do Monte Aurora: ordenar as dez palavras dos cristais para formar uma frase, e depois lê-la em voz alta com calma. Não diga a frase.',gab:`Frase completa: ${FRASE_TXT} Ordem das 10 palavras: O CORAJOSO, depois RESPIRA, SENTE, ESCUTA, PENSA (essas 4 valem em qualquer ordem), depois E SÓ DEPOIS DECIDE. As palavras certas ficam verdes ao conferir, e existe o botão Dica: próxima palavra.`};
  let tries=0;const VERB=new Set(['RESPIRA','SENTE','ESCUTA','PENSA']);
  const okAt=(k,i)=>FRASE_FAROL[i]===FRASE_FAROL[k]||(k>=2&&k<=5&&VERB.has(FRASE_FAROL[i]));
@@ -2556,7 +2587,7 @@ function puzCascata(){const ROWS=10,COLS=8,PH=[['nome','Fase 1 · com o nome da 
     if(perfect){scales++;NOTAS.forEach((nn,i)=>setTimeout(()=>playNote(nn[2],.35),i*140));fbk($('#cfb',b),true,`Escala completa! (${scales} de ${need()})`)}else{tone(180,.2,'triangle',.05);$('#cfb',b).textContent='Linha com pedras: sumiu, mas não conta.'}y++}}
   draw();if(scales>=need()){finish();return}
   setTimeout(()=>{if(alive&&!fall&&timer)spawn()},350)};
- const finish=()=>{if(finishing)return;finishing=true;clearInterval(timer);timer=null;setTimeout(()=>{if(!alive)return;if(ph<2){ph++;sfx.win();fbk($('#cfb',b),true,ph===1?'Fase 2: agora os blocos só mostram a cor!':'Fase 3: treino de ouvido! Cada bloco toca a nota e depois as teclas possíveis: escolha a certa. Conforme você acertar, o desafio vai ficando mais difícil.');setTimeout(()=>{if(alive){reset();loop()}},1800)}else crystalWon('cascata',LOC2.cascata.pts+Math.max(0,20-stones*2-hints))},900)};
+ const finish=()=>{if(finishing)return;finishing=true;clearInterval(timer);timer=null;setTimeout(()=>{if(!alive)return;if(ph<byNv(0,1,2,2)){ph++;sfx.win();fbk($('#cfb',b),true,ph===1?'Fase 2: agora os blocos só mostram a cor!':'Fase 3: treino de ouvido! Cada bloco toca a nota e depois as teclas possíveis: escolha a certa. Conforme você acertar, o desafio vai ficando mais difícil.');setTimeout(()=>{if(alive){reset();loop()}},1800)}else crystalWon('cascata',LOC2.cascata.pts+Math.max(0,20-stones*2-hints))},900)};
  const offerHelp=()=>{if(!alive||ph!==2||help)return;$('#cfb',b).className='fb';$('#cfb',b).innerHTML='Está difícil? Dá para voltar a escolher entre poucas teclas. <button class="btn lamp" id="cofh" style="margin-top:6px">Deixar mais fácil</button>';$('#cofh',b).onclick=()=>setLv(2,false)};
  const LVN=['2 teclas','3 teclas','4 teclas','só o ouvido'];
  const pickCands=(n,k)=>{if(k>=4){const st=Math.max(0,Math.min(4,n-rnd(4)));return[0,1,2,3].map(i=>st+i)}
@@ -3508,7 +3539,7 @@ const PAL7=['#ff6b8b','#ffd166','#7fd8ff','#9fe870','#b9a4ff','#ff9e3d','#ffffff
 function puzEspelho(){const W=360,H=240,types=Object.keys(IT7);
  const cells=shuffle([...Array(24).keys()]).slice(0,15);
  const items=cells.map(c=>({x:30+(c%6)*60+rnd(17)-8,y:32+Math.floor(c/6)*58+rnd(13)-6,t:pick(types),c:pick(PAL7),s:1.15+Math.random()*.3,r:0,hide:false}));
- const mod=items.map(o=>Object.assign({},o));const diff=shuffle(items.map((_,i)=>i)).slice(0,7);const kinds=shuffle(['cor','cor','some','tam','vira','tipo','tipo']);
+ const mod=items.map(o=>Object.assign({},o));const ND=byNv(4,5,7,7);const diff=shuffle(items.map((_,i)=>i)).slice(0,ND);const kinds=shuffle(['cor','cor','some','tam','vira','tipo','tipo']).slice(0,ND);
  diff.forEach((i,k)=>{const o=mod[i];const kd=kinds[k];
   if(kd==='cor')o.c=pick(PAL7.filter(c=>c!==o.c&&c!=='#ffffff'));
   else if(kd==='some')o.hide=true;
@@ -3518,25 +3549,26 @@ function puzEspelho(){const W=360,H=240,types=Object.keys(IT7);
  const scene=(arr,side)=>`<svg viewBox="0 0 ${W} ${H}" class="e7" data-side="${side}" role="img" aria-label="Imagem ${side==='a'?'original':'do espelho'}"><rect width="${W}" height="${H}" rx="14" fill="#2d1f5e"/><rect y="${H-40}" width="${W}" height="40" fill="#2b5e4f"/><circle cx="${W-36}" cy="34" r="16" fill="#fff3b0" opacity=".5"/>${arr.map((o,i)=>o.hide?'':`<g transform="translate(${o.x} ${o.y}) scale(${o.r==='flip'?-o.s:o.s} ${o.s}) rotate(${o.r==='flip'?0:o.r})">${IT7[o.t](o.c)}</g>`).join('')}<g class="marks"></g></svg>`;
  let found=new Set(),miss=0,hints=0;
  CUR={loc:'espelho',desc:'Jogo dos 7 erros: duas imagens do parque, uma delas tem 7 diferenças (cor, tamanho, objeto trocado, sumido ou virado). A criança toca nas diferenças. Não diga onde estão, ajude a olhar por partes.'};
- const b=openPanel('Espelho Mágico',`<p style="margin-top:0">O espelho da direita mudou <b>7 coisinhas</b>. Toque em cada diferença (em qualquer uma das imagens). Dica de detetive: olhe por partes, de cima para baixo.</p>
+ const b=openPanel('Espelho Mágico',`<p style="margin-top:0">O espelho da direita mudou <b>${ND} coisinhas</b>. Toque em cada diferença (em qualquer uma das imagens). Dica de detetive: olhe por partes, de cima para baixo.</p>
   <div class="e7w">${scene(items,'a')}${scene(mod,'b')}</div>
-  <div class="row" style="justify-content:space-between;margin-top:10px"><b id="e7c">Diferenças: 0 de 7</b><button class="btn" id="e7h">Dica</button></div><div class="fb" id="fb"></div>`);
+  <div class="row" style="justify-content:space-between;margin-top:10px"><b id="e7c">Diferenças: 0 de ${ND}</b><button class="btn" id="e7h">Dica</button></div><div class="fb" id="fb"></div>`);
  const mark=i=>$$('.e7 .marks',b).forEach(g=>g.insertAdjacentHTML('beforeend',`<circle cx="${items[i].x}" cy="${items[i].y}" r="${17*Math.max(items[i].s,mod[i].s)}" fill="none" stroke="#ffd166" stroke-width="3.5"/>`));
  $('.e7w',b).onclick=e=>{const svg=e.target.closest('svg.e7');if(!svg)return;const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
   let best=-1,bd=1e9;diff.forEach(i=>{if(found.has(i))return;const d=Math.hypot(items[i].x-p.x,items[i].y-p.y);if(d<bd){bd=d;best=i}});
-  if(best>=0&&bd<=26*Math.max(1,items[best].s,mod[best].s)){found.add(best);mark(best);sfx.ok();$('#e7c',b).textContent=`Diferenças: ${found.size} de 7`;$$('.e7hint',b).forEach(x=>x.remove());
-   if(found.size===7){fbk($('#fb',b),true,'Você achou as 7! Olhos de detetive.');setTimeout(()=>ticketWon('espelho',Math.max(40,LOC3.espelho.pts+20-miss*2-hints*5)),900)}}
+  if(best>=0&&bd<=26*Math.max(1,items[best].s,mod[best].s)){found.add(best);mark(best);sfx.ok();$('#e7c',b).textContent=`Diferenças: ${found.size} de ${ND}`;$$('.e7hint',b).forEach(x=>x.remove());
+   if(found.size===ND){fbk($('#fb',b),true,`Você achou as ${ND}! Olhos de detetive.`);setTimeout(()=>ticketWon('espelho',Math.max(40,LOC3.espelho.pts+20-miss*2-hints*5)),900)}}
   else{miss++;sfx.bad();$('#fb',b).className='fb bad';$('#fb',b).textContent=pick(['Aqui está igual nos dois espelhos.','Esse pedacinho não mudou. Compare com calma.','Quase! Olhe o espelho da esquerda e depois o da direita.'])}};
  $('#e7h',b).onclick=()=>{const i=diff.find(x=>!found.has(x));if(i==null)return;hints++;$$('.e7 .marks',b).forEach(g=>g.insertAdjacentHTML('beforeend',`<circle class="e7hint" cx="${items[i].x}" cy="${items[i].y}" r="40" fill="none" stroke="#7fd8ff" stroke-width="3" stroke-dasharray="6 5"/>`));$('#fb',b).className='fb';$('#fb',b).textContent='Olhe dentro do círculo pontilhado azul.'}}
 
 /* ----- 2. Tiro ao Alvo (tabuada) ----- */
-function tiroQ(i){const k=i<3?0:rnd(5);let q,a;
+function tiroQ(i){const nv=NV();if(nv<=2){let q,a;if(nv===1||rnd(2)){const x=1+rnd(nv===1?6:20),y=1+rnd(nv===1?4:10);a=x+y;q=`${x} + ${y}`}else{const x=pick([2,5,10]),y=1+rnd(10);a=x*y;q=`${x} × ${y}`}return{q,a,opts:shuffle(numOpts(a,nv===1?3:6).map(Number))}}
+ const k=i<3?0:rnd(5);let q,a;
  if(k===0||k===4){const x=2+rnd(9),y=2+rnd(9);a=x*y;q=`${x} × ${y}`}
  else if(k===1){const y=2+rnd(9),r=2+rnd(9);a=r;q=`${y*r} ÷ ${y}`}
  else if(k===2){const x=(1+rnd(9))*10,y=(1+rnd(9))*10;a=x+y;q=`${x} + ${y}`}
  else{const x=2+rnd(9),y=2+rnd(9);a=y;q=`${x} × ? = ${x*y}`}
  return{q,a,opts:shuffle(numOpts(a,k===2?20:8).map(Number))}}
-function puzTiro(){const N=10,NEED=7;let i=0,ok=0,raf=0,alive=true,lock=false,T=[],cur=null,last=performance.now();
+function puzTiro(){const N=byNv(6,8,10,10),NEED=byNv(4,6,7,8);let i=0,ok=0,raf=0,alive=true,lock=false,T=[],cur=null,last=performance.now();
  CUR={loc:'tiro',desc:'Tiro ao alvo da tabuada: aparece uma conta e quatro alvos se mexendo com números; a criança acerta o alvo da resposta certa. Não diga a resposta.'};
  const b=openPanel('Tiro ao Alvo',`<div class="row" style="justify-content:space-between"><span class="muted" id="tq">Conta 1 de ${N}</span><b id="tok" style="color:var(--ok)">0 acertos</b></div>
   <h3 id="tc" style="font-size:clamp(30px,5vw,44px);text-align:center;margin:.2em 0"></h3><div class="gal" id="gal"></div><div class="fb" id="fb"></div>`);
@@ -3560,7 +3592,11 @@ const PESCA=[
  {rule:'Pesque só as palavras escritas CORRETAMENTE',yes:['EXCEÇÃO','CACHORRO','AÇÚCAR','CHUVEIRO','XÍCARA','BELEZA','PRINCESA','ASSIM','GOSTOSO','TAMBÉM','CEBOLA','HOJE'],no:['EXCESSÃO','CAXORRO','ASSÚCAR','XUVEIRO','CHÍCARA','BELESA','PRINSESA','ASIM','GOSTOZO','TAMBEM','SEBOLA','OJE'],why:'Essa palavra estava com a escrita errada. Olhe letra por letra!'},
  {rule:'Pesque só os VERBOS (palavras de ação)',yes:['CORRER','PULAR','LER','CANTAR','PENSAR','SORRIR','ABRAÇAR','ESCUTAR','NADAR','DESENHAR','AJUDAR','RESPIRAR'],no:['MESA','AZUL','FELIZ','RÁPIDO','LIVRO','SOL','GATO','BONITO','DEVAGAR','CASA'],why:'Verbo é ação: dá para fazer. Teste: "eu vou ___". Dá para dizer "eu vou mesa"? Não!'},
  {rule:'Pesque só as frases que ACOLHEM',yes:['OBRIGADO!','DESCULPA','POSSO AJUDAR?','ESTOU AQUI','VOCÊ CONSEGUE','QUE BOM TE VER','CONTE COMIGO','VAMOS JUNTOS'],no:['SAI DAQUI','TANTO FAZ','NÃO QUERO SABER','QUE CHATICE','NEM LIGO','DEPOIS EU VEJO'],why:'Essa frase afasta as pessoas. Frases que acolhem mostram que a gente se importa.'}];
-function puzPescaria(){const R=rot1('pesca',PESCA),NEED=6;let got=0,wrong=0,alive=true,raf=0,fish=[],last=performance.now(),pool=shuffle([...R.yes.map(w=>[w,1]),...R.no.map(w=>[w,0])]),pi=0;
+const PESCA_JR=[
+ {rule:'Pesque só os ANIMAIS',yes:['GATO','PATO','SAPO','VACA','LEAO','PEIXE','URSO','RATO','GALO','COBRA'],no:['BOLA','MESA','SOL','CASA','LUA','PAO','CARRO','FLOR','COPO','LIVRO'],why:'Animal é um ser vivo que se mexe, come e respira, como o gato e o peixe.'},
+ {rule:'Pesque só as FRUTAS',yes:['UVA','MANGA','BANANA','MAÇÃ','PERA','CAJU','MELAO','LIMAO','AMORA','KIWI'],no:['GATO','BOLA','MESA','NUVEM','CARRO','SAPATO','LAPIS','CASA','RIO','PEDRA'],why:'Frutas nascem das plantas e muitas são docinhas.'},
+ {rule:'Pesque só as CORES',yes:['AZUL','VERDE','ROSA','PRETO','BRANCO','ROXO','AMARELO','VERMELHO','LARANJA','CINZA'],no:['GATO','MESA','PULAR','SOL','BOLA','PATO','LIVRO','CHAPEU','PORTA','DEDO'],why:'Cores são o que a gente vê no arco-íris e nos lápis de cor.'}];
+function puzPescaria(){const R=NV()===1?rot1('pescaJr',PESCA_JR):rot1('pesca',PESCA),NEED=byNv(4,5,6,7);let got=0,wrong=0,alive=true,raf=0,fish=[],last=performance.now(),pool=shuffle([...R.yes.map(w=>[w,1]),...R.no.map(w=>[w,0])]),pi=0;
  CUR={loc:'pescaria',desc:`Pescaria das palavras. Regra desta rodada: ${R.rule}. Peixes com palavras nadam; a criança pesca só as que seguem a regra. Não diga quais pescar.`,gab:`Palavras que seguem a regra: ${R.yes.join(', ')}. Explicação: ${R.why}`};
  const b=openPanel('Pescaria das Palavras',`<div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0;font-size:24px">${esc(R.rule)}</h3><b id="pg">Balde: 0 de ${NEED}</b></div>
   <div class="pond" id="pond"></div><div class="bucket" id="bk"></div><div class="fb" id="fb"></div>`);
@@ -3582,8 +3618,8 @@ function puzPescaria(){const R=rot1('pesca',PESCA),NEED=6;let got=0,wrong=0,aliv
  for(let k=0;k<6;k++)setTimeout(()=>alive&&spawn(),k*700);raf=requestAnimationFrame(loop);cleanup=()=>{alive=false;cancelAnimationFrame(raf)}}
 
 /* ----- 4. Boca do Palhaço ----- */
-function palQ(){for(let t=0;t<8;t++){const src=pick([()=>toQ(rot1('pq_quiz',QUIZ)),()=>toQ(rot1('pq_hist',HIST)),()=>toQ(rot1('pq_luz',LUZQ))])();const wrong=shuffle((src.opts||[]).filter(o=>o!==src.a)).slice(0,2);if(src.a&&wrong.length===2)return{q:src.q,a:src.a,opts:shuffle([src.a,...wrong]),fact:src.fact}}return{q:'Quanto é 6 × 7?',a:'42',opts:shuffle(['42','36','48']),fact:'6 × 7 = 42.'}}
-function puzPalhaco(){const N=6,NEED=4,CX=[80,200,320],CY=78;let r=0,ok=0,q=null,ang=0,t0=performance.now(),raf=0,alive=true,flying=false,sway=0;
+function palQ(){if(NV()===1){const src=toQ(rot1('pq_jr',QUIZ_JR));const wrong=shuffle(src.opts.filter(o=>o!==src.a)).slice(0,2);return{q:src.q,a:src.a,opts:shuffle([src.a,...wrong]),fact:src.fact}}for(let t=0;t<8;t++){const src=pick([()=>toQ(rot1('pq_quiz',QUIZ)),()=>toQ(rot1('pq_hist',HIST)),()=>toQ(rot1('pq_luz',LUZQ))])();const wrong=shuffle((src.opts||[]).filter(o=>o!==src.a)).slice(0,2);if(src.a&&wrong.length===2)return{q:src.q,a:src.a,opts:shuffle([src.a,...wrong]),fact:src.fact}}return{q:'Quanto é 6 × 7?',a:'42',opts:shuffle(['42','36','48']),fact:'6 × 7 = 42.'}}
+function puzPalhaco(){const N=byNv(4,5,6,6),NEED=byNv(3,3,4,5),CX=[80,200,320],CY=78;let r=0,ok=0,q=null,ang=0,t0=performance.now(),raf=0,alive=true,flying=false,sway=0;
  CUR={loc:'palhaco',desc:'Boca do palhaço: uma pergunta e três palhaços com respostas na boca; a mira balança e a criança arremessa a bola na boca da resposta certa. Não diga a resposta.'};
  const b=openPanel('Boca do Palhaço',`<div class="row" style="justify-content:space-between"><span class="muted" id="pr">Arremesso 1 de ${N}</span><b id="pok" style="color:var(--ok)">0 acertos</b></div><h3 id="pq" style="font-size:clamp(19px,2.6vw,24px);margin:.3em 0"></h3>
   <svg viewBox="0 0 400 420" class="palw" id="pw"></svg><div class="row" style="justify-content:center"><button class="btn main" id="pth">Arremessar! (espaço)</button></div><div class="fb" id="fb"></div>`);
@@ -3637,7 +3673,7 @@ function puzCarrossel(){const N=5,NEED=4,list=rotN('car_emo',EMO,N);let r=0,ok=0
 const ECOS=[[1,1,1,1],[1,1,.5,.5,1],[.5,.5,1,.5,.5,1],[1,.5,.5,1,1],[.5,.5,.5,.5,1,1],[1,1,.5,.5,.5,.5],[.5,.5,1,1,1]];
 const ecoTxt=p=>p.map(d=>d===1?'TA':'ti').join(' ').replace(/ti ti/g,'TI-TI');
 function puzCorda(){const st=L3();let ph=0,alive=true,raf=0,beats=[],taps=[],hits=0,t0=0,running=false,jumpT=0,ecoN=0,ecoOk=0,rec=null,pat=null,phaseBpm=0;
- const PH=[{bpm:Math.max(60,76-(st.cordaBpm||0)),n:12,need:8,t:'Fase 1 · pule na batida'},{bpm:Math.max(70,96-(st.cordaBpm||0)),n:12,need:8,t:'Fase 2 · mais rápido!'},{t:'Fase 3 · eco rítmico'}];
+ const PH=[{bpm:Math.max(56,byNv(66,72,76,82)-(st.cordaBpm||0)),n:12,need:byNv(5,6,8,9),t:'Fase 1 · pule na batida'},{bpm:Math.max(64,byNv(80,88,96,104)-(st.cordaBpm||0)),n:12,need:byNv(5,6,8,9),t:'Fase 2 · mais rápido!'},{t:'Fase 3 · eco rítmico'}];
  CUR={loc:'corda',desc:'Pular corda do ritmo: a criança toca "Pular" (ou espaço) toda vez que a corda bate no chão, seguindo a batida. Depois, no eco rítmico, ouve um ritmo e repete batendo palmas. Ajude contando "um, dois, três, quatro".'};
  const b=openPanel('Pular Corda do Ritmo',`<div class="row" style="justify-content:space-between"><b id="kph"></b><b id="ksc" style="color:var(--ok)"></b></div>
   <svg viewBox="0 0 400 230" class="cordw" id="kw"></svg><div class="row" style="justify-content:center;gap:10px" id="kbt"></div><div class="fb" id="fb"></div>`);
@@ -3709,15 +3745,15 @@ function puzMascaras(){const N=4,NEED=3,list=rotN('mask',MASK,N);let r=0,ok=0,ac
 /* ----- 8. Corrida Caça-Palavras ----- */
 const KTIPS={ABRACO:'ABRAÇO: um jeito de dizer "estou aqui" sem palavras.',AMIGO:'AMIGO: fica do seu lado nas horas boas e nas difíceis.',CALMA:'CALMA: o coração devagar, a cabeça clarinha.',AJUDA:'AJUDA: pedir e oferecer, as duas coisas são coragem.',CUIDADO:'CUIDADO: prestar atenção no outro e em si mesmo.',GENTIL:'GENTIL: quem trata os outros com carinho.',CORAGEM:'CORAGEM: sentir medo e mesmo assim fazer o certo.',SORRISO:'SORRISO: contagia mais que bocejo!',RESPEITO:'RESPEITO: tratar o outro como você gostaria de ser tratado.',CARINHO:'CARINHO: um gesto pequeno que aquece o coração.',ESCUTA:'ESCUTA: ouvir com atenção, sem interromper.',PERDAO:'PERDÃO: soltar a mágoa para o coração ficar leve.',CONFIAR:'CONFIAR: acreditar que o outro vai cuidar bem.',JUNTOS:'JUNTOS: tudo fica mais leve quando a gente divide.',OBRIGADO:'OBRIGADO: reconhecer o bem que alguém fez.',PACIENCIA:'PACIÊNCIA: a virtude que você aprendeu no Monte Aurora.',AMOR:'AMOR: o sentimento que faz a gente cuidar.',PAZ:'PAZ: quando dá para conversar sem brigar.'};
 const KWORDS=Object.keys(KTIPS);
-function kartGrid(words){const N=10;for(let t=0;t<200;t++){const g=Array(N*N).fill(''),pl=[];let ok=true;
- for(const w of shuffle(words)){let done=false;for(let k=0;k<150&&!done;k++){const [dr,dc]=pick([[0,1],[1,0],[1,1]]);const r0=rnd(N-dr*(w.length-1)),c0=rnd(N-dc*(w.length-1));const cells=[...w].map((_,i)=>(r0+dr*i)*N+c0+dc*i);
+function kartGrid(words,N=10,DIRS=[[0,1],[1,0],[1,1]]){for(let t=0;t<200;t++){const g=Array(N*N).fill(''),pl=[];let ok=true;
+ for(const w of shuffle(words)){let done=false;for(let k=0;k<150&&!done;k++){const [dr,dc]=pick(DIRS);const r0=rnd(N-dr*(w.length-1)),c0=rnd(N-dc*(w.length-1));const cells=[...w].map((_,i)=>(r0+dr*i)*N+c0+dc*i);
   if(cells.every((x,i)=>!g[x]||g[x]===w[i])){cells.forEach((x,i)=>g[x]=w[i]);pl.push({w,cells});done=true}}if(!done){ok=false;break}}
  if(ok){const A='ABCDEFGHIJLMNOPQRSTUVXZ';for(let i=0;i<N*N;i++)if(!g[i])g[i]=A[rnd(A.length)];return{g,pl,N}}}return null}
-function puzKart(){const st=L3();const words=rotN('kartw',KWORDS.filter(w=>w.length<=9),6);const G=kartGrid(words);const N=G.N;let found=new Set(),sel=null,alive=true,raf=0,last=performance.now(),done=false;
+function puzKart(){const st=L3(),nv=NV();const words=rotN('kartw'+(nv<=2?nv:''),KWORDS.filter(w=>w.length<=byNv(5,7,9,9)),byNv(4,5,6,7));const G=kartGrid(words,byNv(7,8,10,10),nv===1?[[0,1]]:nv===2?[[0,1],[1,0]]:[[0,1],[1,0],[1,1]]);const N=G.N;let found=new Set(),sel=null,alive=true,raf=0,last=performance.now(),done=false;
  const T=200*(1+.35*(st.kartSlow||0));const rivals=[['Papagaio Zeca','#9fe870',T],['Marujo Bolha','#7fd8ff',T*1.12],['Gaivota Lola','#fff3b0',T*1.25]].map(([n,c,t])=>({n,c,t,p:0}));
- CUR={loc:'kart',desc:`Corrida caça-palavras: a criança procura 6 palavras de acolhimento num caça-palavras (horizontal, vertical ou diagonal) e cada palavra achada empurra o kart dela. Palavras: ${words.join(', ')}. Não diga onde estão.`};
+ CUR={loc:'kart',desc:`Corrida caça-palavras: a criança procura ${words.length} palavras de acolhimento num caça-palavras e cada palavra achada empurra o kart dela. Palavras: ${words.join(', ')}. Não diga onde estão.`};
  const b=openPanel('Corrida Caça-Palavras',`<div class="track" id="tk"></div><div class="two" style="align-items:start"><div class="ws" id="ws" style="grid-template-columns:repeat(${N},1fr)">${G.g.map((ch,i)=>`<button data-i="${i}">${ch}</button>`).join('')}</div>
-  <div><p style="margin-top:0">Toque na <b>primeira</b> e depois na <b>última</b> letra de cada palavra. Elas podem estar na horizontal, na vertical ou na diagonal.</p><div class="wl" id="wl">${words.map(w=>`<span data-w="${w}">${w}</span>`).join('')}</div><div class="fb" id="fb"></div></div></div>`);
+  <div><p style="margin-top:0">Toque na <b>primeira</b> e depois na <b>última</b> letra de cada palavra. ${nv===1?'Elas estão na horizontal, da esquerda para a direita.':nv===2?'Elas podem estar na horizontal ou na vertical.':'Elas podem estar na horizontal, na vertical ou na diagonal.'}</p><div class="wl" id="wl">${words.map(w=>`<span data-w="${w}">${w}</span>`).join('')}</div><div class="fb" id="fb"></div></div></div>`);
  const drawTrack=()=>{const me=found.size/words.length;$('#tk',b).innerHTML=[[S.player?.nick||'Você','#ff4d6d',me,true],...rivals.map(r=>[r.n,r.c,r.p,false])].map(([n,c,p,mine])=>`<div class="lane"><span class="ln">${esc(n)}</span><div class="lt"><div class="kc" style="left:calc(${Math.min(1,p)*100}% - ${Math.min(1,p)*40}px)"><svg viewBox="-42 -34 84 56" style="width:40px;height:27px"><rect x="-34" y="-6" width="60" height="20" rx="8" fill="${c}"/><rect x="-10" y="-20" width="20" height="16" rx="4" fill="${mine?'#ffd166':'#463d8f'}"/><circle cx="-24" cy="16" r="9" fill="#1b1430"/><circle cx="18" cy="16" r="9" fill="#1b1430"/></svg></div><i class="fin"></i></div></div>`).join('')};
  const cellsBetween=(a,z)=>{const r1=Math.floor(a/N),c1=a%N,r2=Math.floor(z/N),c2=z%N,dr=Math.sign(r2-r1),dc=Math.sign(c2-c1),len=Math.max(Math.abs(r2-r1),Math.abs(c2-c1));
   if(!(r1===r2||c1===c2||Math.abs(r2-r1)===Math.abs(c2-c1)))return null;return[...Array(len+1)].map((_,i)=>(r1+dr*i)*N+c1+dc*i)};
@@ -3753,7 +3789,7 @@ function puzCruzadas(){const X=genCross(CRUZ);if(!X){toast('Ops, tente de novo.'
  const b=openPanel('Palavras Cruzadas',`<p class="muted" style="margin-top:0">Toque num quadradinho e escreva. Aqui não usamos acento nem cedilha (ABRAÇO vira ABRACO).</p><div class="two" style="align-items:start"><div class="cw" id="cwg" style="grid-template-columns:repeat(${C},1fr);max-width:${C*44}px">${[...Array(R*C)].map((_,k)=>cell[k]?`<div class="cwc">${num[k]?`<small>${num[k]}</small>`:''}<input maxlength="1" data-k="${k}" autocomplete="off" autocapitalize="characters" aria-label="Letra"></div>`:'<div class="cwx"></div>').join('')}</div>
   <div><h3 style="margin:0">Horizontais</h3><ol class="cl">${P.filter(p=>!p.d).sort((a,b)=>a.n-b.n).map(p=>`<li value="${p.n}" data-n="${p.n}d0">${esc(p.clue)} (${p.w.length})</li>`).join('')}</ol><h3 style="margin:8px 0 0">Verticais</h3><ol class="cl">${P.filter(p=>p.d).sort((a,b)=>a.n-b.n).map(p=>`<li value="${p.n}" data-n="${p.n}d1">${esc(p.clue)} (${p.w.length})</li>`).join('')}</ol>
   <div class="row" style="gap:8px;margin-top:10px"><button class="btn main" id="cck">Conferir</button><button class="btn" id="chn">Revelar uma letra (${hints})</button></div><div class="fb" id="fb"></div></div></div>`);
- const inp=k=>$(`#cwg input[data-k="${k}"]`,b);const norm=v=>v.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z]/g,'');
+ const inp=k=>$(`#cwg input[data-k="${k}"]`,b);if(NV()<=2){hints=byNv(6,4);setTimeout(()=>{P.forEach(p=>{const k=p.r*C+p.c,e=inp(k);if(e){e.value=p.w[0];e.parentNode.classList.add('hint')}});const hb=$('#chn',b);if(hb)hb.textContent=`Revelar uma letra (${hints})`},0)}const norm=v=>v.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z]/g,'');
  const step=(k,s)=>{const r=Math.floor(k/C),c=k%C;const nk=dir?(r+s)*C+c:r*C+c+s;return cell[nk]&&(dir?Math.floor(nk/C)===r+s:Math.floor(nk/C)===r)?nk:null};
  $('#cwg',b).addEventListener('focusin',e=>{const k=+e.target.dataset.k;const ws=cell[k].words;if(ws.length===1)dir=ws[0].d;$$('.cl li',b).forEach(li=>li.classList.toggle('on',ws.some(p=>li.dataset.n===p.n+'d'+p.d&&p.d===dir)))});
  $('#cwg',b).addEventListener('input',e=>{const t=e.target;t.value=norm(t.value).slice(-1);t.parentNode.classList.remove('bad');if(t.value){const n=step(+t.dataset.k,1);if(n!=null)inp(n).focus()}check(false)});
@@ -3772,7 +3808,7 @@ function mazeGen(N){const W=[...Array(N*N)].map(()=>({n:1,e:1,s:1,w:1})),seen=ne
  while(st.length){const k=st[st.length-1],r=Math.floor(k/N),c=k%N;const nb=[[r-1,c,'n','s'],[r+1,c,'s','n'],[r,c-1,'w','e'],[r,c+1,'e','w']].filter(([a,d])=>a>=0&&a<N&&d>=0&&d<N&&!seen.has(a*N+d));
   if(!nb.length){st.pop();continue}const [a,d,x,y]=pick(nb);W[k][x]=0;W[a*N+d][y]=0;seen.add(a*N+d);st.push(a*N+d)}return W}
 const EMPAT=['Como será que o outro está se sentindo agora?','Se fosse comigo, o que eu gostaria de ouvir?','Escutar sem interromper também é um abraço.','Cada pessoa vê o mundo de um jeitinho diferente.','Antes de julgar, pergunte: "o que aconteceu?"','Quem está bravo também pode estar triste por dentro.'];
-function puzEspelhos(){const N=9,S0=40,W=mazeGen(N);let pos=0,steps=0,hearts=[],got=0,flipV=false,done=false;
+function puzEspelhos(){const N=byNv(6,7,9,10),S0=40,W=mazeGen(N);let pos=0,steps=0,hearts=[],got=0,flipV=false,done=false;
  const far=[...Array(N*N).keys()].filter(k=>k!==0&&k!==N*N-1&&(Math.floor(k/N)+k%N)>=4);hearts=shuffle(far).slice(0,3);
  CUR={loc:'espelhos',desc:'Casa dos espelhos: labirinto em que os comandos são espelhados (esquerda vira direita; depois do segundo coração, cima vira baixo também). A criança junta 3 corações e vai até a saída. Ajude a pensar ao contrário, sem dar o caminho.'};
  const b=openPanel('Casa dos Espelhos',`<div class="two" style="align-items:start"><div><svg viewBox="-4 -4 ${N*S0+8} ${N*S0+8}" class="mz" id="mz"></svg></div><div>
