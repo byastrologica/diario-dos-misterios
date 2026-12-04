@@ -1229,7 +1229,7 @@ O QUE A CRIANÇA JÁ FEZ NO JOGO (use para conversar sobre a aventura dela):
 function renderRoster(){$('#roster').innerHTML=CHARS.filter(charOK).map(c=>`<button class="who ${c.id===curChar?'on':''}" data-c="${c.id}">${['onix','ita','eclipso','pierro','capitao'].includes(c.id)?faceHTML(c.id,44):`<span class="av" style="background:${c.color}">${c.ini}</span>`}${esc(c.name)}</button>`).join('')}
 function autoRead(){const v=S.settings.autoRead;return v===undefined?freeMode():!!v}
 function renderMsgs(){const c=CH[curChar],m=S.chats[curChar]||[];const box=$('#msgs');
- box.innerHTML='';const add=(cls,t)=>{const d=document.createElement('div');d.className='msg '+cls;d.textContent=t;if(cls==='bot'&&t){const bt=document.createElement('button');bt.type='button';bt.className='msay';bt.textContent='🔊 Ouvir';bt.setAttribute('aria-label','Ouvir esta mensagem');bt.onclick=()=>speak(t,'pt-BR',.95);d.appendChild(document.createElement('br'));d.appendChild(bt)}box.appendChild(d)};
+ box.innerHTML='';const add=(cls,t)=>{const d=document.createElement('div');d.className='msg '+cls;d.textContent=t;if(cls==='bot'&&t){const bt=document.createElement('button');bt.type='button';bt.className='msay';bt.textContent='🔊 Ouvir';bt.setAttribute('aria-label','Ouvir esta mensagem');bt.onclick=()=>charSpeak(t,curChar);d.appendChild(document.createElement('br'));d.appendChild(bt)}box.appendChild(d)};
  const ca=$('#cAuto');if(ca){ca.checked=autoRead();ca.onchange=()=>{S.settings.autoRead=ca.checked?1:0;save();if(!ca.checked)try{speechSynthesis.cancel()}catch(e){}}}
  add('sys',`Você está falando com ${c.name}. ${hasAI()?'':ponteOK()?'Para ligar o rádio mágico, digite aqui embaixo o código da família (peça a um adulto).':'(Modo sem IA: peça para um adulto colocar a chave do Gemini em Ajustes.)'}`);
  if(!m.length)add('bot',c.hello);m.forEach(x=>add(x.role==='user'?'me':'bot',x.text));
@@ -1266,7 +1266,7 @@ $('#compose').onsubmit=async e=>{e.preventDefault();const t=$('#cIn').value.trim
    :err.message==='famcode'?'O rádio pediu o código da família de novo. Digite o código aqui embaixo, por favor (peça a um adulto).'
    :err.message==='blocked'?'Hmm, o rádio chiou nessa parte. Vamos falar de outra coisa? Que tal um enigma: qual número, multiplicado por ele mesmo, dá 49?'
    :`O rádio chiou (${errMsg(err)}). Tente de novo daqui a pouquinho!`}
- COACH.note='';S.chats[cid].push({role:'model',text:reply,t:Date.now()});S.chats[cid]=S.chats[cid].slice(-1000);save();if(autoRead())speak(reply,'pt-BR',.95);busy=false;if(curChar===cid)renderMsgs();tone(520,.08,'triangle',.04)};
+ COACH.note='';S.chats[cid].push({role:'model',text:reply,t:Date.now()});S.chats[cid]=S.chats[cid].slice(-1000);save();if(autoRead())charSpeak(reply,cid);busy=false;if(curChar===cid)renderMsgs();tone(520,.08,'triangle',.04)};
 
 /* ========= Gemini ========= */
 function errMsg(e){const m=String(e?.message||e);if(/API key not valid|API_KEY_INVALID/i.test(m))return'a chave parece inválida';if(/quota|RESOURCE_EXHAUSTED|429/i.test(m))return'limite de uso atingido';if(/high demand|overloaded|UNAVAILABLE|503/i.test(m))return'o Gemini está lotado agora, tente em alguns minutos';if(/Failed to fetch|NetworkError/i.test(m))return'sem conexão com o Gemini';return m.slice(0,90)}
@@ -3003,6 +3003,18 @@ let VOX={};
 function femVoice(code){const vs=speechSynthesis.getVoices();if(!vs.length)return null;const lc=code.toLowerCase(),l2=lc.slice(0,2);if(VOX[lc]!==undefined&&VOX[lc]!==null)return VOX[lc];
  const nl=v=>(v.lang||'').toLowerCase().replace('_','-');const sc=v=>(FEM_V.test(v.name)?5:0)-(MASC_V.test(v.name)?8:0)+(nl(v)===lc?2:0)+(/natural|neural|online|premium|enhanced/i.test(v.name)?1:0);
  const c=vs.filter(v=>nl(v).startsWith(l2)).sort((a,b)=>sc(b)-sc(a));const best=c.find(v=>sc(v)>=5)||null;VOX[lc]=best;return best||c.find(v=>!MASC_V.test(v.name))||null}
+function mascVoice(code){const vs=speechSynthesis.getVoices();if(!vs.length)return null;const lc=code.toLowerCase(),l2=lc.slice(0,2),k='m:'+lc;if(VOX[k]!==undefined)return VOX[k];
+ const nl=v=>(v.lang||'').toLowerCase().replace('_','-');const sc=v=>(MASC_V.test(v.name)?5:0)-(FEM_V.test(v.name)?8:0)+(nl(v)===lc?2:0)+(/natural|neural|online|premium|enhanced/i.test(v.name)?1:0);
+ const c=vs.filter(v=>nl(v).startsWith(l2)).sort((a,b)=>sc(b)-sc(a));VOX[k]=c.find(v=>sc(v)>=5)||null;return VOX[k]}
+/* Voz de cada personagem: g = menino/homem (m) ou menina/mulher (f); p = tom; r = velocidade; mf = tom se não houver voz masculina */
+const VOZES={dipper:{g:'m',p:1.55,r:1.05,mf:1.05},mabel:{g:'f',p:1.65,r:1.15},ford:{g:'m',p:.5,r:.82,mf:.5},onix:{g:'f',p:1.9,r:1.02},eclipso:{g:'m',p:1.2,r:1.25,mf:.9,doido:1},ita:{g:'f',p:1,r:.86},capitao:{g:'m',p:.68,r:.9,mf:.55}};
+function charSpeak(text,cid){const V=VOZES[cid];if(!V)return speak(text,'pt-BR',.95);
+ try{speechSynthesis.cancel();const mv=V.g==='m'?mascVoice('pt-BR'):null,fv=femVoice('pt-BR'),voz=mv||fv;
+  const tom=V.g==='m'&&!mv?(V.mf||V.p):V.p;
+  const partes=V.doido?String(text).match(/[^.!?…,;]+[.!?…,;]*/g)||[text]:[text];
+  partes.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t.trim());u.lang='pt-BR';if(voz)u.voice=voz;
+   if(V.doido){u.pitch=Math.min(2,Math.max(.3,tom+(i%2?.7:-.4)+(Math.random()-.5)*.6));u.rate=Math.min(1.8,V.r+(Math.random()-.3)*.5)}else{u.pitch=tom;u.rate=V.r}
+   speechSynthesis.speak(u)})}catch(e){}}
 try{speechSynthesis.onvoiceschanged=()=>{VOX={}};speechSynthesis.getVoices()}catch(e){}
 
 HELP.enigma='Enigma do dia. Três perguntas rápidas (conhecimento, lógica e palavras), uma vez por dia. Cada dia seguido aumenta a chama e dá pontos extras. Se pular um dia, a chama recomeça do 1.';
