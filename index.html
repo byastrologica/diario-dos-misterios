@@ -3014,12 +3014,26 @@ function mascVoice(code){const vs=speechSynthesis.getVoices();if(!vs.length)retu
 const VOZES={dipper:{g:'m',p:1.3,r:1.02,mf:1.1},mabel:{g:'f',p:1.35,r:1.08},ford:{g:'m',p:.7,r:.88,mf:.7},onix:{g:'f',p:1.45,r:1},eclipso:{g:'m',p:1.1,r:1.15,mf:.95,doido:1},ita:{g:'f',p:1,r:.9},capitao:{g:'m',p:.8,r:.92,mf:.75}};
 /* Vozes de verdade (Gemini), com o jeito de cada personagem. Se não der, cai na voz do navegador. */
 const VOZ_IA={dipper:['Puck','Fale como um menino de 12 anos, curioso e animado, com voz de criança: '],mabel:['Laomedeia','Fale MUITO empolgada, quase gritando de alegria, rápido e saltitante, como uma menina de 12 anos que acabou de ganhar o melhor presente do mundo, com voz de criança: '],ford:['Gacrux','Fale como um homem bem idoso, de uns 80 anos, sério e severo, com voz rouca, grave e cansada, falando devagar: '],onix:['Zephyr','Fale como uma corujinha de desenho animado, com voz lúdica, divertida e fofa de personagem infantil: '],eclipso:['Fenrir','Fale rápido como um vilão maluco e doido de desenho animado, exagerado, com mudanças bruscas de tom, sem pausas longas: '],ita:['Vindemiatrix','Fale com voz acolhedora, tranquila e carinhosa, bem calma, como quem conforta uma criança: '],capitao:['Alnilam','Fale como um capitão pirata sério, firme e meio bravo, com voz forte: '],pierro:['Sadachbia','Fale como um palhaço Pierrô gentil e brincalhão de circo: ']};
-const TTS_CACHE=new Map();let ttsAudio=null,ttsOff=+(localStorage.getItem('dm-tts-off')||0);
+const TTS_CACHE=new Map();let ttsAudio=null,ttsOff=0;try{if(!localStorage.getItem('dm-tts-v2')){localStorage.removeItem('dm-tts-off');localStorage.setItem('dm-tts-v2','1')}ttsOff=+(localStorage.getItem('dm-tts-off')||0)}catch(e){}
 function ttsPause(ms){ttsOff=Date.now()+ms;try{localStorage.setItem('dm-tts-off',String(ttsOff))}catch(e){}}
 function pcmWav(b64,rate){const bin=atob(b64),n=bin.length,buf=new ArrayBuffer(44+n),v=new DataView(buf),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
  w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n,true);
  const u=new Uint8Array(buf,44);for(let i=0;i<n;i++)u[i]=bin.charCodeAt(i);return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}))}
-async function ttsFetch(text,cid,again){const [voz,jeito0]=VOZ_IA[cid];const jeito=again?'Leia em voz alta, sem acrescentar nada. '+jeito0:jeito0;const k=cid+'|'+text;if(TTS_CACHE.has(k))return TTS_CACHE.get(k);
+/* Cascata pela ponte: a ponte tenta Gemini, ElevenLabs, Google Cloud e Azure, nessa ordem */
+let PONTE_CASCATA=true;
+async function ttsPonte(text,cid){const k='p|'+cid+'|'+text;if(TTS_CACHE.has(k))return TTS_CACHE.get(k);
+ const r=await fetch(PONTE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:famCode(),tts:{text,cid}})});
+ const ct=r.headers.get('Content-Type')||'';let url;
+ if(r.ok&&/audio\//.test(ct)){url=URL.createObjectURL(await r.blob())}
+ else{const d=await r.json().catch(()=>({}));
+  if(r.status===401){try{localStorage.removeItem(FAMKEY)}catch(e){}throw new Error('famcode')}
+  if(r.ok&&d.audio){if(/L16|pcm/i.test(d.mime||'')){const rate=+((d.mime||'').match(/rate=(\d+)/)||[])[1]||24000;url=pcmWav(d.audio,rate)}else url='data:'+(d.mime||'audio/mpeg')+';base64,'+d.audio}
+  else if(r.status===400&&!d.audio){PONTE_CASCATA=false;throw new Error('ponte antiga')}
+  else{if(r.status===503)ttsPause(15*60e3);throw new Error('tts '+r.status)}}
+ TTS_CACHE.set(k,url);return url}
+async function ttsFetch(text,cid,again){
+ if(!S.settings.key&&ponteOK()&&famCode()&&PONTE_CASCATA){try{return await ttsPonte(text,cid)}catch(e){if(PONTE_CASCATA)throw e}}
+const [voz,jeito0]=VOZ_IA[cid];const jeito=again?'Leia em voz alta, sem acrescentar nada. '+jeito0:jeito0;const k=cid+'|'+text;if(TTS_CACHE.has(k))return TTS_CACHE.get(k);
  const key=S.settings.key,viaPonte=!key&&ponteOK()&&!!famCode();if(!key&&!viaPonte)throw new Error('nokey');
  const body={contents:[{parts:[{text:jeito+text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voz}}}}},m='gemini-2.5-flash-preview-tts';
  const r=viaPonte?await fetch(PONTE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:famCode(),model:m,body})})
@@ -3030,6 +3044,10 @@ async function ttsFetch(text,cid,again){const [voz,jeito0]=VOZ_IA[cid];const jei
  if(!r.ok)throw new Error('tts '+r.status);const part=(d.candidates?.[0]?.content?.parts||[]).find(x=>x.inlineData);if(!part)throw new Error('sem audio');
  const rate=+((part.inlineData.mimeType||'').match(/rate=(\d+)/)||[])[1]||24000;const url=pcmWav(part.inlineData.data,rate);TTS_CACHE.set(k,url);return url}
 let ttsTok=0;
+/* Celular: um único tocador de áudio, destravado no primeiro toque (senão o navegador bloqueia o som que vem depois) */
+let AUD_EL=null;const AUD=()=>AUD_EL||(AUD_EL=new Audio());
+const SILENCIO='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,function un(){const a=AUD();try{a.src=SILENCIO;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch(e){}['pointerdown','touchstart','keydown'].forEach(x=>document.removeEventListener(x,un,true))},true));
 /* Controle da fala: um botão por vez mostra Pausar / Continuar */
 const VC={btn:null,kind:null};
 const VC_LBL={idle:'🔊 Ouvir',load:'⏳ Preparando a voz…',play:'⏸ Pausar',paused:'▶ Continuar'};
@@ -3042,7 +3060,7 @@ function voicesReady(){return new Promise(res=>{let vs=[];try{vs=speechSynthesis
 async function voiceSpeak(text,cid,btn){stopVoices();const tok=ttsTok,t=String(text||'').slice(0,1500);VC.btn=btn||null;if(btn&&!btn.dataset.idle)btn.dataset.idle=btn.textContent;
  if(VOZ_IA[cid]&&hasAI()&&Date.now()>=ttsOff&&navigator.onLine){vcSet('load');
   try{const url=await Promise.race([ttsFetch(t,cid),new Promise((_,rej)=>setTimeout(()=>rej(new Error('demorou')),30000))]);if(tok!==ttsTok)return;
-   const a=new Audio(url);ttsAudio=a;VC.kind='ai';a.onended=()=>{if(tok===ttsTok){ttsAudio=null;vcSet('idle')}};await a.play();vcSet('play');return}
+   const a=AUD();a.src=url;ttsAudio=a;VC.kind='ai';a.onended=()=>{if(tok===ttsTok){ttsAudio=null;vcSet('idle')}};await a.play();vcSet('play');return}
   catch(e){if(tok!==ttsTok)return}}
  await voicesReady();if(tok!==ttsTok)return;charSpeak(t,cid,tok)}
 /* Vozes naturais do Edge (grátis): escolhe por nome para cada personagem */
