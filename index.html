@@ -1069,6 +1069,12 @@ const LANGS={
   frases:[['Encontré una pista','Eu achei uma pista'],['¿Dónde está la llave?','Onde está a chave?'],['El búho es sabio','A coruja é sábia'],['Mira las estrellas','Olhe as estrelas'],['Vamos a resolver el misterio','Vamos resolver o mistério'],['Me gusta la música','Eu gosto de música']]}};
 const simpl=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
 function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+/* Pronúncia rigorosa nos idiomas: cada palavra precisa sair igual; terminação errada (montaño x montaña) não passa */
+function pronCheck(heard,target){const sp=x=>simpl(String(x||'').toLowerCase().replace(/ñ/g,'nh'));const H=sp(heard).split(' ').filter(Boolean),T=sp(target).split(' ').filter(Boolean);let j=0,near=0;const bad=[];
+ for(const w of T){let k=-1;for(let x=j;x<Math.min(H.length,j+3);x++)if(H[x]===w){k=x;break}
+  if(k<0&&T.length>=4&&w.length>=6&&!near){for(let x=j;x<Math.min(H.length,j+3);x++){const h=H[x];if(lev(h,w)===1&&h.slice(-2)===w.slice(-2)&&h[0]===w[0]){k=x;near++;break}}}
+  if(k<0)bad.push(w);else j=k+1}
+ return{ok:!bad.length,bad}}
 const sim=(a,b)=>{a=simpl(a);b=simpl(b);if(!a||!b)return 0;if(a===b||a.includes(b))return 1;return 1-lev(a,b)/Math.max(a.length,b.length)};
 function speak(text,code,rate=.85){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=code;u.rate=rate;const v=femVoice(code);if(v)u.voice=v;if(!v||!FEM_V.test(v.name))u.pitch=1.25;speechSynthesis.speak(u)}catch(e){}}
 function puzIdiomas(){
@@ -1103,11 +1109,11 @@ function idiomaRound(lk,done){
   const adultBtn=msg=>{$('#adult',b).innerHTML=`<div class="fact"><b>Sem microfone?</b> ${msg}<div class="row" style="margin-top:8px"><button class="btn main" id="ok18">Um adulto ouviu e aprovou</button></div></div>`;$('#ok18',b).onclick=win};
   if(!SR){$('#mic',b).disabled=true;adultBtn('Este navegador não reconhece voz. Use o Chrome ou o Edge, ou peça para um adulto ouvir você falar e aprovar.');return}
   $('#mic',b).onclick=()=>{try{rec&&rec.abort()}catch(e){}
-   rec=new SR();rec.lang=L.code;rec.interimResults=false;rec.maxAlternatives=5;rec.continuous=false;
+   rec=new SR();rec.lang=L.code;rec.interimResults=false;rec.maxAlternatives=1;rec.continuous=false;
    const mic=$('#mic',b);mic.classList.add('rec');mic.textContent='Ouvindo… fale agora';
-   rec.onresult=e=>{const alts=[...e.results[0]].map(a=>a.transcript);const best=Math.max(...alts.map(a=>sim(a,t)));const need=t.includes(' ')?.72:.8;
-    $('#heard',b).textContent=`Lumi ouviu: "${alts[0]}"`;
-    if(best>=need)win();else{tries++;fbk($('#fb',b),false,tries<3?'Quase! Ouça de novo e repita devagar.':'Está difícil essa! Ouça devagar, ou troque de palavra.');if(tries>=3)adultBtn('Se um adulto achar que a pronúncia ficou boa, pode aprovar.')}};
+   rec.onresult=e=>{const heard=e.results[0][0].transcript;const pc=pronCheck(heard,t);
+    $('#heard',b).textContent=`Lumi ouviu: "${heard}"`;
+    if(pc.ok)win();else{tries++;const tw=t.split(/\s+/),bw=pc.bad.map(x=>tw.find(y=>simpl(y.toLowerCase().replace(/ñ/g,'nh'))===x)||x);fbk($('#fb',b),false,(bw.length&&tw.length>1?`Faltou caprichar em: ${bw.join(', ')}. `:`Ainda não saiu "${t}". Preste atenção no final da palavra. `)+(tries<3?'Ouça de novo e repita devagar.':'Está difícil essa! Ouça devagar, ou troque de palavra.'));if(tries>=3)adultBtn('Se um adulto achar que a pronúncia ficou boa, pode aprovar.')}};
    rec.onerror=e=>{const m=micErr(e.error);fbk($('#fb',b),false,m);if(e.error==='not-allowed')adultBtn('Você também pode pedir para um adulto ouvir e aprovar.')};
    rec.onend=()=>{if(!alive)return;const m=$('#mic',b);if(m){m.classList.remove('rec');m.textContent='Falar no microfone'}};
    try{rec.start()}catch(err){fbk($('#fb',b),false,'Não consegui ligar o microfone.')}}};
