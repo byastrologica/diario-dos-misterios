@@ -3014,17 +3014,20 @@ function mascVoice(code){const vs=speechSynthesis.getVoices();if(!vs.length)retu
 const VOZES={dipper:{g:'m',p:1.3,r:1.02,mf:1.1},mabel:{g:'f',p:1.35,r:1.08},ford:{g:'m',p:.7,r:.88,mf:.7},onix:{g:'f',p:1.45,r:1},eclipso:{g:'m',p:1.1,r:1.15,mf:.95,doido:1},ita:{g:'f',p:1,r:.9},capitao:{g:'m',p:.8,r:.92,mf:.75}};
 /* Vozes de verdade (Gemini), com o jeito de cada personagem. Se não der, cai na voz do navegador. */
 const VOZ_IA={dipper:['Puck','Fale como um menino de 12 anos, curioso e animado, com voz de criança: '],mabel:['Laomedeia','Fale MUITO empolgada, quase gritando de alegria, rápido e saltitante, como uma menina de 12 anos que acabou de ganhar o melhor presente do mundo, com voz de criança: '],ford:['Gacrux','Fale como um homem bem idoso, de uns 80 anos, sério e severo, com voz rouca, grave e cansada, falando devagar: '],onix:['Zephyr','Fale como uma corujinha de desenho animado, com voz lúdica, divertida e fofa de personagem infantil: '],eclipso:['Fenrir','Fale rápido como um vilão maluco e doido de desenho animado, exagerado, com mudanças bruscas de tom, sem pausas longas: '],ita:['Vindemiatrix','Fale com voz acolhedora, tranquila e carinhosa, bem calma, como quem conforta uma criança: '],capitao:['Alnilam','Fale como um capitão pirata sério, firme e meio bravo, com voz forte: '],pierro:['Sadachbia','Fale como um palhaço Pierrô gentil e brincalhão de circo: ']};
-const TTS_CACHE=new Map();let ttsAudio=null,ttsOff=0;
+const TTS_CACHE=new Map();let ttsAudio=null,ttsOff=+(localStorage.getItem('dm-tts-off')||0);
+function ttsPause(ms){ttsOff=Date.now()+ms;try{localStorage.setItem('dm-tts-off',String(ttsOff))}catch(e){}}
 function pcmWav(b64,rate){const bin=atob(b64),n=bin.length,buf=new ArrayBuffer(44+n),v=new DataView(buf),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
  w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n,true);
  const u=new Uint8Array(buf,44);for(let i=0;i<n;i++)u[i]=bin.charCodeAt(i);return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}))}
-async function ttsFetch(text,cid){const [voz,jeito]=VOZ_IA[cid];const k=cid+'|'+text;if(TTS_CACHE.has(k))return TTS_CACHE.get(k);
+async function ttsFetch(text,cid,again){const [voz,jeito0]=VOZ_IA[cid];const jeito=again?'Leia em voz alta, sem acrescentar nada. '+jeito0:jeito0;const k=cid+'|'+text;if(TTS_CACHE.has(k))return TTS_CACHE.get(k);
  const key=S.settings.key,viaPonte=!key&&ponteOK()&&!!famCode();if(!key&&!viaPonte)throw new Error('nokey');
  const body={contents:[{parts:[{text:jeito+text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voz}}}}},m='gemini-2.5-flash-preview-tts';
  const r=viaPonte?await fetch(PONTE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:famCode(),model:m,body})})
   :await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)});
- if(r.status===429)ttsOff=Date.now()+10*60e3;if(!r.ok)throw new Error('tts '+r.status);
- const d=await r.json();const part=(d.candidates?.[0]?.content?.parts||[]).find(x=>x.inlineData);if(!part)throw new Error('sem audio');
+ const d=await r.json().catch(()=>({}));
+ if(r.status===429){const det=JSON.stringify(d.error||{}),sec=+((det.match(/retryDelay\W+(\d+)s/)||[])[1]||0);ttsPause(/PerDay/i.test(det)?Math.max(sec*1000,3*3600e3):Math.max(sec*1000,60e3));throw new Error('tts 429')}
+ if(r.status===400&&!again&&/generate text/i.test(d.error?.message||''))return ttsFetch(text,cid,true);
+ if(!r.ok)throw new Error('tts '+r.status);const part=(d.candidates?.[0]?.content?.parts||[]).find(x=>x.inlineData);if(!part)throw new Error('sem audio');
  const rate=+((part.inlineData.mimeType||'').match(/rate=(\d+)/)||[])[1]||24000;const url=pcmWav(part.inlineData.data,rate);TTS_CACHE.set(k,url);return url}
 let ttsTok=0;
 function stopVoices(){ttsTok++;try{speechSynthesis.cancel()}catch(e){}if(ttsAudio){try{ttsAudio.pause()}catch(e){}ttsAudio=null}}
@@ -3034,18 +3037,11 @@ function ttsTimed(t,cid){const p=Promise.race([ttsFetch(t,cid),new Promise((_,re
 async function voiceSpeak(text,cid,btn){stopVoices();const tok=ttsTok,t=String(text||'').slice(0,1500);
  if(!VOZ_IA[cid]||!hasAI()||Date.now()<ttsOff||!navigator.onLine)return charSpeak(t,cid);
  const lbl=btn&&btn.textContent,fim=()=>{if(btn){btn.textContent=lbl;btn.disabled=false}};if(btn){btn.textContent='⏳ Preparando a voz…';btn.disabled=true}
- const parts=ttsChunks(t);let next=ttsTimed(parts[0],cid);
- for(let i=0;i<parts.length;i++){let url;
-  try{url=await next}catch(e){fim();if(tok===ttsTok)charSpeak(parts.slice(i).join(' '),cid);return}
-  if(tok!==ttsTok){fim();return}
-  if(i+1<parts.length)next=ttsTimed(parts[i+1],cid);
-  if(i===0)fim();
-  const a=new Audio(url);ttsAudio=a;
-  const ok=await new Promise(res=>{a.onended=()=>res(true);a.onerror=()=>res(false);a.onpause=()=>res(a.ended);a.play().catch(()=>res(false))});
-  if(tok!==ttsTok)return;if(!ok){charSpeak(parts.slice(i).join(' '),cid);return}}}
+ let url;try{url=await Promise.race([ttsFetch(t,cid),new Promise((_,rej)=>setTimeout(()=>rej(new Error('demorou')),30000))])}catch(e){fim();if(tok===ttsTok)charSpeak(t,cid);return}
+ fim();if(tok!==ttsTok)return;const a=new Audio(url);ttsAudio=a;a.play().catch(()=>{if(tok===ttsTok)charSpeak(t,cid)})}
 function charSpeak(text,cid){const V=VOZES[cid];if(!V)return speak(text,'pt-BR',.95);
  try{speechSynthesis.cancel();const mv=V.g==='m'?mascVoice('pt-BR'):null,fv=femVoice('pt-BR'),voz=mv||fv;
-  const tom=V.g==='m'&&!mv?(V.mf||V.p):V.p;
+  const tom0=V.g==='m'&&!mv?(V.mf||V.p):V.p,nat=voz&&/natural|neural|online/i.test(voz.name),tom=nat?1+(tom0-1)*.35:tom0;
   const partes=V.doido?String(text).match(/[^.!?…,;]+[.!?…,;]*/g)||[text]:[text];
   partes.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t.trim());u.lang='pt-BR';if(voz)u.voice=voz;
    if(V.doido){u.pitch=Math.min(2,Math.max(.3,tom+(i%2?.7:-.4)+(Math.random()-.5)*.6));u.rate=Math.min(1.8,V.r+(Math.random()-.3)*.5)}else{u.pitch=tom;u.rate=V.r}
