@@ -1325,11 +1325,12 @@ async function gemini(system,contents,json){
  const body={systemInstruction:{parts:[{text:system}]},contents,
   safetySettings:['HARM_CATEGORY_HARASSMENT','HARM_CATEGORY_HATE_SPEECH','HARM_CATEGORY_SEXUALLY_EXPLICIT','HARM_CATEGORY_DANGEROUS_CONTENT'].map(category=>({category,threshold:'BLOCK_LOW_AND_ABOVE'}))};
  if(json)body.generationConfig={responseMimeType:'application/json'};
- const models=[...new Set([model,...FALLBACK_MODELS])];let r,d,lastErr,used=model;
- for(const m of models){
+ const models=[...new Set([model,...FALLBACK_MODELS])];let r,d,lastErr,used=model;const t0g=Date.now();
+ for(const m of models){if(Date.now()-t0g>70000)break;
   for(let attempt=0;attempt<2;attempt++){
-   r=viaPonte?await fetch(PONTE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:famCode(),model:m,body})})
-    :await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)});
+   const sig=(window.AbortSignal&&AbortSignal.timeout)?AbortSignal.timeout(45000):undefined;
+   try{r=viaPonte?await fetch(PONTE,{signal:sig,method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:famCode(),model:m,body})})
+    :await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,{signal:sig,method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)})}catch(fe){if(fe&&(fe.name==='TimeoutError'||fe.name==='AbortError')){lastErr='o Gemini demorou demais';r={ok:false,status:503};d={};break}throw fe}
    d=await r.json().catch(()=>({}));
    if(viaPonte&&r.status===401){try{localStorage.removeItem(FAMKEY)}catch(e){}throw new Error('famcode')}
    if(r.ok){used=m;break}
@@ -3009,7 +3010,7 @@ function mascVoice(code){const vs=speechSynthesis.getVoices();if(!vs.length)retu
 /* Voz de cada personagem: g = menino/homem (m) ou menina/mulher (f); p = tom; r = velocidade; mf = tom se não houver voz masculina */
 const VOZES={dipper:{g:'m',p:1.3,r:1.02,mf:1.1},mabel:{g:'f',p:1.35,r:1.08},ford:{g:'m',p:.7,r:.88,mf:.7},onix:{g:'f',p:1.45,r:1},eclipso:{g:'m',p:1.1,r:1.15,mf:.95,doido:1},ita:{g:'f',p:1,r:.9},capitao:{g:'m',p:.8,r:.92,mf:.75}};
 /* Vozes de verdade (Gemini), com o jeito de cada personagem. Se não der, cai na voz do navegador. */
-const VOZ_IA={dipper:['Puck','Fale como um menino de 12 anos, curioso e animado, com voz de criança: '],mabel:['Leda','Fale como uma menina de 12 anos super empolgada e alegre, com voz de criança, rindo um pouquinho: '],ford:['Algenib','Fale como um senhor idoso com voz rouca e grave, sábio e calmo: '],onix:['Zephyr','Fale como uma corujinha de desenho animado, com voz lúdica, divertida e fofa de personagem infantil: '],eclipso:['Fenrir','Fale como um vilão maluco e doido de desenho animado, exagerado, com risadinhas e mudanças bruscas de tom: '],ita:['Vindemiatrix','Fale com voz acolhedora, tranquila e carinhosa, bem calma, como quem conforta uma criança: '],capitao:['Alnilam','Fale como um capitão pirata sério, firme e meio bravo, com voz forte: '],pierro:['Sadachbia','Fale como um palhaço Pierrô gentil e brincalhão de circo: ']};
+const VOZ_IA={dipper:['Puck','Fale como um menino de 12 anos, curioso e animado, com voz de criança: '],mabel:['Laomedeia','Fale MUITO empolgada, quase gritando de alegria, rápido e saltitante, como uma menina de 12 anos que acabou de ganhar o melhor presente do mundo, com voz de criança: '],ford:['Gacrux','Fale como um homem bem idoso, de uns 80 anos, sério e severo, com voz rouca, grave e cansada, falando devagar: '],onix:['Zephyr','Fale como uma corujinha de desenho animado, com voz lúdica, divertida e fofa de personagem infantil: '],eclipso:['Fenrir','Fale rápido como um vilão maluco e doido de desenho animado, exagerado, com mudanças bruscas de tom, sem pausas longas: '],ita:['Vindemiatrix','Fale com voz acolhedora, tranquila e carinhosa, bem calma, como quem conforta uma criança: '],capitao:['Alnilam','Fale como um capitão pirata sério, firme e meio bravo, com voz forte: '],pierro:['Sadachbia','Fale como um palhaço Pierrô gentil e brincalhão de circo: ']};
 const TTS_CACHE=new Map();let ttsAudio=null,ttsOff=0;
 function pcmWav(b64,rate){const bin=atob(b64),n=bin.length,buf=new ArrayBuffer(44+n),v=new DataView(buf),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
  w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n,true);
@@ -3022,12 +3023,23 @@ async function ttsFetch(text,cid){const [voz,jeito]=VOZ_IA[cid];const k=cid+'|'+
  if(r.status===429)ttsOff=Date.now()+10*60e3;if(!r.ok)throw new Error('tts '+r.status);
  const d=await r.json();const part=(d.candidates?.[0]?.content?.parts||[]).find(x=>x.inlineData);if(!part)throw new Error('sem audio');
  const rate=+((part.inlineData.mimeType||'').match(/rate=(\d+)/)||[])[1]||24000;const url=pcmWav(part.inlineData.data,rate);TTS_CACHE.set(k,url);return url}
-function stopVoices(){try{speechSynthesis.cancel()}catch(e){}if(ttsAudio){try{ttsAudio.pause()}catch(e){}ttsAudio=null}}
-async function voiceSpeak(text,cid,btn){stopVoices();const t=String(text||'').slice(0,1200);
+let ttsTok=0;
+function stopVoices(){ttsTok++;try{speechSynthesis.cancel()}catch(e){}if(ttsAudio){try{ttsAudio.pause()}catch(e){}ttsAudio=null}}
+function ttsChunks(t){const fr=String(t).match(/[^.!?…]+[.!?…]*\s*/g)||[t],out=[];let cur='';
+ for(const f of fr){if(cur&&(cur+f).length>(out.length?260:90)){out.push(cur.trim());cur=''}cur+=f}if(cur.trim())out.push(cur.trim());return out}
+function ttsTimed(t,cid){const p=Promise.race([ttsFetch(t,cid),new Promise((_,rej)=>setTimeout(()=>rej(new Error('demorou')),25000))]);p.catch(()=>{});return p}
+async function voiceSpeak(text,cid,btn){stopVoices();const tok=ttsTok,t=String(text||'').slice(0,1500);
  if(!VOZ_IA[cid]||!hasAI()||Date.now()<ttsOff||!navigator.onLine)return charSpeak(t,cid);
- const lbl=btn&&btn.textContent;if(btn){btn.textContent='⏳ Preparando a voz…';btn.disabled=true}
- try{const url=await ttsFetch(t,cid);const a=new Audio(url);ttsAudio=a;await a.play()}catch(e){charSpeak(t,cid)}
- finally{if(btn){btn.textContent=lbl;btn.disabled=false}}}
+ const lbl=btn&&btn.textContent,fim=()=>{if(btn){btn.textContent=lbl;btn.disabled=false}};if(btn){btn.textContent='⏳ Preparando a voz…';btn.disabled=true}
+ const parts=ttsChunks(t);let next=ttsTimed(parts[0],cid);
+ for(let i=0;i<parts.length;i++){let url;
+  try{url=await next}catch(e){fim();if(tok===ttsTok)charSpeak(parts.slice(i).join(' '),cid);return}
+  if(tok!==ttsTok){fim();return}
+  if(i+1<parts.length)next=ttsTimed(parts[i+1],cid);
+  if(i===0)fim();
+  const a=new Audio(url);ttsAudio=a;
+  const ok=await new Promise(res=>{a.onended=()=>res(true);a.onerror=()=>res(false);a.onpause=()=>res(a.ended);a.play().catch(()=>res(false))});
+  if(tok!==ttsTok)return;if(!ok){charSpeak(parts.slice(i).join(' '),cid);return}}}
 function charSpeak(text,cid){const V=VOZES[cid];if(!V)return speak(text,'pt-BR',.95);
  try{speechSynthesis.cancel();const mv=V.g==='m'?mascVoice('pt-BR'):null,fv=femVoice('pt-BR'),voz=mv||fv;
   const tom=V.g==='m'&&!mv?(V.mf||V.p):V.p;
