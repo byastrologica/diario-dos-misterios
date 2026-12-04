@@ -1072,7 +1072,6 @@ function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[
 /* Pronúncia rigorosa nos idiomas: cada palavra precisa sair igual; terminação errada (montaño x montaña) não passa */
 function pronCheck(heard,target){const sp=x=>simpl(String(x||'').toLowerCase().replace(/ñ/g,'nh'));const H=sp(heard).split(' ').filter(Boolean),T=sp(target).split(' ').filter(Boolean);let j=0,near=0;const bad=[];
  for(const w of T){let k=-1;for(let x=j;x<Math.min(H.length,j+3);x++)if(H[x]===w){k=x;break}
-  if(k<0&&T.length>=4&&w.length>=6&&!near){for(let x=j;x<Math.min(H.length,j+3);x++){const h=H[x];if(lev(h,w)===1&&h.slice(-2)===w.slice(-2)&&h[0]===w[0]){k=x;near++;break}}}
   if(k<0)bad.push(w);else j=k+1}
  return{ok:!bad.length,bad}}
 const sim=(a,b)=>{a=simpl(a);b=simpl(b);if(!a||!b)return 0;if(a===b||a.includes(b))return 1;return 1-lev(a,b)/Math.max(a.length,b.length)};
@@ -1111,9 +1110,9 @@ function idiomaRound(lk,done){
   $('#mic',b).onclick=()=>{try{rec&&rec.abort()}catch(e){}
    rec=new SR();rec.lang=L.code;rec.interimResults=false;rec.maxAlternatives=1;rec.continuous=false;
    const mic=$('#mic',b);mic.classList.add('rec');mic.textContent='Ouvindo… fale agora';
-   rec.onresult=e=>{const heard=e.results[0][0].transcript;const pc=pronCheck(heard,t);
+   rec.onresult=e=>{const r0=e.results[0][0],heard=r0.transcript,conf=r0.confidence||0;const pc=pronCheck(heard,t);const clara=!(conf>0&&conf<.7);
     $('#heard',b).textContent=`Lumi ouviu: "${heard}"`;
-    if(pc.ok)win();else{tries++;const tw=t.split(/\s+/),bw=pc.bad.map(x=>tw.find(y=>simpl(y.toLowerCase().replace(/ñ/g,'nh'))===x)||x);fbk($('#fb',b),false,(bw.length&&tw.length>1?`Faltou caprichar em: ${bw.join(', ')}. `:`Ainda não saiu "${t}". Preste atenção no final da palavra. `)+(tries<3?'Ouça de novo e repita devagar.':'Está difícil essa! Ouça devagar, ou troque de palavra.'));if(tries>=3)adultBtn('Se um adulto achar que a pronúncia ficou boa, pode aprovar.')}};
+    if(pc.ok&&clara)win();else if(pc.ok&&!clara){tries++;fbk($('#fb',b),false,'Quase! As palavras estavam certas, mas a pronúncia não ficou bem clara. Ouça de novo e fale devagar, caprichando em cada som.');if(tries>=3)adultBtn('Se um adulto achar que a pronúncia ficou boa, pode aprovar.')}else{tries++;const tw=t.split(/\s+/),bw=pc.bad.map(x=>tw.find(y=>simpl(y.toLowerCase().replace(/ñ/g,'nh'))===x)||x);fbk($('#fb',b),false,(bw.length&&tw.length>1?`Faltou caprichar em: ${bw.join(', ')}. `:`Ainda não saiu "${t}". Preste atenção no final da palavra. `)+(tries<3?'Ouça de novo e repita devagar.':'Está difícil essa! Ouça devagar, ou troque de palavra.'));if(tries>=3)adultBtn('Se um adulto achar que a pronúncia ficou boa, pode aprovar.')}};
    rec.onerror=e=>{const m=micErr(e.error);fbk($('#fb',b),false,m);if(e.error==='not-allowed')adultBtn('Você também pode pedir para um adulto ouvir e aprovar.')};
    rec.onend=()=>{if(!alive)return;const m=$('#mic',b);if(m){m.classList.remove('rec');m.textContent='Falar no microfone'}};
    try{rec.start()}catch(err){fbk($('#fb',b),false,'Não consegui ligar o microfone.')}}};
