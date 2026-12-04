@@ -1319,24 +1319,27 @@ function ponteOK(){return /^https:\/\//.test(PONTE)}
 function hasAI(){return !!(S.settings.key||(ponteOK()&&famCode()))}
 async function tryFam(code){code=String(code||'').trim().toLowerCase();if(!code||!ponteOK())return false;
  try{const r=await fetch(PONTE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,ping:1})});if(r.ok){localStorage.setItem(FAMKEY,code);return true}}catch(e){}return false}
+let GEM_OK=null;const GEM_BAD={};
 async function gemini(system,contents,json){
  const key=S.settings.key,viaPonte=!key&&ponteOK()&&!!famCode();if(!key&&!viaPonte)throw new Error('nokey');
  const model=(S.settings.model||'gemini-flash-latest').replace(/^models\//,'').trim();
  const body={systemInstruction:{parts:[{text:system}]},contents,
   safetySettings:['HARM_CATEGORY_HARASSMENT','HARM_CATEGORY_HATE_SPEECH','HARM_CATEGORY_SEXUALLY_EXPLICIT','HARM_CATEGORY_DANGEROUS_CONTENT'].map(category=>({category,threshold:'BLOCK_LOW_AND_ABOVE'}))};
  if(json)body.generationConfig={responseMimeType:'application/json'};
- const models=[...new Set([model,...FALLBACK_MODELS])];let r,d,lastErr,used=model;const t0g=Date.now();
- for(const m of models){if(Date.now()-t0g>70000)break;
+ const now=Date.now(),good=(GEM_OK&&now-GEM_OK.t<30*60e3)?GEM_OK.m:null;
+ const all=[...new Set([good,model,...FALLBACK_MODELS].filter(Boolean))];const models=[...all.filter(m=>!(GEM_BAD[m]>now)),...all.filter(m=>GEM_BAD[m]>now)];let r,d,lastErr,used=model;const t0g=Date.now();
+ for(const m of models){if(Date.now()-t0g>60000)break;
   for(let attempt=0;attempt<2;attempt++){
-   const sig=(window.AbortSignal&&AbortSignal.timeout)?AbortSignal.timeout(45000):undefined;
+   const sig=(window.AbortSignal&&AbortSignal.timeout)?AbortSignal.timeout(20000):undefined;
    try{r=viaPonte?await fetch(PONTE,{signal:sig,method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:famCode(),model:m,body})})
-    :await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,{signal:sig,method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)})}catch(fe){if(fe&&(fe.name==='TimeoutError'||fe.name==='AbortError')){lastErr='o Gemini demorou demais';r={ok:false,status:503};d={};break}throw fe}
+    :await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,{signal:sig,method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)})}catch(fe){if(fe&&(fe.name==='TimeoutError'||fe.name==='AbortError')){lastErr='o Gemini demorou demais';GEM_BAD[m]=Date.now()+10*60e3;r={ok:false,status:503};d={};break}throw fe}
    d=await r.json().catch(()=>({}));
    if(viaPonte&&r.status===401){try{localStorage.removeItem(FAMKEY)}catch(e){}throw new Error('famcode')}
-   if(r.ok){used=m;break}
+   if(r.ok){used=m;GEM_OK={m,t:Date.now()};delete GEM_BAD[m];break}
    lastErr=d.error?.message||('HTTP '+r.status);
    if(r.status===400&&/API key/i.test(lastErr))throw new Error(lastErr);
-   if(r.status===429||r.status===500||r.status===503){await new Promise(res=>setTimeout(res,1200*(attempt+1)));continue}
+   if(r.status===500||r.status===503){GEM_BAD[m]=Date.now()+5*60e3;break}
+   if(r.status===429&&attempt===0){await new Promise(res=>setTimeout(res,1200));continue}
    break}
   if(r.ok)break}
  if(!r.ok)throw new Error(lastErr);
