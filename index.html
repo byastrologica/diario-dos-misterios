@@ -3039,12 +3039,15 @@ async function voiceSpeak(text,cid,btn){stopVoices();const tok=ttsTok,t=String(t
  const lbl=btn&&btn.textContent,fim=()=>{if(btn){btn.textContent=lbl;btn.disabled=false}};if(btn){btn.textContent='⏳ Preparando a voz…';btn.disabled=true}
  let url;try{url=await Promise.race([ttsFetch(t,cid),new Promise((_,rej)=>setTimeout(()=>rej(new Error('demorou')),30000))])}catch(e){fim();if(tok===ttsTok)charSpeak(t,cid);return}
  fim();if(tok!==ttsTok)return;const a=new Audio(url);ttsAudio=a;a.play().catch(()=>{if(tok===ttsTok)charSpeak(t,cid)})}
+/* Vozes naturais do Edge (grátis): escolhe por nome para cada personagem */
+const NAT_PREF={dipper:[/antonio/i,/donato|fabio|julio|nicolau|valerio|humberto/i],mabel:[/thalita/i,/leticia|manuela|giovanna|brenda/i,/francisca/i],ford:[/humberto|valerio|donato/i,/antonio/i],onix:[/thalita/i,/manuela|giovanna|leticia|brenda/i,/francisca/i],eclipso:[/fabio|julio|nicolau/i,/antonio/i],ita:[/francisca/i,/yara|elza|leila/i,/thalita/i],capitao:[/valerio|humberto|donato/i,/antonio/i]};
+function natVoice(cid){try{const vs=speechSynthesis.getVoices().filter(v=>/^pt[-_]br/i.test(v.lang)&&/natural|neural|online/i.test(v.name));if(!vs.length)return null;for(const re of NAT_PREF[cid]||[]){const v=vs.find(x=>re.test(x.name));if(v)return v}return null}catch(e){return null}}
 function charSpeak(text,cid){const V=VOZES[cid];if(!V)return speak(text,'pt-BR',.95);
- try{speechSynthesis.cancel();const mv=V.g==='m'?mascVoice('pt-BR'):null,fv=femVoice('pt-BR'),voz=mv||fv;
-  const tom0=V.g==='m'&&!mv?(V.mf||V.p):V.p,nat=voz&&/natural|neural|online/i.test(voz.name),tom=nat?1+(tom0-1)*.35:tom0;
-  const partes=V.doido?String(text).match(/[^.!?…,;]+[.!?…,;]*/g)||[text]:[text];
+ try{speechSynthesis.cancel();const nv=natVoice(cid),mv=V.g==='m'?mascVoice('pt-BR'):null,fv=femVoice('pt-BR'),voz=nv||mv||fv;
+  const tom0=V.g==='m'&&!nv&&!mv?(V.mf||V.p):V.p,nat=voz&&/natural|neural|online/i.test(voz.name),tom=nat?1+(tom0-1)*.35:tom0;
+  const partes=V.doido&&!nat?String(text).match(/[^.!?…,;]+[.!?…,;]*/g)||[text]:[text];
   partes.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t.trim());u.lang='pt-BR';if(voz)u.voice=voz;
-   if(V.doido){u.pitch=Math.min(2,Math.max(.3,tom+(i%2?.7:-.4)+(Math.random()-.5)*.6));u.rate=Math.min(1.8,V.r+(Math.random()-.3)*.5)}else{u.pitch=tom;u.rate=V.r}
+   if(V.doido&&!nat){u.pitch=Math.min(2,Math.max(.3,tom+(i%2?.7:-.4)+(Math.random()-.5)*.6));u.rate=Math.min(1.8,V.r+(Math.random()-.3)*.5)}else{u.pitch=tom;u.rate=V.r}
    speechSynthesis.speak(u)})}catch(e){}}
 try{speechSynthesis.onvoiceschanged=()=>{VOX={}};speechSynthesis.getVoices()}catch(e){}
 
