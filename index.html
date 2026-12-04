@@ -1229,16 +1229,16 @@ O QUE A CRIANÇA JÁ FEZ NO JOGO (use para conversar sobre a aventura dela):
 function renderRoster(){$('#roster').innerHTML=CHARS.filter(charOK).map(c=>`<button class="who ${c.id===curChar?'on':''}" data-c="${c.id}">${['onix','ita','eclipso','pierro','capitao'].includes(c.id)?faceHTML(c.id,44):`<span class="av" style="background:${c.color}">${c.ini}</span>`}${esc(c.name)}</button>`).join('')}
 function autoRead(){const v=S.settings.autoRead;return v===undefined?freeMode():!!v}
 function renderMsgs(){const c=CH[curChar],m=S.chats[curChar]||[];const box=$('#msgs');
- box.innerHTML='';const add=(cls,t)=>{const d=document.createElement('div');d.className='msg '+cls;d.textContent=t;if(cls==='bot'&&t){const bt=document.createElement('button');bt.type='button';bt.className='msay';bt.textContent='🔊 Ouvir';bt.setAttribute('aria-label','Ouvir esta mensagem');bt.onclick=()=>voiceSpeak(t,curChar,bt);d.appendChild(document.createElement('br'));d.appendChild(bt)}box.appendChild(d)};
+ box.innerHTML='';const add=(cls,t)=>{const d=document.createElement('div');d.className='msg '+cls;d.textContent=t;if(cls==='bot'&&t){const bt=document.createElement('button');bt.type='button';bt.className='msay';bt.textContent='🔊 Ouvir';bt.setAttribute('aria-label','Ouvir esta mensagem');bt.onclick=()=>sayBtn(bt,t,curChar);d.appendChild(document.createElement('br'));d.appendChild(bt)}box.appendChild(d)};
  const ca=$('#cAuto');if(ca){ca.checked=autoRead();ca.onchange=()=>{S.settings.autoRead=ca.checked?1:0;save();if(!ca.checked)try{speechSynthesis.cancel()}catch(e){}}}
  add('sys',`Você está falando com ${c.name}. ${hasAI()?'':ponteOK()?'Para ligar o rádio mágico, digite aqui embaixo o código da família (peça a um adulto).':'(Modo sem IA: peça para um adulto colocar a chave do Gemini em Ajustes.)'}`);
  if(!m.length)add('bot',c.hello);m.forEach(x=>add(x.role==='user'?'me':'bot',x.text));
  if(busy){const d=document.createElement('div');d.className='msg bot';d.innerHTML='<span class="typing"><i></i><i></i><i></i></span>';box.appendChild(d)}
  box.scrollTop=box.scrollHeight}
 function openChat(id){if(!S.player)return onboarding();if(id)curChar=id;else if(CUR)curChar=helperId();if(!CH[curChar]||!charOK(CH[curChar]))curChar=helperId();hideSay();document.body.classList.add('chatOn');$('#chat').classList.add('on');renderRoster();renderMsgs();setTimeout(()=>$('#cIn').focus(),250)}
-function closeChat(){$('#chat').classList.remove('on');document.body.classList.remove('chatOn')}
+function closeChat(){stopVoices();$('#chat').classList.remove('on');document.body.classList.remove('chatOn')}
 $('#cClose').onclick=closeChat;
-$('#roster').onclick=e=>{const w=e.target.closest('.who');if(!w||busy)return;curChar=w.dataset.c;renderRoster();renderMsgs()};
+$('#roster').onclick=e=>{const w=e.target.closest('.who');if(!w||busy)return;stopVoices();curChar=w.dataset.c;renderRoster();renderMsgs()};
 $('#cMic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const btn=$('#cMic'),inp=$('#cIn');
  if(!SR){toast('Este navegador não deixa falar a mensagem. Use o Chrome ou o Edge.');return}
  if(btn.dataset.on==='1'){try{btn._rec&&btn._rec.stop()}catch(e){}return}
@@ -1266,7 +1266,7 @@ $('#compose').onsubmit=async e=>{e.preventDefault();const t=$('#cIn').value.trim
    :err.message==='famcode'?'O rádio pediu o código da família de novo. Digite o código aqui embaixo, por favor (peça a um adulto).'
    :err.message==='blocked'?'Hmm, o rádio chiou nessa parte. Vamos falar de outra coisa? Que tal um enigma: qual número, multiplicado por ele mesmo, dá 49?'
    :`O rádio chiou (${errMsg(err)}). Tente de novo daqui a pouquinho!`}
- COACH.note='';S.chats[cid].push({role:'model',text:reply,t:Date.now()});S.chats[cid]=S.chats[cid].slice(-1000);save();if(autoRead())voiceSpeak(reply,cid);busy=false;if(curChar===cid)renderMsgs();tone(520,.08,'triangle',.04)};
+ COACH.note='';S.chats[cid].push({role:'model',text:reply,t:Date.now()});S.chats[cid]=S.chats[cid].slice(-1000);save();busy=false;if(curChar===cid)renderMsgs();if(autoRead()){const bts=document.querySelectorAll('#chat .msay');voiceSpeak(reply,cid,curChar===cid?bts[bts.length-1]:null)}tone(520,.08,'triangle',.04)};
 
 /* ========= Gemini ========= */
 function errMsg(e){const m=String(e?.message||e);if(/API key not valid|API_KEY_INVALID/i.test(m))return'a chave parece inválida';if(/quota|RESOURCE_EXHAUSTED|429/i.test(m))return'limite de uso atingido';if(/high demand|overloaded|UNAVAILABLE|503/i.test(m))return'o Gemini está lotado agora, tente em alguns minutos';if(/Failed to fetch|NetworkError/i.test(m))return'sem conexão com o Gemini';return m.slice(0,90)}
@@ -3030,25 +3030,42 @@ async function ttsFetch(text,cid,again){const [voz,jeito0]=VOZ_IA[cid];const jei
  if(!r.ok)throw new Error('tts '+r.status);const part=(d.candidates?.[0]?.content?.parts||[]).find(x=>x.inlineData);if(!part)throw new Error('sem audio');
  const rate=+((part.inlineData.mimeType||'').match(/rate=(\d+)/)||[])[1]||24000;const url=pcmWav(part.inlineData.data,rate);TTS_CACHE.set(k,url);return url}
 let ttsTok=0;
-function stopVoices(){ttsTok++;try{speechSynthesis.cancel()}catch(e){}if(ttsAudio){try{ttsAudio.pause()}catch(e){}ttsAudio=null}}
-function ttsChunks(t){const fr=String(t).match(/[^.!?…]+[.!?…]*\s*/g)||[t],out=[];let cur='';
- for(const f of fr){if(cur&&(cur+f).length>(out.length?260:90)){out.push(cur.trim());cur=''}cur+=f}if(cur.trim())out.push(cur.trim());return out}
-function ttsTimed(t,cid){const p=Promise.race([ttsFetch(t,cid),new Promise((_,rej)=>setTimeout(()=>rej(new Error('demorou')),25000))]);p.catch(()=>{});return p}
-async function voiceSpeak(text,cid,btn){stopVoices();const tok=ttsTok,t=String(text||'').slice(0,1500);
- if(!VOZ_IA[cid]||!hasAI()||Date.now()<ttsOff||!navigator.onLine)return charSpeak(t,cid);
- const lbl=btn&&btn.textContent,fim=()=>{if(btn){btn.textContent=lbl;btn.disabled=false}};if(btn){btn.textContent='⏳ Preparando a voz…';btn.disabled=true}
- let url;try{url=await Promise.race([ttsFetch(t,cid),new Promise((_,rej)=>setTimeout(()=>rej(new Error('demorou')),30000))])}catch(e){fim();if(tok===ttsTok)charSpeak(t,cid);return}
- fim();if(tok!==ttsTok)return;const a=new Audio(url);ttsAudio=a;a.play().catch(()=>{if(tok===ttsTok)charSpeak(t,cid)})}
+/* Controle da fala: um botão por vez mostra Pausar / Continuar */
+const VC={btn:null,kind:null};
+const VC_LBL={idle:'🔊 Ouvir',load:'⏳ Preparando a voz…',play:'⏸ Pausar',paused:'▶ Continuar'};
+function vcSet(st){const b=VC.btn;if(!b)return;b.dataset.st=st;if(b.dataset.lbl!=='0')b.textContent=st==='idle'?(b.dataset.idle||VC_LBL.idle):VC_LBL[st];b.disabled=st==='load';if(st==='idle')VC.btn=null}
+function stopVoices(){ttsTok++;try{speechSynthesis.cancel()}catch(e){}if(ttsAudio){try{ttsAudio.onpause=null;ttsAudio.pause()}catch(e){}ttsAudio=null}vcSet('idle');VC.kind=null}
+function pauseVoices(){if(VC.kind==='ai'&&ttsAudio)ttsAudio.pause();else try{speechSynthesis.pause()}catch(e){}vcSet('paused')}
+function resumeVoices(){if(VC.kind==='ai'&&ttsAudio)ttsAudio.play().catch(()=>{});else try{speechSynthesis.resume()}catch(e){}vcSet('play')}
+function sayBtn(btn,text,cid){const st=btn.dataset.st;if(VC.btn===btn&&st==='play')return pauseVoices();if(VC.btn===btn&&st==='paused')return resumeVoices();voiceSpeak(text,cid,btn)}
+function voicesReady(){return new Promise(res=>{let vs=[];try{vs=speechSynthesis.getVoices()}catch(e){}if(vs.length)return res();let done=false;const f=()=>{if(!done){done=true;res()}};try{speechSynthesis.addEventListener('voiceschanged',f,{once:true})}catch(e){}setTimeout(f,1500)})}
+async function voiceSpeak(text,cid,btn){stopVoices();const tok=ttsTok,t=String(text||'').slice(0,1500);VC.btn=btn||null;if(btn&&!btn.dataset.idle)btn.dataset.idle=btn.textContent;
+ if(VOZ_IA[cid]&&hasAI()&&Date.now()>=ttsOff&&navigator.onLine){vcSet('load');
+  try{const url=await Promise.race([ttsFetch(t,cid),new Promise((_,rej)=>setTimeout(()=>rej(new Error('demorou')),30000))]);if(tok!==ttsTok)return;
+   const a=new Audio(url);ttsAudio=a;VC.kind='ai';a.onended=()=>{if(tok===ttsTok){ttsAudio=null;vcSet('idle')}};await a.play();vcSet('play');return}
+  catch(e){if(tok!==ttsTok)return}}
+ await voicesReady();if(tok!==ttsTok)return;charSpeak(t,cid,tok)}
 /* Vozes naturais do Edge (grátis): escolhe por nome para cada personagem */
 const NAT_PREF={dipper:[/antonio/i,/donato|fabio|julio|nicolau|valerio|humberto/i],mabel:[/thalita/i,/leticia|manuela|giovanna|brenda/i,/francisca/i],ford:[/humberto|valerio|donato/i,/antonio/i],onix:[/thalita/i,/manuela|giovanna|leticia|brenda/i,/francisca/i],eclipso:[/fabio|julio|nicolau/i,/antonio/i],ita:[/francisca/i,/yara|elza|leila/i,/thalita/i],capitao:[/valerio|humberto|donato/i,/antonio/i]};
-function natVoice(cid){try{const vs=speechSynthesis.getVoices().filter(v=>/^pt[-_]br/i.test(v.lang)&&/natural|neural|online/i.test(v.name));if(!vs.length)return null;for(const re of NAT_PREF[cid]||[]){const v=vs.find(x=>re.test(x.name));if(v)return v}return null}catch(e){return null}}
-function charSpeak(text,cid){const V=VOZES[cid];if(!V)return speak(text,'pt-BR',.95);
- try{speechSynthesis.cancel();const nv=natVoice(cid),mv=V.g==='m'?mascVoice('pt-BR'):null,fv=femVoice('pt-BR'),voz=nv||mv||fv;
-  const tom0=V.g==='m'&&!nv&&!mv?(V.mf||V.p):V.p,nat=voz&&/natural|neural|online/i.test(voz.name),tom=nat?1+(tom0-1)*.35:tom0;
+const isNat=v=>!!v&&/natural|neural|online/i.test(v.name);
+function natVoice(cid){try{const vs=speechSynthesis.getVoices().filter(v=>/^pt[-_]br/i.test(v.lang)&&isNat(v));if(!vs.length)return null;for(const re of NAT_PREF[cid]||[]){const v=vs.find(x=>re.test(x.name));if(v)return v}return null}catch(e){return null}}
+/* Fala com a voz do aparelho. Se uma voz não começar em 3 s (ou der erro), tenta a próxima: nunca fica mudo. */
+function charSpeak(text,cid,tok){const V=VOZES[cid];if(tok===undefined){stopVoices();tok=ttsTok}
+ if(!V){speak(text,'pt-BR',.95);return}
+ let vs=[];try{vs=speechSynthesis.getVoices().filter(v=>/^pt/i.test(v.lang))}catch(e){}
+ const nv=natVoice(cid),mv=V.g==='m'?mascVoice('pt-BR'):null,fv=femVoice('pt-BR');
+ const cands=[...new Set([nv,mv,fv,...vs.filter(isNat),...vs.filter(v=>v.localService),null].filter(x=>x!==undefined))];
+ const tryVoice=k=>{if(tok!==ttsTok||k>=cands.length){if(tok===ttsTok)vcSet('idle');return}
+  const voz=cands[k],nat=isNat(voz),masc=V.g==='m'&&voz&&(voz===nv||voz===mv),tom0=V.g==='m'&&!masc?(V.mf||V.p):V.p,tom=nat?1+(tom0-1)*.35:tom0;
   const partes=V.doido&&!nat?String(text).match(/[^.!?…,;]+[.!?…,;]*/g)||[text]:[text];
+  let started=false;try{speechSynthesis.cancel()}catch(e){}
+  const wd=setTimeout(()=>{if(!started&&tok===ttsTok){try{speechSynthesis.cancel()}catch(e){}tryVoice(k+1)}},3000);
   partes.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t.trim());u.lang='pt-BR';if(voz)u.voice=voz;
-   if(V.doido&&!nat){u.pitch=Math.min(2,Math.max(.3,tom+(i%2?.7:-.4)+(Math.random()-.5)*.6));u.rate=Math.min(1.8,V.r+(Math.random()-.3)*.5)}else{u.pitch=tom;u.rate=V.r}
-   speechSynthesis.speak(u)})}catch(e){}}
+   if(V.doido&&!nat){u.pitch=Math.min(2,Math.max(.3,tom+(i%2?.7:-.4)+(Math.random()-.5)*.6));u.rate=Math.min(1.8,V.r+(Math.random()-.3)*.5)}else{u.pitch=Math.min(2,Math.max(.1,tom));u.rate=V.r}
+   if(i===0){u.onstart=()=>{started=true;clearTimeout(wd);if(tok===ttsTok){VC.kind='sys';vcSet('play')}};u.onerror=e=>{if(!started&&tok===ttsTok&&e.error!=='interrupted'&&e.error!=='canceled'){clearTimeout(wd);tryVoice(k+1)}}}
+   if(i===partes.length-1)u.onend=()=>{if(tok===ttsTok&&started)vcSet('idle')};
+   try{speechSynthesis.speak(u)}catch(e){}})};
+ tryVoice(0)}
 try{speechSynthesis.onvoiceschanged=()=>{VOX={}};speechSynthesis.getVoices()}catch(e){}
 
 HELP.enigma='Enigma do dia. Três perguntas rápidas (conhecimento, lógica e palavras), uma vez por dia. Cada dia seguido aumenta a chama e dá pontos extras. Se pular um dia, a chama recomeça do 1.';
@@ -3748,7 +3765,8 @@ function openSettings(){const st=S.settings;
   <p class="muted" style="margin:.8em 0 .4em"><b>Modo livre</b>: libera todas as etapas e módulos para este jogador, sem precisar seguir a ordem. ${LOGIN_LIVRE?'<b style="color:var(--ok)">Já está ligado pelo login deste aparelho ✓</b>':''}</p><button class="btn" id="fml">${S.freeMode?'Modo livre ligado ✓ (tocar para desligar)':'Ligar modo livre para '+esc((S.player&&S.player.nick)||'este jogador')}</button>
   <h3 style="margin-top:14px;color:var(--bad)">Master reset</h3><p class="muted" style="margin:.2em 0 .5em">Apaga tudo deste navegador (todos os jogadores, progresso, presentes, chave da API) e volta o jogo como novo. Para confirmar, digite <b>${RESET_FRASE}</b>.</p>
   <div class="row" style="gap:8px;flex-wrap:nowrap"><input type="text" id="mr" autocomplete="off" placeholder="${RESET_FRASE}"><button class="btn ghost" id="mrb" style="border-color:var(--bad);color:var(--bad);white-space:nowrap" disabled>Apagar tudo</button></div>
- </div></div><div class="row" style="margin-top:12px"><button class="btn" id="bkm">← Voltar ao Menu</button><button class="btn lamp" id="rep">Relatório dos jogadores</button><button class="btn" id="frep">Relatório completo (rastro + conversas)</button></div>`);
+ </div></div><div class="row" style="margin-top:12px"><button class="btn" id="bkm">← Voltar ao Menu</button><button class="btn lamp" id="rep">Relatório dos jogadores</button><button class="btn" id="frep">Relatório completo (rastro + conversas)</button></div>
+  <h3 style="margin-top:14px">Conversas do Rádio</h3><p class="muted" style="margin:.2em 0 .5em">Apaga as conversas de <b>${esc((S.player&&S.player.nick)||'este jogador')}</b> com todos os amigos do Rádio (${Object.values(S.chats||{}).reduce((n,m)=>n+(m?m.length:0),0)} mensagens). O progresso no jogo continua. Se quiser guardar, baixe o Relatório completo antes.</p><button class="btn ghost" id="clch" style="border-color:var(--bad);color:var(--bad)">Limpar conversas do chat</button><div class="fb" id="clfb"></div>`);
  const fcs=$('#fcs',b);if(fcs)fcs.onclick=async()=>{$('#fcfb',b).className='fb';$('#fcfb',b).textContent='Conferindo…';const ok=await tryFam($('#fc',b).value);fbk($('#fcfb',b),ok,ok?'Código ativado! O chat com os amigos já funciona.':'Código não aceito. Confira e tente de novo.')};
  const fcx=$('#fcx',b);if(fcx)fcx.onclick=()=>{try{localStorage.removeItem(FAMKEY)}catch(e){}fbk($('#fcfb',b),true,'Código desativado neste navegador.')};
  $('#gs',b).onclick=()=>{st.key=$('#gk',b).value.trim();st.model=$('#gm',b).value.trim()||'gemini-flash-latest';save();shareKey();fbk($('#gfb',b),true,'Chave salva para todos os jogadores deste navegador.');setTimeout(aiWarm,1000)};
@@ -3760,7 +3778,8 @@ function openSettings(){const st=S.settings;
  $('#ul3',b).onclick=e=>{if(lv3Open())return;const t=e.currentTarget;if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Clique de novo para liberar';return}L3().unlocked=true;save();t.textContent='Parque Arco-Íris liberado ✓';toast('Parque Arco-Íris liberado! Escolha no topo do mapa.');renderAll()};
  $('#mr',b).oninput=e=>{$('#mrb',b).disabled=normTxt(e.target.value)!==RESET_FRASE};
  $('#mrb',b).onclick=()=>{if(normTxt($('#mr',b).value)!==RESET_FRASE)return;try{if(VISITA)localStorage.removeItem(KEY);else{Object.keys(localStorage).filter(k=>k.startsWith('diario-misterios')&&k!=='diario-misterios-visita').forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('dm-pid');sessionStorage.removeItem('dm-new')}}catch(e){}S=fresh();location.hash=VISITA?'#visita':'';location.reload()};
- $('#bkm',b).onclick=openMenu;$('#rep',b).onclick=openReport;$('#frep',b).onclick=openFullReport}
+ $('#bkm',b).onclick=openMenu;$('#rep',b).onclick=openReport;$('#frep',b).onclick=openFullReport;
+ $('#clch',b).onclick=e=>{const t=e.currentTarget;if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Tem certeza? Clique de novo para apagar';return}stopVoices();S.chats={};save();trail('marco','Um adulto limpou as conversas do Rádio');t.textContent='Conversas apagadas ✓';t.disabled=true;fbk($('#clfb',b),true,'Pronto! O Rádio começa uma conversa nova com cada amigo.');if(typeof renderMsgs==='function')try{renderMsgs()}catch(x){}}}
 
 
 
