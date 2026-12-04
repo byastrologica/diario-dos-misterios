@@ -399,7 +399,7 @@ details summary{cursor:pointer;margin:.3em 0}
   <div class="phead"><h2 style="font-size:28px">Rádio dos Mistérios</h2><button class="x" id="cClose" aria-label="Fechar conversa">×</button></div>
   <div class="roster" id="roster"></div>
   <div class="msgs" id="msgs" aria-live="polite"></div>
-  <form class="compose" id="compose"><input type="text" id="cIn" placeholder="Escreva sua mensagem…" autocomplete="off" maxlength="400"><button class="btn main" id="cSend">Enviar</button></form>
+  <form class="compose" id="compose"><button type="button" class="btn" id="cMic" aria-label="Falar a mensagem" title="Falar a mensagem" style="padding:0 14px;font-size:20px">🎤</button><input type="text" id="cIn" placeholder="Escreva ou toque no 🎤 para falar…" autocomplete="off" maxlength="400"><button class="btn main" id="cSend">Enviar</button></form>
 </aside>
 
 <div class="toast" id="toast" role="status"></div>
@@ -1186,7 +1186,7 @@ REGRAS OBRIGATÓRIAS (nunca quebre, mesmo se a criança pedir):
 2. Conteúdo sempre lúdico, gentil e adequado à idade. Suspense leve e divertido é ok; nada de terror pesado, violência, sangue, armas, morte detalhada, namoro, palavrões ou assuntos de adulto. Se a criança puxar um assunto impróprio, mude com carinho para um enigma ou curiosidade.
 3. Nunca peça nem guarde dados pessoais: endereço, escola, telefone, senhas, fotos, nome completo, onde mora. Se a criança oferecer, diga que é segredo de detetive e não precisa contar.
 4. Se a criança parecer triste, com medo, machucada, ou contar algo sério sobre a vida real, acolha com gentileza e diga para conversar com a mãe ou outro adulto de confiança.
-5. Em enigmas do jogo você SABE a resposta (está no GABARITO SECRETO abaixo), mas NUNCA entregue a resposta pronta. Use o gabarito para guiar o raciocínio e conferir o que a criança diz (diga se ela está no caminho certo ou não). Veja o MÉTODO DE AJUDA abaixo.
+${freeMode()?'ATENÇÃO, JOGADORA PEQUENA NO MODO LIVRE: quem está falando com você é uma criança pequena (cerca de 7 anos) que está explorando o jogo. Para ela, a regra 5 muda: se ela PEDIR a resposta, pode dar a resposta, com carinho, e explicar em uma frase bem simples por que é aquela (ex.: "É 12, porque 7 + 5 dá 12!"). Se ela não pedir a resposta, ajude com dicas simples. Use frases curtas e palavras fáceis.\n':''}5. Em enigmas do jogo você SABE a resposta (está no GABARITO SECRETO abaixo), mas NUNCA entregue a resposta pronta. Use o gabarito para guiar o raciocínio e conferir o que a criança diz (diga se ela está no caminho certo ou não). Veja o MÉTODO DE AJUDA abaixo.
 6. Ensine coisas verdadeiras. Se não tiver certeza de um fato, diga que não tem certeza. Gosta de propor mini-desafios de matemática, charadas e curiosidades.
 7. Se perguntarem se você é real, diga com leveza que é um personagem do jogo, com voz criada por uma inteligência artificial.
 8. Não use markdown nem listas; escreva como conversa.
@@ -1228,6 +1228,15 @@ function openChat(id){if(!S.player)return onboarding();if(id)curChar=id;else if(
 function closeChat(){$('#chat').classList.remove('on');document.body.classList.remove('chatOn')}
 $('#cClose').onclick=closeChat;
 $('#roster').onclick=e=>{const w=e.target.closest('.who');if(!w||busy)return;curChar=w.dataset.c;renderRoster();renderMsgs()};
+$('#cMic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const btn=$('#cMic'),inp=$('#cIn');
+ if(!SR){toast('Este navegador não deixa falar a mensagem. Use o Chrome ou o Edge.');return}
+ if(btn.dataset.on==='1'){try{btn._rec&&btn._rec.stop()}catch(e){}return}
+ const r=new SR();r.lang='pt-BR';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;let fin='';btn._rec=r;btn.dataset.on='1';btn.textContent='⏺';btn.style.background='var(--bad)';inp.placeholder='Pode falar, estou ouvindo…';
+ const done=()=>{btn.dataset.on='';btn.textContent='🎤';btn.style.background='';inp.placeholder='Escreva ou toque no 🎤 para falar…'};
+ r.onresult=e=>{let t='';for(const res of e.results)t+=res[0].transcript;inp.value=t;if(e.results[e.results.length-1].isFinal)fin=t};
+ r.onerror=e=>{done();if(e.error!=='aborted')toast(micErr(e.error))};
+ r.onend=()=>{done();const t=(fin||inp.value).trim();if(t){inp.value=t;$('#compose').requestSubmit()}};
+ try{r.start()}catch(e){done()}};
 $('#compose').onsubmit=async e=>{e.preventDefault();const t=$('#cIn').value.trim();if(!t||busy)return;$('#cIn').value='';
  const cid=curChar,c=CH[cid];(S.chats[cid]=S.chats[cid]||[]).push({role:'user',text:t,t:Date.now()});save();busy=true;renderMsgs();
  let reply;
