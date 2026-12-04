@@ -1183,7 +1183,7 @@ O QUE A CRIANÇA JÁ FEZ NO JOGO (use para conversar sobre a aventura dela):
 function renderRoster(){$('#roster').innerHTML=CHARS.filter(charOK).map(c=>`<button class="who ${c.id===curChar?'on':''}" data-c="${c.id}">${['onix','ita','eclipso','pierro','capitao'].includes(c.id)?faceHTML(c.id,44):`<span class="av" style="background:${c.color}">${c.ini}</span>`}${esc(c.name)}</button>`).join('')}
 function renderMsgs(){const c=CH[curChar],m=S.chats[curChar]||[];const box=$('#msgs');
  box.innerHTML='';const add=(cls,t)=>{const d=document.createElement('div');d.className='msg '+cls;d.textContent=t;box.appendChild(d)};
- add('sys',`Você está falando com ${c.name}. ${S.settings.key?'':'(Modo sem IA: peça para um adulto colocar a chave do Gemini em Ajustes.)'}`);
+ add('sys',`Você está falando com ${c.name}. ${hasAI()?'':ponteOK()?'Para ligar o rádio mágico, digite aqui embaixo o código da família (peça a um adulto).':'(Modo sem IA: peça para um adulto colocar a chave do Gemini em Ajustes.)'}`);
  if(!m.length)add('bot',c.hello);m.forEach(x=>add(x.role==='user'?'me':'bot',x.text));
  if(busy){const d=document.createElement('div');d.className='msg bot';d.innerHTML='<span class="typing"><i></i><i></i><i></i></span>';box.appendChild(d)}
  box.scrollTop=box.scrollHeight}
@@ -1194,7 +1194,11 @@ $('#roster').onclick=e=>{const w=e.target.closest('.who');if(!w||busy)return;cur
 $('#compose').onsubmit=async e=>{e.preventDefault();const t=$('#cIn').value.trim();if(!t||busy)return;$('#cIn').value='';
  const cid=curChar,c=CH[cid];(S.chats[cid]=S.chats[cid]||[]).push({role:'user',text:t,t:Date.now()});save();busy=true;renderMsgs();
  let reply;
- try{if(!S.settings.key)throw new Error('nokey');
+ if(!hasAI()&&ponteOK()){const ok=await tryFam(t);S.chats[cid].pop();
+  reply=ok?`Rádio mágico ligado! Agora a gente pode conversar sempre que você quiser. ${c.hello}`:'Hmm, esse não parece ser o código da família. Confira com um adulto e digite de novo.';
+  if(!ok)S.chats[cid].push({role:'user',text:'(código)',t:Date.now()});
+  S.chats[cid].push({role:'model',text:reply,t:Date.now()});save();busy=false;if(curChar===cid)renderMsgs();tone(ok?660:300,.1,'triangle',.05);return}
+ try{if(!hasAI())throw new Error('nokey');
   const hist=S.chats[cid].slice(-18);const contents=[];
   if(!(S.chats[cid].length>18))contents.push({role:'model',parts:[{text:c.hello}]});
   hist.forEach(x=>contents.push({role:x.role==='user'?'user':'model',parts:[{text:x.text}]}));
@@ -1202,6 +1206,7 @@ $('#compose').onsubmit=async e=>{e.preventDefault();const t=$('#cIn').value.trim
   reply=(await gemini(systemFor(c),contents)).replace(/\*\*|__|#+ /g,'').trim();if(/\[PULAR\]/i.test(reply)){reply=reply.replace(/\s*\[PULAR\]\s*/gi,' ').trim();const sid=CUR&&CUR.loc;if(sid&&skippable(sid))setTimeout(()=>{BORED.offered[sid]=0;offerSkip(sid)},400)}
  }catch(err){const r=pick(OFFLINE);
   reply=err.message==='nokey'?`${c.hello.split('!')[0]}! Meu rádio ainda está sem bateria mágica (falta a chave do Gemini em Ajustes). Enquanto isso, uma charada: ${r[0]} (Resposta, de cabeça para baixo: ${[...r[1]].reverse().join('')})`
+   :err.message==='famcode'?'O rádio pediu o código da família de novo. Digite o código aqui embaixo, por favor (peça a um adulto).'
    :err.message==='blocked'?'Hmm, o rádio chiou nessa parte. Vamos falar de outra coisa? Que tal um enigma: qual número, multiplicado por ele mesmo, dá 49?'
    :`O rádio chiou (${errMsg(err)}). Tente de novo daqui a pouquinho!`}
  COACH.note='';S.chats[cid].push({role:'model',text:reply,t:Date.now()});S.chats[cid]=S.chats[cid].slice(-200);save();busy=false;if(curChar===cid)renderMsgs();tone(520,.08,'triangle',.04)};
@@ -1218,8 +1223,15 @@ function usageHTML(){const U=S.usage,n=x=>Number(x||0).toLocaleString('pt-BR');i
  <tr><td>Total</td><td style="text-align:right">${n(U.calls)}</td><td style="text-align:right">${n(U.in)}</td><td style="text-align:right">${n(U.out)}</td></tr></table>
  <p class="muted" style="margin:.5em 0 0">Média por chamada: ${n(avg)} tokens. Última: ${n(U.last.in)} enviados + ${n(U.last.out)} recebidos (${esc(U.last.model)}, ${fmtT(U.last.t)}).</p>`}
 const FALLBACK_MODELS=['gemini-3.5-flash-lite','gemini-flash-latest','gemini-3.6-flash'];
+/* Ponte da família: a chave do Gemini fica guardada no Cloudflare, nunca no jogo */
+const PONTE='https://ponte-ita.byastrologica.workers.dev/',FAMKEY='diario-familia-codigo';
+function famCode(){try{return localStorage.getItem(FAMKEY)||''}catch(e){return''}}
+function ponteOK(){return /^https:\/\//.test(PONTE)}
+function hasAI(){return !!(S.settings.key||(ponteOK()&&famCode()))}
+async function tryFam(code){code=String(code||'').trim().toLowerCase();if(!code||!ponteOK())return false;
+ try{const r=await fetch(PONTE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,ping:1})});if(r.ok){localStorage.setItem(FAMKEY,code);return true}}catch(e){}return false}
 async function gemini(system,contents,json){
- const key=S.settings.key;if(!key)throw new Error('nokey');
+ const key=S.settings.key,viaPonte=!key&&ponteOK()&&!!famCode();if(!key&&!viaPonte)throw new Error('nokey');
  const model=(S.settings.model||'gemini-flash-latest').replace(/^models\//,'').trim();
  const body={systemInstruction:{parts:[{text:system}]},contents,
   safetySettings:['HARM_CATEGORY_HARASSMENT','HARM_CATEGORY_HATE_SPEECH','HARM_CATEGORY_SEXUALLY_EXPLICIT','HARM_CATEGORY_DANGEROUS_CONTENT'].map(category=>({category,threshold:'BLOCK_LOW_AND_ABOVE'}))};
@@ -1227,8 +1239,10 @@ async function gemini(system,contents,json){
  const models=[...new Set([model,...FALLBACK_MODELS])];let r,d,lastErr,used=model;
  for(const m of models){
   for(let attempt=0;attempt<2;attempt++){
-   r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)});
+   r=viaPonte?await fetch(PONTE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:famCode(),model:m,body})})
+    :await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)});
    d=await r.json().catch(()=>({}));
+   if(viaPonte&&r.status===401){try{localStorage.removeItem(FAMKEY)}catch(e){}throw new Error('famcode')}
    if(r.ok){used=m;break}
    lastErr=d.error?.message||('HTTP '+r.status);
    if(r.status===400&&/API key/i.test(lastErr))throw new Error(lastErr);
@@ -3563,6 +3577,8 @@ function openSettings(){const st=S.settings;
   <h3>Chave do Gemini</h3><p class="muted" style="margin:.2em 0 .6em">Usada no chat e nos desafios criados pela IA. Crie grátis em <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--sky)">aistudio.google.com/apikey</a>. Fica só neste navegador.</p>
   <div class="row" style="gap:8px;flex-wrap:nowrap"><input type="password" id="gk" value="${esc(st.key)}" autocomplete="off" placeholder="Chave da API (AIza…)" aria-label="Chave da API"><input type="text" id="gm" value="${esc(st.model)}" aria-label="Modelo" style="max-width:190px"></div>
   <div class="row" style="margin-top:8px;gap:8px"><button class="btn main" id="gs">Salvar chave</button><button class="btn" id="gt">Testar conexão</button></div><div class="fb" id="gfb"></div>
+  ${ponteOK()?`<h3 style="margin-top:14px">Código da família</h3><p class="muted" style="margin:.2em 0 .6em">Sem chave própria? Com o código da família, o chat com os amigos funciona pela ponte segura (a chave fica guardada fora do jogo). ${famCode()?'<b style="color:var(--ok)">Ativo neste navegador ✓</b>':''}</p>
+  <div class="row" style="gap:8px;flex-wrap:nowrap"><input type="password" id="fc" autocomplete="off" placeholder="Código da família" aria-label="Código da família"><button class="btn" id="fcs">Ativar</button>${famCode()?'<button class="btn ghost" id="fcx">Desativar</button>':''}</div><div class="fb" id="fcfb"></div>`:''}
   <h3 style="margin-top:14px">Uso da IA</h3><details><summary class="muted">${S.usage?.calls||0} chamadas registradas · ver detalhes</summary><div id="usage">${usageHTML()}</div><button class="btn ghost" id="ur" style="margin-top:6px">Zerar contador</button></details>
  </div><div>
   <h3>Ranking global</h3><label class="ck"><input type="checkbox" id="rko" ${st.rankOff?'':'checked'}> Participar (mostra só o nome de fliperama "${esc(rankName())}", pontos e tempo)</label>
@@ -3570,6 +3586,8 @@ function openSettings(){const st=S.settings;
   <h3 style="margin-top:14px;color:var(--bad)">Master reset</h3><p class="muted" style="margin:.2em 0 .5em">Apaga tudo deste navegador (todos os jogadores, progresso, presentes, chave da API) e volta o jogo como novo. Para confirmar, digite <b>${RESET_FRASE}</b>.</p>
   <div class="row" style="gap:8px;flex-wrap:nowrap"><input type="text" id="mr" autocomplete="off" placeholder="${RESET_FRASE}"><button class="btn ghost" id="mrb" style="border-color:var(--bad);color:var(--bad);white-space:nowrap" disabled>Apagar tudo</button></div>
  </div></div><div class="row" style="margin-top:12px"><button class="btn" id="bkm">← Voltar ao Menu</button><button class="btn lamp" id="rep">Relatório dos jogadores</button></div>`);
+ const fcs=$('#fcs',b);if(fcs)fcs.onclick=async()=>{$('#fcfb',b).className='fb';$('#fcfb',b).textContent='Conferindo…';const ok=await tryFam($('#fc',b).value);fbk($('#fcfb',b),ok,ok?'Código ativado! O chat com os amigos já funciona.':'Código não aceito. Confira e tente de novo.')};
+ const fcx=$('#fcx',b);if(fcx)fcx.onclick=()=>{try{localStorage.removeItem(FAMKEY)}catch(e){}fbk($('#fcfb',b),true,'Código desativado neste navegador.')};
  $('#gs',b).onclick=()=>{st.key=$('#gk',b).value.trim();st.model=$('#gm',b).value.trim()||'gemini-flash-latest';save();shareKey();fbk($('#gfb',b),true,'Chave salva para todos os jogadores deste navegador.');setTimeout(aiWarm,1000)};
  $('#gt',b).onclick=async()=>{st.key=$('#gk',b).value.trim();st.model=$('#gm',b).value.trim()||'gemini-flash-latest';save();shareKey();$('#gfb',b).className='fb';$('#gfb',b).textContent='Testando…';
   try{const t=await gemini('Responda em português, numa frase curta e alegre.',[{role:'user',parts:[{text:'Diga olá para um jovem detetive.'}]}]);fbk($('#gfb',b),true,'Funcionou! '+t.slice(0,90));$('#usage',b).innerHTML=usageHTML()}catch(e){fbk($('#gfb',b),false,'Não funcionou: '+errMsg(e))}};
