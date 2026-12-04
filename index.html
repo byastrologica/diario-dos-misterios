@@ -1229,7 +1229,7 @@ O QUE A CRIANÇA JÁ FEZ NO JOGO (use para conversar sobre a aventura dela):
 function renderRoster(){$('#roster').innerHTML=CHARS.filter(charOK).map(c=>`<button class="who ${c.id===curChar?'on':''}" data-c="${c.id}">${['onix','ita','eclipso','pierro','capitao'].includes(c.id)?faceHTML(c.id,44):`<span class="av" style="background:${c.color}">${c.ini}</span>`}${esc(c.name)}</button>`).join('')}
 function autoRead(){const v=S.settings.autoRead;return v===undefined?freeMode():!!v}
 function renderMsgs(){const c=CH[curChar],m=S.chats[curChar]||[];const box=$('#msgs');
- box.innerHTML='';const add=(cls,t)=>{const d=document.createElement('div');d.className='msg '+cls;d.textContent=t;if(cls==='bot'&&t){const bt=document.createElement('button');bt.type='button';bt.className='msay';bt.textContent='🔊 Ouvir';bt.setAttribute('aria-label','Ouvir esta mensagem');bt.onclick=()=>charSpeak(t,curChar);d.appendChild(document.createElement('br'));d.appendChild(bt)}box.appendChild(d)};
+ box.innerHTML='';const add=(cls,t)=>{const d=document.createElement('div');d.className='msg '+cls;d.textContent=t;if(cls==='bot'&&t){const bt=document.createElement('button');bt.type='button';bt.className='msay';bt.textContent='🔊 Ouvir';bt.setAttribute('aria-label','Ouvir esta mensagem');bt.onclick=()=>voiceSpeak(t,curChar,bt);d.appendChild(document.createElement('br'));d.appendChild(bt)}box.appendChild(d)};
  const ca=$('#cAuto');if(ca){ca.checked=autoRead();ca.onchange=()=>{S.settings.autoRead=ca.checked?1:0;save();if(!ca.checked)try{speechSynthesis.cancel()}catch(e){}}}
  add('sys',`Você está falando com ${c.name}. ${hasAI()?'':ponteOK()?'Para ligar o rádio mágico, digite aqui embaixo o código da família (peça a um adulto).':'(Modo sem IA: peça para um adulto colocar a chave do Gemini em Ajustes.)'}`);
  if(!m.length)add('bot',c.hello);m.forEach(x=>add(x.role==='user'?'me':'bot',x.text));
@@ -1266,7 +1266,7 @@ $('#compose').onsubmit=async e=>{e.preventDefault();const t=$('#cIn').value.trim
    :err.message==='famcode'?'O rádio pediu o código da família de novo. Digite o código aqui embaixo, por favor (peça a um adulto).'
    :err.message==='blocked'?'Hmm, o rádio chiou nessa parte. Vamos falar de outra coisa? Que tal um enigma: qual número, multiplicado por ele mesmo, dá 49?'
    :`O rádio chiou (${errMsg(err)}). Tente de novo daqui a pouquinho!`}
- COACH.note='';S.chats[cid].push({role:'model',text:reply,t:Date.now()});S.chats[cid]=S.chats[cid].slice(-1000);save();if(autoRead())charSpeak(reply,cid);busy=false;if(curChar===cid)renderMsgs();tone(520,.08,'triangle',.04)};
+ COACH.note='';S.chats[cid].push({role:'model',text:reply,t:Date.now()});S.chats[cid]=S.chats[cid].slice(-1000);save();if(autoRead())voiceSpeak(reply,cid);busy=false;if(curChar===cid)renderMsgs();tone(520,.08,'triangle',.04)};
 
 /* ========= Gemini ========= */
 function errMsg(e){const m=String(e?.message||e);if(/API key not valid|API_KEY_INVALID/i.test(m))return'a chave parece inválida';if(/quota|RESOURCE_EXHAUSTED|429/i.test(m))return'limite de uso atingido';if(/high demand|overloaded|UNAVAILABLE|503/i.test(m))return'o Gemini está lotado agora, tente em alguns minutos';if(/Failed to fetch|NetworkError/i.test(m))return'sem conexão com o Gemini';return m.slice(0,90)}
@@ -3007,7 +3007,27 @@ function mascVoice(code){const vs=speechSynthesis.getVoices();if(!vs.length)retu
  const nl=v=>(v.lang||'').toLowerCase().replace('_','-');const sc=v=>(MASC_V.test(v.name)?5:0)-(FEM_V.test(v.name)?8:0)+(nl(v)===lc?2:0)+(/natural|neural|online|premium|enhanced/i.test(v.name)?1:0);
  const c=vs.filter(v=>nl(v).startsWith(l2)).sort((a,b)=>sc(b)-sc(a));VOX[k]=c.find(v=>sc(v)>=5)||null;return VOX[k]}
 /* Voz de cada personagem: g = menino/homem (m) ou menina/mulher (f); p = tom; r = velocidade; mf = tom se não houver voz masculina */
-const VOZES={dipper:{g:'m',p:1.55,r:1.05,mf:1.05},mabel:{g:'f',p:1.65,r:1.15},ford:{g:'m',p:.5,r:.82,mf:.5},onix:{g:'f',p:1.9,r:1.02},eclipso:{g:'m',p:1.2,r:1.25,mf:.9,doido:1},ita:{g:'f',p:1,r:.86},capitao:{g:'m',p:.68,r:.9,mf:.55}};
+const VOZES={dipper:{g:'m',p:1.3,r:1.02,mf:1.1},mabel:{g:'f',p:1.35,r:1.08},ford:{g:'m',p:.7,r:.88,mf:.7},onix:{g:'f',p:1.45,r:1},eclipso:{g:'m',p:1.1,r:1.15,mf:.95,doido:1},ita:{g:'f',p:1,r:.9},capitao:{g:'m',p:.8,r:.92,mf:.75}};
+/* Vozes de verdade (Gemini), com o jeito de cada personagem. Se não der, cai na voz do navegador. */
+const VOZ_IA={dipper:['Puck','Fale como um menino de 12 anos, curioso e animado, com voz de criança: '],mabel:['Leda','Fale como uma menina de 12 anos super empolgada e alegre, com voz de criança, rindo um pouquinho: '],ford:['Algenib','Fale como um senhor idoso com voz rouca e grave, sábio e calmo: '],onix:['Zephyr','Fale como uma corujinha de desenho animado, com voz lúdica, divertida e fofa de personagem infantil: '],eclipso:['Fenrir','Fale como um vilão maluco e doido de desenho animado, exagerado, com risadinhas e mudanças bruscas de tom: '],ita:['Vindemiatrix','Fale com voz acolhedora, tranquila e carinhosa, bem calma, como quem conforta uma criança: '],capitao:['Alnilam','Fale como um capitão pirata sério, firme e meio bravo, com voz forte: '],pierro:['Sadachbia','Fale como um palhaço Pierrô gentil e brincalhão de circo: ']};
+const TTS_CACHE=new Map();let ttsAudio=null,ttsOff=0;
+function pcmWav(b64,rate){const bin=atob(b64),n=bin.length,buf=new ArrayBuffer(44+n),v=new DataView(buf),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+ w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n,true);
+ const u=new Uint8Array(buf,44);for(let i=0;i<n;i++)u[i]=bin.charCodeAt(i);return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}))}
+async function ttsFetch(text,cid){const [voz,jeito]=VOZ_IA[cid];const k=cid+'|'+text;if(TTS_CACHE.has(k))return TTS_CACHE.get(k);
+ const key=S.settings.key,viaPonte=!key&&ponteOK()&&!!famCode();if(!key&&!viaPonte)throw new Error('nokey');
+ const body={contents:[{parts:[{text:jeito+text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voz}}}}},m='gemini-2.5-flash-preview-tts';
+ const r=viaPonte?await fetch(PONTE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:famCode(),model:m,body})})
+  :await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)});
+ if(r.status===429)ttsOff=Date.now()+10*60e3;if(!r.ok)throw new Error('tts '+r.status);
+ const d=await r.json();const part=(d.candidates?.[0]?.content?.parts||[]).find(x=>x.inlineData);if(!part)throw new Error('sem audio');
+ const rate=+((part.inlineData.mimeType||'').match(/rate=(\d+)/)||[])[1]||24000;const url=pcmWav(part.inlineData.data,rate);TTS_CACHE.set(k,url);return url}
+function stopVoices(){try{speechSynthesis.cancel()}catch(e){}if(ttsAudio){try{ttsAudio.pause()}catch(e){}ttsAudio=null}}
+async function voiceSpeak(text,cid,btn){stopVoices();const t=String(text||'').slice(0,1200);
+ if(!VOZ_IA[cid]||!hasAI()||Date.now()<ttsOff||!navigator.onLine)return charSpeak(t,cid);
+ const lbl=btn&&btn.textContent;if(btn){btn.textContent='⏳ Preparando a voz…';btn.disabled=true}
+ try{const url=await ttsFetch(t,cid);const a=new Audio(url);ttsAudio=a;await a.play()}catch(e){charSpeak(t,cid)}
+ finally{if(btn){btn.textContent=lbl;btn.disabled=false}}}
 function charSpeak(text,cid){const V=VOZES[cid];if(!V)return speak(text,'pt-BR',.95);
  try{speechSynthesis.cancel();const mv=V.g==='m'?mascVoice('pt-BR'):null,fv=femVoice('pt-BR'),voz=mv||fv;
   const tom=V.g==='m'&&!mv?(V.mf||V.p):V.p;
@@ -3741,19 +3761,22 @@ async function openMail(sel){const d=MAIL||await mailFetch();if(!d){toast('O cor
  const am=d.amigos||[];if(sel&&!am.includes(sel))sel=null;if(!sel){sel=am.find(u=>(d.convs[u]||{}).novas)||am[0]}
  const fmt=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
  const cv=sel?(d.convs[sel]||{msgs:[]}).msgs:[];
- const b=openPanel('Correio dos amigos ✉️',`<form id="madd" class="row" style="gap:8px;flex-wrap:nowrap;margin-top:0"><input type="text" id="mnome" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Digite o nome de usuário do amigo" style="flex:1"><button class="btn">Adicionar</button></form><div class="fb" id="mafb"></div>
+ const b=openPanel('Correio dos amigos ✉️',`<form id="madd" class="row" style="gap:8px;flex-wrap:nowrap;margin-top:0"><input type="text" id="mnome" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Procure um amigo pelo nome de usuário" style="flex:1"><button class="btn">🔍 Buscar</button></form><div class="mfriends" id="mres" hidden></div><div class="fb" id="mafb"></div>
   ${am.length?`<p class="muted" style="margin:10px 0 6px">Seus amigos:</p><div class="mfriends">${am.map(u=>`<button class="btn ${u===sel?'main':''}" data-u="${esc(u)}">${esc(nomeBonito(u))}${(d.convs[u]||{}).novas?`<span class="nb">${d.convs[u].novas}</span>`:''}</button>`).join('')}</div>`:`<p class="muted">Para escrever para alguém, digite acima o nome de usuário que essa pessoa usa para entrar no Bastiland. Depois disso, o nome fica guardado aqui.</p>`}
   ${sel?`<div class="mthread" id="mth">${cv.length?cv.map(m=>`<div class="mm ${m.f===d.eu?'me':'ot'}">${esc(m.x)}<span class="tm">${m.f===d.eu?'você':esc(nomeBonito(m.f))} · ${fmt(m.t)}</span><button type="button" class="msay" data-say="${esc(m.x)}">🔊</button></div>`).join(''):`<p class="muted">Ainda não tem mensagens com ${esc(nomeBonito(sel))}. Que tal mandar a primeira?</p>`}</div>
   <form id="mform" class="row" style="gap:8px;flex-wrap:nowrap"><button type="button" class="btn" id="mmic" title="Falar a mensagem" style="padding:0 14px;font-size:20px">🎤</button><input type="text" id="mtx" maxlength="500" autocomplete="off" placeholder="Escreva para ${esc(nomeBonito(sel))}…" style="flex:1"><button class="btn main" id="msend">Enviar</button></form><div class="fb" id="mfb"></div>`:''}
   <p class="muted" style="font-size:12px">As mensagens chegam em até 1 minuto. Os adultos da família podem ver as conversas no relatório.</p>`);
  b.onclick=e=>{const u=e.target.closest('[data-u]');if(u){openMail(u.dataset.u);return}const sy=e.target.closest('[data-say]');if(sy)speak(sy.dataset.say,'pt-BR',.95)};
- $('#madd',b).onsubmit=async e=>{e.preventDefault();const nm=$('#mnome',b).value.trim().toLowerCase();if(!nm)return;
-  if(nm===d.eu){fbk($('#mafb',b),false,'Esse é o seu próprio nome de usuário! Digite o de um amigo.');return}
-  if(am.includes(nm)){openMail(nm);return}
-  try{const r=await fetch('/api/correio',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({add:nm})});const j=await r.json();
-   if(!r.ok){fbk($('#mafb',b),false,'Não achei ninguém com esse nome de usuário. Confira com um adulto como se escreve.');return}
+ $('#madd',b).onsubmit=async e=>{e.preventDefault();const q=$('#mnome',b).value.trim().toLowerCase();const res=$('#mres',b),fb=$('#mafb',b);res.hidden=true;fb.textContent='';fb.className='fb';
+  if(q.length<2){fbk(fb,false,'Digite pelo menos 2 letras do nome.');return}
+  try{const r=await fetch('/api/correio',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({busca:q})});const j=await r.json();const ach=(j.achados||[]).filter(u=>u!==d.eu);
+   if(!r.ok||!ach.length){fbk(fb,false,'Não achei ninguém com esse nome. Confira com um adulto como se escreve.');return}
+   res.innerHTML=`<span class="muted" style="align-self:center">Achei:</span>`+ach.map(u=>am.includes(u)?`<button type="button" class="btn" data-u="${esc(u)}">${esc(nomeBonito(u))} ✓</button>`:`<button type="button" class="btn main" data-add="${esc(u)}">➕ ${esc(nomeBonito(u))}</button>`).join('');res.hidden=false}
+  catch(err){fbk(fb,false,'Não consegui procurar agora. Tente de novo daqui a pouco.')}};
+ $('#mres',b).addEventListener('click',async e=>{const ad=e.target.closest('[data-add]');if(!ad)return;e.stopPropagation();const nm=ad.dataset.add;ad.disabled=true;
+  try{const r=await fetch('/api/correio',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({add:nm})});const j=await r.json();if(!r.ok)throw 0;
    d.amigos=[j.nome,...am.filter(x=>x!==j.nome)];d.convs[j.nome]=d.convs[j.nome]||{msgs:[],novas:0};trail('correio',`Adicionou ${nomeBonito(j.nome)} no correio`);sfx.ok();openMail(j.nome)}
-  catch(err){fbk($('#mafb',b),false,'Não consegui procurar agora. Tente de novo daqui a pouco.')}};
+  catch(err){ad.disabled=false;fbk($('#mafb',b),false,'Não consegui adicionar agora. Tente de novo.')}});
  if(!sel){setTimeout(()=>$('#mnome',b)&&$('#mnome',b).focus(),50);return}
  const th=$('#mth',b);th.scrollTop=th.scrollHeight;
  if((d.convs[sel]||{}).novas){fetch('/api/correio',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({para:sel,lido:1})}).catch(()=>{});d.naoLidas=Math.max(0,(d.naoLidas||0)-d.convs[sel].novas);d.convs[sel].novas=0;mailBadge()}
@@ -3815,7 +3838,7 @@ function pickPlayer(){PICKING=true;$('#pClose').style.visibility='hidden';$('#pH
  $('.players',b).onclick=e=>{const c=e.target.closest('[data-p]');if(c){try{sessionStorage.setItem('dm-pid',c.dataset.p)}catch(x){}sfx.ok();location.reload()}};
  const nb=$('#pnew',b);if(nb)nb.onclick=()=>{const id='p'+Date.now().toString(36);try{sessionStorage.setItem('dm-pid',id);sessionStorage.setItem('dm-new',id)}catch(x){}location.reload()}}
 function onboarding(edit){
- const p=S.player||{name:'',nick:'',age:9,color:COLORS[0],animal:'',topics:['Matemática','Espaço','Animais']};let col=p.color,tp=new Set(p.topics);
+ const p=S.player||{name:'',nick:'',age:9,color:COLORS[0],animal:'',topics:[...TOPICS]};if(S.player&&!S.player.tpAll){S.player.topics=[...new Set([...(S.player.topics||[]),...TOPICS])];S.player.tpAll=1;save()}let col=p.color,tp=new Set(p.topics);
  const b=openPanel(edit?'Meu cartão de detetive':'Bem-vindo ao Vale Sussurro',`<div class="two"><div>
   ${edit?'':`<div class="row" style="align-items:flex-start;flex-wrap:nowrap"><svg viewBox="0 0 64 64" style="width:80px;flex:none">${OWL}</svg><p style="margin:0;font-size:18px">Huu-huu! Sou <b>Ônix</b>, a coruja guardiã. Alguém arrancou <b>sete páginas</b> do Diário dos Mistérios e escondeu pela cidade. Preciso de um detetive. Vamos fazer seu cartão?</p></div>`}
   <label for="fn">Seu nome</label><input type="text" id="fn" maxlength="30" value="${esc(p.name)}">
@@ -3824,14 +3847,14 @@ function onboarding(edit){
   <div class="row" style="gap:16px"><div style="flex:1"><label for="fa">Idade</label><input type="number" id="fa" min="5" max="14" value="${+p.age||9}"></div><div style="flex:2"><label for="fz">Animal favorito</label><input type="text" id="fz" maxlength="30" value="${esc(p.animal)}"></div></div>
   <label for="fi">Instrumentos que você toca ou quer aprender</label><input type="text" id="fi" maxlength="80" value="${esc(p.inst||'')}" placeholder="Ex.: teclado, flauta, quero aprender violão"></div>
   <div><label>Cor do seu detetive</label><div class="swatches" id="sw">${COLORS.map(c=>`<button type="button" data-c="${c}" style="background:${c}" class="${c===col?'on':''}" aria-label="Cor ${c}"></button>`).join('')}</div>
-  <label>Assuntos que você mais gosta</label><div class="chips" id="tp">${TOPICS.map(t=>`<button type="button" class="${tp.has(t)?'on':''}">${t}</button>`).join('')}</div>
+  <label>Assuntos que você mais gosta <span class="muted" style="font-weight:400">(toque para tirar o que não quiser)</span></label><div class="chips" id="tp">${TOPICS.map(t=>`<button type="button" class="${tp.has(t)?'on':''}">${t}</button>`).join('')}</div>
   <p class="muted">Os personagens e as perguntas da IA usam esses assuntos.</p>
   <div class="row" style="margin-top:14px"><button class="btn main" id="fs">${edit?'Salvar':'Começar a aventura'}</button></div><div class="fb" id="fb"></div></div></div>`);
  $('#sug',b).onclick=e=>{const t=e.target.closest('button');if(t)$('#fk',b).value=t.textContent};
  $('#sw',b).onclick=e=>{const t=e.target.closest('button');if(!t)return;col=t.dataset.c;$$('#sw button',b).forEach(x=>x.classList.toggle('on',x===t))};
  $('#tp',b).onclick=e=>{const t=e.target.closest('button');if(!t)return;tp.has(t.textContent)?tp.delete(t.textContent):tp.add(t.textContent);t.classList.toggle('on')};
  $('#fs',b).onclick=()=>{const name=$('#fn',b).value.trim();if(!name)return fbk($('#fb',b),false,'Escreva seu nome primeiro.');
-  const isNew=!S.player;S.player={name,nick:$('#fk',b).value.trim()||'Detetive '+name,age:Math.min(14,Math.max(5,+$('#fa',b).value||9)),color:col,animal:$('#fz',b).value.trim(),inst:$('#fi',b).value.trim(),topics:[...tp]};
+  const isNew=!S.player;S.player={name,nick:$('#fk',b).value.trim()||'Detetive '+name,age:Math.min(14,Math.max(5,+$('#fa',b).value||9)),color:col,animal:$('#fz',b).value.trim(),inst:$('#fi',b).value.trim(),topics:[...tp],tpAll:1};
   if(isNew)addLog(`${S.player.nick} chegou ao Vale Sussurro.`);save();sfx.ok();closePanel();if(isNew)toast(`Bem-vindo, ${S.player.nick}! Comece pela Loja de Curiosidades: é a etapa 1 de 12.`);setTimeout(aiWarm,2000)};
  cleanup=()=>{};
 }
