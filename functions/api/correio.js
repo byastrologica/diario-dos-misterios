@@ -1,0 +1,49 @@
+// Correio do Bastiland: mensagens de texto entre as crianças da família.
+// Precisa de um KV ligado ao projeto com o nome CORREIO. Quem está logado vem do porteiro (_middleware.js).
+const MAX_TXT = 500, MAX_CONV = 500;
+const lista = env => {
+  const m = [];
+  String(env.USUARIOS || '').split(/[\n,;]+/).forEach(l => { const i = l.indexOf(':'); if (i > 0) m.push(l.slice(0, i).trim().toLowerCase()); });
+  return [...new Set(m)];
+};
+const par = (a, b) => 'conv:' + [a, b].sort().join('|');
+const json = (st, d) => new Response(JSON.stringify(d), { status: st, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+
+export async function onRequest(ctx) {
+  const eu = ctx.data && ctx.data.user;
+  if (!eu) return json(401, { erro: 'sem login' });
+  const KV = ctx.env.CORREIO;
+  if (!KV) return json(503, { erro: 'correio ainda não configurado' });
+  const todos = lista(ctx.env).filter(u => u !== eu);
+  const ler = async k => { try { return JSON.parse((await KV.get(k)) || '[]'); } catch (e) { return []; } };
+
+  if (ctx.request.method === 'GET') {
+    const convs = {};
+    let naoLidas = 0;
+    for (const u of todos) {
+      const c = await ler(par(eu, u));
+      const lido = Number((await KV.get(`lido:${eu}:${u}`)) || 0);
+      const novas = c.filter(m => m.f !== eu && m.t > lido).length;
+      naoLidas += novas;
+      convs[u] = { msgs: c.slice(-200), novas };
+    }
+    return json(200, { eu, amigos: todos, convs, naoLidas });
+  }
+
+  if (ctx.request.method === 'POST') {
+    let p; try { p = await ctx.request.json(); } catch (e) { return json(400, { erro: 'pedido inválido' }); }
+    const para = String(p.para || '').trim().toLowerCase();
+    if (!todos.includes(para)) return json(400, { erro: 'amigo desconhecido' });
+    if (p.lido) { await KV.put(`lido:${eu}:${para}`, String(Date.now())); return json(200, { ok: true }); }
+    const txt = String(p.texto || '').trim().slice(0, MAX_TXT);
+    if (!txt) return json(400, { erro: 'mensagem vazia' });
+    const k = par(eu, para);
+    const c = await ler(k);
+    const m = { f: eu, p: para, t: Date.now(), x: txt };
+    c.push(m);
+    await KV.put(k, JSON.stringify(c.slice(-MAX_CONV)));
+    await KV.put(`lido:${eu}:${para}`, String(Date.now()));
+    return json(200, { ok: true, msg: m });
+  }
+  return json(405, { erro: 'use GET ou POST' });
+}
