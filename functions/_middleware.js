@@ -1,7 +1,9 @@
 // Porteiro do Bastiland: só entra quem tem usuário e senha.
 // A lista fica no Cloudflare (Pages > bastiland > Configurações > Variáveis e segredos),
 // no segredo USUARIOS, uma pessoa por linha:  usuario:senha
+// Quem estiver em LIVRES (variável opcional, nomes separados por vírgula) entra com tudo liberado no jogo.
 const REALM = 'Bastiland';
+const LIVRES_PADRAO = 'helena';
 
 function lerUsuarios(txt) {
   const m = new Map();
@@ -39,6 +41,8 @@ export async function onRequest(ctx) {
         const r = await ctx.next();
         const out = new Response(r.body, r);
         out.headers.set('Cache-Control', 'private, no-store');
+        const livres = String(ctx.env.LIVRES || LIVRES_PADRAO).split(/[\s,;]+/).map(x => x.trim().toLowerCase()).filter(Boolean);
+        out.headers.append('Set-Cookie', `basti_livre=${livres.includes(u) ? 1 : 0}; Path=/; Secure; SameSite=Lax; Max-Age=31536000`);
         return out;
       }
     } catch (e) { /* cai no pedido de login */ }
