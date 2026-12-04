@@ -40,6 +40,13 @@ export async function onRequest(ctx) {
 
   if (ctx.request.method === 'POST') {
     let p; try { p = await ctx.request.json(); } catch (e) { return json(400, { erro: 'pedido inválido' }); }
+    if (p.busca !== undefined) {
+      // Busca por nome de usuário: precisa de pelo menos 2 letras e mostra no máximo 5 nomes.
+      const q = String(p.busca || '').trim().toLowerCase();
+      if (q.length < 2) return json(400, { erro: 'digite pelo menos 2 letras' });
+      const ach = todos.filter(u => u === q || u.startsWith(q)).sort((x, y) => (x === q ? -1 : y === q ? 1 : x.localeCompare(y))).slice(0, 5);
+      return json(200, { achados: ach });
+    }
     if (p.add !== undefined) {
       const nome = String(p.add || '').trim().toLowerCase();
       if (!nome || nome === eu || !todos.includes(nome)) return json(404, { erro: 'não achei esse nome de usuário' });
