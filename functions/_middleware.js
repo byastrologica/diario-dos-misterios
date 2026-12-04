@@ -38,6 +38,8 @@ export async function onRequest(ctx) {
       const u = txt.slice(0, i).trim().toLowerCase();
       const p = txt.slice(i + 1);
       if (i > 0 && usuarios.has(u) && usuarios.get(u) === p) {
+        ctx.data = ctx.data || {};
+        ctx.data.user = u;
         const r = await ctx.next();
         const out = new Response(r.body, r);
         out.headers.set('Cache-Control', 'private, no-store');
