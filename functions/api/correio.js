@@ -17,21 +17,37 @@ export async function onRequest(ctx) {
   const todos = lista(ctx.env).filter(u => u !== eu);
   const ler = async k => { try { return JSON.parse((await KV.get(k)) || '[]'); } catch (e) { return []; } };
 
+  const lerContatos = async () => { try { return JSON.parse((await KV.get(`contatos:${eu}`)) || '[]'); } catch (e) { return []; } };
+
   if (ctx.request.method === 'GET') {
+    // Só aparece quem a criança já digitou ou quem já trocou mensagem com ela.
+    const salvos = await lerContatos();
     const convs = {};
+    const amigos = [];
     let naoLidas = 0;
     for (const u of todos) {
       const c = await ler(par(eu, u));
+      if (!c.length && !salvos.includes(u)) continue;
+      amigos.push(u);
       const lido = Number((await KV.get(`lido:${eu}:${u}`)) || 0);
       const novas = c.filter(m => m.f !== eu && m.t > lido).length;
       naoLidas += novas;
       convs[u] = { msgs: c.slice(-200), novas };
     }
-    return json(200, { eu, amigos: todos, convs, naoLidas });
+    amigos.sort((a, b) => salvos.indexOf(b) - salvos.indexOf(a));
+    return json(200, { eu, amigos, convs, naoLidas });
   }
 
   if (ctx.request.method === 'POST') {
     let p; try { p = await ctx.request.json(); } catch (e) { return json(400, { erro: 'pedido inválido' }); }
+    if (p.add !== undefined) {
+      const nome = String(p.add || '').trim().toLowerCase();
+      if (!nome || nome === eu || !todos.includes(nome)) return json(404, { erro: 'não achei esse nome de usuário' });
+      const salvos = (await lerContatos()).filter(x => x !== nome);
+      salvos.push(nome);
+      await KV.put(`contatos:${eu}`, JSON.stringify(salvos.slice(-100)));
+      return json(200, { ok: true, nome });
+    }
     const para = String(p.para || '').trim().toLowerCase();
     if (!todos.includes(para)) return json(400, { erro: 'amigo desconhecido' });
     if (p.lido) { await KV.put(`lido:${eu}:${para}`, String(Date.now())); return json(200, { ok: true }); }
