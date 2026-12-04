@@ -494,7 +494,10 @@ const PAGE_IDS=LOCS.filter(l=>l.id!=='cofre'&&!l.selo&&!l.boss).map(l=>l.id);
 const RANKS=[[0,'Novato'],[150,'Aprendiz de Detetive'],[400,'Detetive'],[750,'Investigador Sênior'],[1100,'Mestre dos Mistérios']];
 const rank=()=>RANKS.filter(r=>S.points>=r[0]).pop()[1];
 const nPages=()=>PAGE_IDS.filter(k=>S.pages[k]).length;
-const isOpen=l=>VISITA||(l.id==='cofre'?nPages()>=7&&seqOpen(SEQ1,LOC,isDone,'cofre'):seqOpen(SEQ1,LOC,isDone,l.id));
+/* Modo livre: tudo liberado (pelo login marcado como livre no Bastiland, ou ligado em Ajustes para o jogador) */
+const LOGIN_LIVRE=(()=>{try{return /(?:^|;\s*)basti_livre=1(?:;|$)/.test(document.cookie)}catch(e){return false}})();
+function freeMode(){return LOGIN_LIVRE||!!(S&&S.freeMode)}
+const isOpen=l=>VISITA||freeMode()||(l.id==='cofre'?nPages()>=7&&seqOpen(SEQ1,LOC,isDone,'cofre'):seqOpen(SEQ1,LOC,isDone,l.id));
 
 /* ========= coruja (personagem original) ========= */
 const OWL=`<ellipse cx="32" cy="40" rx="20" ry="21" fill="#5b4b8a"/><ellipse cx="32" cy="45" rx="12" ry="13" fill="#8f7fc2"/><path d="M14 22 L19 10 L25 20Z M50 22 L45 10 L39 20Z" fill="#5b4b8a"/><circle cx="24" cy="30" r="9" fill="#f4f0ff"/><circle cx="40" cy="30" r="9" fill="#f4f0ff"/><circle cx="24" cy="30" r="4.5" fill="#1a1230"/><circle cx="40" cy="30" r="4.5" fill="#1a1230"/><circle cx="25.5" cy="28.5" r="1.5" fill="#fff"/><circle cx="41.5" cy="28.5" r="1.5" fill="#fff"/><path d="M29 36 L35 36 L32 41Z" fill="#ffd166"/><path d="M24 60 v3 M28 60 v3 M36 60 v3 M40 60 v3" stroke="#ffd166" stroke-width="2"/>`;
@@ -1396,7 +1399,7 @@ function factOf(l){if(Math.random()<.3){const c=aiTakeN('curio',1,true)[0];if(c)
    ================================================================ */
 const ITA=`<ellipse cx="32" cy="40" rx="22" ry="15" fill="#6fae7f"/><path d="M12 40 Q32 8 52 40Z" fill="#4f8f63"/><path d="M22 34 l5 -8 h10 l5 8 l-5 8 h-10z M14 39 l5-5 M50 39 l-5-5" fill="none" stroke="#2f6b45" stroke-width="2"/><circle cx="55" cy="36" r="8" fill="#9fd3a8"/><circle cx="57" cy="34" r="1.8" fill="#1b1430"/><path d="M53 39 q3 2 6 0" stroke="#1b1430" stroke-width="1.4" fill="none"/><circle cx="57" cy="34" r="4" fill="none" stroke="#ffd27a" stroke-width="1.2"/><rect x="16" y="50" width="7" height="8" rx="3" fill="#9fd3a8"/><rect x="40" y="50" width="7" height="8" rx="3" fill="#9fd3a8"/>`;
 const L2=()=>{S.l2=S.l2||{};const d={crystals:{},finished:false,solves:{},plan:null,strengths:[],wins:[],moods:[],reflex:[],unlocked:false,visited:false};for(const k in d)if(S.l2[k]===undefined)S.l2[k]=d[k];return S.l2};
-const lv2Open=()=>!!(S.finished||L2().unlocked);
+const lv2Open=()=>!!(freeMode()||S.finished||L2().unlocked);
 const n2=()=>Object.keys(L2().crystals).length;
 const LOCS2=[
  {id:'escola',name:'Escola das Palavras',type:'Português: verbos, ortografia e significados',need:0,x:150,y:400,word:'O',color:'#ffd27a',pts:70,
@@ -1427,7 +1430,7 @@ const LOCS2=[
   intros:['O Farol está apagado. Oito cristais de luz guardam oito palavras. Juntas, elas formam a frase que acende o Farol.'],facts:[]}];
 const LOC2=Object.fromEntries(LOCS2.map(l=>[l.id,l]));
 const FRASE_FAROL=['O','CORAJOSO','RESPIRA','SENTE','ESCUTA','PENSA','E','SÓ','DEPOIS','DECIDE'];
-const isOpen2=l=>VISITA||(l.id==='farol'?n2()>=NCRIS&&seqOpen(SEQ2,LOC2,isDone2,'farol'):seqOpen(SEQ2,LOC2,isDone2,l.id));
+const isOpen2=l=>VISITA||freeMode()||(l.id==='farol'?n2()>=NCRIS&&seqOpen(SEQ2,LOC2,isDone2,'farol'):seqOpen(SEQ2,LOC2,isDone2,l.id));
 const isDone2=l=>l.id==='paciencia'?!!L2().finished:l.id==='farol'?!!(L2().farolLit||L2().finished):!!L2().crystals[l.id];
 const ICONS2={
  escola:`<rect x="-30" y="-10" width="60" height="38" fill="#e9d8b8"/><path d="M-36 -10 L0 -34 L36 -10Z" fill="#c0504d"/><rect x="-6" y="-48" width="12" height="16" fill="#e9d8b8"/><path d="M-9 -48 L0 -56 L9 -48Z" fill="#c0504d"/><circle cy="-40" r="3.5" fill="#ffd27a"/><rect x="-7" y="10" width="14" height="18" fill="#6b4a3a"/><rect x="-24" y="-2" width="10" height="9" fill="#7fb2ff"/><rect x="14" y="-2" width="10" height="9" fill="#7fb2ff"/>`,
@@ -3042,7 +3045,7 @@ HELP.cartas='Cartas Trunfo. Servem para pular uma etapa difícil ou cansativa: a
    Guia: o Pierrô. Vilão final: Capitão Tormenta (batalha naval).
    ================================================================ */
 const L3=()=>{S.l3=S.l3||{};const d={tickets:{},finished:false,solves:{},unlocked:false,visited:false,identity:null,navalWins:0,kartSlow:0,cordaBpm:0};for(const k in d)if(S.l3[k]===undefined)S.l3[k]=d[k];return S.l3};
-const lv3Open=()=>!!(VISITA||(S.l2&&L2().finished)||L3().unlocked);
+const lv3Open=()=>!!(VISITA||freeMode()||(S.l2&&L2().finished)||L3().unlocked);
 const NTIX=11;
 const n3=()=>Object.keys(L3().tickets).length;
 const SEQ3=['espelho','tiro','pescaria','palhaco','carrossel','corda','mascaras','kart','cruzadas','espelhos','camarim','naval'];
@@ -3085,7 +3088,7 @@ const LOCS3=[
   intros:['No lago do parque, o navio do Capitão Tormenta escondeu as cores e as risadas dos brinquedos. Só uma batalha naval pode devolvê-las!'],facts:[]}];
 const LOC3=Object.fromEntries(LOCS3.map(l=>[l.id,l]));
 const isDone3=l=>l.id==='naval'?!!L3().finished:!!L3().tickets[l.id];
-const isOpen3=l=>VISITA||(l.id==='naval'?n3()>=NTIX&&seqOpen(SEQ3,LOC3,isDone3,'naval'):seqOpen(SEQ3,LOC3,isDone3,l.id));
+const isOpen3=l=>VISITA||freeMode()||(l.id==='naval'?n3()>=NTIX&&seqOpen(SEQ3,LOC3,isDone3,'naval'):seqOpen(SEQ3,LOC3,isDone3,l.id));
 const nDone3=()=>SEQ3.filter(k=>isDone3(LOC3[k])).length;
 const RUM3={espelho:['Um espelho mente em sete detalhes.'],tiro:['Os alvos giram mais rápido de tarde.'],pescaria:['Tem peixe que carrega palavra errada.'],palhaco:['Os palhaços adoram uma bola certeira.'],carrossel:['Cada cavalinho sente uma coisa.'],corda:['A corda tem o ritmo de um coração.'],mascaras:['Nem todo sorriso é alegria.'],kart:['O papagaio pirata corre muito.'],cruzadas:['Uma palavra segura a outra.'],espelhos:['Lá dentro, direita é esquerda.'],camarim:['Os espelhos mostram quem você é.'],naval:['O navio pirata está escondido no lago.']};
 
@@ -3676,6 +3679,7 @@ function openSettings(){const st=S.settings;
   <h3>Ranking global</h3><label class="ck"><input type="checkbox" id="rko" ${st.rankOff?'':'checked'}> Participar (mostra só o nome de fliperama "${esc(rankName())}", pontos e tempo)</label>
   <h3 style="margin-top:14px">Microfone</h3><p class="muted" style="margin:.2em 0 .5em">O microfone não funciona? O teste mostra onde está o problema (permissão, Windows, aparelho ou reconhecimento de voz).</p><button class="btn" id="mtest">Testar microfone</button><div id="mtout" class="muted" style="font-size:14px"></div>
   <h3 style="margin-top:14px">Níveis</h3><button class="btn" id="ul2">${lv2Open()?'Monte Aurora liberado ✓':'Liberar o Monte Aurora agora'}</button> <button class="btn" id="ul3">${lv3Open()?'Parque Arco-Íris liberado ✓':'Liberar o Parque Arco-Íris'}</button>
+  <p class="muted" style="margin:.8em 0 .4em"><b>Modo livre</b>: libera todas as etapas e módulos para este jogador, sem precisar seguir a ordem. ${LOGIN_LIVRE?'<b style="color:var(--ok)">Já está ligado pelo login deste aparelho ✓</b>':''}</p><button class="btn" id="fml">${S.freeMode?'Modo livre ligado ✓ (tocar para desligar)':'Ligar modo livre para '+esc((S.player&&S.player.nick)||'este jogador')}</button>
   <h3 style="margin-top:14px;color:var(--bad)">Master reset</h3><p class="muted" style="margin:.2em 0 .5em">Apaga tudo deste navegador (todos os jogadores, progresso, presentes, chave da API) e volta o jogo como novo. Para confirmar, digite <b>${RESET_FRASE}</b>.</p>
   <div class="row" style="gap:8px;flex-wrap:nowrap"><input type="text" id="mr" autocomplete="off" placeholder="${RESET_FRASE}"><button class="btn ghost" id="mrb" style="border-color:var(--bad);color:var(--bad);white-space:nowrap" disabled>Apagar tudo</button></div>
  </div></div><div class="row" style="margin-top:12px"><button class="btn" id="bkm">← Voltar ao Menu</button><button class="btn lamp" id="rep">Relatório dos jogadores</button></div>`);
@@ -3686,7 +3690,7 @@ function openSettings(){const st=S.settings;
   try{const t=await gemini('Responda em português, numa frase curta e alegre.',[{role:'user',parts:[{text:'Diga olá para um jovem detetive.'}]}]);fbk($('#gfb',b),true,'Funcionou! '+t.slice(0,90));$('#usage',b).innerHTML=usageHTML()}catch(e){fbk($('#gfb',b),false,'Não funcionou: '+errMsg(e))}};
  $('#ur',b).onclick=()=>{S.usage={calls:0,in:0,out:0,days:{}};save();$('#usage',b).innerHTML=usageHTML()};
  $('#rko',b).onchange=e=>{st.rankOff=!e.target.checked;save();if(!st.rankOff)rankSubmit(true)};
- $('#mtest',b).onclick=()=>micTest($('#mtout',b));$('#ul2',b).onclick=e=>{if(lv2Open())return;const t=e.currentTarget;if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Clique de novo para liberar';return}L2().unlocked=true;save();t.textContent='Monte Aurora liberado ✓';toast('Monte Aurora liberado! Escolha no topo do mapa.');renderAll()};
+ $('#mtest',b).onclick=()=>micTest($('#mtout',b));$('#fml',b).onclick=()=>{S.freeMode=!S.freeMode;save();renderAll();toast(S.freeMode?'Modo livre ligado: tudo liberado para este jogador!':'Modo livre desligado.');openSettings()};$('#ul2',b).onclick=e=>{if(lv2Open())return;const t=e.currentTarget;if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Clique de novo para liberar';return}L2().unlocked=true;save();t.textContent='Monte Aurora liberado ✓';toast('Monte Aurora liberado! Escolha no topo do mapa.');renderAll()};
  $('#ul3',b).onclick=e=>{if(lv3Open())return;const t=e.currentTarget;if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Clique de novo para liberar';return}L3().unlocked=true;save();t.textContent='Parque Arco-Íris liberado ✓';toast('Parque Arco-Íris liberado! Escolha no topo do mapa.');renderAll()};
  $('#mr',b).oninput=e=>{$('#mrb',b).disabled=normTxt(e.target.value)!==RESET_FRASE};
  $('#mrb',b).onclick=()=>{if(normTxt($('#mr',b).value)!==RESET_FRASE)return;try{if(VISITA)localStorage.removeItem(KEY);else{Object.keys(localStorage).filter(k=>k.startsWith('diario-misterios')&&k!=='diario-misterios-visita').forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('dm-pid');sessionStorage.removeItem('dm-new')}}catch(e){}S=fresh();location.hash=VISITA?'#visita':'';location.reload()};
