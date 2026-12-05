@@ -39,6 +39,7 @@ export class Sala extends DurableObject {
 
   quem(ws) { try { return ws.deserializeAttachment() || {}; } catch (e) { return {}; } }
   socketsDe(u) { return this.ctx.getWebSockets(u).filter(ws => ws.readyState === 1); }
+  paraOutros(u, msg) { const m = json(msg); for (const ws of this.ctx.getWebSockets()) { if (ws.readyState !== 1) continue; if (this.quem(ws).u === u) continue; try { ws.send(m); } catch (e) {} } }
   enviar(u, msg) { const m = json(msg); for (const ws of this.socketsDe(u)) { try { ws.send(m); } catch (e) {} } }
 
   online() {
@@ -47,7 +48,8 @@ export class Sala extends DurableObject {
       if (ws.readyState !== 1) continue;
       const a = this.quem(ws);
       if (!a.u) continue;
-      mapa[a.u] = { u: a.u, n: a.n || '', f: a.f || '', sala: a.sala || '' };
+      const j = a.j || (a.sala && this.salas && this.salas[a.sala] ? this.salas[a.sala].jogo : '');
+      mapa[a.u] = { u: a.u, n: a.n || '', f: a.f || '', sala: a.sala || '', j, c: a.c || '', p: a.p || null };
     }
     return Object.values(mapa);
   }
@@ -75,9 +77,16 @@ export class Sala extends DurableObject {
       await this.carregar(); const s = this.salas[m.sala]; if (!s || s.fim) return;
       const outro = eu.u === s.a ? s.b : s.a; this.enviar(outro, { t: 'rt', sala: s.id, d: m.d }); return;
     }
+    if (m.t === 'pos') { // posição na sala 3D: guarda no próprio aparelho conectado e repassa aos outros
+      const p = Array.isArray(m.p) ? m.p.slice(0, 3).map(v => Math.round((+v || 0) * 100) / 100) : null; if (!p) return;
+      p[0] = Math.max(-12, Math.min(12, p[0])); p[1] = Math.max(-9, Math.min(9, p[1])); eu.p = p; ws.serializeAttachment(eu);
+      this.paraOutros(eu.u, { t: 'pos', u: eu.u, p }); return;
+    }
+    if (m.t === 'emo') { const e = String(m.e || ''); if (['👋', '😂', '❤️', '👍', '🎉', '😮'].includes(e)) this.paraOutros(eu.u, { t: 'emo', u: eu.u, e }); return; }
     await this.carregar();
     if (m.t === 'ola') {
-      eu.n = String(m.n || '').slice(0, 30); eu.f = String(m.f || '').slice(0, 60); eu.sala = '';
+      eu.n = String(m.n || '').slice(0, 30); eu.f = String(m.f || '').slice(0, 60); eu.sala = ''; eu.j = '';
+      eu.c = /^#[0-9a-f]{3,8}$/i.test(String(m.c || '')) ? String(m.c) : '';
       ws.serializeAttachment(eu);
       if (eu.n && this.nomes[eu.u] !== eu.n) { this.nomes[eu.u] = eu.n; await this.ctx.storage.put('nomes', this.nomes); }
       const cv = this.meusConvites((await this.ctx.storage.get('convites')) || {}, eu.u);
@@ -85,7 +94,7 @@ export class Sala extends DurableObject {
       ws.send(json({ t: 'bemvindo', eu: eu.u, minhas, convites: cv.filter(c => c.para === eu.u).map(c => ({ id: c.id, de: c.de, nde: c.nde, jogo: c.jogo })), meu: (cv.find(c => c.de === eu.u) || null) }));
       this.avisarOnline(); return;
     }
-    if (m.t === 'onde') { eu.sala = String(m.sala || '').slice(0, 40); ws.serializeAttachment(eu); this.avisarOnline(); return; }
+    if (m.t === 'onde') { eu.sala = String(m.sala || '').slice(0, 40); eu.j = String(m.j || '').slice(0, 12); ws.serializeAttachment(eu); this.avisarOnline(); return; }
     if (m.t === 'convite') {
       const para = String(m.para || '').toLowerCase(), jogo = String(m.jogo || '').slice(0, 20);
       if (!para || para === eu.u || !this.socketsDe(para).length) { ws.send(json({ t: 'erro', x: 'Essa pessoa não está online agora.', conv: 1 })); return; }
