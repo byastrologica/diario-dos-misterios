@@ -131,12 +131,25 @@ function desenhar(){const ini=periodo(),U=DATA.usuarios.map(x=>({...x,c:calc(x,i
    <div class="card"><h2>Perguntas que mais erram</h2>${qtop.length?qtop.map(([q,o])=>`<div class="q">${esc(q)}<br><small>${o.n} erro${o.n>1?'s':''} · ${[...o.us].map(u=>u.toUpperCase()).join(', ')}${o.certa?` · resposta certa: ${esc(o.certa)}`:''}</small></div>`).join(''):'<div class="empty">Nenhum erro em perguntas neste período.</div>'}</div>
    <div class="card"><h2>O que perguntam aos personagens</h2><p class="mut small" style="margin:-4px 0 8px">Amostra das últimas mensagens que cada jogador escreveu no rádio (até 4 por personagem).</p>${am.length?`<div class="tl" style="max-height:380px">${am.slice(0,40).map(m=>`<div><time>${fdt(m.t)}</time><span>${esc(m.x2.split(' (')[1]?.replace(')','')||'')} → ${esc(CHN[m.c]||m.c)}</span><span>${esc(m.x)}</span></div>`).join('')}</div>`:'<div class="empty">Nenhuma conversa neste período.</div>'}</div>
   </section>`;
+  h+=rankHTML();
   h+=`<section class="card" id="det">${SEL?detalhe(U.find(x=>x.u===SEL),ini,perTxt):'<div class="empty">Toque em um jogador na tabela para ver as entradas, o uso de IA dia a dia e o rastro completo.</div>'}</section>`;
   $('#main').innerHTML=h;
   $('#main').querySelectorAll('tr.u').forEach(tr=>tr.onclick=()=>{SEL=tr.dataset.u;desenhar();$('#det').scrollIntoView({behavior:'smooth',block:'start'})});
+  ligarRanking();
   const f=$('#tlf');if(f)f.onchange=()=>{TLF=f.value;desenhar();$('#det').scrollIntoView({block:'start'})};
 }
 
+function rankHTML(){const R=DATA.ranking||[],inf=DATA.rankInfo||{};let pos=0;
+  return `<section class="card" id="rk"><h2>Ranking do jogo</h2><p class="mut small" style="margin:-4px 0 10px">É o placar que as crianças veem no Menu → Ranking. Cada usuário aparece uma vez, com os pontos atuais. Os nomes com "ranking antigo" vieram do placar de antes${inf.importado?` (copiados em ${fdt(inf.importado)})`:''}${inf.erroImport?' — não consegui copiar o ranking antigo: '+esc(inf.erroImport):''}. Esconder tira o nome do placar sem apagar; apagar só existe para nomes do ranking antigo.</p>
+  ${R.length?`<div class="scroll"><table class="tbl"><thead><tr><th class="num">Pos.</th><th>Nome que aparece</th><th class="num">Pontos</th><th class="num">Tempo</th><th>Origem</th><th></th></tr></thead><tbody>${R.map(x=>{if(!x.oculto)pos++;return`<tr data-rid="${esc(x.id)}" style="${x.oculto?'opacity:.5':''}">
+   <td class="num">${x.oculto?'—':pos+'º'}</td><td><b>${esc(x.n)}</b>${x.oculto?' <span class="pill">escondido</span>':''}</td><td class="num">${fnum(x.p)}</td><td class="num">${fdur(x.t)}</td><td class="mut">${esc(x.origem)}</td>
+   <td style="white-space:nowrap;text-align:right"><button class="btn" data-ac="renomear">✏️ Renomear</button> <button class="btn" data-ac="${x.oculto?'mostrar':'ocultar'}">${x.oculto?'👁 Mostrar':'🙈 Esconder'}</button>${x.origem==='ranking antigo'?' <button class="btn" data-ac="apagar" style="color:var(--bad)">🗑 Apagar</button>':''}</td></tr>`}).join('')}</tbody></table></div><div class="mut small" id="rkmsg" style="margin-top:8px"></div>`:'<div class="empty">O ranking ainda está vazio. Ele se enche quando os jogadores abrem o jogo atualizado.</div>'}</section>`}
+function ligarRanking(){const box=$('#rk');if(!box)return;
+  box.onclick=async e=>{const bt=e.target.closest('[data-ac]');if(!bt)return;const tr=bt.closest('tr'),id=tr.dataset.rid,ac=bt.dataset.ac,x=(DATA.ranking||[]).find(r=>r.id===id);let nome='';
+    if(ac==='renomear'){nome=prompt('Novo nome para aparecer no ranking (deixe vazio para voltar ao nome original):',x?x.n:'');if(nome===null)return}
+    if(ac==='apagar'){if(bt.dataset.sure!=='1'){bt.dataset.sure='1';bt.textContent='Toque de novo para apagar';return}}
+    bt.disabled=true;try{const r=await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:ac,id,nome})});const j=await r.json();if(!r.ok)throw new Error(j.erro||r.status);DATA.ranking=j.ranking;desenhar();const m=$('#rkmsg');if(m)m.textContent='Salvo. As crianças veem a mudança na próxima vez que abrirem o ranking.';$('#rk').scrollIntoView({block:'start'})}
+    catch(err){bt.disabled=false;const m=$('#rkmsg');if(m)m.textContent='Não consegui salvar: '+err.message}}}
 function detalhe(x,ini,perTxt){if(!x)return'';const r=x.resumo||{};
   const dias=[];for(let i=13;i>=0;i--){const d=new Date(Date.now()-i*864e5).toLocaleDateString('sv');dias.push([d,((r.ia&&r.ia.days)||{})[d]||{calls:0,in:0,out:0}])}
   const mx=Math.max(1,...dias.map(([,v])=>v.calls||0));
