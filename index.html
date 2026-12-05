@@ -200,6 +200,9 @@ small,.muted{color:var(--muted)}
 .smao{display:flex;flex-wrap:wrap;gap:6px}.dbtn,.ubtn,.cbtn{background:none;border:0;padding:0;cursor:pointer;border-radius:8px}.dbtn:disabled,.ubtn:disabled{opacity:.45;cursor:default}.cbtn:disabled{cursor:default}.dbtn.sel .dom{outline:3px solid #ff6b8b}
 .uno{display:inline-grid;place-items:center;width:46px;height:66px;border-radius:8px;border:3px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.4);color:#fff;font-size:20px;text-shadow:0 1px 2px #000}.uno.grande{width:64px;height:92px;font-size:28px}
 .carta{display:inline-grid;place-items:center;width:44px;height:62px;border-radius:7px;background:#fff;color:#111;border:1px solid #999;font-weight:900;font-size:17px;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.35)}.carta i{font-style:normal;font-size:18px}.carta.verm{color:#c0392b}.carta.grande{width:64px;height:90px;font-size:24px}.carta.mini{width:30px;height:42px;font-size:12px}.carta.mini i{font-size:12px}.carta.vazia{background:transparent;border-style:dashed;color:var(--mut,#999)}.carta.brilha{outline:3px solid #ffd27a}.cbtn.selc .carta{transform:translateY(-8px);outline:3px solid #ff6b8b}
+.bur{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:14px;align-items:start}.burA{position:sticky;top:0;z-index:2;display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg2)}.burA .btn{width:100%;min-height:40px;padding:6px 10px;font-size:15px}.smao .cbtn.nova{margin-top:4px}
+@media (max-width:760px){.bur{grid-template-columns:1fr}.burA{order:-1;flex-direction:row;flex-wrap:wrap}.burA .btn{width:auto;flex:1 1 140px}.burA p{flex-basis:100%}}
+.cbtn{position:relative}.cbtn.nova .carta{outline:3px solid #7cf29a;box-shadow:0 0 14px #7cf29a}.cbtn.nova::after{content:'nova';position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#7cf29a;color:#06222e;font-size:10px;font-weight:900;padding:0 5px;border-radius:6px;pointer-events:none}
 .bjogos{display:flex;flex-wrap:wrap;gap:8px}.bjogo{display:flex;gap:2px;padding:4px;border:1px dashed var(--line);border-radius:8px;align-items:center;cursor:pointer}.bjogo.can{border:2px solid #ffd27a}.bjogo small{margin-left:4px;color:#ffd27a}
 .srt{width:100%;max-width:640px;border-radius:12px;touch-action:none;display:block}
 
@@ -212,7 +215,7 @@ small,.muted{color:var(--muted)}
 .sgrid{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:14px;align-items:start}@media(max-width:700px){.sgrid{grid-template-columns:1fr}}
 .schat{border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--bg2)}.smsgs{height:min(46vh,320px);overflow:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
 .smsg{max-width:90%;padding:6px 10px;border-radius:12px;font-size:15px;overflow-wrap:anywhere}.smsg small{display:block;font-size:11px;opacity:.7}.smsg.eu{align-self:flex-end;background:var(--pink);color:#2a0711}.smsg.ele{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}
-.stab{max-width:min(100%,62vh,520px)}
+.stab{max-width:min(100%,62vh,520px)}.stab.largo{max-width:none}
 .svelha{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:330px}.svelha button{aspect-ratio:1;font-size:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg2);color:var(--ink);cursor:pointer}.svelha button.win{border-color:var(--lamp);background:rgba(255,210,122,.18)}.svelha button:disabled{cursor:default}
 .strilha{width:100%;max-width:420px;background:#e9d8b8;border-radius:12px}.strilha .tl line{stroke:#6b4a2b;stroke-width:3}.strilha circle{cursor:pointer;stroke:#3a2a1a;stroke-width:2}.strilha .tri-vazio{fill:#6b4a2b}.strilha .tri-a,.tri-a{fill:#fff;color:#fff}.strilha .tri-b,.tri-b{fill:#222;color:#222}.strilha .sel{stroke:#ff6b8b;stroke-width:5}
 b.tri-a{text-shadow:0 0 2px #000}b.tri-b{color:#111;text-shadow:0 0 2px #fff}
@@ -4348,7 +4351,7 @@ const salaPapel=()=>SALA&&SALA.cur?(SALA.cur.a===SALA.eu?'a':'b'):'a';
 const salaNomeDe=p=>{const s=SALA.cur;return p==='a'?salaNome(s.na,s.a):salaNome(s.nb,s.b)};
 function salaJogo(){const Z=SALA,s=Z.cur;if(!s)return;Z.view='jogo';if(Z.rt){Z.rt.parar();Z.rt=null}if(!s.local&&Z.onde!==s.id){Z.onde=s.id;salaEnviar({t:'onde',sala:s.id},true)}const J=MPJ[s.jogo]||{n:s.jogo,ic:''};
  Z.box.innerHTML=`<div class="sbar"><button class="btn" id="svolta">← Sala</button><b>${esc(J.ic)} ${esc(J.n)}</b>${s.local?'<span class="pill">contra o computador</span>':''}<span class="muted" id="sstat"></span></div><div id="sserie" class="sserie"></div>
-  <div class="sgrid ${s.local?'solo':''}"><div><div id="stab" class="stab"></div><div class="row" id="sacoes" style="margin-top:8px"></div></div>
+  <div class="sgrid ${s.local?'solo':''}"><div><div id="stab" class="stab ${['buraco','domino','uno','rouba'].includes(s.jogo)?'largo':''}"></div><div class="row" id="sacoes" style="margin-top:8px"></div></div>
   ${s.local?'':`<div class="schat"><p class="muted" style="margin:0 0 4px;font-size:12px">Chat desta partida</p><div class="smsgs" id="smsgs"></div><form id="schf" class="row" style="gap:6px;flex-wrap:nowrap"><input type="text" id="schi" maxlength="300" autocomplete="off" placeholder="Escreva…" style="flex:1;min-width:0"><button class="btn main">Enviar</button></form></div>`}</div>`;
  $('#svolta',Z.box).onclick=()=>salaLobby();
  const f=$('#schf',Z.box);if(f)f.onsubmit=e=>{e.preventDefault();const i=$('#schi',Z.box),x=i.value.trim();if(!x)return;if(salaEnviar({t:'chat',sala:s.id,x}))i.value=''};
@@ -4675,26 +4678,28 @@ function burPontos(st,p){let s=0;st.jogos[p].forEach(j=>{j.forEach(c=>s+=BUR_PTS
 function burFimRodada(n,nome){const a=burPontos(n,'a'),b=burPontos(n,'b');n.placar=[a,b];return a===b?`Fim! Empate com ${a} pontos.`:`Fim! ${nome(a>b?'a':'b')} venceu: ${Math.max(a,b)} × ${Math.min(a,b)} pontos.`}
 function burMaoVazia(n,me,nome,naDescarte){if(n.mao[me].length)return'';if(n.morto[me]){n.mao[me]=n.morto[me];n.morto[me]=null;n.msg=`${nome(me)} pegou o morto!`;return''}n.bateu=me;return burFimRodada(n,nome)}
 const burPodeBater=(st,me)=>st.jogos[me].some(burCanastra);
-function burCompra(st,me,lixo,nome){const n=clone(st);if(lixo){n.mao[me].push(...n.lixo);n.lixo=[];n.msg=`${nome(me)} pegou o lixo.`}else{if(!n.monte.length)return[n,burFimRodada(n,nome)];n.mao[me].push(n.monte.pop());n.msg=''}n.fase='jogar';return[n,'']}
+function burCompra(st,me,lixo,nome){const n=clone(st);n.nova=n.nova||{};if(lixo){n.nova[me]=n.lixo.map(c=>c.id);n.mao[me].push(...n.lixo);n.lixo=[];n.msg=`${nome(me)} pegou o lixo.`}else{if(!n.monte.length)return[n,burFimRodada(n,nome)];const c=n.monte.pop();n.nova[me]=[c.id];n.mao[me].push(c);n.msg=''}n.fase='jogar';return[n,'']}
 function burBaixa(st,me,ids,nome){const n=clone(st),cs=n.mao[me].filter(c=>ids.includes(c.id));if(!burValida(cs))return null;const resta=n.mao[me].length-cs.length;if(resta===0&&!n.morto[me]&&!(burPodeBater(n,me)||cs.length>=7))return null;if(resta===0&&n.morto[me]===null&&false)return null;
  n.mao[me]=n.mao[me].filter(c=>!ids.includes(c.id));n.jogos[me].push(burOrdena(cs));n.msg='';const f=burMaoVazia(n,me,nome);return[n,f]}
 function burAdd(st,me,j,ids,nome){const n=clone(st),cs=n.mao[me].filter(c=>ids.includes(c.id)),novo=n.jogos[me][j].concat(cs);if(!cs.length||!burValida(novo))return null;const resta=n.mao[me].length-cs.length;
  n.jogos[me][j]=burOrdena(novo);if(resta===0&&!n.morto[me]&&!burPodeBater(n,me))return null;n.mao[me]=n.mao[me].filter(c=>!ids.includes(c.id));n.msg='';const f=burMaoVazia(n,me,nome);return[n,f]}
 function burDescarta(st,me,id,nome){const n=clone(st),i=n.mao[me].findIndex(c=>c.id===id);if(i<0)return null;if(n.mao[me].length===1&&!n.morto[me]&&!burPodeBater(n,me))return null;
- n.lixo.push(n.mao[me].splice(i,1)[0]);n.fase='comprar';n.vez=outroP(me);n.msg='';const f=burMaoVazia(n,me,nome,true);if(f)return[n,f];if(!n.monte.length)return[n,burFimRodada(n,nome)];return[n,'']}
+ n.lixo.push(n.mao[me].splice(i,1)[0]);if(n.nova)n.nova[me]=[];n.fase='comprar';n.vez=outroP(me);n.msg='';const f=burMaoVazia(n,me,nome,true);if(f)return[n,f];if(!n.monte.length)return[n,burFimRodada(n,nome)];return[n,'']}
 let burSelSet=new Set();
 MP.buraco={ini:()=>{const d=burBaralho();return{mao:{a:d.splice(0,11),b:d.splice(0,11)},morto:{a:d.splice(0,11),b:d.splice(0,11)},lixo:[d.pop()],monte:d,jogos:{a:[],b:[]},vez:'a',fase:'comprar',msg:'',bateu:''}},atraso:900,
  status(st,p){return st.vez===p?(st.fase==='comprar'?'Sua vez: compre do monte ou pegue o lixo':'Sua vez: baixe jogos e termine descartando 1 carta'):''},
  render(el,g){const st=g.st,me=g.papel,op=outroP(me);if(!g.vez)burSelSet=new Set();const mao=st.mao[me].slice().sort((a,b)=>a.n.localeCompare(b.n)||a.v-b.v);
   const jogosHTML=(p,cl)=>st.jogos[p].map((j,k)=>`<div class="bjogo ${burCanastra(j)?'can':''}" ${cl?`data-j="${k}"`:''}>${j.map(c=>cartaHTML(c,'mini')).join('')}${burCanastra(j)?(()=>{const a=burValida(j);return`<small>${a&&a.asas?'ás a ás! +1000':a&&!a.cur?'canastra limpa! +200':'canastra suja +100'}</small>`})():''}</div>`).join('')||'<span class="muted">nenhum jogo ainda</span>';
-  el.innerHTML=`<p class="muted" style="margin:0 0 4px">Monte: <b>${st.monte.length}</b> · Outro: <b>${st.mao[op].length}</b> cartas${st.morto[op]?' (com morto)':' (já pegou o morto)'} · Você ${st.morto[me]?'ainda tem o morto':'já pegou o morto'}${st.msg?' · '+esc(st.msg):''}</p>
-  <div class="row" style="gap:12px;align-items:center;margin:4px 0"><span>Lixo:</span>${cartaHTML(st.lixo[st.lixo.length-1],'')}<small class="muted">(${st.lixo.length})</small>
-   ${g.vez&&st.fase==='comprar'?'<button class="btn main" id="bmon">Comprar do monte</button>'+(st.lixo.length?'<button class="btn" id="blix">Pegar o lixo</button>':''):''}</div>
-  <p class="scap">Se a rodada acabasse agora: você <b>${burPontos(st,me)}</b> · outro <b>${burPontos(st,op)}</b> pontos</p>
+  const novas=new Set((st.nova||{})[me]||[]),cartasNovas=mao.filter(c=>novas.has(c.id));
+  const acoes=!g.vez?`<p class="muted" style="margin:0">${g.fim?'Partida terminada.':'Vez do outro jogador…'}</p>`
+   :st.fase==='comprar'?`<p style="margin:0 0 6px"><b>Sua vez!</b> Compre uma carta:</p><button class="btn main" id="bmon">Comprar do monte</button>${st.lixo.length?`<button class="btn" id="blix">Pegar o lixo (${st.lixo.length})</button>`:''}`
+   :`${cartasNovas.length?`<p style="margin:0 0 6px">${cartasNovas.length>1?'Cartas novas':'Carta nova'}: ${cartasNovas.map(c=>cartaHTML(c,'mini')).join(' ')}</p>`:''}<p class="muted" style="margin:0 0 6px;font-size:13px">Selecionadas: <b>${burSelSet.size}</b>. Toque num dos seus jogos para juntar a ele.</p><button class="btn main" id="bbaixa">Baixar jogo novo</button><button class="btn" id="bdesc">Descartar 1 carta</button><button class="btn ghost" id="blimpa">Limpar seleção</button>`;
+  el.innerHTML=`<div class="bur"><div class="burL"><p class="muted" style="margin:0 0 4px">Monte: <b>${st.monte.length}</b> · Outro: <b>${st.mao[op].length}</b> cartas${st.morto[op]?' (com morto)':' (já pegou o morto)'} · Você ${st.morto[me]?'ainda tem o morto':'já pegou o morto'}${st.msg?' · '+esc(st.msg):''}</p>
+  <div class="row" style="gap:12px;align-items:center;margin:4px 0"><span>Lixo:</span>${cartaHTML(st.lixo[st.lixo.length-1],'')}<small class="muted">(${st.lixo.length})</small></div>
   <p style="margin:6px 0 2px"><b>Jogos do outro</b></p><div class="bjogos">${jogosHTML(op,false)}</div>
-  <p style="margin:6px 0 2px"><b>Seus jogos</b>${g.vez&&st.fase==='jogar'?' · selecione cartas e toque num jogo para adicionar':''}</p><div class="bjogos">${jogosHTML(me,true)}</div>
-  <p style="margin:8px 0 2px"><b>Sua mão</b> <small class="muted">(toque para selecionar)</small></p><div class="smao">${mao.map(c=>`<button class="cbtn ${burSelSet.has(c.id)?'selc':''}" data-c="${esc(c.id)}">${cartaHTML(c)}</button>`).join('')}</div>
-  ${g.vez&&st.fase==='jogar'?'<div class="row" style="margin-top:8px"><button class="btn main" id="bbaixa">Baixar jogo novo</button><button class="btn" id="bdesc">Descartar (1 carta)</button><button class="btn ghost" id="blimpa">Limpar seleção</button></div>':''}
+  <p style="margin:6px 0 2px"><b>Seus jogos</b></p><div class="bjogos">${jogosHTML(me,true)}</div>
+  <p style="margin:10px 0 2px"><b>Sua mão</b> <small class="muted">(toque para selecionar)</small></p><div class="smao">${mao.map(c=>`<button class="cbtn ${burSelSet.has(c.id)?'selc':''} ${novas.has(c.id)?'nova':''}" data-c="${esc(c.id)}">${cartaHTML(c)}</button>`).join('')}</div></div>
+  <div class="burA">${acoes}</div></div>
   <p class="muted" style="font-size:12px">Jogo = 3 ou mais cartas seguidas do mesmo naipe (o 2 vale como curinga). Se o 2 for do mesmo naipe e a carta que ele substitui entrar antes de virar canastra, o 2 vai para o lugar dele e o jogo fica limpo. Canastra = 7 cartas (limpa 200, suja 100). De ás a ás = 1000. Só pode bater (acabar as cartas) depois de pegar o morto e ter uma canastra.</p>`;
   el.onclick=e=>{const b=e.target.closest('button,[data-j]');if(!b)return;
    if(b.dataset.c){const id=b.dataset.c;burSelSet.has(id)?burSelSet.delete(id):burSelSet.add(id);MP.buraco.render(el,g);return}
