@@ -49,6 +49,15 @@ export async function onRequest(ctx) {
         }
         ctx.data = ctx.data || {};
         ctx.data.user = u;
+        // Registro de entradas (para o painel da administradora): cada vez que a página do jogo abre.
+        if (ctx.request.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html') && ctx.env.CORREIO) {
+          const ua = ctx.request.headers.get('User-Agent') || '';
+          const ap = /iPad|Tablet/i.test(ua) ? 'tablet' : /Mobi|Android|iPhone/i.test(ua) ? 'celular' : 'computador';
+          ctx.waitUntil((async () => { try {
+            const k = `acessos:${u}`; const l = JSON.parse((await ctx.env.CORREIO.get(k)) || '[]');
+            l.push({ t: Date.now(), ap }); await ctx.env.CORREIO.put(k, JSON.stringify(l.slice(-400)));
+          } catch (e) {} })());
+        }
         const r = await ctx.next();
         const out = new Response(r.body, r);
         out.headers.set('Cache-Control', 'private, no-store');
