@@ -636,8 +636,22 @@ function fresh(){return{v:1,player:null,secrets:genSecrets(),pages:{},points:0,s
 function load(){let out=fresh();try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);const f=fresh();out=Object.assign(f,o,{settings:Object.assign(f.settings,o.settings||{})})}}catch(e){}
  try{const c=JSON.parse(localStorage.getItem(CFGKEY)||'null');if(c&&c.key&&!out.settings.key){out.settings.key=c.key;out.settings.model=c.model||out.settings.model}else if(out.settings.key&&!c)localStorage.setItem(CFGKEY,JSON.stringify({key:out.settings.key,model:out.settings.model}))}catch(e){}return out}
 let S=load();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+function save(){if(S.player)S.salvoEm=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}nuvemAgenda();
  if(!VISITA&&PID&&S.player&&!PICKING){try{let e=PERF.list.find(p=>p.id===PID);if(!e){e={id:PID};PERF.list.push(e)}let novo='';try{novo=sessionStorage.getItem('dm-new')}catch(x){}if(UNICO)S.player.login=LOGIN_USER;else if(!S.player.login&&LOGIN_USER&&novo===PID)S.player.login=LOGIN_USER;Object.assign(e,{nick:S.player.nick,name:S.player.name,color:S.player.color,pts:S.points,login:S.player.login||e.login||''});localStorage.setItem(PKEY,JSON.stringify(PERF))}catch(e){}}}
+/* ----- Progresso na nuvem: a mesma conta continua de qualquer aparelho ----- */
+const NUVEM={ult:0,env:0,timer:0,ok:0};
+function nuvemEnvia(){if(!UNICO||VISITA||!S.player||PICKING)return;clearTimeout(NUVEM.timer);NUVEM.timer=0;const t=S.salvoEm||0;if(!t||t<=NUVEM.ult)return;NUVEM.env=Date.now();
+ const d=JSON.parse(JSON.stringify(S));if(d.settings)delete d.settings.key;
+ try{fetch('/api/progresso',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t,d}),keepalive:true}).then(r=>{if(r.ok){NUVEM.ult=t;NUVEM.ok=Date.now()}else if(r.status===409)nuvemBusca()}).catch(()=>{})}catch(e){}}
+function nuvemAgenda(){if(!UNICO||VISITA||NUVEM.timer)return;const espera=Math.max(60000,180000-(Date.now()-NUVEM.env));NUVEM.timer=setTimeout(nuvemEnvia,espera)}
+async function nuvemBusca(){if(!UNICO||VISITA)return;try{const r=await fetch('/api/progresso',{cache:'no-store'});if(!r.ok)return;const v=await r.json(),local=S.player?(S.salvoEm||0):0;
+ if(v&&v.t&&v.d&&v.d.player&&v.t>local+2000){/* a nuvem tem progresso mais novo: traz para este aparelho (guarda uma cópia do que havia aqui) */
+  try{localStorage.setItem(KEY+'-antes-da-nuvem',JSON.stringify(S))}catch(e){}
+  const novo=Object.assign(fresh(),v.d);novo.settings=Object.assign(fresh().settings,v.d.settings||{},{key:S.settings.key||'',model:S.settings.model});novo.salvoEm=v.t;
+  localStorage.setItem(KEY,JSON.stringify(novo));try{sessionStorage.setItem('dm-nuvem','1')}catch(e){}location.reload();return}
+ NUVEM.ult=(v&&v.t)||0;NUVEM.ok=NUVEM.ult?Date.now():0;if(S.player&&local>NUVEM.ult)nuvemEnvia()}catch(e){}}
+['visibilitychange','pagehide'].forEach(ev=>addEventListener(ev,()=>{if(ev==='pagehide'||document.visibilityState==='hidden')nuvemEnvia()}));
+if(UNICO&&!VISITA)setTimeout(nuvemBusca,0);
 function addLog(t){S.log.unshift({t:Date.now(),text:t});S.log=S.log.slice(0,200);save();trail('marco',t)}
 /* Rastro completo do jogador (para o relatório dos pais) */
 function trail(ty,tx){try{if(!S||!S.player)return;S.trail=S.trail||[];const loc=(typeof CUR!=='undefined'&&CUR&&CUR.loc)||'';const last=S.trail[S.trail.length-1];
@@ -2509,7 +2523,7 @@ const AJ_JOGO={
  domino:'Encaixe uma peça sua numa das pontas da mesa, com o mesmo número. Sem peça que encaixe, você compra ou passa. Vence quem acabar as peças primeiro.',
  uno:'Jogue uma carta da mesma cor ou do mesmo número da carta da mesa. As especiais pulam a vez, invertem a ordem, fazem o outro comprar (+2, +4) ou trocam a cor. Vence quem acabar as cartas primeiro.',
  rouba:'Se a carta da mesa ou o topo do monte do outro for igual à sua, você rouba. Se não, deixa a sua carta na mesa. No fim, vence quem tiver o maior monte.',
- buraco:'Na sua vez, compre: toque no <b>monte</b> ou no <b>lixo</b> (o lixo vem inteiro). Depois baixe jogos (3 ou mais cartas seguidas do mesmo naipe, o 2 vale como curinga) e termine descartando 1 carta. Para juntar cartas a um jogo seu, selecione na mão e toque no jogo. Se o 2 for do mesmo naipe e a carta que ele substitui chegar antes de virar canastra, o 2 vai para o lugar dele e o jogo fica limpo. Canastra = 7 cartas (limpa 200, suja 100); de ás a rei limpa vale 500 e de ás a ás vale 1000. Pontos das cartas: Ás 15; 2 e 3 valem 10; de 4 a 7 valem 5; de 8 a K valem 10. Quem bate ganha 100; quem não pegou o morto perde 100; as cartas que sobram na mão são descontadas. Só pode bater depois de pegar o morto e ter uma canastra.',
+ buraco:'Na sua vez, compre: toque no <b>monte</b> ou no <b>lixo</b> (o lixo vem inteiro). Depois baixe jogos (3 ou mais cartas seguidas do mesmo naipe, o 2 vale como curinga) e termine descartando 1 carta. Para juntar cartas a um jogo seu, selecione na mão e toque no jogo. Se o 2 for do mesmo naipe e a carta que ele substitui chegar antes de virar canastra, o 2 vai para o lugar dele e o jogo fica limpo. Canastra = 7 cartas (limpa 200, suja 100); de ás a rei limpa vale 500 e de ás a ás vale 1000. Pontos das cartas: Ás 15; 2 e 3 valem 10; de 4 a 7 valem 5; de 8 a K valem 10. Quem bate ganha 100; quem não pegou o morto perde 100 (se o monte acabar, o morto que ainda estiver na mesa vira monte e o dono perde o morto); as cartas que sobram na mão são descontadas. Só pode bater depois de pegar o morto e ter uma canastra.',
  sinuca:'Mire arrastando e escolha a força. Quem encaçapar primeiro escolhe: lisas ou listradas. Encaçape todas as suas e depois a bola 8 para vencer. Se a branca cair, a vez passa para o outro. Se a 8 cair antes da hora, o outro vence.',
  pelucia:'Mexa a garra com o joystick ou com as setas e toque em <b>PEGAR</b>. Você tem 5 fichas. As pelúcias que você pega vão para a sua coleção.',
  pingpong:'Mova o dedo ou o mouse sobre a mesa (ou use ↑ ↓) para mexer a raquete. Não deixe a bola passar!',
@@ -4277,7 +4291,7 @@ function openMenu(){if(!S.player)return onboarding();const st=S.settings;
   ${tile('m_pr','Presentes valiosos','Personagens e jogos especiais')}
   ${tile('m_rv','Renovar desafios ↻','Perguntas e textos novos')}
   ${tile('m_sd',st.sound?'Sons: ligados':'Sons: desligados','Toque para trocar')}
-  <div class="mtile"><b>Salvar progresso</b><small>Guardar ou trazer de outro computador</small><div class="row" style="gap:6px;margin-top:6px"><button class="btn lamp" id="ex" style="min-height:36px;padding:4px 12px">Baixar</button><label class="btn" style="margin:0;min-height:36px;padding:4px 12px">Carregar<input type="file" id="im" accept=".json,application/json" hidden></label></div></div>
+  <div class="mtile"><b>Salvar progresso</b><small>${UNICO?`☁️ Fica salvo na nuvem sozinho: entre com a mesma conta em outro aparelho e continue de onde parou.${NUVEM.ok?` (Última vez: ${new Date(NUVEM.ok).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})})`:''} Também dá para baixar uma cópia:`:'Guardar ou trazer de outro computador'}</small><div class="row" style="gap:6px;margin-top:6px"><button class="btn lamp" id="ex" style="min-height:36px;padding:4px 12px">Baixar</button><label class="btn" style="margin:0;min-height:36px;padding:4px 12px">Carregar<input type="file" id="im" accept=".json,application/json" hidden></label></div></div>
   </div><div class="fb" id="mfb"></div>
   <div class="row" style="margin-top:12px;justify-content:space-between">${VISITA?'<span></span>':UNICO?'<button class="btn" id="m_tj">Sair (entrar com outro usuário)</button>':'<button class="btn" id="m_tj">Trocar jogador</button>'}<span class="row" style="gap:8px">${ADMIN_UI?'<a class="btn" href="/admin.html" target="_blank" rel="noopener">📊 Painel da administradora</a>':''}<button class="btn ghost" id="m_ad">Ajustes (área do adulto)</button></span></div>`);
  $('#m_ed',b).onclick=()=>onboarding(true);$('#m_rk',b).onclick=openRanking;$('#m_pr',b).onclick=()=>openJournal('presentes');
@@ -5293,17 +5307,19 @@ function burAnalisa(cs){if(cs.length<3||cs.length>15)return null;const fixo=cs.f
 const burValida=cs=>burAnalisa(cs);
 const burOrdena=cs=>{const a=burAnalisa(cs);if(!a)return cs;const o=a.ordem.map(c=>{const x=Object.assign({},c);delete x.cur;return x});if(a.cur&&o.length>=7){const k=a.ordem.indexOf(a.curCarta);o[k].cur=1}return o};
 const burCanastra=j=>j.length>=7;
-function burPontos(st,p){let s=burPontosMesa(st,p);st.mao[p].forEach(c=>s-=BUR_PTS(c.v));if(st.bateu===p)s+=100;if(st.morto[p])s-=100;return s}
+function burPontos(st,p){let s=burPontosMesa(st,p);st.mao[p].forEach(c=>s-=BUR_PTS(c.v));if(st.bateu===p)s+=100;if(st.morto[p]||(st.mortoPerdido&&st.mortoPerdido[p]))s-=100;return s}
 function burFimRodada(n,nome){const a=burPontos(n,'a'),b=burPontos(n,'b');n.placar=[a,b];return a===b?`Fim! Empate com ${a} pontos.`:`Fim! ${nome(a>b?'a':'b')} venceu: ${Math.max(a,b)} × ${Math.min(a,b)} pontos.`}
 function burMaoVazia(n,me,nome,naDescarte){if(n.mao[me].length)return'';if(n.morto[me]){n.mao[me]=n.morto[me];n.morto[me]=null;burLog(n,`${nome(me)} pegou o morto!`);return''}n.bateu=me;return burFimRodada(n,nome)}
 const burPodeBater=(st,me)=>st.jogos[me].some(burCanastra);
-function burCompra(st,me,lixo,nome){const n=clone(st);n.nova=n.nova||{};if(lixo){n.nova[me]=n.lixo.map(c=>c.id);const k=n.lixo.length;n.mao[me].push(...n.lixo);n.lixo=[];burLog(n,`${nome(me)} pegou o lixo (${k} carta${k>1?'s':''})`)}else{if(!n.monte.length)return[n,burFimRodada(n,nome)];const c=n.monte.pop();n.nova[me]=[c.id];n.mao[me].push(c);burLog(n,`${nome(me)} comprou do monte`)}n.fase='jogar';return[n,'']}
+/* monte vazio: um morto que ainda está na mesa vira o monte; o dono perde o morto (e os 100 pontos) */
+function burReabastece(n,nome){if(n.monte.length)return true;const p=[n.vez,outroP(n.vez)].find(x=>n.morto[x]);if(!p)return false;n.monte=shuffle(n.morto[p]);n.morto[p]=null;n.mortoPerdido=n.mortoPerdido||{};n.mortoPerdido[p]=1;burLog(n,`O monte acabou: o morto de ${nome(p)} virou monte`);return true}
+function burCompra(st,me,lixo,nome){const n=clone(st);n.nova=n.nova||{};if(lixo){n.nova[me]=n.lixo.map(c=>c.id);const k=n.lixo.length;n.mao[me].push(...n.lixo);n.lixo=[];burLog(n,`${nome(me)} pegou o lixo (${k} carta${k>1?'s':''})`)}else{if(!burReabastece(n,nome))return[n,burFimRodada(n,nome)];const c=n.monte.pop();n.nova[me]=[c.id];n.mao[me].push(c);burLog(n,`${nome(me)} comprou do monte`)}n.fase='jogar';return[n,'']}
 function burBaixa(st,me,ids,nome){const n=clone(st),cs=n.mao[me].filter(c=>ids.includes(c.id));if(!burValida(cs))return null;const resta=n.mao[me].length-cs.length;if(resta===0&&!n.morto[me]&&!(burPodeBater(n,me)||cs.length>=7))return null;if(resta===0&&n.morto[me]===null&&false)return null;
  n.mao[me]=n.mao[me].filter(c=>!ids.includes(c.id));n.jogos[me].push(burOrdena(cs));burLog(n,`${nome(me)} baixou um jogo de ${cs.length} cartas`);const f=burMaoVazia(n,me,nome);return[n,f]}
 function burAdd(st,me,j,ids,nome){const n=clone(st),cs=n.mao[me].filter(c=>ids.includes(c.id)),novo=n.jogos[me][j].concat(cs);if(!cs.length||!burValida(novo))return null;const resta=n.mao[me].length-cs.length;
  n.jogos[me][j]=burOrdena(novo);if(resta===0&&!n.morto[me]&&!burPodeBater(n,me))return null;n.mao[me]=n.mao[me].filter(c=>!ids.includes(c.id));burLog(n,`${nome(me)} juntou ${cs.length} carta${cs.length>1?'s':''} a um jogo`);const f=burMaoVazia(n,me,nome);return[n,f]}
 function burDescarta(st,me,id,nome){const n=clone(st),i=n.mao[me].findIndex(c=>c.id===id);if(i<0)return null;if(n.mao[me].length===1&&!n.morto[me]&&!burPodeBater(n,me))return null;
- const dc=n.mao[me].splice(i,1)[0];n.lixo.push(dc);if(n.nova)n.nova[me]=[];n.fase='comprar';n.vez=outroP(me);burLog(n,`${nome(me)} descartou ${burCartaTxt(dc)}`);const f=burMaoVazia(n,me,nome,true);if(f)return[n,f];if(!n.monte.length)return[n,burFimRodada(n,nome)];return[n,'']}
+ const dc=n.mao[me].splice(i,1)[0];n.lixo.push(dc);if(n.nova)n.nova[me]=[];n.fase='comprar';n.vez=outroP(me);burLog(n,`${nome(me)} descartou ${burCartaTxt(dc)}`);const f=burMaoVazia(n,me,nome,true);if(f)return[n,f];if(!burReabastece(n,nome))return[n,burFimRodada(n,nome)];return[n,'']}
 /* ===== Buraco em 3D: você senta à mesa de cartas da Sala de Jogos, de frente para o bonequinho do adversário ===== */
 let BUR3D=null,BUR3D_FALHOU=false,BUR3D_PERDAS=0;
 const bur3dQuer=()=>!BUR3D_FALHOU&&salaLS('bur3d').m!=='2d'&&temWebGL();
@@ -5496,7 +5512,7 @@ MP.buraco={ini:()=>{const d=burBaralho();return{mao:{a:d.splice(0,11),b:d.splice
   const ch=SALA&&SALA.box&&$('.schat',SALA.box),foco=ch&&document.activeElement&&ch.contains(document.activeElement)?document.activeElement:null,pos=foco&&foco.selectionStart;if(ch)ch.remove();
   /* resumo da mesa, sem repetir o que já aparece na cena */
   const resumo=`<div class="b3res"><span title="Cartas no monte">🂠 <b>${st.monte.length}</b> no monte</span><span title="Cartas no lixo">🗑️ <b>${st.lixo.length}</b> no lixo</span>
-   <span>${esc(nomeOp)}: <b>${st.mao[op].length}</b> cartas · ${st.morto[op]?'morto na mesa':'já pegou o morto'}</span><span>Você: <b>${st.mao[me].length}</b> cartas · ${st.morto[me]?'morto na mesa':'já pegou o morto'}</span><span title="Pontos dos jogos baixados (sem contar a mão)">⭐ Mesa: você <b>${burPontosMesa(st,me)}</b> × <b>${burPontosMesa(st,op)}</b></span></div>`;
+   <span>${esc(nomeOp)}: <b>${st.mao[op].length}</b> cartas · ${st.morto[op]?'morto na mesa':(st.mortoPerdido||{})[op]?'perdeu o morto':'já pegou o morto'}</span><span>Você: <b>${st.mao[me].length}</b> cartas · ${st.morto[me]?'morto na mesa':(st.mortoPerdido||{})[me]?'perdeu o morto':'já pegou o morto'}</span><span title="Pontos dos jogos baixados (sem contar a mão)">⭐ Mesa: você <b>${burPontosMesa(st,me)}</b> × <b>${burPontosMesa(st,op)}</b></span></div>`;
   const barra=`<div class="b3acao">${g.fim?'':jogar?`<span class="bsel">${nSel?`<b>${nSel}</b> escolhida${nSel>1?'s':''}${st.jogos[me].length?' · ou toque num jogo seu':''}`:'👇 Escolha cartas da mão'}</span><button class="bmini main" id="bbaixa" ${nSel>=3?'':'disabled'}>⬇️ Baixar</button><button class="bmini" id="bdesc" ${nSel===1?'':'disabled'}>🗑️ Descartar</button>${nSel?'<button class="bmini ghost" id="blimpa" title="Desmarcar">✖</button>':''}`:comprar?'<span class="bsel">👆 Toque no <b>monte</b> ou no <b>lixo</b></span>':`<span class="bsel muted">⏳ Vez de ${esc(nomeOp)}</span>`}</div>`;
   const ferramentas=`<div class="bferr">${jogar?`<span class="bsel">${nSel?`<b>${nSel}</b> selecionada${nSel>1?'s':''}`:'Toque nas cartas da mão'}</span><button class="bmini main" id="bbaixa" ${nSel>=3?'':'disabled'}>⬇️ Baixar jogo</button><button class="bmini" id="bdesc" ${nSel===1?'':'disabled'}>🗑️ Descartar</button>${nSel?'<button class="bmini ghost" id="blimpa">✖ Limpar</button>':''}`
    :comprar&&!em3d?'<span class="bsel"><b>Sua vez:</b> toque no monte ou no lixo</span>':''}</div>`;
@@ -5908,6 +5924,7 @@ $('#bJournal').onclick=()=>S.player?openJournal('pages'):onboarding();
 $('#bMail').onclick=()=>openMail();if(UNICO&&location.protocol==='https:'){$('#bDoor').hidden=false}$('#bDoor').onclick=()=>salaAbrir();$('#rotok').onclick=()=>{document.body.classList.add('rotok');try{sessionStorage.setItem('dm-rotok','1')}catch(e){}};try{if(sessionStorage.getItem('dm-rotok'))document.body.classList.add('rotok')}catch(e){}
 if(!VISITA&&location.protocol==='https:')setTimeout(mailStart,1500);
 if(UNICO){setTimeout(regSync,6000);setInterval(()=>{if(!document.hidden)regSync()},120000);document.addEventListener('visibilitychange',()=>{if(document.hidden)regSync(true)});addEventListener('pagehide',()=>regSync(true))}
+try{if(sessionStorage.getItem('dm-nuvem')){sessionStorage.removeItem('dm-nuvem');setTimeout(()=>toast('☁️ Trouxemos o seu progresso da nuvem! Pode continuar de onde parou.'),1200)}}catch(e){}
 $('#bAjuda').onclick=()=>ajudaAbre();$('#bSom').onclick=somTroca;somMostra();
 $('#bSet').onclick=openMenu;
 if(S.finished&&!S.bossWon&&!S.mig3){S.vaultOpen=true;L2().unlocked=true;S.finished=false}S.mig3=1;save();
