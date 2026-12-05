@@ -1,0 +1,134 @@
+// Sala de Jogos do Bastiland: quem está online, convites, partidas de 2 jogadores e chat de cada partida.
+// Um único Durable Object ("casa") cuida de tudo; o site (Pages) encaminha a conexão já com o usuário do login.
+import { DurableObject } from 'cloudflare:workers';
+
+const MAX_CHAT = 200;
+const json = d => JSON.stringify(d);
+
+export class Sala extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.salas = null; // carregado sob demanda
+  }
+
+  async carregar() {
+    if (this.salas) return;
+    this.salas = (await this.ctx.storage.get('salas')) || {};
+    // limpa partidas velhas (mais de 3 dias sem mexer)
+    const lim = Date.now() - 3 * 864e5;
+    for (const [id, s] of Object.entries(this.salas)) if ((s.at || 0) < lim) delete this.salas[id];
+  }
+  async gravar() { await this.ctx.storage.put('salas', this.salas); }
+
+  quem(ws) { try { return ws.deserializeAttachment() || {}; } catch (e) { return {}; } }
+  socketsDe(u) { return this.ctx.getWebSockets(u).filter(ws => ws.readyState === 1); }
+  enviar(u, msg) { const m = json(msg); for (const ws of this.socketsDe(u)) { try { ws.send(m); } catch (e) {} } }
+
+  online() {
+    const mapa = {};
+    for (const ws of this.ctx.getWebSockets()) {
+      if (ws.readyState !== 1) continue;
+      const a = this.quem(ws);
+      if (!a.u) continue;
+      mapa[a.u] = { u: a.u, n: a.n || '', f: a.f || '', sala: a.sala || '' };
+    }
+    return Object.values(mapa);
+  }
+  avisarOnline() {
+    const m = json({ t: 'online', lista: this.online() });
+    for (const ws of this.ctx.getWebSockets()) { try { ws.send(m); } catch (e) {} }
+  }
+  pub(s) { return { id: s.id, jogo: s.jogo, a: s.a, b: s.b, na: s.na, nb: s.nb, estado: s.estado, v: s.v, chat: s.chat.slice(-60), fim: s.fim || '', at: s.at }; }
+
+  async fetch(req) {
+    const u = (req.headers.get('X-User') || '').toLowerCase();
+    if (!u) return new Response('sem usuário', { status: 401 });
+    if (req.headers.get('Upgrade') !== 'websocket') return new Response('use websocket', { status: 426 });
+    const par = new WebSocketPair();
+    this.ctx.acceptWebSocket(par[1], [u]);
+    par[1].serializeAttachment({ u, n: '', f: '', at: Date.now() });
+    return new Response(null, { status: 101, webSocket: par[0] });
+  }
+
+  async webSocketMessage(ws, raw) {
+    let m; try { m = JSON.parse(raw); } catch (e) { return; }
+    const eu = this.quem(ws);
+    if (!eu.u) return;
+    if (m.t === 'rt') { // tempo real (ping pong, pebolim): só repassa, não guarda
+      await this.carregar(); const s = this.salas[m.sala]; if (!s || s.fim) return;
+      const outro = eu.u === s.a ? s.b : s.a; this.enviar(outro, { t: 'rt', sala: s.id, d: m.d }); return;
+    }
+    await this.carregar();
+    if (m.t === 'ola') {
+      eu.n = String(m.n || '').slice(0, 30); eu.f = String(m.f || '').slice(0, 60); eu.sala = '';
+      ws.serializeAttachment(eu);
+      const minhas = Object.values(this.salas).filter(s => !s.fim && (s.a === eu.u || s.b === eu.u)).map(s => this.pub(s));
+      ws.send(json({ t: 'bemvindo', eu: eu.u, minhas }));
+      this.avisarOnline(); return;
+    }
+    if (m.t === 'onde') { eu.sala = String(m.sala || '').slice(0, 40); ws.serializeAttachment(eu); this.avisarOnline(); return; }
+    if (m.t === 'convite') {
+      const para = String(m.para || '').toLowerCase(), jogo = String(m.jogo || '').slice(0, 20);
+      if (!para || para === eu.u || !this.socketsDe(para).length) { ws.send(json({ t: 'erro', x: 'Essa pessoa não está online agora.' })); return; }
+      const id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const conv = (await this.ctx.storage.get('convites')) || {};
+      conv[id] = { id, de: eu.u, nde: eu.n, para, jogo, at: Date.now() };
+      for (const k of Object.keys(conv)) if (Date.now() - conv[k].at > 10 * 60e3) delete conv[k];
+      await this.ctx.storage.put('convites', conv);
+      this.enviar(para, { t: 'convite', id, de: eu.u, nde: eu.n, jogo });
+      ws.send(json({ t: 'convite_ok', id, para, jogo })); return;
+    }
+    if (m.t === 'resposta') {
+      const conv = (await this.ctx.storage.get('convites')) || {}; const c = conv[m.id];
+      if (!c || c.para !== eu.u) { ws.send(json({ t: 'erro', x: 'Esse convite já expirou.' })); return; }
+      delete conv[m.id]; await this.ctx.storage.put('convites', conv);
+      if (!m.aceita) { this.enviar(c.de, { t: 'recusado', por: eu.u, nome: eu.n, jogo: c.jogo }); return; }
+      const id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      let na = c.nde || c.de;
+      const s = { id, jogo: c.jogo, a: c.de, b: eu.u, na, nb: eu.n || eu.u, estado: null, v: 0, chat: [], at: Date.now() };
+      this.salas[id] = s; await this.gravar();
+      const p = this.pub(s);
+      this.enviar(s.a, { t: 'sala', sala: p }); this.enviar(s.b, { t: 'sala', sala: p }); return;
+    }
+    if (m.t === 'cancelar_convite') {
+      const conv = (await this.ctx.storage.get('convites')) || {}; const c = conv[m.id];
+      if (c && c.de === eu.u) { delete conv[m.id]; await this.ctx.storage.put('convites', conv); this.enviar(c.para, { t: 'convite_cancelado', id: m.id }); }
+      return;
+    }
+    const s = this.salas[m.sala];
+    if (!s || (s.a !== eu.u && s.b !== eu.u)) { if (m.sala) ws.send(json({ t: 'erro', x: 'Essa partida não existe mais.', sala: m.sala })); return; }
+    const outro = eu.u === s.a ? s.b : s.a;
+    if (m.t === 'entrar') { ws.send(json({ t: 'sala', sala: this.pub(s) })); return; }
+    if (m.t === 'lance') {
+      if (s.fim) return;
+      if ((+m.v || 0) !== s.v + 1) { ws.send(json({ t: 'sala', sala: this.pub(s), x: 'atrasado' })); return; }
+      s.estado = m.estado; s.v = s.v + 1; s.at = Date.now(); if (m.fim) s.fim = String(m.fim).slice(0, 80);
+      await this.gravar();
+      const msg = { t: 'lance', sala: s.id, estado: s.estado, v: s.v, por: eu.u, fim: s.fim || '' };
+      this.enviar(s.a, msg); this.enviar(s.b, msg); return;
+    }
+    if (m.t === 'chat') {
+      const x = String(m.x || '').replace(/\s+/g, ' ').trim().slice(0, 300); if (!x) return;
+      const c = { u: eu.u, x, t: Date.now() }; s.chat.push(c); if (s.chat.length > MAX_CHAT) s.chat = s.chat.slice(-MAX_CHAT);
+      s.at = Date.now(); await this.gravar();
+      this.enviar(s.a, { t: 'chat', sala: s.id, c }); this.enviar(s.b, { t: 'chat', sala: s.id, c }); return;
+    }
+    if (m.t === 'revanche') { this.enviar(outro, { t: 'revanche', sala: s.id, de: eu.u }); return; }
+    if (m.t === 'revanche_ok') {
+      s.estado = null; s.v = 0; s.fim = ''; const tmp = s.a; s.a = s.b; s.b = tmp; const tn = s.na; s.na = s.nb; s.nb = tn; s.at = Date.now();
+      await this.gravar(); const p = this.pub(s); this.enviar(s.a, { t: 'sala', sala: p }); this.enviar(s.b, { t: 'sala', sala: p }); return;
+    }
+    if (m.t === 'sair') {
+      if (!s.fim) { s.fim = `${eu.n || eu.u} saiu da partida`; }
+      s.at = Date.now(); await this.gravar();
+      this.enviar(outro, { t: 'saiu', sala: s.id, por: eu.u, nome: eu.n }); return;
+    }
+  }
+
+  async webSocketClose(ws) { try { ws.close(); } catch (e) {} this.avisarOnline(); }
+  async webSocketError(ws) { this.avisarOnline(); }
+}
+
+export default {
+  async fetch() { return new Response('Sala de Jogos do Bastiland', { status: 200 }); }
+};
