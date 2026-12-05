@@ -496,7 +496,9 @@ const VISITA=location.hash==='#visita';const PKEY='diario-misterios-perfis',CFGK
 let PERF=null;try{PERF=JSON.parse(localStorage.getItem(PKEY))}catch(e){}PERF=PERF&&Array.isArray(PERF.list)?PERF:{list:[]};
 if(!VISITA&&!PERF.list.length){try{const r=JSON.parse(localStorage.getItem('diario-misterios-v1'));if(r&&r.player)PERF.list.push({id:'p1',nick:r.player.nick,name:r.player.name,color:r.player.color,pts:r.points||0})}catch(e){}}
 const keyOf=id=>id==='p1'?'diario-misterios-v1':'diario-misterios-v1-'+id;
-let PID=null;if(!VISITA){try{PID=sessionStorage.getItem('dm-pid')}catch(e){}if(PID&&!PERF.list.some(p=>p.id===PID)&&PID!==sessionStorage.getItem('dm-new'))PID=null}
+const LOGIN_USER=(()=>{try{const m=document.cookie.match(/(?:^|;\s*)basti_user=([^;]*)/);return m?decodeURIComponent(m[1]).toLowerCase():''}catch(e){return''}})();
+let PID=null;if(!VISITA){try{PID=sessionStorage.getItem('dm-pid')}catch(e){}if(PID&&!PERF.list.some(p=>p.id===PID)&&PID!==sessionStorage.getItem('dm-new'))PID=null;
+ if(!PID&&LOGIN_USER){const mine=PERF.list.filter(p=>p.login===LOGIN_USER);if(mine.length===1){PID=mine[0].id;try{sessionStorage.setItem('dm-pid',PID)}catch(e){}}}}
 const NEED_PICK=!VISITA&&!PID&&PERF.list.length>0;let PICKING=false;
 if(!VISITA&&!PID&&!PERF.list.length)PID='p1';
 const KEY=VISITA?'diario-misterios-visita':keyOf(PID||'p1');
@@ -506,7 +508,7 @@ function load(){let out=fresh();try{const r=localStorage.getItem(KEY);if(r){cons
  try{const c=JSON.parse(localStorage.getItem(CFGKEY)||'null');if(c&&c.key&&!out.settings.key){out.settings.key=c.key;out.settings.model=c.model||out.settings.model}else if(out.settings.key&&!c)localStorage.setItem(CFGKEY,JSON.stringify({key:out.settings.key,model:out.settings.model}))}catch(e){}return out}
 let S=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
- if(!VISITA&&PID&&S.player&&!PICKING){try{let e=PERF.list.find(p=>p.id===PID);if(!e){e={id:PID};PERF.list.push(e)}Object.assign(e,{nick:S.player.nick,name:S.player.name,color:S.player.color,pts:S.points});localStorage.setItem(PKEY,JSON.stringify(PERF))}catch(e){}}}
+ if(!VISITA&&PID&&S.player&&!PICKING){try{let e=PERF.list.find(p=>p.id===PID);if(!e){e={id:PID};PERF.list.push(e)}let novo='';try{novo=sessionStorage.getItem('dm-new')}catch(x){}if(!S.player.login&&LOGIN_USER&&novo===PID)S.player.login=LOGIN_USER;Object.assign(e,{nick:S.player.nick,name:S.player.name,color:S.player.color,pts:S.points,login:S.player.login||e.login||''});localStorage.setItem(PKEY,JSON.stringify(PERF))}catch(e){}}}
 function addLog(t){S.log.unshift({t:Date.now(),text:t});S.log=S.log.slice(0,200);save();trail('marco',t)}
 /* Rastro completo do jogador (para o relatório dos pais) */
 function trail(ty,tx){try{if(!S||!S.player)return;S.trail=S.trail||[];const loc=(typeof CUR!=='undefined'&&CUR&&CUR.loc)||'';const last=S.trail[S.trail.length-1];
@@ -3986,11 +3988,19 @@ function openSettings(){const st=S.settings;
 /* ===== Correio dos amigos (mensagens de texto entre as crianças, só no Bastiland) ===== */
 let MAIL=null,mailTimer=null;
 const nomeBonito=u=>String(u||'').replace(/(^|[\s_-])(\S)/g,(m,a,b)=>a+b.toUpperCase());
-async function mailFetch(){try{const r=await fetch('/api/correio',{cache:'no-store',credentials:'same-origin'});if(!r.ok){MAIL=null;return null}const d=await r.json();if(!d||!d.amigos)return null;MAIL=d;S.mailCache=d;return d}catch(e){MAIL=null;return null}}
-function mailBadge(){const b=$('#bMail');if(!b)return;if(!MAIL||!MAIL.amigos){b.hidden=true;return}b.hidden=false;const n=MAIL.naoLidas||0;b.querySelector('.mface').hidden=!n;const c=b.querySelector('.mcount');c.hidden=!n;c.textContent=n;b.title=n?`Você tem ${n} mensagem${n>1?'ns':''} nova${n>1?'s':''}!`:'Correio dos amigos'}
+let MAIL_OUTRO='',MAIL_LIGAR='';
+async function mailFetch(){try{MAIL_OUTRO='';MAIL_LIGAR='';if(VISITA||!S.player){MAIL=null;return null}const r=await fetch('/api/correio',{cache:'no-store',credentials:'same-origin'});if(!r.ok){MAIL=null;return null}const d=await r.json();if(!d||!d.amigos)return null;
+ if(!S.player.login){const nm=norm((S.player.name||'')+' '+(S.player.nick||'')),eu=norm(d.eu);
+  if(PERF.list.length<=1||(eu.length>=3&&nm.includes(eu))){S.player.login=d.eu;save()}else{MAIL=null;MAIL_LIGAR=d.eu;return null}}
+ if(S.player.login!==d.eu){MAIL=null;MAIL_OUTRO=d.eu;return null}
+ MAIL=d;S.mailCache=d;return d}catch(e){MAIL=null;return null}}
+function mailBadge(){const b=$('#bMail');if(!b)return;if(MAIL_LIGAR&&!MAIL){b.hidden=false;b.querySelector('.mface').hidden=true;b.querySelector('.mcount').hidden=true;b.title='Correio dos amigos';return}if(!MAIL||!MAIL.amigos){b.hidden=true;return}b.hidden=false;const n=MAIL.naoLidas||0;b.querySelector('.mface').hidden=!n;const c=b.querySelector('.mcount');c.hidden=!n;c.textContent=n;b.title=n?`Você tem ${n} mensagem${n>1?'ns':''} nova${n>1?'s':''}!`:'Correio dos amigos'}
 async function mailPoll(){await mailFetch();mailBadge()}
 function mailStart(){if(mailTimer)return;mailPoll();mailTimer=setInterval(()=>{if(!document.hidden)mailPoll()},60000)}
-async function openMail(sel){const d=MAIL||await mailFetch();if(!d){toast('O correio só funciona no Bastiland.');return}
+async function openMail(sel){const d=MAIL||await mailFetch();
+ if(!d&&MAIL_LIGAR){const eu=MAIL_LIGAR,b=openPanel('Correio dos amigos ✉️',`<p style="margin-top:0">Neste aparelho a pessoa entrou com o login <b>${esc(eu)}</b>.</p><p>Este cartão de detetive (<b>${esc(S.player.nick||S.player.name||'')}</b>) é de <b>${esc(eu)}</b>?</p><p class="muted">As mensagens do correio são de quem fez o login. Por isso elas só aparecem no cartão dessa pessoa.</p><div class="row"><button class="btn main" id="mlS">Sim, este cartão é meu</button><button class="btn" id="mlN">Não, trocar de jogador</button></div>`);
+  $('#mlS',b).onclick=()=>{S.player.login=eu;save();MAIL_LIGAR='';closePanel();mailPoll().then(()=>openMail())};$('#mlN',b).onclick=trocarJogador;return}
+ if(!d){toast(MAIL_OUTRO?'Este cartão de detetive é de outra pessoa. O correio só abre no cartão do dono do login.':'O correio só funciona no Bastiland.');return}
  const am=d.amigos||[];if(sel&&!am.includes(sel))sel=null;if(!sel){sel=am.find(u=>(d.convs[u]||{}).novas)||am[0]}
  const fmt=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
  const cv=sel?(d.convs[sel]||{msgs:[]}).msgs:[];
@@ -4064,11 +4074,16 @@ const TOPICS=['Matemática','Universo','Música','Inglês','Espanhol','Animais',
 function shareKey(){try{localStorage.setItem(CFGKEY,JSON.stringify({key:S.settings.key,model:S.settings.model}))}catch(e){}}
 function trocarJogador(){save();try{sessionStorage.removeItem('dm-pid');sessionStorage.removeItem('dm-new')}catch(e){}location.reload()}
 function pickPlayer(){PICKING=true;$('#pClose').style.visibility='hidden';$('#pHelp').style.visibility='hidden';
- const list=PERF.list.slice(0,8);
- const b=openPanel('Quem está jogando?',`<p class="muted" style="margin-top:0">Toque no seu cartão de detetive. Cada jogador tem o seu próprio progresso.</p>
-  <div class="players">${list.map(p=>`<button class="pcard" data-p="${esc(p.id)}"><span class="pav" style="background:${esc(p.color||'#ff6b8b')}">${esc((p.name||p.nick||'?')[0].toUpperCase())}</span><b>${esc(p.nick||'Detetive')}</b><small>${esc(p.name||'')}${p.pts!=null?' · '+p.pts+' pontos':''}</small></button>`).join('')}
-  ${list.length<8?'<button class="pcard nova" id="pnew"><span class="pav">+</span><b>Novo jogador</b><small>Criar um cartão de detetive</small></button>':''}</div>`);
- $('.players',b).onclick=e=>{const c=e.target.closest('[data-p]');if(c){try{sessionStorage.setItem('dm-pid',c.dataset.p)}catch(x){}sfx.ok();location.reload()}};
+ const all=[...PERF.list].sort((a,c)=>(c.login===LOGIN_USER)-(a.login===LOGIN_USER)),list=all.slice(0,12);let apagar=false;
+ const b=openPanel('Quem está jogando?',`<p class="muted" style="margin-top:0">Toque no seu cartão de detetive. Cada jogador tem o seu próprio progresso.${LOGIN_USER?` Você entrou como <b>${esc(LOGIN_USER)}</b>.`:''}</p>
+  <div class="players">${list.map(p=>`<button class="pcard" data-p="${esc(p.id)}" style="${LOGIN_USER&&p.login&&p.login!==LOGIN_USER?'opacity:.6':''}"><span class="pav" style="background:${esc(p.color||'#ff6b8b')}">${esc((p.name||p.nick||'?')[0].toUpperCase())}</span><b>${esc(p.nick||'Detetive')}</b><small>${esc(p.name||'')}${p.pts!=null?' · '+p.pts+' pontos':''}${p.login?' · login '+esc(p.login):''}</small></button>`).join('')}
+  ${list.length<12?'<button class="pcard nova" id="pnew"><span class="pav">+</span><b>Novo jogador</b><small>Criar um cartão de detetive</small></button>':''}</div>
+  ${list.length?'<div class="row" style="margin-top:12px"><button class="btn ghost" id="pdel">🗑 Apagar cartões</button><span class="muted" id="pdmsg"></span></div>':''}`);
+ const pd=$('#pdel',b);if(pd)pd.onclick=()=>{apagar=!apagar;pd.textContent=apagar?'✓ Terminar de apagar':'🗑 Apagar cartões';$('#pdmsg',b).textContent=apagar?'Toque no cartão que quer apagar (pede confirmação).':'';$$('.players .pcard[data-p]',b).forEach(x=>x.style.outline=apagar?'2px dashed var(--bad)':'')};
+ $('.players',b).onclick=e=>{const c=e.target.closest('[data-p]');if(!c)return;
+  if(apagar){const id=c.dataset.p,pe=PERF.list.find(p=>p.id===id);if(!c.dataset.sure){c.dataset.sure=1;c.querySelector('small').textContent='Toque de novo para APAGAR de vez';return}
+   PERF.list=PERF.list.filter(p=>p.id!==id);try{localStorage.setItem(PKEY,JSON.stringify(PERF));localStorage.removeItem(keyOf(id));if(sessionStorage.getItem('dm-pid')===id)sessionStorage.removeItem('dm-pid')}catch(x){}c.remove();toast(`Cartão de ${pe?(pe.nick||pe.name||'detetive'):'detetive'} apagado.`);return}
+  try{sessionStorage.setItem('dm-pid',c.dataset.p)}catch(x){}sfx.ok();location.reload()};
  const nb=$('#pnew',b);if(nb)nb.onclick=()=>{const id='p'+Date.now().toString(36);try{sessionStorage.setItem('dm-pid',id);sessionStorage.setItem('dm-new',id)}catch(x){}location.reload()}}
 function onboarding(edit){
  const p=S.player||{name:'',nick:'',age:9,color:COLORS[0],animal:'',topics:[...TOPICS]};if(S.player&&!S.player.tpAll){S.player.topics=[...new Set([...(S.player.topics||[]),...TOPICS])];S.player.tpAll=1;save()}let col=p.color,tp=new Set(p.topics);
