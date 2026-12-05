@@ -211,14 +211,14 @@ small,.muted{color:var(--muted)}
 .sgrid.cheio{grid-template-columns:1fr}.smsg{overflow-wrap:anywhere;word-break:break-word}.slink{background:none;border:0;padding:4px 2px;color:var(--mut,#aaa);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;align-self:flex-start}.slink:hover{color:var(--ink,#fff)}
 #sacoes:has(.slink){justify-content:flex-end;margin-top:2px!important}
 .bferr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 6px}.bsel{font-size:13px;margin-right:4px}.bmini{border:1px solid var(--line);background:var(--bg2);color:var(--ink,#fff);border-radius:999px;padding:5px 12px;font:inherit;font-size:14px;font-weight:800;cursor:pointer}.bmini.main{background:var(--pink,#ff6b8b);color:#2a0711;border-color:transparent}.bmini:disabled{opacity:.4;cursor:default}
-.b3dferr{position:absolute;left:50%;bottom:16.5%;transform:translateX(-50%);white-space:nowrap;display:flex;gap:6px;align-items:center;pointer-events:auto;background:rgba(22,10,34,.82);padding:5px 6px 5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.15);color:#fff;font-size:13px}.b3dferr[hidden]{display:none}
+.b3dferr{position:absolute;left:50%;bottom:27%;transform:translateX(-50%);white-space:nowrap;display:flex;gap:6px;align-items:center;pointer-events:auto;background:rgba(22,10,34,.82);padding:5px 6px 5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.15);color:#fff;font-size:13px}.b3dferr[hidden]{display:none}
 .b3dferr button{border:0;border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;background:#ff6b8b;color:#2a0711}.b3dferr button[data-ac="desc"]{background:#ffd27a}.b3dferr button[data-ac="limpa"]{background:rgba(255,255,255,.15);color:#fff;padding:6px 10px}.b3dferr button:disabled{opacity:.35;cursor:default}
 .bur3d .b3d{height:clamp(380px,64vh,660px)}.b3daer{position:relative;width:100%;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#1a1024;border:2px solid rgba(255,210,122,.35)}.b3daer .b3dcv{cursor:default}
 .b3dacap{position:absolute;left:8px;top:8px;background:rgba(22,10,34,.8);color:#ffe6f5;font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;pointer-events:none}.b3dacap i{font-style:normal;color:#ff3b3b;animation:cnova 1.2s infinite}
 .b3dzoom{position:fixed;z-index:75;pointer-events:none;max-width:min(720px,96vw);background:rgba(22,10,34,.95);color:#fff;border:2px solid #ffd27a;border-radius:14px;padding:8px 10px;box-shadow:0 10px 30px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:5px;font-size:14px}.b3dzoom[hidden]{display:none}.b3dzoom>span{color:#d8c8f0;font-size:13px}.b3dzoom .zc{display:flex;flex-wrap:wrap;gap:3px}
 @media (max-width:760px){.bur3d,.bur{grid-template-columns:1fr}.b3side .b3daer{max-width:420px;width:100%;margin:0 auto}}
 .b3d{position:relative;width:100%;height:clamp(280px,52vh,540px);border-radius:16px;overflow:hidden;background:#1a1024;margin:4px 0 6px}.b3dcv{width:100%;height:100%;display:block;cursor:pointer}.b3dload{display:grid;place-items:center;height:100%;color:#ffd6f2;font-weight:800}
-.b3dhud{position:absolute;inset:0;pointer-events:none}.b3dmsg{position:absolute;left:50%;bottom:16.5%;transform:translateX(-50%);white-space:nowrap;background:rgba(22,10,34,.85);color:#fff;border:2px solid #7cf29a;border-radius:14px;padding:6px 14px;font-size:14px;max-width:96%;border-radius:999px}
+.b3dhud{position:absolute;inset:0;pointer-events:none}.b3dmsg{position:absolute;left:50%;bottom:27%;transform:translateX(-50%);white-space:nowrap;background:rgba(22,10,34,.85);color:#fff;border:2px solid #7cf29a;border-radius:14px;padding:6px 14px;font-size:14px;max-width:96%;border-radius:999px}
 .bjogos{display:flex;flex-wrap:wrap;gap:8px}.bjogo{display:flex;gap:2px;padding:4px;border:1px dashed var(--line);border-radius:8px;align-items:center;cursor:pointer}.bjogo.can{border:2px solid #ffd27a}.bjogo small{margin-left:4px;color:#ffd27a}
 .srt{width:100%;max-width:640px;border-radius:12px;touch-action:none;display:block}
 
@@ -5355,9 +5355,9 @@ function bur3dMonta(T,api){const host=api.host;
  function poeMao(i){const cs=burOrdemMao(i.st.mao[i.me]),sel=i.selSet||new Set(),novas=new Set((i.st.nova||{})[i.me]||[]);
   const D=.8,vh=2*D*Math.tan(cam.fov*Math.PI/360),vw=vh*cam.aspect,k=cs.map(c=>c.id).join()+'|'+[...sel].join()+'|'+[...novas].join()+'|'+vw.toFixed(3);if(k===maoK)return;maoK=k;
   while(maoG.children.length)maoG.remove(maoG.children[0]);maoAlvos.length=0;const n=cs.length;if(!n)return;
-  const passo=Math.min(BUR_CW*.5,(vw*.84-BUR_CW)/Math.max(1,n-1)),base=-vh/2+BUR_CH*.3;
+  const passo=Math.min(BUR_CW*.58,(vw*.84-BUR_CW)/Math.max(1,n-1)),base=-vh/2+BUR_CH*.3;
   cs.forEach((c,q)=>{const g=new T.Group(),x=(q-(n-1)/2)*passo,sl=sel.has(c.id);g.userData={id:c.id,y0:base-Math.abs(x)*.1+(sl?.05:0),q};g.position.set(x,g.userData.y0,-D);g.rotation.z=-x*.32;
-   const m=new T.Mesh(geoC,[bordaB,bordaB,matB(c),bordaB,bordaB,bordaB]);m.rotation.x=Math.PI/2;m.userData.mao=c.id;g.add(m);
+   const m=new T.Mesh(geoC,[bordaB,bordaB,matB(c),bordaB,bordaB,bordaB]);m.rotation.x=Math.PI/2;m.userData.mao=c.id;m.userData.q=q;g.add(m);
    if(sl||novas.has(c.id)){const f=new T.Mesh(geoFundo,sl?corSel:corNova);f.position.z=-.002;f.renderOrder=30+q*2;g.add(f)}
    m.renderOrder=31+q*2;[].concat(m.material).forEach(mt=>{mt.depthTest=false});g.traverse(o=>o.layers.set(1));maoAlvos.push(m);maoG.add(g)})}
  const glowTex=mundoTex(T,128,128,(x,w)=>{const g=x.createRadialGradient(w/2,w/2,w*.2,w/2,w/2,w/2);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.55,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,w)});
@@ -5414,6 +5414,7 @@ function bur3dMonta(T,api){const host=api.host;
  cv.addEventListener('pointermove',e=>{if(!arr)return;const dx=e.clientX-arr.x,dy=e.clientY-arr.y;arr.x=e.clientX;arr.y=e.clientY;arr.mov+=Math.abs(dx)+Math.abs(dy);if(arr.mov>8){yaw=Math.max(-.9,Math.min(.9,yaw-dx*.004));pitch=Math.max(-.35,Math.min(.45,pitch-dy*.003));volta=3}});
  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();console.warn('bur3d: contexto perdido');BUR3D_PERDAS=(BUR3D_PERDAS||0)+1;api.destroi();if(BUR3D_PERDAS>=2)BUR3D_FALHOU=true;setTimeout(()=>salaTab(),400)});
  const ray=new T.Raycaster(),vec=new T.Vector2();ray.layers.enableAll();
+ const achaMao=(e,c)=>{const r=c.getBoundingClientRect();vec.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(vec,cam);let m=null;for(const h of ray.intersectObjects(maoAlvos,false))if(!m||h.object.userData.q>m.userData.q)m=h.object;return m};
  const acha=(e,c,camera,lista)=>{const r=c.getBoundingClientRect();vec.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(vec,camera);const h=ray.intersectObjects(lista,false);return h.length?h[0].object:null};
  /* lupa: mostra de perto o que está embaixo do cursor (ou do dedo) */
  const lupa=document.createElement('div');lupa.className='b3dzoom';lupa.hidden=true;document.body.appendChild(lupa);let lupaK='',lupaT=0;
@@ -5427,9 +5428,9 @@ function bur3dMonta(T,api){const host=api.host;
  const ehAcao=al=>{const i=api.info;if(!i.vez||!al)return false;if(al==='monte'||al==='lixo')return i.st.fase==='comprar';return al.j!=null&&i.st.fase==='jogar'&&i.sel>0};
  const liga=(c,camera)=>{let p0=null;
   c.addEventListener('pointerdown',e=>{p0={x:e.clientX,y:e.clientY}});
-  c.addEventListener('pointermove',e=>{if(p0&&e.buttons){if(Math.hypot(e.clientX-p0.x,e.clientY-p0.y)>8)lupaMostra(null);return}if(e.pointerType!=='mouse')return;if(camera===cam){const hm=acha(e,c,camera,maoAlvos);maoHover=hm?hm.userData.mao:'';if(hm){lupaMostra(null);c.style.cursor='pointer';return}}const o=acha(e,c,camera,zAlvos);lupaMostra(o&&o.userData.z,e.clientX,e.clientY);c.style.cursor=o&&ehAcao(o.userData.alvo)?'pointer':o?'zoom-in':'default'});
+  c.addEventListener('pointermove',e=>{if(p0&&e.buttons){if(Math.hypot(e.clientX-p0.x,e.clientY-p0.y)>8)lupaMostra(null);return}if(e.pointerType!=='mouse')return;if(camera===cam){const hm=achaMao(e,c);maoHover=hm?hm.userData.mao:'';if(hm){lupaMostra(null);c.style.cursor='pointer';return}}const o=acha(e,c,camera,zAlvos);lupaMostra(o&&o.userData.z,e.clientX,e.clientY);c.style.cursor=o&&ehAcao(o.userData.alvo)?'pointer':o?'zoom-in':'default'});
   c.addEventListener('pointerleave',()=>{lupaMostra(null);maoHover=''});
-  c.addEventListener('pointerup',e=>{const mov=p0?Math.hypot(e.clientX-p0.x,e.clientY-p0.y):0;p0=null;if(mov>8)return;if(camera===cam){const hm=acha(e,c,camera,maoAlvos);if(hm){lupaMostra(null);api.info.toggle&&api.info.toggle(hm.userData.mao);return}}const o=acha(e,c,camera,zAlvos.concat(alvos));if(!o)return;const al=o.userData.alvo;
+  c.addEventListener('pointerup',e=>{const mov=p0?Math.hypot(e.clientX-p0.x,e.clientY-p0.y):0;p0=null;if(mov>8)return;if(camera===cam){const hm=achaMao(e,c);if(hm){lupaMostra(null);api.info.toggle&&api.info.toggle(hm.userData.mao);return}}const o=acha(e,c,camera,zAlvos.concat(alvos));if(!o)return;const al=o.userData.alvo;
    if(ehAcao(al)||(e.pointerType==='mouse'&&al)){lupaMostra(null);api.info.clique&&api.info.clique(al);return}
    if(o.userData.z){lupaMostra(o.userData.z,e.clientX,e.clientY);clearTimeout(lupaT);lupaT=setTimeout(()=>lupaMostra(null),3200)}})};
  liga(cv,cam);liga(R2.domElement,camA);cv.addEventListener('pointerup',()=>{arr=null});
@@ -5456,6 +5457,8 @@ function bur3dMonta(T,api){const host=api.host;
   for(let k=voos.length-1;k>=0;k--){const v=voos[k];v.t+=dt;const f=Math.max(0,Math.min(1,v.t/v.dur)),e=1-Math.pow(1-f,3);v.m.position.lerpVectors(v.de,v.ate,e);v.m.position.y+=Math.sin(f*Math.PI)*.12;v.m.rotation.y=v.ry*e;v.m.rotation.z=(1-e)*.6;if(v.some)v.m.scale.setScalar(1-f*.6);
    if(f>=1){mesaG.remove(v.m);if(v.mesh)v.mesh.visible=true;voos.splice(k,1)}}
   R.render(cena,cam);led.material.color.setStyle(Math.sin(t*4)>0?'#ff3b3b':'#5a1010');if(aer.isConnected&&(++quadro%2===0||voos.length))R2.render(cena,camA)}
+ api._pick=(x,y)=>{const m=achaMao({clientX:x,clientY:y},cv);return m&&m.userData.mao};
+ api._telaMao=()=>{const r=cv.getBoundingClientRect(),v=new T.Vector3();return maoAlvos.map(m=>{m.getWorldPosition(v);v.project(cam);return{id:m.userData.mao,x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}})};
  api._atualiza=i=>{poeMao(i);ferramentas(i);montaOp(i.opInfo);nomeOp(i.opInfo.nome,!i.vez&&!i.fim);voos.forEach(v=>{mesaG.remove(v.m)});voos=[];desenha(i);eventos(i);poeLeque(i.st.mao[i.op].length);
   if(i.fim&&fimVisto!==i.fim){fimVisto=i.fim;poeBolhaT(i.fimRes==='op'?'🎉':i.fimRes==='eu'?'😮':'🤝',4)}else if(!i.fim){fimVisto='';if(bolhaT<=0)poeBolha(i.vez?'':'💭')}
   const msg=hud.querySelector('#b3msg'),txt=i.fim||(i.vez&&i.st.fase==='jogar')?'':i.vez?'👆 Toque no <b>monte</b> ou no <b>lixo</b> para comprar':`⏳ Vez de ${esc(i.opInfo.nome)}`;msg.hidden=!txt;msg.innerHTML=txt};
