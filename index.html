@@ -1317,20 +1317,25 @@ function idiomaRound(lk,done){
    <div class="row"><button class="btn lamp" id="hear">Ouvir</button><button class="btn" id="slow">Ouvir devagar</button></div>
    <div class="row" style="margin-top:12px"><button class="btn main mic" id="mic">Falar no microfone</button><button class="btn ghost" id="skip">Trocar palavra</button></div>
    <div class="fb" id="fb"></div><p class="muted" id="heard"></p><div id="adult"></div>`;
-  $('#hear',b).onclick=()=>speak(t,L.code);$('#slow',b).onclick=()=>speak(t,L.code,.55);setTimeout(()=>alive&&speak(t,L.code),400);
+  // O microfone não pode ouvir a voz do próprio jogo: ouvir desliga o microfone, e falar desliga a voz.
+  let ouvindo=false,falouEm=0;const pararMic=()=>{if(!ouvindo)return;ouvindo=false;try{rec&&rec.abort()}catch(e){}const m=$('#mic',b);if(m){m.classList.remove('rec');m.textContent='Falar no microfone'}};
+  const say=r=>{pararMic();falouEm=Date.now();speak(t,L.code,r)};
+  $('#hear',b).onclick=()=>say();$('#slow',b).onclick=()=>say(.55);setTimeout(()=>{if(alive&&!ouvindo)say()},400);
   $('#skip',b).onclick=()=>{const pool=(i<3?L.palavras:L.frases).filter(x=>!list.includes(x));if(pool.length)list[i]=rot1((i<3?'lp_':'lf_')+lk,pool);show()};
   const win=()=>{keys++;sfx.pick();fbk($('#fb',b),true,`Perfeito! Chave ${keys} de 5 conquistada.`);addLog(`Pronunciou "${t}" em ${L.nome}.`);
    setTimeout(()=>{if(!alive)return;i++;if(i<5)show();else done?done():seloWon('idiomas',lk,LOC.idiomas.pts)},1300)};
   const adultBtn=msg=>{$('#adult',b).innerHTML=`<div class="fact"><b>Sem microfone?</b> ${msg}<div class="row" style="margin-top:8px"><button class="btn main" id="ok18">Um adulto ouviu e aprovou</button></div></div>`;$('#ok18',b).onclick=win};
   if(!SR){$('#mic',b).disabled=true;adultBtn('Este navegador não reconhece voz. Use o Chrome ou o Edge, ou peça para um adulto ouvir você falar e aprovar.');return}
-  $('#mic',b).onclick=()=>{try{rec&&rec.abort()}catch(e){}
+  $('#mic',b).onclick=()=>{try{rec&&rec.abort()}catch(e){}try{speechSynthesis.cancel()}catch(e){}
+   if(Date.now()-falouEm<600){setTimeout(()=>$('#mic',b)&&$('#mic',b).click(),650);return}
+   ouvindo=true;const inicio=Date.now();
    rec=new SR();rec.lang=L.code;rec.interimResults=false;rec.maxAlternatives=1;rec.continuous=false;
    const mic=$('#mic',b);mic.classList.add('rec');mic.textContent='Ouvindo… fale agora';
-   rec.onresult=e=>{const r0=e.results[0][0],heard=r0.transcript,conf=r0.confidence||0;const pc=pronCheck(heard,t);trail('fala',`Falou "${heard}" (tinha que falar "${t}")`);const clara=!(conf>0&&conf<.7);
+   rec.onresult=e=>{if(!ouvindo||falouEm>inicio||speechSynthesis.speaking){fbk($('#fb',b),false,'O microfone escutou a voz do jogo junto. Toque em "Falar no microfone" e fale sem apertar Ouvir.');return}ouvindo=false;const r0=e.results[0][0],heard=r0.transcript,conf=r0.confidence||0;const pc=pronCheck(heard,t);trail('fala',`Falou "${heard}" (tinha que falar "${t}")`);const clara=!(conf>0&&conf<.7);
     $('#heard',b).textContent=`Lumi ouviu: "${heard}"`;
     if(pc.ok&&clara)win();else if(pc.ok&&!clara){tries++;fbk($('#fb',b),false,'Quase! As palavras estavam certas, mas a pronúncia não ficou bem clara. Ouça de novo e fale devagar, caprichando em cada som.');if(tries>=3)adultBtn('Se um adulto achar que a pronúncia ficou boa, pode aprovar.')}else{tries++;const tw=t.split(/\s+/),bw=pc.bad.map(x=>tw.find(y=>simpl(y.toLowerCase().replace(/ñ/g,'nh'))===x)||x);fbk($('#fb',b),false,(bw.length&&tw.length>1?`Faltou caprichar em: ${bw.join(', ')}. `:`Ainda não saiu "${t}". Preste atenção no final da palavra. `)+(tries<3?'Ouça de novo e repita devagar.':'Está difícil essa! Ouça devagar, ou troque de palavra.'));if(tries>=3)adultBtn('Se um adulto achar que a pronúncia ficou boa, pode aprovar.')}};
    rec.onerror=e=>{const m=micErr(e.error);fbk($('#fb',b),false,m);if(e.error==='not-allowed')adultBtn('Você também pode pedir para um adulto ouvir e aprovar.')};
-   rec.onend=()=>{if(!alive)return;const m=$('#mic',b);if(m){m.classList.remove('rec');m.textContent='Falar no microfone'}};
+   rec.onend=()=>{ouvindo=false;if(!alive)return;const m=$('#mic',b);if(m){m.classList.remove('rec');m.textContent='Falar no microfone'}};
    try{rec.start()}catch(err){fbk($('#fb',b),false,'Não consegui ligar o microfone.')}}};
  show();
 }
@@ -1553,14 +1558,14 @@ const AIGEN={
 function langSets(j){const m=a=>(a||[]).map(x=>{const t=str(x.texto,50),p=str(x.traducao,60),pr=str(x.pronuncia||'',70);return t&&p?(pr?[t,p,pr]:[t,p]):null}).filter(Boolean);const p=m(j.palavras).filter(x=>!x[0].includes(' ')),f=m(j.frases).filter(x=>x[0].split(' ').length<=7);
  const sets=[];for(let k=0;k+3<=p.length&&2*sets.length+2<=f.length;k+=3)sets.push({p:p.slice(k,k+3),f:f.slice(2*sets.length,2*sets.length+2)});return sets}
 const filling={};
-async function aiFill(type){if(!S.settings.key||filling[type])return;const P=S.aiPool=S.aiPool||{};if((P[type]||[]).length>=3)return;filling[type]=true;
+async function aiFill(type){if(!hasAI()||VISITA||filling[type])return;const P=S.aiPool=S.aiPool||{};if((P[type]||[]).length>=3)return;filling[type]=true;
  try{const p=S.player||{},t=(p.topics||[]).join(', ')||'ciência, animais e matemática';
   const txt=await gemini(`Você cria conteúdo para um jogo educativo de enigmas para uma criança de ${p.age||9} anos, em português do Brasil.${NV()<=2?' A criança está aprendendo a ler: frases bem curtas e palavras simples.':''} Use somente fatos verdadeiros e bem estabelecidos; se não tiver certeza de um fato, não use. Nada assustador, violento ou impróprio. Responda só com JSON válido.`,[{role:'user',parts:[{text:AIGEN[type].prompt(t)}]}],true);
   const j=JSON.parse(txt.replace(/^```(json)?|```$/g,'').trim());const items=AIGEN[type].parse(j).filter(Boolean);
   if(items.length){P[type]=[...(P[type]||[]),...shuffle(items)].slice(0,12);save()}}catch(e){}finally{filling[type]=false}}
 function aiTakeN(type,n,quiet){const P=S.aiPool=S.aiPool||{};const out=(P[type]||[]).splice(0,n);save();setTimeout(()=>aiFill(type),1500);if(out.length&&!quiet)setTimeout(()=>toast('✨ Desafio novinho, criado agora só para você!'),400);return out}
 const aiTake=type=>aiTakeN(type,1)[0]||null;
-function aiWarm(){if(!S.settings.key||!S.player)return;Object.keys(AIGEN).filter(k=>lv2Open()||!L2KEYS.includes(k)).forEach((k,i)=>setTimeout(()=>aiFill(k),i*6000))}
+function aiWarm(){if(!hasAI()||!S.player)return;Object.keys(AIGEN).filter(k=>lv2Open()||!L2KEYS.includes(k)).forEach((k,i)=>setTimeout(()=>aiFill(k),i*6000))}
 
 /* ========= Textos que mudam a cada partida ========= */
 const EXTRA={
@@ -3986,9 +3991,9 @@ COACH_LINES.bagunca.pierro=['Opa, quanta pressa! Que tal parar, respirar fundo e
 MEDALS.push(['tk1','Primeiro ingresso','Ganhou o primeiro ingresso dourado do Parque Arco-Íris.',()=>!!S.l3&&n3()>=1],['pie','Amigo do Pierrô','Criou o visual do Pierrô no Ateliê.',()=>!!S.gifts?.pierro?.styled],['parque','Coração Valente','Venceu o Capitão Tormenta e salvou o Parque Arco-Íris.',()=>!!S.l3&&!!L3().finished]);
 
 
-function renovar(){S.aiPool={};S.quizSeen=[];for(const k in RUM)delete RUM[k];COACH.per={};save();renderAll();
- if(S.settings.key){Object.keys(AIGEN).filter(k=>lv2Open()||!L2KEYS.includes(k)).forEach((k,i)=>setTimeout(()=>aiFill(k),i*2500));toast('Desafios renovados! A IA está criando perguntas e textos novos.')}
- else toast('Desafios renovados! As perguntas foram embaralhadas de novo.')}
+function renovar(){S.aiPool={};for(const k in RUM)delete RUM[k];COACH.per={};save();renderAll();
+ if(hasAI()){Object.keys(AIGEN).filter(k=>lv2Open()||!L2KEYS.includes(k)).forEach((k,i)=>setTimeout(()=>aiFill(k),i*2500));toast('Desafios renovados! A IA está criando perguntas e textos novos.')}
+ else toast('Desafios renovados! Os textos foram sorteados de novo. Para a IA criar perguntas inéditas, um adulto precisa ligar o rádio mágico (código da família) ou pôr a chave em Ajustes.')}
 const RESET_FRASE='QUERO APAGAR TUDO';
 const normTxt=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/\s+/g,' ').trim();
 
