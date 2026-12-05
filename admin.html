@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Bastiland · Painel da administradora</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2328;--mut:#5d636b;--line:#e3e0d8;--grid:#eeebe4;--bar:#3b6fd8;--bar2:#9db7ee;--good:#1f7a45;--warn:#9a5b00;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#14161a;--card:#1c1f24;--ink:#eceae4;--mut:#a3a8b0;--line:#2e3239;--grid:#262a30;--bar:#7ea2f0;--bar2:#3c5687;--good:#5cc98a;--warn:#e5a54a;--bad:#f08b83}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:5}
+h1{font-size:19px;margin:0}h2{font-size:16px;margin:0 0 10px}h3{font-size:14px;margin:14px 0 6px;color:var(--mut);font-weight:600}
+.mut{color:var(--mut)}.small{font-size:12.5px}
+main{max-width:1280px;margin:0 auto;padding:18px 20px 60px;display:grid;gap:16px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;background:transparent;color:var(--ink);padding:7px 12px;font:inherit;cursor:pointer}.seg button.on{background:var(--ink);color:var(--card)}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 12px;font:inherit;cursor:pointer}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}.tile b{display:block;font-size:26px;font-variant-numeric:tabular-nums;line-height:1.15}.tile span{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.two{grid-template-columns:1fr}}
+.tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.tbl th,.tbl td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--grid);vertical-align:top}.tbl th{font-size:12px;color:var(--mut);font-weight:600;white-space:nowrap}
+.tbl tr.u{cursor:pointer}.tbl tr.u:hover{background:var(--grid)}.tbl tr.sel{background:var(--grid)}.num{text-align:right!important}
+.scroll{overflow-x:auto}
+.who b{display:block}.who small{color:var(--mut)}
+.pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.ok{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+/* barras */
+.bars{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1px solid var(--line);position:relative;padding-top:8px}
+.bars .b{flex:1;position:relative;height:100%;display:flex;align-items:flex-end;justify-content:center}
+.bars .b i{display:block;width:100%;max-width:26px;background:var(--bar);border-radius:4px 4px 0 0;min-height:0}
+.bars .b:hover i{filter:brightness(1.15)}
+.axis{display:flex;gap:2px;font-size:11px;color:var(--mut)}.axis span{flex:1;text-align:center}
+.hbar{display:grid;grid-template-columns:minmax(120px,190px) 1fr 74px;align-items:center;gap:10px;padding:4px 0;font-size:13.5px}
+.hbar .tr{background:var(--grid);border-radius:4px;height:14px;position:relative;overflow:hidden}.hbar .tr i{position:absolute;left:0;top:0;bottom:0;background:var(--bar);border-radius:0 4px 4px 0}
+.hbar .v{text-align:right;font-variant-numeric:tabular-nums}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--card);padding:5px 9px;border-radius:8px;font-size:12.5px;z-index:20;display:none;white-space:nowrap}
+.tl{max-height:460px;overflow:auto;border-top:1px solid var(--grid)}.tl div{display:grid;grid-template-columns:118px 120px 1fr;gap:8px;padding:5px 2px;border-bottom:1px solid var(--grid);font-size:13px}
+.tl time{color:var(--mut);font-variant-numeric:tabular-nums}
+.empty{padding:20px;text-align:center;color:var(--mut)}
+.err{background:var(--card);border:1px solid var(--bad);color:var(--bad);padding:16px;border-radius:14px}
+select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.q{padding:6px 0;border-bottom:1px solid var(--grid);font-size:13.5px}.q small{color:var(--mut)}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>📊 Painel da administradora</h1><div class="mut small" id="upd">Carregando…</div></div>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <div class="seg" id="per" role="group" aria-label="Período">
+      <button data-d="1">Hoje</button><button data-d="7" class="on">7 dias</button><button data-d="30">30 dias</button><button data-d="0">Tudo</button>
+    </div>
+    <button class="btn" id="ref">↻ Atualizar</button>
+  </div>
+</header>
+<main id="main"></main>
+<div id="tip"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const quem=x=>`${(x.perfil&&x.perfil.n)||(x.resumo&&x.resumo.nick)||x.u.replace(/^./,c=>c.toUpperCase())} (${x.u.toUpperCase()})`;
+const frase=x=>(x.perfil&&x.perfil.s)||(x.resumo&&x.resumo.frase)||'';
+const fdt=t=>t?new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
+const fdur=s=>{s=Math.round(s||0);const h=Math.floor(s/3600),m=Math.round((s%3600)/60);return h?`${h}h ${String(m).padStart(2,'0')}min`:`${m} min`};
+const fnum=n=>(n||0).toLocaleString('pt-BR');
+const ago=t=>{if(!t)return'nunca';const m=(Date.now()-t)/60000;if(m<2)return'agora';if(m<60)return Math.round(m)+' min atrás';const h=m/60;if(h<24)return Math.round(h)+' h atrás';return Math.round(h/24)+' dias atrás'};
+const DICA=/^\s*(dica|experimente|a coruja colocou|conferindo|testando)/i;
+const isOk=e=>e.ty==='acerto'||e.ty==='resposta certa';
+const isErr=e=>(e.ty==='erro'&&!DICA.test(e.tx))||e.ty==='resposta errada';
+const LOCN={"loja": "Loja de Curiosidades", "floresta": "Floresta dos Pinheiros", "biblioteca": "Biblioteca Abandonada", "caverna": "Caverna dos Cristais", "torre": "Torre do Relógio", "lago": "Lago Espelhado", "observatorio": "Observatório da Colina", "cofre": "Cofre do Sétimo Símbolo", "eclipso": "Eclipso", "musica": "Coreto Musical", "universo": "Planetário", "idiomas": "Ponte dos Idiomas", "dipper": "Dipper", "mabel": "Mabel", "ford": "Tio Ford", "onix": "Ônix", "escola": "Escola das Palavras", "anfiteatro": "Anfiteatro das Vozes", "museu": "Museu do Tempo", "oficina": "Oficina do X", "padaria": "Padaria das Frações", "estacao": "Estação dos Idiomas", "jardim": "Jardim da Calma", "fogueira": "Círculo da Fogueira", "farol": "Farol da Aurora", "ita": "Ita", "cascata": "Cascata das Notas", "cores": "Prisma das Cores", "paciencia": "Paciência da Aurora", "espelho": "Espelho Mágico", "tiro": "Tiro ao Alvo", "pescaria": "Pescaria das Palavras", "palhaco": "Boca do Palhaço", "carrossel": "Carrossel das Emoções", "corda": "Pular Corda do Ritmo", "mascaras": "Baile de Máscaras", "kart": "Corrida Caça-Palavras", "cruzadas": "Palavras Cruzadas", "espelhos": "Casa dos Espelhos", "camarim": "Camarim do Pierrô", "naval": "Batalha Naval", "pierro": "Pierrô", "capitao": "Capitão Tormenta", "tormenta": "Capitão Tormenta"};
+const locName=l=>LOCN[l]||(l?l.replace(/^./,c=>c.toUpperCase()):'(fora de uma etapa)');
+const CHN=Object.assign({},LOCN,{eclipso:'Eclipso',owl:'Ônix'});
+let DATA=null,DIAS=7,SEL=null,TLF='';
+const tip=$('#tip');
+document.addEventListener('mousemove',e=>{const t=e.target.closest('[data-tip]');if(!t){tip.style.display='none';return}tip.textContent=t.dataset.tip;tip.style.display='block';const w=tip.offsetWidth;tip.style.left=Math.min(innerWidth-w-8,e.clientX+12)+'px';tip.style.top=(e.clientY-34)+'px'});
+
+async function carregar(){$('#upd').textContent='Carregando…';
+  try{const r=await fetch('/api/admin',{cache:'no-store'});const j=await r.json().catch(()=>({}));
+    if(!r.ok){$('#main').innerHTML=`<div class="err">${esc(j.erro||('Erro '+r.status))}</div>`;$('#upd').textContent='';return}
+    DATA=j;desenhar()}catch(e){$('#main').innerHTML='<div class="err">Não consegui carregar os dados agora. Tente de novo em instantes.</div>'}}
+
+function periodo(){const ini=DIAS?(DIAS===1?new Date(new Date().toDateString()).getTime():Date.now()-DIAS*864e5):0;return ini}
+function calc(x,ini){const ac=(x.acessos||[]).filter(a=>a.t>=ini),ra=(x.rastro||[]).filter(e=>e.t>=ini);
+  const ok=ra.filter(isOk).length,er=ra.filter(isErr).length;
+  const days=(x.resumo&&x.resumo.ia&&x.resumo.ia.days)||{};const d0=ini?new Date(ini).toLocaleDateString('sv'):'';let calls=0,tok=0;
+  Object.entries(days).forEach(([d,v])=>{if(!d0||d>=d0){calls+=v.calls||0;tok+=(v.in||0)+(v.out||0)}});
+  const ap={};ac.forEach(a=>ap[a.ap]=(ap[a.ap]||0)+1);const apTop=Object.entries(ap).sort((a,b)=>b[1]-a[1])[0];
+  const ult=Math.max(0,...(x.acessos||[]).map(a=>a.t),...(x.rastro||[]).slice(-1).map(e=>e.t));
+  return{ac,ra,ok,er,calls,tok,ap:apTop?apTop[0]:'',ult}}
+
+function desenhar(){const ini=periodo(),U=DATA.usuarios.map(x=>({...x,c:calc(x,ini)}));
+  $('#upd').textContent=`Atualizado às ${new Date(DATA.gerado).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})} · ${U.length} usuários cadastrados`;
+  const ativos=U.filter(x=>x.c.ac.length||x.c.ra.length).length,ent=U.reduce((n,x)=>n+x.c.ac.length,0),ok=U.reduce((n,x)=>n+x.c.ok,0),er=U.reduce((n,x)=>n+x.c.er,0),calls=U.reduce((n,x)=>n+x.c.calls,0),tok=U.reduce((n,x)=>n+x.c.tok,0);
+  const pct=ok+er?Math.round(ok*100/(ok+er)):null;
+  const perTxt={1:'hoje',7:'nos últimos 7 dias',30:'nos últimos 30 dias',0:'desde o começo'}[DIAS];
+  // ordem: mais recente primeiro
+  U.sort((a,b)=>b.c.ult-a.c.ult);
+  let h=`<section class="tiles">
+   <div class="tile"><b>${ativos} de ${U.length}</b><span>usuários que jogaram ${perTxt}</span></div>
+   <div class="tile"><b>${fnum(ent)}</b><span>entradas no jogo ${perTxt}</span></div>
+   <div class="tile"><b>${pct==null?'—':pct+'%'}</b><span>de acertos (${fnum(ok)} certos · ${fnum(er)} erros)</span></div>
+   <div class="tile"><b>${fnum(calls)}</b><span>conversas com a IA ${perTxt}</span></div>
+   <div class="tile"><b>${tok>=1e6?(tok/1e6).toFixed(1).replace('.',',')+' mi':fnum(tok)}</b><span>tokens de IA ${perTxt}</span></div>
+  </section>
+  <section class="card"><h2>Usuários</h2><p class="mut small" style="margin:-4px 0 8px">Toque em uma linha para ver os detalhes. Pontos, fase, nível, páginas e tempo total são o estado atual do jogo; as outras colunas valem para o período escolhido.</p><div class="scroll"><table class="tbl"><thead><tr>
+   <th>Jogador</th><th>Última atividade</th><th class="num">Entradas</th><th>Aparelho</th><th class="num">Pontos</th><th class="num">Fase</th><th class="num">Nível</th><th class="num">Páginas</th><th class="num">Tempo total</th><th class="num">Acertos</th><th class="num">IA (conversas)</th></tr></thead><tbody>
+   ${U.map(x=>{const r=x.resumo||{},t=x.c.ok+x.c.er,p=t?Math.round(x.c.ok*100/t):null;return`<tr class="u ${SEL===x.u?'sel':''}" data-u="${esc(x.u)}">
+     <td class="who"><b>${esc(quem(x))}</b>${frase(x)?`<small>${esc(frase(x))}</small>`:''}</td>
+     <td>${x.c.ult?`${esc(ago(x.c.ult))}<br><small class="mut">${fdt(x.c.ult)}</small>`:'<span class="mut">nunca entrou</span>'}</td>
+     <td class="num">${x.c.ac.length||'—'}</td><td>${esc(x.c.ap)||'—'}</td>
+     <td class="num">${x.resumo?fnum(r.pts):'—'}</td><td class="num">${r.fase||'—'}</td><td class="num">${r.nv?'NV '+r.nv:'—'}</td><td class="num">${x.resumo?(r.paginas||0)+'/7':'—'}</td><td class="num">${x.resumo?fdur(r.tempo):'—'}</td>
+     <td class="num">${p==null?'—':`<span class="${p>=75?'ok':p>=50?'warn':'bad'}">${p}%</span> <small class="mut">(${t})</small>`}</td>
+     <td class="num">${x.c.calls?fnum(x.c.calls):'—'}</td></tr>`}).join('')}
+   </tbody></table></div></section>`;
+  // gráficos gerais
+  const hrs=Array(24).fill(0);U.forEach(x=>x.c.ac.forEach(a=>hrs[new Date(a.t).getHours()]++));const mx=Math.max(1,...hrs);
+  const loc={};U.forEach(x=>x.c.ra.forEach(e=>{if(!isOk(e)&&!isErr(e))return;const k=e.loc||'';const o=loc[k]=loc[k]||{ok:0,er:0};isOk(e)?o.ok++:o.er++}));
+  const locs=Object.entries(loc).map(([k,v])=>({k,...v,n:v.ok+v.er,p:v.ok/(v.ok+v.er)})).filter(v=>v.n>=3).sort((a,b)=>a.p-b.p);
+  h+=`<section class="two">
+   <div class="card"><h2>A que horas entram</h2><p class="mut small" style="margin:-4px 0 10px">Entradas no jogo por hora do dia, todos os usuários, ${perTxt}.</p>
+    ${hrs.some(Boolean)?`<div class="bars">${hrs.map((v,i)=>`<div class="b" data-tip="${i}h: ${v} entrada${v===1?'':'s'}"><i style="height:${v/mx*100}%"></i></div>`).join('')}</div><div class="axis">${hrs.map((v,i)=>`<span>${i%3?'':i+'h'}</span>`).join('')}</div>`:'<div class="empty">Ainda não há entradas registradas neste período.</div>'}</div>
+   <div class="card"><h2>Como vão as etapas</h2><p class="mut small" style="margin:-4px 0 10px">Porcentagem de acertos em cada lugar do jogo (só onde houve 3 respostas ou mais). As mais difíceis aparecem primeiro.</p>
+    ${locs.length?locs.map(v=>`<div class="hbar" data-tip="${esc(locName(v.k))}: ${v.ok} certos, ${v.er} erros"><span>${esc(locName(v.k))}</span><div class="tr"><i style="width:${Math.round(v.p*100)}%"></i></div><span class="v ${v.p>=.75?'ok':v.p>=.5?'warn':'bad'}">${Math.round(v.p*100)}% <small class="mut">(${v.n})</small></span></div>`).join(''):'<div class="empty">Ainda não há respostas registradas neste período.</div>'}</div>
+  </section>`;
+  // perguntas mais erradas
+  const qe={};U.forEach(x=>x.c.ra.filter(e=>e.ty==='resposta errada').forEach(e=>{const q=e.tx.split(' → ')[0].trim();const o=qe[q]=qe[q]||{n:0,us:new Set(),certa:''};o.n++;o.us.add(x.u);const m=e.tx.match(/\(certa: (.*)\)\s*$/);if(m)o.certa=m[1]}));
+  const qtop=Object.entries(qe).sort((a,b)=>b[1].n-a[1].n).slice(0,12);
+  const am=[];U.forEach(x=>((x.resumo&&x.resumo.amostra)||[]).forEach(m=>{if(!ini||m.t>=ini)am.push({...m,x2:quem(x)})}));am.sort((a,b)=>b.t-a.t);
+  h+=`<section class="two">
+   <div class="card"><h2>Perguntas que mais erram</h2>${qtop.length?qtop.map(([q,o])=>`<div class="q">${esc(q)}<br><small>${o.n} erro${o.n>1?'s':''} · ${[...o.us].map(u=>u.toUpperCase()).join(', ')}${o.certa?` · resposta certa: ${esc(o.certa)}`:''}</small></div>`).join(''):'<div class="empty">Nenhum erro em perguntas neste período.</div>'}</div>
+   <div class="card"><h2>O que perguntam aos personagens</h2><p class="mut small" style="margin:-4px 0 8px">Amostra das últimas mensagens que cada jogador escreveu no rádio (até 4 por personagem).</p>${am.length?`<div class="tl" style="max-height:380px">${am.slice(0,40).map(m=>`<div><time>${fdt(m.t)}</time><span>${esc(m.x2.split(' (')[1]?.replace(')','')||'')} → ${esc(CHN[m.c]||m.c)}</span><span>${esc(m.x)}</span></div>`).join('')}</div>`:'<div class="empty">Nenhuma conversa neste período.</div>'}</div>
+  </section>`;
+  h+=`<section class="card" id="det">${SEL?detalhe(U.find(x=>x.u===SEL),ini,perTxt):'<div class="empty">Toque em um jogador na tabela para ver as entradas, o uso de IA dia a dia e o rastro completo.</div>'}</section>`;
+  $('#main').innerHTML=h;
+  $('#main').querySelectorAll('tr.u').forEach(tr=>tr.onclick=()=>{SEL=tr.dataset.u;desenhar();$('#det').scrollIntoView({behavior:'smooth',block:'start'})});
+  const f=$('#tlf');if(f)f.onchange=()=>{TLF=f.value;desenhar();$('#det').scrollIntoView({block:'start'})};
+}
+
+function detalhe(x,ini,perTxt){if(!x)return'';const r=x.resumo||{};
+  const dias=[];for(let i=13;i>=0;i--){const d=new Date(Date.now()-i*864e5).toLocaleDateString('sv');dias.push([d,((r.ia&&r.ia.days)||{})[d]||{calls:0,in:0,out:0}])}
+  const mx=Math.max(1,...dias.map(([,v])=>v.calls||0));
+  const tipos=[...new Set(x.c.ra.map(e=>e.ty))].sort();
+  const ra=x.c.ra.filter(e=>!TLF||e.ty===TLF).slice(-400).reverse();
+  const ch=Object.entries(r.chats||{}).filter(([,n])=>n).sort((a,b)=>b[1]-a[1]);
+  return `<h2>${esc(quem(x))}</h2>${frase(x)?`<p class="mut" style="margin:-6px 0 8px">${esc(frase(x))}</p>`:''}
+   <div class="chips">${x.resumo?`<span class="pill">Nome no cartão: ${esc(r.nome||'—')}</span><span class="pill">${r.idade||'?'} anos</span><span class="pill">Nível NV ${r.nv||'?'}</span><span class="pill">Fase ${r.fase||1}</span><span class="pill">${fnum(r.pts)} pontos</span><span class="pill">${r.paginas||0}/7 páginas</span><span class="pill">${fdur(r.tempo)} de jogo</span>${(r.certs||[]).length?`<span class="pill">🏅 ${r.certs.length} certificado${r.certs.length>1?'s':''}</span>`:''}${r.livre?'<span class="pill">modo livre</span>':''}<span class="pill mut">resumo enviado ${esc(ago(r.at))}</span>`:'<span class="mut">Este jogador ainda não enviou dados (precisa abrir o jogo atualizado).</span>'}</div>
+   <div class="two" style="margin-top:12px">
+    <div><h3>Uso de IA nos últimos 14 dias</h3>${dias.some(([,v])=>v.calls)?`<div class="bars" style="height:120px">${dias.map(([d,v])=>`<div class="b" data-tip="${d.slice(8)}/${d.slice(5,7)}: ${v.calls} conversa${v.calls===1?'':'s'}, ${fnum((v.in||0)+(v.out||0))} tokens"><i style="height:${(v.calls||0)/mx*100}%"></i></div>`).join('')}</div><div class="axis">${dias.map(([d],i)=>`<span>${i%2?'':d.slice(8)+'/'+d.slice(5,7)}</span>`).join('')}</div>`:'<div class="empty">Sem uso de IA registrado.</div>'}
+     <p class="small mut">Total desde o começo: ${fnum(r.ia&&r.ia.calls)} conversas, ${fnum(r.ia&&((r.ia.in||0)+(r.ia.out||0)))} tokens.${ch.length?' Personagens: '+ch.map(([k,n])=>`${esc(CHN[k]||k)} (${n} msgs)`).join(', ')+'.':''}</p></div>
+    <div><h3>Entradas ${perTxt} (${x.c.ac.length})</h3>${x.c.ac.length?`<div class="tl" style="max-height:240px">${x.c.ac.slice().reverse().slice(0,150).map(a=>`<div style="grid-template-columns:150px 1fr"><time>${new Date(a.t).toLocaleString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</time><span>${esc(a.ap)}</span></div>`).join('')}</div>`:'<div class="empty">Nenhuma entrada registrada neste período.</div>'}</div>
+   </div>
+   <h3 style="display:flex;justify-content:space-between;align-items:center;gap:10px">Rastro ${perTxt} (${x.c.ra.length} passos) <select id="tlf"><option value="">Tudo</option>${tipos.map(t=>`<option ${t===TLF?'selected':''}>${esc(t)}</option>`).join('')}</select></h3>
+   ${ra.length?`<div class="tl">${ra.map(e=>`<div><time>${fdt(e.t)}</time><span class="${isOk(e)?'ok':isErr(e)?'bad':'mut'}">${esc(e.ty)}${e.loc?' · '+esc(locName(e.loc)):''}</span><span>${esc(e.tx)}</span></div>`).join('')}</div>`:'<div class="empty">Nada registrado neste período.</div>'}`}
+
+$('#per').onclick=e=>{const b=e.target.closest('button');if(!b)return;DIAS=+b.dataset.d;document.querySelectorAll('#per button').forEach(x=>x.classList.toggle('on',x===b));if(DATA)desenhar()};
+$('#ref').onclick=carregar;
+carregar();setInterval(()=>{if(!document.hidden)carregar()},5*60e3);
+</script>
+</body>
+</html>
