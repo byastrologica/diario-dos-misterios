@@ -190,7 +190,7 @@ small,.muted{color:var(--muted)}
 .word{font-size:clamp(34px,6vw,54px);font-weight:900;color:var(--lamp);line-height:1.1}
 .doorb{padding:4px 8px}
 .sgrid.solo{grid-template-columns:1fr}
-.sserie{margin:4px 0 6px;font-size:14px}.spec{display:inline-block;background:#f0d9b5;border-radius:8px;padding:1px 6px;vertical-align:middle}.sserie:empty{display:none}
+.sserie{margin:4px 0 6px;font-size:14px}.szer{min-height:28px!important;padding:2px 10px!important;font-size:12px!important}.spec{display:inline-block;background:#f0d9b5;border-radius:8px;padding:1px 6px;vertical-align:middle}.sserie:empty{display:none}
 .scap{margin:3px 0;font-size:14px;min-height:1.3em}.scap .pw,.scap .pb{font-size:20px;line-height:1;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",serif}.scap .pw{color:#fff;text-shadow:0 0 1px #000,0 0 2px #000,0 0 2px #000}.scap .pb{color:#111}
 .scapd i.pc{display:inline-block;width:12px;height:12px;margin:0 1px;padding:0;border-radius:50%;vertical-align:middle;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}.scapd i.pc.br{background:#fbf3e4}.scapd i.pc.pr{background:#2b1d14;outline:1px solid #8886}
 .splac{width:100%;border-collapse:collapse;font-size:14px}.splac th,.splac td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:center}.splac td:nth-child(2),.splac th:nth-child(2){text-align:left}.splac tr.eu td{font-weight:900;background:rgba(255,210,122,.12)}
@@ -4297,7 +4297,8 @@ function salaMsg(m){const Z=SALA;
  if(m.t==='rt'){if(Z.rt&&Z.cur&&Z.cur.id===m.sala)Z.rt.recebe(m.d);return}
  if(m.t==='bemvindo'){Z.eu=m.eu;Z.minhas=m.minhas||[];if(m.convites)Z.convites=m.convites;Z.esperando=m.meu?{id:m.meu.id,para:m.meu.para,jogo:m.meu.jogo}:null;if(Z.cur&&!Z.cur.local){salaEnviar({t:'entrar',sala:Z.cur.id})}else if(Z.view==='lobby')salaLobby();return}
  if(m.t==='online'){Z.online=m.lista||[];if(Z.view==='lobby')salaLobby();else if(Z.view==='jogo')salaStatus();return}
- if(m.t==='placar'){Z.placar=m.placar||{};Z.nomes=m.nomes||{};if(Z.view==='placar')salaPlacar();return}
+ if(m.t==='placar'){Z.placar=m.placar||{};Z.nomes=m.nomes||{};if(m.zerou)toast(`${m.zerou} zerou o placar de vocês no ${MPJ[m.jogo]?.n||m.jogo}.`);if(Z.view==='placar')salaPlacar();return}
+ if(m.t==='zerado'){const s=Z.cur;if(s&&s.id===m.sala){s.serie=m.serie;s.hist=m.hist;salaStatus()}Z.minhas.forEach(x=>{if(x.id===m.sala){x.serie=m.serie;x.hist=m.hist}});return}
  if(m.t==='convite'){Z.convites=Z.convites.filter(c=>c.id!==m.id);Z.convites.push(m);sfx.pick();if(Z.view==='lobby')salaLobby();else toast(`${salaNome(m.nde,m.de)} te convidou para ${MPJ[m.jogo]?.n||m.jogo}. Volte à sala para responder.`);return}
  if(m.t==='convite_cancelado'){Z.convites=Z.convites.filter(c=>c.id!==m.id);if(Z.view==='lobby')salaLobby();return}
  if(m.t==='convite_ok'){Z.esperando=m;if(Z.view==='lobby')salaLobby();return}
@@ -4308,17 +4309,17 @@ function salaMsg(m){const Z=SALA;
  if(m.t==='saiu'){const s=Z.cur;if(s&&s.id===m.sala){if(m.serie)s.serie=m.serie;if(m.hist)s.hist=m.hist;if(m.por!==Z.eu)s.fim=s.fim||`${salaNome(m.nome,m.por)} desistiu da partida`;salaStatus();if(Z.rt)Z.rt.parar()}return}
  if(m.t==='revanche'){const s=Z.cur;if(s&&s.id===m.sala){Z.revanche=true;salaStatus()}return}
  if(m.t==='erro'){toast(m.x||'Algo deu errado na sala.');if(m.conv){Z.esperando=m.meu?{id:m.meu.id,para:m.meu.para,jogo:m.meu.jogo}:null;if(Z.view==='lobby')salaLobby()}if(m.sala&&Z.cur&&Z.cur.id===m.sala){Z.cur=null;Z.minhas=Z.minhas.filter(x=>x.id!==m.sala);salaLobby()}return}}
-const salaChips=(attr)=>JOGOS_MP.map(([g,l])=>`<p class="muted" style="margin:8px 0 4px">${g}</p><div class="chips">${l.map(([id,n,ic])=>`<button type="button" ${attr}="${id}">${ic} ${esc(n)}</button>`).join('')}</div>`).join('');
+const salaChips=(attr,marca)=>JOGOS_MP.map(([g,l])=>`<p class="muted" style="margin:8px 0 4px">${g}</p><div class="chips">${l.map(([id,n,ic])=>{const m=marca?marca(id):'';return`<button type="button" ${attr}="${id}" class="${m?'on':''}">${ic} ${esc(n)}${m?` <small>${esc(m)}</small>`:''}</button>`}).join('')}</div>`).join('');
+const salaDaDupla=(o,jogo)=>SALA.minhas.find(s=>(s.a===o||s.b===o)&&(!jogo||s.jogo===jogo)&&s.estado&&!s.fim);
 function salaLobby(){const Z=SALA;if(!Z)return;Z.view='lobby';if(Z.rt){Z.rt.parar();Z.rt=null}clearTimeout(Z.cpuT);Z.cur=null;if(Z.onde!==''&&Z.conectado){Z.onde='';salaEnviar({t:'onde',sala:''},true)}
  const outros=Z.online.filter(p=>p.u!==Z.eu).sort((a,b)=>a.u.localeCompare(b.u));
  const minhas=Z.minhas.filter(s=>!s.fim);
  Z.box.innerHTML=`${Z.convites.map(c=>`<div class="sconv"><b>${esc(salaNome(c.nde,c.de))}</b> te convidou para jogar <b>${esc(MPJ[c.jogo]?.ic||'')} ${esc(MPJ[c.jogo]?.n||c.jogo)}</b>!<div class="row" style="margin-top:8px"><button class="btn main" data-aceita="${esc(c.id)}">Aceitar</button><button class="btn" data-recusa="${esc(c.id)}">Agora não</button></div></div>`).join('')}
   <div class="row" style="justify-content:flex-end;margin:0 0 6px"><button class="btn" id="splac">🏆 Placar dos jogos</button></div>
   ${Z.esperando?`<div class="sconv espera">Convite enviado para <b>${esc(Z.esperando.para.toUpperCase())}</b> (${esc(MPJ[Z.esperando.jogo]?.n||'')}). Esperando a resposta… ${Z.esperando.id?'<button class="btn" id="scanc">Cancelar convite</button>':'<small class="muted">enviando…</small>'}</div>`:''}
-  ${minhas.length?`<h3 class="sh">Partidas em andamento</h3><div class="slist">${minhas.map(s=>{const o=s.a===Z.eu?salaNome(s.nb,s.b):salaNome(s.na,s.a);return`<button class="btn" data-cont="${esc(s.id)}">${esc(MPJ[s.jogo]?.ic||'')} ${esc(MPJ[s.jogo]?.n||s.jogo)} com ${esc(o)}</button>`}).join('')}</div>`:''}
   <h3 class="sh">Quem está na sala agora</h3>
-  ${Z.offline?'<p class="muted">A conexão com a sala não abriu agora. Você ainda pode jogar contra o computador aqui embaixo.</p>':!Z.conectado?'<p class="muted">Abrindo a porta…</p>':outros.length?`<div class="spess">${outros.map(p=>`<div class="spes"><div><b>${esc(salaNome(p.n,p.u))}</b>${p.f?`<small>${esc(p.f)}</small>`:''}${p.sala?'<span class="pill">jogando</span>':''}</div>${Z.esperando?`<button class="btn" disabled>${Z.esperando.para===p.u?'Convidado':'Convidar'}</button>`:`<button class="btn main" data-conv="${esc(p.u)}">Convidar</button>`}</div>`).join('')}</div>`:'<p class="muted">Ninguém mais entrou na sala ainda. Quando alguém abrir a porta 🚪, aparece aqui. Enquanto isso, jogue contra o computador!</p>'}
-  ${Z.escolher&&!Z.esperando?`<div class="sesc"><p style="margin:0 0 6px">Jogar o quê com <b>${esc(Z.escolher.toUpperCase())}</b>?</p>${salaChips('data-jogo')}<div class="row" style="margin-top:10px"><button class="btn" id="sesccx">Cancelar</button></div></div>`:''}
+  ${Z.offline?'<p class="muted">A conexão com a sala não abriu agora. Você ainda pode jogar contra o computador aqui embaixo.</p>':!Z.conectado?'<p class="muted">Abrindo a porta…</p>':outros.length?`<div class="spess">${outros.map(p=>`<div class="spes"><div><b>${esc(salaNome(p.n,p.u))}</b>${p.f?`<small>${esc(p.f)}</small>`:''}${p.sala?'<span class="pill">jogando</span>':''}${minhas.filter(x=>x.a===p.u||x.b===p.u).map(x=>`<button class="btn ghost" style="margin-top:4px;min-height:32px;padding:2px 10px;font-size:13px" data-cont="${esc(x.id)}">▶ Continuar ${esc(MPJ[x.jogo]?.ic||'')} ${esc(MPJ[x.jogo]?.n||x.jogo)}</button>`).join('')}</div>${Z.esperando?`<button class="btn" disabled>${Z.esperando.para===p.u?'Convidado':'Convidar'}</button>`:`<button class="btn main" data-conv="${esc(p.u)}">Convidar</button>`}</div>`).join('')}</div>`:'<p class="muted">Ninguém mais entrou na sala ainda. Quando alguém abrir a porta 🚪, aparece aqui. Enquanto isso, jogue contra o computador!</p>'}
+  ${Z.escolher&&!Z.esperando?`<div class="sesc"><p style="margin:0 0 6px">Jogar o quê com <b>${esc(Z.escolher.toUpperCase())}</b>?</p>${salaChips('data-jogo',id=>salaDaDupla(Z.escolher,id)?'continuar':'')}<p class="muted" style="font-size:12px;margin:6px 0 0">Se vocês já jogaram, o placar da dupla continua de onde parou.</p><div class="row" style="margin-top:10px"><button class="btn" id="sesccx">Cancelar</button></div></div>`:''}
   <h3 class="sh">🤖 Jogar sozinho, contra o computador</h3><div class="sesc" style="margin-top:0">${salaChips('data-solo')}</div>
   <p class="muted" style="font-size:12px;margin-top:12px">Só aparece em "Quem está na sala" quem está com a porta aberta. Para jogar com alguém, toque em "Convidar" ao lado do nome.</p>`;
  Z.box.onclick=e=>{const t=e.target.closest('button');if(!t)return;
@@ -4369,7 +4370,7 @@ function salaStatus(){const Z=SALA;if(!Z||Z.view!=='jogo'||!Z.cur)return;const s
  st.className=s.fim?'svez':s.estado&&s.estado.vez===p?'svez':'muted';
  const sv=salaSerieInfo(s),bl=sv.botao||'Jogar de novo';
  ac.innerHTML=s.fim?(s.local?`<button class="btn main" id="srv">${bl}</button>`:Z.revanche?`<button class="btn main" id="srvok">${esc(salaNomeDe(o))} quer jogar de novo: aceitar</button>`:`<button class="btn main" id="srv">${bl}</button>`):'<button class="btn ghost" id="ssair">Desistir da partida</button>';
- const sb=$('#sserie',Z.box);if(sb)sb.innerHTML=sv.html;
+ const sb=$('#sserie',Z.box);if(sb){sb.innerHTML=sv.html;const zb=$('#szerd',sb);if(zb)zb.onclick=()=>{if(!zb.dataset.sure){zb.dataset.sure=1;zb.textContent='Toque de novo para zerar';return}salaZerar(s.jogo,s.local?'cpu':(s.a===Z.eu?s.b:s.a))}}
  const rv=$('#srv',Z.box),rk=$('#srvok',Z.box),sr=$('#ssair',Z.box);
  if(rv)rv.onclick=()=>{if(s.local){salaSolo(s.jogo,true);return}salaEnviar({t:'revanche',sala:s.id});rv.disabled=true;rv.textContent='Esperando resposta…'};
  if(rk)rk.onclick=()=>salaEnviar({t:'revanche_ok',sala:s.id});
@@ -4383,7 +4384,8 @@ function salaSerieInfo(s){const se=s.serie||{n:0,w:{}},pm=salaPapel(),po=outroP(
   else if(se.n===1){linha=`Série: ${placarS}`;botao=s.local?'Revanche':'Pedir revanche'}}
  else{const k=se.n+1;if(k===2)linha=`Partida 2 · série ${placarS}`;else if(k>=3)linha=`<b>Melhor de 3</b> · partida decisiva · ${placarS}`}
  const h=s.hist;let hist='';if(h&&h.w){const ha=h.w[ua]||0,hb=h.w[ub]||0;if(ha+hb+(h.e||0)>0)hist=`Placar geral de vocês no ${esc(J)}: <b>${esc(A)}</b> ${ha} × ${hb} <b>${esc(B)}</b>${h.e?` · ${h.e} empate${h.e>1?'s':''}`:''}`}
- return{html:(linha?`<p style="margin:0">${linha}</p>`:'')+(hist?`<p class="muted" style="margin:2px 0 0;font-size:13px">${hist}</p>`:''),botao}}
+ const zer=(se.n||hist)?` <button class="btn ghost szer" id="szerd">Zerar placar da dupla</button>`:'';
+ return{html:(linha?`<p style="margin:0">${linha}</p>`:'')+(hist||zer?`<p class="muted" style="margin:2px 0 0;font-size:13px">${hist}${zer}</p>`:''),botao}}
 function salaPlacar(){const Z=SALA;if(!Z)return;const nova=Z.view!=='placar';Z.view='placar';if(Z.rt){Z.rt.parar();Z.rt=null}clearTimeout(Z.cpuT);Z.cur=null;if(nova&&Z.conectado)salaEnviar({t:'placar'},true);
  const jogo=Z.pj||'xadrez',J=MPJ[jogo],eu=Z.eu,nm=u=>u===eu?'Você':u==='cpu'?'🤖 Computador':salaNome((Z.nomes||{})[u]||'',u);
  let corpo='';
@@ -4397,12 +4399,17 @@ function salaPlacar(){const Z=SALA;if(!Z)return;const nova=Z.view!=='placar';Z.v
   const ck=Object.entries(C).filter(([,x])=>x.v+x.d+x.e>0).sort((a,b)=>b[1].v-a[1].v);
   const tab=(rows,cab)=>`<table class="splac"><tr>${cab.map(c=>`<th>${c}</th>`).join('')}</tr>${rows.join('')}</table>`;
   corpo=`<h3 class="sh">Ranking entre a família</h3>${rk.length?tab(rk.map(([u,x],i)=>`<tr class="${u===eu?'eu':''}"><td>${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</td><td>${esc(nm(u))}</td><td>${x.v}</td><td>${x.e}</td><td>${x.d}</td></tr>`),['','Quem','Vitórias','Empates','Derrotas']):'<p class="muted">Ninguém jogou este jogo contra outra pessoa ainda.</p>'}
-   <h3 class="sh">Seus confrontos</h3>${meus.length?`<div class="slist">${meus.sort((a,b)=>(b[1]+b[2])-(a[1]+a[2])).map(([o,v,d,e])=>`<p style="margin:2px 0"><b>Você</b> ${v} × ${d} <b>${esc(nm(o))}</b>${e?` <small class="muted">· ${e} empate${e>1?'s':''}</small>`:''}</p>`).join('')}</div>`:'<p class="muted">Você ainda não jogou este jogo.</p>'}
+   <h3 class="sh">Seus confrontos</h3>${meus.length?`<div class="slist">${meus.sort((a,b)=>(b[1]+b[2])-(a[1]+a[2])).map(([o,v,d,e])=>`<p style="margin:2px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span><b>Você</b> ${v} × ${d} <b>${esc(nm(o))}</b>${e?` <small class="muted">· ${e} empate${e>1?'s':''}</small>`:''}</span>${v+d+e?`<button class="btn ghost szer" data-zp="${esc(o)}">Zerar</button>`:''}</p>`).join('')}</div>${meus.some(x=>x[1]+x[2]+x[3])?'<button class="btn ghost szer" data-zt="1" style="margin-top:6px">Zerar todo o meu placar neste jogo</button>':''}`:'<p class="muted">Você ainda não jogou este jogo.</p>'}
    <h3 class="sh">Contra o computador</h3>${ck.length?tab(ck.map(([u,x])=>`<tr class="${u===eu?'eu':''}"><td>${esc(nm(u))}</td><td>${x.v}</td><td>${x.e}</td><td>${x.d}</td></tr>`),['Quem','Venceu','Empates','Perdeu']):'<p class="muted">Ninguém jogou contra o computador ainda.</p>'}`}
  Z.box.innerHTML=`<div class="sbar"><button class="btn" id="svolta">← Sala</button><b>🏆 Placar dos jogos</b></div>
   <div class="chips" style="margin:6px 0">${JOGOS_MP.flatMap(([,l])=>l).map(([id,n,ic])=>`<button type="button" data-pj="${id}" class="${id===jogo?'on':''}">${ic} ${esc(n)}</button>`).join('')}</div>
   <h3 class="sh" style="margin-top:8px">${esc(J.ic)} ${esc(J.n)}</h3>${corpo}`;
- Z.box.onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.id==='svolta'){salaLobby();return}if(t.dataset.pj){Z.pj=t.dataset.pj;salaPlacar()}}}
+ Z.box.onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.id==='svolta'){salaLobby();return}if(t.dataset.pj){Z.pj=t.dataset.pj;salaPlacar();return}
+  if(t.dataset.zp||t.dataset.zt){if(!t.dataset.sure){t.dataset.sure=1;t.textContent=t.dataset.zt?'Toque de novo para zerar tudo':'Toque de novo para zerar';return}salaZerar(jogo,t.dataset.zt?'*':t.dataset.zp)}}}
+/* zera o placar: de uma dupla (com = usuário ou 'cpu') ou todo o meu placar no jogo ('*') */
+function salaZerar(jogo,com){const Z=SALA;if(com==='cpu'||com==='*'){const P=salaLS('pl');delete P[jogo];salaLS('pl',P);if(Z.soloSerie)delete Z.soloSerie[jogo]}
+ if(Z.cur&&Z.cur.local&&Z.cur.jogo===jogo&&(com==='cpu'||com==='*')){Z.cur.serie=Z.soloSerie[jogo]={n:0,w:{}};Z.cur.hist={w:{},e:0}}
+ if(!salaEnviar({t:'zerar',jogo,com},true)&&Z.view==='placar')salaPlacar();if(Z.view==='jogo')salaStatus();toast('Placar zerado.')}
 function salaTab(){const Z=SALA;if(!Z||Z.view!=='jogo'||!Z.cur)return;const s=Z.cur,el=$('#stab',Z.box);if(!el)return;const G=MP[s.jogo];
  if(!G){el.innerHTML='<p>Este jogo ainda está sendo preparado.</p>';return}if(!s.estado){el.innerHTML='<p class="muted">Esperando o outro jogador preparar o jogo…</p>';return}
  const p=salaPapel();G.render(el,{st:s.estado,papel:p,vez:!s.fim&&s.estado.vez===p,fim:!!s.fim,jogar:salaJogar,nome:salaNomeDe,local:!!s.local,sala:s})}
@@ -4648,17 +4655,23 @@ MP.rouba={ini:()=>{const d=baralho52();const mesa=d.splice(0,4);return{bar:d.sli
 /* --- Buraco (simplificado: sequências do mesmo naipe, 2 é curinga, bate com canastra) --- */
 const BUR_PTS=v=>v===1?15:v===2?10:v<=7?5:10;
 function burBaralho(){const d=[];for(let k=0;k<2;k++)for(const n of NAIPES)for(let v=1;v<=13;v++)d.push({v,n,id:k+n+v});return shuffle(d)}
-function burAnalisa(cs){if(cs.length<3)return null;const dois=cs.filter(c=>c.v===2);
- for(const cur of[null,...dois]){const nat=cs.filter(c=>c!==cur);if(!nat.length)continue;const naipe=nat[0].n;if(nat.some(c=>c.n!==naipe))continue;
-  for(const alto of[false,true]){const vs=nat.map(c=>({c,k:c.v===1&&alto?14:c.v})).sort((a,b)=>a.k-b.k);if(new Set(vs.map(x=>x.k)).size!==vs.length)continue;
+/* Analisa um jogo do buraco: sequência do mesmo naipe, com no máximo um 2 servindo de curinga.
+   O 2 do mesmo naipe que cabe no lugar dele vira carta "oficial" (o jogo fica limpo), mas só antes de virar canastra:
+   na canastra suja o curinga fica marcado (c.cur) e não sai mais. De ás a ás (14 cartas) vale 1000. */
+function burAnalisa(cs){if(cs.length<3||cs.length>15)return null;const fixo=cs.find(c=>c.cur),dois=cs.filter(c=>c.v===2);
+ for(const cur of fixo?[fixo]:[null,...dois]){const nat=cs.filter(c=>c!==cur);if(!nat.length)continue;const naipe=nat[0].n;if(nat.some(c=>c.n!==naipe))continue;
+  const ases=nat.filter(c=>c.v===1).length;if(ases>2)continue;const opcoes=ases===2?['dois']:ases===1?[false,true]:[false];
+  for(const alto of opcoes){let usouAlto=false;const vs=nat.map(c=>{let k=c.v;if(c.v===1){if(alto==='dois'){k=usouAlto?1:14;usouAlto=true}else if(alto)k=14}return{c,k}}).sort((a,b)=>a.k-b.k);
+   if(new Set(vs.map(x=>x.k)).size!==vs.length)continue;
    const lo=vs[0].k,hi=vs[vs.length-1].k,gaps=hi-lo+1-vs.length,w=cur?1:0;if(gaps>w)continue;if(w&&gaps===0&&lo===1&&hi===14)continue;
    const ordem=[];let usa=cur;for(let i=0;i<vs.length;i++){ordem.push(vs[i].c);if(usa&&i<vs.length-1&&vs[i+1].k-vs[i].k===2){ordem.push(usa);usa=null}}if(usa){if(hi<14)ordem.push(usa);else ordem.unshift(usa)}
-   return{cur:!!cur,naipe,ordem}}}
+   const asas=ordem.length===14;/* 14 posições seguidas só cabem de ás a ás */
+   return{cur:!!cur,curCarta:cur,naipe,ordem,asas}}}
  return null}
 const burValida=cs=>burAnalisa(cs);
-const burOrdena=cs=>{const a=burAnalisa(cs);return a?a.ordem:cs};
+const burOrdena=cs=>{const a=burAnalisa(cs);if(!a)return cs;const o=a.ordem.map(c=>{const x=Object.assign({},c);delete x.cur;return x});if(a.cur&&o.length>=7){const k=a.ordem.indexOf(a.curCarta);o[k].cur=1}return o};
 const burCanastra=j=>j.length>=7;
-function burPontos(st,p){let s=0;st.jogos[p].forEach(j=>{j.forEach(c=>s+=BUR_PTS(c.v));if(burCanastra(j))s+=burValida(j)&&!burValida(j).cur?200:100});st.mao[p].forEach(c=>s-=BUR_PTS(c.v));if(st.bateu===p)s+=100;if(st.morto[p])s-=100;return s}
+function burPontos(st,p){let s=0;st.jogos[p].forEach(j=>{j.forEach(c=>s+=BUR_PTS(c.v));if(burCanastra(j)){const a=burValida(j);s+=a&&a.asas?1000:a&&!a.cur?200:100}});st.mao[p].forEach(c=>s-=BUR_PTS(c.v));if(st.bateu===p)s+=100;if(st.morto[p])s-=100;return s}
 function burFimRodada(n,nome){const a=burPontos(n,'a'),b=burPontos(n,'b');n.placar=[a,b];return a===b?`Fim! Empate com ${a} pontos.`:`Fim! ${nome(a>b?'a':'b')} venceu: ${Math.max(a,b)} × ${Math.min(a,b)} pontos.`}
 function burMaoVazia(n,me,nome,naDescarte){if(n.mao[me].length)return'';if(n.morto[me]){n.mao[me]=n.morto[me];n.morto[me]=null;n.msg=`${nome(me)} pegou o morto!`;return''}n.bateu=me;return burFimRodada(n,nome)}
 const burPodeBater=(st,me)=>st.jogos[me].some(burCanastra);
@@ -4673,7 +4686,7 @@ let burSelSet=new Set();
 MP.buraco={ini:()=>{const d=burBaralho();return{mao:{a:d.splice(0,11),b:d.splice(0,11)},morto:{a:d.splice(0,11),b:d.splice(0,11)},lixo:[d.pop()],monte:d,jogos:{a:[],b:[]},vez:'a',fase:'comprar',msg:'',bateu:''}},atraso:900,
  status(st,p){return st.vez===p?(st.fase==='comprar'?'Sua vez: compre do monte ou pegue o lixo':'Sua vez: baixe jogos e termine descartando 1 carta'):''},
  render(el,g){const st=g.st,me=g.papel,op=outroP(me);if(!g.vez)burSelSet=new Set();const mao=st.mao[me].slice().sort((a,b)=>a.n.localeCompare(b.n)||a.v-b.v);
-  const jogosHTML=(p,cl)=>st.jogos[p].map((j,k)=>`<div class="bjogo ${burCanastra(j)?'can':''}" ${cl?`data-j="${k}"`:''}>${j.map(c=>cartaHTML(c,'mini')).join('')}${burCanastra(j)?'<small>canastra!</small>':''}</div>`).join('')||'<span class="muted">nenhum jogo ainda</span>';
+  const jogosHTML=(p,cl)=>st.jogos[p].map((j,k)=>`<div class="bjogo ${burCanastra(j)?'can':''}" ${cl?`data-j="${k}"`:''}>${j.map(c=>cartaHTML(c,'mini')).join('')}${burCanastra(j)?(()=>{const a=burValida(j);return`<small>${a&&a.asas?'ás a ás! +1000':a&&!a.cur?'canastra limpa! +200':'canastra suja +100'}</small>`})():''}</div>`).join('')||'<span class="muted">nenhum jogo ainda</span>';
   el.innerHTML=`<p class="muted" style="margin:0 0 4px">Monte: <b>${st.monte.length}</b> · Outro: <b>${st.mao[op].length}</b> cartas${st.morto[op]?' (com morto)':' (já pegou o morto)'} · Você ${st.morto[me]?'ainda tem o morto':'já pegou o morto'}${st.msg?' · '+esc(st.msg):''}</p>
   <div class="row" style="gap:12px;align-items:center;margin:4px 0"><span>Lixo:</span>${cartaHTML(st.lixo[st.lixo.length-1],'')}<small class="muted">(${st.lixo.length})</small>
    ${g.vez&&st.fase==='comprar'?'<button class="btn main" id="bmon">Comprar do monte</button>'+(st.lixo.length?'<button class="btn" id="blix">Pegar o lixo</button>':''):''}</div>
@@ -4682,7 +4695,7 @@ MP.buraco={ini:()=>{const d=burBaralho();return{mao:{a:d.splice(0,11),b:d.splice
   <p style="margin:6px 0 2px"><b>Seus jogos</b>${g.vez&&st.fase==='jogar'?' · selecione cartas e toque num jogo para adicionar':''}</p><div class="bjogos">${jogosHTML(me,true)}</div>
   <p style="margin:8px 0 2px"><b>Sua mão</b> <small class="muted">(toque para selecionar)</small></p><div class="smao">${mao.map(c=>`<button class="cbtn ${burSelSet.has(c.id)?'selc':''}" data-c="${esc(c.id)}">${cartaHTML(c)}</button>`).join('')}</div>
   ${g.vez&&st.fase==='jogar'?'<div class="row" style="margin-top:8px"><button class="btn main" id="bbaixa">Baixar jogo novo</button><button class="btn" id="bdesc">Descartar (1 carta)</button><button class="btn ghost" id="blimpa">Limpar seleção</button></div>':''}
-  <p class="muted" style="font-size:12px">Jogo = 3 ou mais cartas seguidas do mesmo naipe (o 2 vale como curinga). Canastra = 7 cartas. Só pode bater (acabar as cartas) depois de pegar o morto e ter uma canastra.</p>`;
+  <p class="muted" style="font-size:12px">Jogo = 3 ou mais cartas seguidas do mesmo naipe (o 2 vale como curinga). Se o 2 for do mesmo naipe e a carta que ele substitui entrar antes de virar canastra, o 2 vai para o lugar dele e o jogo fica limpo. Canastra = 7 cartas (limpa 200, suja 100). De ás a ás = 1000. Só pode bater (acabar as cartas) depois de pegar o morto e ter uma canastra.</p>`;
   el.onclick=e=>{const b=e.target.closest('button,[data-j]');if(!b)return;
    if(b.dataset.c){const id=b.dataset.c;burSelSet.has(id)?burSelSet.delete(id):burSelSet.add(id);MP.buraco.render(el,g);return}
    if(!g.vez)return;const ids=[...burSelSet];let r=null;
