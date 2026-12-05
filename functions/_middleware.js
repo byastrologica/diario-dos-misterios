@@ -25,12 +25,27 @@ const pedirLogin = msg => new Response(
   { status: 401, headers: { 'WWW-Authenticate': `Basic realm="${REALM}", charset="UTF-8"`, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } }
 );
 
+async function assinatura(env, u) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode('bastiland:' + String(env.USUARIOS || '')), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(u));
+  return [...new Uint8Array(sig)].slice(0, 16).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
 export async function onRequest(ctx) {
   const usuarios = lerUsuarios(ctx.env.USUARIOS);
   if (!usuarios.size) {
     return new Response('O Bastiland está fechado: a lista de usuários ainda não foi configurada.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   }
   const h = ctx.request.headers.get('Authorization') || '';
+  // Conexões da Sala de Jogos (websocket) podem chegar sem a senha: valem pelo cookie assinado de sessão.
+  if (!h && new URL(ctx.request.url).pathname === '/api/sala') {
+    const m = (ctx.request.headers.get('Cookie') || '').match(/(?:^|;\s*)basti_sess=([a-z0-9_.-]+)\.([0-9a-f]{32})/);
+    if (m && usuarios.has(m[1]) && m[2] === await assinatura(ctx.env, m[1])) {
+      ctx.data = ctx.data || {}; ctx.data.user = m[1];
+      return ctx.next();
+    }
+    return new Response('sem login', { status: 401 });
+  }
   if (h.startsWith('Basic ')) {
     try {
       const txt = decodificar(h.slice(6));
@@ -59,11 +74,13 @@ export async function onRequest(ctx) {
           } catch (e) {} })());
         }
         const r = await ctx.next();
+        if (r.status === 101 || r.webSocket) return r;
         const out = new Response(r.body, r);
         out.headers.set('Cache-Control', 'private, no-store');
         const livres = String(ctx.env.LIVRES || LIVRES_PADRAO).split(/[\s,;]+/).map(x => x.trim().toLowerCase()).filter(Boolean);
         out.headers.append('Set-Cookie', `basti_livre=${livres.includes(u) ? 1 : 0}; Path=/; Secure; SameSite=Lax; Max-Age=31536000`);
         out.headers.append('Set-Cookie', `basti_user=${encodeURIComponent(u)}; Path=/; Secure; SameSite=Lax; Max-Age=31536000`);
+        out.headers.append('Set-Cookie', `basti_sess=${u}.${await assinatura(ctx.env, u)}; Path=/api/sala; Secure; HttpOnly; SameSite=Strict; Max-Age=2592000`);
         return out;
       }
     } catch (e) { /* cai no pedido de login */ }
