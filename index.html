@@ -732,14 +732,39 @@ const CAESAR=[
  ['O CORACAO DO BEIJA FLOR BATE MAIS DE MIL VEZES POR MINUTO. PALAVRA SECRETA: ASAS','ASAS'],
  ['NAO CONFIE NO RELOGIO DA TORRE. PALAVRA SECRETA: ENGRENAGEM','ENGRENAGEM']];
 const KEYQ={1:'quantas luas tem a Terra',2:'quantas asas tem um passarinho',3:'quantos lados tem um triângulo',4:'quantas patas tem um gato',5:'quantos dedos tem uma mão',6:'quantas patas tem um inseto',7:'quantos dias tem uma semana',8:'quantas patas tem uma aranha'};
+/* Pistas da chave da Cifra: muitas perguntas por número, sorteadas sem repetir até acabar; em níveis maiores entram contas sorteadas */
+const KEYQ_BANK=[
+ [1,'quantas luas tem a Terra'],[1,'quantos narizes tem uma pessoa'],[1,'quantos chifres tem um rinoceronte-indiano'],[1,'quantas cabeças tem uma girafa'],[1,'quantas rodas tem um monociclo'],
+ [2,'quantas asas tem um passarinho'],[2,'quantas rodas tem uma bicicleta'],[2,'quantos olhos tem uma pessoa'],[2,'quantas corcovas tem um camelo'],[2,'quantos lados tem uma moeda'],[2,'quantas mãos tem uma pessoa'],
+ [3,'quantos lados tem um triângulo'],[3,'quantas cores tem um semáforo'],[3,'quantos porquinhos tem a história do lobo mau'],[3,'quantas rodas tem um triciclo'],[3,'quantos corações tem um polvo'],
+ [4,'quantas patas tem um gato'],[4,'quantas estações tem o ano'],[4,'quantos lados tem um quadrado'],[4,'quantas rodas tem um carro'],[4,'quantos naipes tem um baralho'],[4,'quantas cordas tem um violino'],
+ [5,'quantos dedos tem uma mão'],[5,'quantas vogais tem o alfabeto'],[5,'quantos lados tem um pentágono'],[5,'quantos oceanos tem a Terra'],[5,'quantos anéis tem o símbolo das Olimpíadas'],[5,'quantos sentidos tem o corpo (visão, audição, olfato, paladar e tato)'],
+ [6,'quantas patas tem um inseto'],[6,'quantos lados tem um hexágono'],[6,'quantas faces tem um dado'],[6,'quantas cordas tem um violão'],[6,'quantos lados tem um alvéolo de abelha'],
+ [7,'quantos dias tem uma semana'],[7,'quantas cores tem o arco-íris'],[7,'quantas notas musicais existem (dó, ré, mi, fá, sol, lá, si)'],[7,'quantas páginas foram arrancadas do Diário'],
+ [8,'quantas patas tem uma aranha'],[8,'quantos braços tem um polvo'],[8,'quantos planetas tem o Sistema Solar'],[8,'quantos lados tem uma placa de PARE'],[8,'quantas fatias tem uma pizza grande cortada em oito'],
+ [9,'quantos jogadores um time de beisebol põe em campo'],[9,'quanto é 3 vezes 3'],[9,'quantos quadradinhos tem o jogo da velha'],
+ [10,'quantos dedos tem as duas mãos juntas'],[10,'quantos pinos tem o boliche'],[10,'quantos anos tem uma década'],[10,'quantos lados tem um decágono'],
+ [11,'quantos jogadores um time de futebol põe em campo'],[11,'quanto é 6 mais 5'],
+ [12,'quantos meses tem o ano'],[12,'quantos ovos tem uma dúzia'],[12,'quantos signos tem o zodíaco'],[12,'quantas horas tem a metade de um dia'],
+ [13,'quanto é uma dúzia mais um'],[13,'quantas cartas de cada naipe tem um baralho'],
+ [14,'quanto é 7 vezes 2'],[14,'quantos dias tem duas semanas'],
+ [15,'quantos minutos tem um quarto de hora'],[15,'quanto é 3 vezes 5'],
+ [16,'quantas peças cada jogador tem no xadrez'],[16,'quanto é 4 vezes 4'],
+ [18,'quantos buracos tem um campo de golfe completo'],[18,'quanto é 9 mais 9'],
+ [20,'quantos dedos tem uma pessoa nas mãos e nos pés'],[20,'quantas faces tem um icosaedro (o dado de RPG de 20 lados)'],
+ [24,'quantas horas tem um dia'],[24,'quantos ovos tem duas dúzias'],
+ [25,'quantos centavos tem uma moeda de 25 centavos'],[22,'quantos jogadores ficam em campo numa partida de futebol, somando os dois times'],[21,'quanto é 7 vezes 3'],[17,'quanto é 20 menos 3'],[19,'quanto é 10 mais 9'],[23,'quanto é 30 menos 7']];
+function keyPick(max){const P=KEYQ_BANK.filter(x=>x[0]<=max);
+ if(NV()>=3&&Math.random()<.35){for(let i=0;i<20;i++){const a=2+rnd(9),b=1+rnd(9),op=pick(['+','-','x']);const r=op==='+'?[a+b,`quanto é ${a} mais ${b}`]:op==='-'?(a>b?[a-b,`quanto é ${a} menos ${b}`]:null):[a*b,`quanto é ${a} vezes ${b}`];if(r&&r[0]>=1&&r[0]<=max)return r}}
+ return rot1('keyq'+max,P)||[3,'quantos lados tem um triângulo']}
 const CAESAR_JR=[['O GATO DORME. PALAVRA SECRETA: GATO','GATO'],['A LUA E BRANCA. PALAVRA SECRETA: LUA','LUA'],['O SAPO PULA. PALAVRA SECRETA: SAPO','SAPO'],['A BOLA ROLA. PALAVRA SECRETA: BOLA','BOLA'],['O PATO NADA. PALAVRA SECRETA: PATO','PATO'],['O SOL ESQUENTA. PALAVRA SECRETA: SOL','SOL'],['A FADA VOA. PALAVRA SECRETA: FADA','FADA']];
 const shiftS=(s,k)=>s.replace(/[A-Z]/g,c=>String.fromCharCode((c.charCodeAt(0)-65+k+260)%26+65));
 function puzLoja(){
- const [msg,word]=NV()===1?rot1('caesarJr',CAESAR_JR):(NV()===2?rot1('caesar',CAESAR):(aiTake('caesar')||rot1('caesar',CAESAR))),k=1+rnd(byNv(2,5,8,8)),enc=shiftS(msg,k);
- CUR={loc:'loja',desc:`Decifrando uma mensagem com Cifra de César. A chave é a resposta de: "${KEYQ[k]}?". Depois de decifrar, precisa digitar a palavra secreta da mensagem.`,gab:`Mensagem original: "${msg}". Palavra secreta: ${word}. A chave é ${k}: cada letra foi andando ${k} casas para frente no alfabeto; para decifrar, volte ${k} casas (com chave 3, D vira A).`};
+ const [[msg,word],[k,kq]]=[NV()===1?rot1('caesarJr',CAESAR_JR):(NV()===2?rot1('caesar',CAESAR):(aiTake('caesar')||rot1('caesar',CAESAR))),keyPick(byNv(2,5,12,25))],enc=shiftS(msg,k);
+ CUR={loc:'loja',desc:`Decifrando uma mensagem com Cifra de César. A chave é a resposta de: "${kq}?". Depois de decifrar, precisa digitar a palavra secreta da mensagem.`,gab:`Mensagem original: "${msg}". Palavra secreta: ${word}. A chave é ${k}: cada letra foi andando ${k} casas para frente no alfabeto; para decifrar, volte ${k} casas (com chave 3, D vira A).`};
  const b=openPanel('Loja de Curiosidades · Cifra de César',`
   <p style="margin-top:0">Cada letra do bilhete foi <b>empurrada</b> algumas casas no alfabeto. Descubra quantas casas e volte cada letra.</p>
-  <p class="fact" style="margin-top:0"><b>Pista da chave:</b> a chave é ${KEYQ[k]}?</p>
+  <p class="fact" style="margin-top:0"><b>Pista da chave:</b> a chave é ${kq}?</p>
   <div class="cipher" id="enc">${esc(enc)}</div>
   <label for="sh">Chave: <span id="kv" style="color:var(--lamp)">0</span> casas</label>
   <input type="range" id="sh" min="0" max="25" value="0" style="width:100%;accent-color:#ffd166;min-height:44px">
@@ -755,7 +780,7 @@ function puzLoja(){
  $('#sh',b).oninput=upd;upd();
  const chk=()=>{if(norm($('#ans',b).value)===word){fbk($('#fb',b),true,'Isso! Mensagem decifrada.');setTimeout(()=>solved('loja',LOC.loja.pts),700)}else fbk($('#fb',b),false,'Ainda não. Confira a chave e leia a tradução com calma.')};
  $('#chk',b).onclick=chk;$('#ans',b).onkeydown=e=>{if(e.key==='Enter')chk()};
- $('#hint',b).onclick=()=>fbk($('#fb',b),true,`Dica: responda "${KEYQ[k]}?" e mova o controle até esse número. A palavra secreta vem depois de "PALAVRA SECRETA".`);
+ $('#hint',b).onclick=()=>fbk($('#fb',b),true,`Dica: responda "${kq}?" e mova o controle até esse número. A palavra secreta vem depois de "PALAVRA SECRETA".`);
 }
 
 /* ========= ENIGMA 2: Labirinto ========= */
@@ -2724,7 +2749,31 @@ CAESAR.push(
  ['O FILHOTE DE CANGURU NASCE DO TAMANHO DE UM FEIJAO. PALAVRA SECRETA: BOLSA','BOLSA'],
  ['OS PINGUINS NAO VOAM NO AR, MAS VOAM DEBAIXO DA AGUA. PALAVRA SECRETA: GELO','GELO'],
  ['O OLHO DO AVESTRUZ E MAIOR QUE O CEREBRO DELE. PALAVRA SECRETA: PENA','PENA'],
- ['UMA COLHER DE CHA DE ESTRELA DE NEUTRONS PESARIA BILHOES DE TONELADAS. PALAVRA SECRETA: GRAVIDADE','GRAVIDADE']);
+ ['UMA COLHER DE CHA DE ESTRELA DE NEUTRONS PESARIA BILHOES DE TONELADAS. PALAVRA SECRETA: GRAVIDADE','GRAVIDADE'],
+ ['O SOL E UMA ESTRELA. PALAVRA SECRETA: LUZ','LUZ'],
+ ['A LUZ DO SOL LEVA OITO MINUTOS PARA CHEGAR AQUI. PALAVRA SECRETA: VIAGEM','VIAGEM'],
+ ['O ZERO FOI UMA GRANDE INVENCAO DA MATEMATICA. PALAVRA SECRETA: NUMERO','NUMERO'],
+ ['TODO NUMERO PAR TERMINA EM ZERO, DOIS, QUATRO, SEIS OU OITO. PALAVRA SECRETA: PAR','PAR'],
+ ['OS TUBAROES EXISTEM DESDE ANTES DOS DINOSSAUROS. PALAVRA SECRETA: FOSSIL','FOSSIL'],
+ ['AS CORUJAS CONSEGUEM VIRAR A CABECA PARA TRAS. PALAVRA SECRETA: PESCOCO','PESCOCO'],
+ ['O CORACAO DA BALEIA AZUL E DO TAMANHO DE UM CARRO PEQUENO. PALAVRA SECRETA: GIGANTE','GIGANTE'],
+ ['AS ABELHAS DANCAM PARA AVISAR ONDE ESTAO AS FLORES. PALAVRA SECRETA: DANCA','DANCA'],
+ ['O SOM VIAJA MAIS RAPIDO NA AGUA DO QUE NO AR. PALAVRA SECRETA: ECO','ECO'],
+ ['MARTE E CHAMADO DE PLANETA VERMELHO POR CAUSA DA FERRUGEM. PALAVRA SECRETA: POEIRA','POEIRA'],
+ ['O CAMALEAO MEXE CADA OLHO PARA UM LADO. PALAVRA SECRETA: DISFARCE','DISFARCE'],
+ ['UM RAIO E MAIS QUENTE QUE A SUPERFICIE DO SOL. PALAVRA SECRETA: TROVAO','TROVAO'],
+ ['AS ESTRELAS DO MAR NAO TEM CEREBRO. PALAVRA SECRETA: AREIA','AREIA'],
+ ['A AGUA FERVE A CEM GRAUS AO NIVEL DO MAR. PALAVRA SECRETA: VAPOR','VAPOR'],
+ ['O DIAMANTE E FEITO DE CARBONO, COMO O GRAFITE DO LAPIS. PALAVRA SECRETA: CRISTAL','CRISTAL'],
+ ['A BIBLIOTECA ESCONDE UM LIVRO QUE NINGUEM CONSEGUE LER. PALAVRA SECRETA: SEGREDO','SEGREDO'],
+ ['QUEM SEGUE AS PEGADAS ENCONTRA O ESCONDERIJO. PALAVRA SECRETA: PISTA','PISTA'],
+ ['DETETIVE BOM ANOTA TUDO NO CADERNO. PALAVRA SECRETA: LUPA','LUPA'],
+ ['A LUA NAO TEM LUZ PROPRIA, ELA REFLETE A LUZ DO SOL. PALAVRA SECRETA: REFLEXO','REFLEXO'],
+ ['O POLVO MUDA DE COR PARA SE ESCONDER. PALAVRA SECRETA: CAMUFLAGEM','CAMUFLAGEM'],
+ ['OS ELEFANTES SE RECONHECEM NO ESPELHO. PALAVRA SECRETA: TROMBA','TROMBA'],
+ ['UM ANO EM MERCURIO DURA SO OITENTA E OITO DIAS. PALAVRA SECRETA: ORBITA','ORBITA'],
+ ['NUMERO PRIMO SO DIVIDE POR UM E POR ELE MESMO. PALAVRA SECRETA: PRIMO','PRIMO'],
+ ['A SOMA DOS ANGULOS DE UM TRIANGULO DA CENTO E OITENTA GRAUS. PALAVRA SECRETA: ANGULO','ANGULO']);
 MIRROR.push(
  ['O CORACAO DO CAMARAO FICA NA CABECA','Onde fica o coração do camarão?',['Na cabeça','No rabo','Nas patas','Ele não tem coração']],
  ['OS ELEFANTES NAO CONSEGUEM PULAR','O que os elefantes não conseguem fazer?',['Pular','Nadar','Correr','Dormir']],
