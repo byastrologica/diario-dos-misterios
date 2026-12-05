@@ -190,6 +190,10 @@ small,.muted{color:var(--muted)}
 .word{font-size:clamp(34px,6vw,54px);font-weight:900;color:var(--lamp);line-height:1.1}
 .doorb{padding:4px 8px}
 .sgrid.solo{grid-template-columns:1fr}
+.sserie{margin:4px 0 6px;font-size:14px}.spec{display:inline-block;background:#f0d9b5;border-radius:8px;padding:1px 6px;vertical-align:middle}.sserie:empty{display:none}
+.scap{margin:3px 0;font-size:14px;min-height:1.3em}.scap .pw,.scap .pb{font-size:20px;line-height:1;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",serif}.scap .pw{color:#fff;text-shadow:0 0 1px #000,0 0 2px #000,0 0 2px #000}.scap .pb{color:#111}
+.scapd i.pc{display:inline-block;width:12px;height:12px;margin:0 1px;padding:0;border-radius:50%;vertical-align:middle;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}.scapd i.pc.br{background:#fbf3e4}.scapd i.pc.pr{background:#2b1d14;outline:1px solid #8886}
+.splac{width:100%;border-collapse:collapse;font-size:14px}.splac th,.splac td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:center}.splac td:nth-child(2),.splac th:nth-child(2){text-align:left}.splac tr.eu td{font-weight:900;background:rgba(255,210,122,.12)}
 .snavs{display:flex;gap:14px;flex-wrap:wrap}.snav{display:grid;grid-template-columns:repeat(8,1fr);width:min(260px,42vw);border:2px solid #1d4f7a;background:#2a6fa8;gap:1px}.snav>div{aspect-ratio:1;background:#3d8bd0;display:grid;place-items:center;font-size:14px;color:#fff}.snav .alvo{cursor:crosshair}.snav .alvo:hover{background:#5aa3e0}.snav .navio{background:#7f8c8d}.snav .agua{background:#2a6fa8;color:#cfe8ff}.snav .fogo{background:#e67e22}.snav .afund{background:#8b1e1e}
 .sludo{width:100%;max-width:420px;background:#fff;border-radius:8px;border:2px solid #444}.sludo .lpode{cursor:pointer}.sdado{font-size:44px;line-height:1}
 .smesa{display:flex;flex-wrap:wrap;gap:4px;padding:8px;border-radius:10px;background:#1f5d3a;min-height:44px;align-items:center}.dom{display:inline-flex;border:2px solid #222;border-radius:6px;background:#fbf6ea;color:#111;font-weight:900}.dom b{width:24px;text-align:center;padding:4px 0}.dom b:first-child{border-right:2px solid #222}
@@ -1449,8 +1453,8 @@ O QUE A CRIANÇA JÁ FEZ NO JOGO (use para conversar sobre a aventura dela):
 - Plano anti-frustração que ela mesma criou: ${L2().plan?L2().plan.ideias.join('; ')+'. Frase de coragem: '+L2().plan.frase:'ainda não criado'} (se ela falar de frustração, lembre com carinho do plano dela).
 - Forças que ela reconhece em si: ${L2().strengths.join(', ')||'ainda não escolheu'}.
 - Pontos: ${S.points}. Nível: ${rank()}. ${S.bossWon?'Ela já abriu o cofre e venceu o Eclipso, o chefão do Vale, no xadrez!':S.vaultOpen?'Ela abriu o cofre e agora precisa vencer o Eclipso numa partida de xadrez.':''} Cores: ${L2().cores?`a cor da calma dela é ${L2().cores.calma} e a da coragem é ${L2().cores.coragem}`:'ainda não escolheu'}. Presentes ganhos: ${[hasIta()&&'a professora Ita',hasEcl()&&'o rival Eclipso'].filter(Boolean).join(', ')||'nenhum ainda'}.
-- Descobertas recentes: ${S.log.slice(0,8).map(l=>l.text).join(' | ')||'nenhuma'}.
-- Anotações que ela escreveu no diário: ${S.notes.slice(0,5).map(n=>n.text.slice(0,160)).join(' | ')||'nenhuma'}.
+- Descobertas recentes: ${S.log.slice(0,5).map(l=>l.text).join(' | ')||'nenhuma'}.
+- Anotações que ela escreveu no diário: ${S.notes.slice(0,3).map(n=>n.text.slice(0,100)).join(' | ')||'nenhuma'}.
 - Agora ela está: ${CUR?CUR.desc:'olhando o mapa do Vale Sussurro.'}`}
 function renderRoster(){$('#roster').innerHTML=CHARS.filter(charOK).map(c=>`<button class="who ${c.id===curChar?'on':''}" data-c="${c.id}">${['onix','ita','eclipso','pierro','capitao'].includes(c.id)?faceHTML(c.id,44):`<span class="av" style="background:${c.color}">${c.ini}</span>`}${esc(c.name)}</button>`).join('')}
 function autoRead(){const v=S.settings.autoRead;return v===undefined?freeMode():!!v}
@@ -1482,8 +1486,8 @@ $('#compose').onsubmit=async e=>{e.preventDefault();const t=$('#cIn').value.trim
   if(!ok)S.chats[cid].push({role:'user',text:'(código)',t:Date.now()});
   S.chats[cid].push({role:'model',text:reply,t:Date.now()});save();busy=false;if(curChar===cid)renderMsgs();tone(ok?660:300,.1,'triangle',.05);return}
  try{if(!hasAI())throw new Error('nokey');
-  const hist=S.chats[cid].slice(-18);const contents=[];
-  if(!(S.chats[cid].length>18))contents.push({role:'model',parts:[{text:c.hello}]});
+  const hist=S.chats[cid].slice(-12);const contents=[];
+  if(!(S.chats[cid].length>12))contents.push({role:'model',parts:[{text:c.hello}]});
   hist.forEach(x=>contents.push({role:x.role==='user'?'user':'model',parts:[{text:x.text}]}));
   while(contents.length&&contents[0].role!=='user')contents.shift();
   reply=(await gemini(systemFor(c),contents)).replace(/\*\*|__|#+ /g,'').trim();if(/\[PULAR\]/i.test(reply)){reply=reply.replace(/\s*\[PULAR\]\s*/gi,' ').trim();const sid=CUR&&CUR.loc;if(sid&&skippable(sid))setTimeout(()=>{BORED.offered[sid]=0;offerSkip(sid)},400)}
@@ -1545,16 +1549,17 @@ function ponteOK(){return /^https:\/\//.test(PONTE)}
 function hasAI(){return !!(S.settings.key||(ponteOK()&&famCode()))}
 async function tryFam(code){code=String(code||'').trim().toLowerCase();if(!code||!ponteOK())return false;
  try{const r=await fetch(PONTE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,ping:1})});if(r.ok){localStorage.setItem(FAMKEY,code);return true}}catch(e){}return false}
-let GEM_OK=null;const GEM_BAD={};
-async function gemini(system,contents,json){
+let GEM_OK=null;const GEM_BAD={},GEM_NOTHINK={};
+async function gemini(system,contents,json,o={}){
  const key=S.settings.key,viaPonte=!key&&ponteOK()&&!!famCode();if(!key&&!viaPonte)throw new Error('nokey');
  const model=(S.settings.model||'gemini-flash-latest').replace(/^models\//,'').trim();
  const body={systemInstruction:{parts:[{text:system}]},contents,
   safetySettings:['HARM_CATEGORY_HARASSMENT','HARM_CATEGORY_HATE_SPEECH','HARM_CATEGORY_SEXUALLY_EXPLICIT','HARM_CATEGORY_DANGEROUS_CONTENT'].map(category=>({category,threshold:'BLOCK_LOW_AND_ABOVE'}))};
- if(json)body.generationConfig={responseMimeType:'application/json'};
+ body.generationConfig=Object.assign(json?{responseMimeType:'application/json'}:{},{thinkingConfig:{thinkingLevel:o.leve?'minimal':'low'}});
  const now=Date.now(),good=(GEM_OK&&now-GEM_OK.t<30*60e3)?GEM_OK.m:null;
- const all=[...new Set([good,model,...FALLBACK_MODELS].filter(Boolean))];const models=[...all.filter(m=>!(GEM_BAD[m]>now)),...all.filter(m=>GEM_BAD[m]>now)];let r,d,lastErr,used=model;const t0g=Date.now();
- for(const m of models){if(Date.now()-t0g>60000)break;
+ const all=[...new Set([o.leve?FALLBACK_MODELS[0]:null,good,model,...FALLBACK_MODELS].filter(Boolean))];const models=[...all.filter(m=>!(GEM_BAD[m]>now)),...all.filter(m=>GEM_BAD[m]>now)];let r,d,lastErr,used=model;const t0g=Date.now();
+ const pensa=body.generationConfig.thinkingConfig;
+ for(const m of models){if(Date.now()-t0g>60000)break;if(GEM_NOTHINK[m])delete body.generationConfig.thinkingConfig;else body.generationConfig.thinkingConfig=pensa;
   for(let attempt=0;attempt<2;attempt++){
    const sig=(window.AbortSignal&&AbortSignal.timeout)?AbortSignal.timeout(20000):undefined;
    try{r=viaPonte?await fetch(PONTE,{signal:sig,method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:famCode(),model:m,body})})
@@ -1564,6 +1569,7 @@ async function gemini(system,contents,json){
    if(r.ok){used=m;GEM_OK={m,t:Date.now()};delete GEM_BAD[m];break}
    lastErr=d.error?.message||('HTTP '+r.status);
    if(r.status===400&&/API key/i.test(lastErr))throw new Error(lastErr);
+   if(r.status===400&&body.generationConfig.thinkingConfig){GEM_NOTHINK[m]=1;delete body.generationConfig.thinkingConfig;continue}
    if(r.status===500||r.status===503){GEM_BAD[m]=Date.now()+5*60e3;break}
    if(r.status===429&&attempt===0){await new Promise(res=>setTimeout(res,1200));continue}
    break}
@@ -1595,15 +1601,24 @@ const AIGEN={
   parse:j=>langSets(j)}};
 function langSets(j){const m=a=>(a||[]).map(x=>{const t=str(x.texto,50),p=str(x.traducao,60),pr=str(x.pronuncia||'',70);return t&&p?(pr?[t,p,pr]:[t,p]):null}).filter(Boolean);const p=m(j.palavras).filter(x=>!x[0].includes(' ')),f=m(j.frases).filter(x=>x[0].split(' ').length<=7);
  const sets=[];for(let k=0;k+3<=p.length&&2*sets.length+2<=f.length;k+=3)sets.push({p:p.slice(k,k+3),f:f.slice(2*sets.length,2*sets.length+2)});return sets}
-const filling={};
-async function aiFill(type){if(!hasAI()||VISITA||filling[type])return;const P=S.aiPool=S.aiPool||{};if((P[type]||[]).length>=3)return;filling[type]=true;
+const filling={};let fillT=0;
+const AI_GEN_DIA=8;/* no máximo 8 pedidos automáticos de conteúdo por aparelho por dia; depois usa os bancos do próprio jogo */
+function genHoje(){const U=S.usage=S.usage||{calls:0,in:0,out:0,days:{}},d=new Date().toLocaleDateString('sv');return U.days[d]=U.days[d]||{calls:0,in:0,out:0}}
+const aiTipos=()=>Object.keys(AIGEN).filter(k=>lv2Open()||!L2KEYS.includes(k));
+const aiFaltam=()=>{const P=S.aiPool=S.aiPool||{};return aiTipos().filter(k=>(P[k]||[]).length<3&&!filling[k])};
+/* um pedido só para vários tipos de desafio de uma vez (antes era um pedido por tipo) */
+async function aiFillLote(tipos,forca){tipos=tipos.filter(k=>AIGEN[k]&&!filling[k]).slice(0,4);if(!hasAI()||VISITA||!tipos.length)return;const D=genHoje();if(!forca&&(D.gen||0)>=AI_GEN_DIA)return;
+ tipos.forEach(k=>filling[k]=true);D.gen=(D.gen||0)+1;save();
  try{const p=S.player||{},t=(p.topics||[]).join(', ')||'ciência, animais e matemática';
-  const txt=await gemini(`Você cria conteúdo para um jogo educativo de enigmas para uma criança de ${p.age||9} anos, em português do Brasil.${NV()<=2?' A criança está aprendendo a ler: frases bem curtas e palavras simples.':''} Use somente fatos verdadeiros e bem estabelecidos; se não tiver certeza de um fato, não use. Nada assustador, violento ou impróprio. Responda só com JSON válido.`,[{role:'user',parts:[{text:AIGEN[type].prompt(t)}]}],true);
-  const j=JSON.parse(txt.replace(/^```(json)?|```$/g,'').trim());const items=AIGEN[type].parse(j).filter(Boolean);
-  if(items.length){P[type]=[...(P[type]||[]),...shuffle(items)].slice(0,12);save()}}catch(e){}finally{filling[type]=false}}
-function aiTakeN(type,n,quiet){const P=S.aiPool=S.aiPool||{};const out=(P[type]||[]).splice(0,n);save();setTimeout(()=>aiFill(type),1500);if(out.length&&!quiet)setTimeout(()=>toast('✨ Desafio novinho, criado agora só para você!'),400);return out}
+  const pedido=tipos.length===1?AIGEN[tipos[0]].prompt(t):`Faça as ${tipos.length} tarefas abaixo e responda com UM único objeto JSON com as chaves ${tipos.map(k=>'"'+k+'"').join(', ')}. O valor de cada chave é exatamente o JSON pedido na tarefa de mesmo nome.\n\n`+tipos.map(k=>`TAREFA "${k}": ${AIGEN[k].prompt(t)}`).join('\n\n');
+  const txt=await gemini(`Você cria conteúdo para um jogo educativo de enigmas para uma criança de ${p.age||9} anos, em português do Brasil.${NV()<=2?' A criança está aprendendo a ler: frases bem curtas e palavras simples.':''} Use somente fatos verdadeiros e bem estabelecidos; se não tiver certeza de um fato, não use. Nada assustador, violento ou impróprio. Responda só com JSON válido.`,[{role:'user',parts:[{text:pedido}]}],true,{leve:true});
+  const j=JSON.parse(txt.replace(/^```(json)?|```$/g,'').trim()),P=S.aiPool=S.aiPool||{};
+  tipos.forEach(k=>{const jj=tipos.length===1?j:j&&j[k];if(!jj)return;let items=[];try{items=AIGEN[k].parse(jj).filter(Boolean)}catch(e){}if(items.length)P[k]=[...(P[k]||[]),...shuffle(items)].slice(0,12)});save()}catch(e){}finally{tipos.forEach(k=>filling[k]=false)}}
+function aiFill(type){const P=S.aiPool=S.aiPool||{};if((P[type]||[]).length<3)aiFillLote([type])}
+function aiAgendar(ms){clearTimeout(fillT);fillT=setTimeout(()=>{const f=aiFaltam();if(f.length)aiFillLote(f)},ms==null?4000:ms)}
+function aiTakeN(type,n,quiet){const P=S.aiPool=S.aiPool||{};const out=(P[type]||[]).splice(0,n);save();aiAgendar();if(out.length&&!quiet)setTimeout(()=>toast('✨ Desafio novinho, criado agora só para você!'),400);return out}
 const aiTake=type=>aiTakeN(type,1)[0]||null;
-function aiWarm(){if(!hasAI()||!S.player)return;Object.keys(AIGEN).filter(k=>lv2Open()||!L2KEYS.includes(k)).forEach((k,i)=>setTimeout(()=>aiFill(k),i*6000))}
+function aiWarm(){if(!hasAI()||!S.player)return;aiAgendar(0)}
 
 /* ========= Textos que mudam a cada partida ========= */
 const EXTRA={
@@ -4030,7 +4045,7 @@ MEDALS.push(['tk1','Primeiro ingresso','Ganhou o primeiro ingresso dourado do Pa
 
 
 function renovar(){S.aiPool={};for(const k in RUM)delete RUM[k];COACH.per={};save();renderAll();
- if(hasAI()){Object.keys(AIGEN).filter(k=>lv2Open()||!L2KEYS.includes(k)).forEach((k,i)=>setTimeout(()=>aiFill(k),i*2500));toast('Desafios renovados! A IA está criando perguntas e textos novos.')}
+ if(hasAI()){const ts=aiTipos();for(let i=0;i*4<ts.length;i++)setTimeout(()=>aiFillLote(ts.slice(i*4,i*4+4),true),i*4000);toast('Desafios renovados! A IA está criando perguntas e textos novos.')}
  else toast('Desafios renovados! Os textos foram sorteados de novo. Para a IA criar perguntas inéditas, um adulto precisa ligar o rádio mágico (código da família) ou pôr a chave em Ajustes.')}
 const RESET_FRASE='QUERO APAGAR TUDO';
 const normTxt=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/\s+/g,' ').trim();
@@ -4280,68 +4295,114 @@ function salaConectar(){if(!SALA)return;const S0=SALA;let ws;
  ws.onclose=()=>{clearInterval(S0.ping);S0.conectado=false;if(SALA!==S0||S0.fechando)return;S0.tent++;if(S0.tent>6){S0.offline=true;if(S0.view==='lobby')salaLobby();return}setTimeout(()=>{if(SALA===S0)salaConectar()},1500*S0.tent)}}
 function salaMsg(m){const Z=SALA;
  if(m.t==='rt'){if(Z.rt&&Z.cur&&Z.cur.id===m.sala)Z.rt.recebe(m.d);return}
- if(m.t==='bemvindo'){Z.eu=m.eu;Z.minhas=m.minhas||[];if(Z.cur&&!Z.cur.local){salaEnviar({t:'entrar',sala:Z.cur.id})}else if(Z.view==='lobby')salaLobby();return}
- if(m.t==='online'){Z.online=m.lista||[];if(Z.view==='lobby')salaLobby();else salaStatus();return}
+ if(m.t==='bemvindo'){Z.eu=m.eu;Z.minhas=m.minhas||[];if(m.convites)Z.convites=m.convites;Z.esperando=m.meu?{id:m.meu.id,para:m.meu.para,jogo:m.meu.jogo}:null;if(Z.cur&&!Z.cur.local){salaEnviar({t:'entrar',sala:Z.cur.id})}else if(Z.view==='lobby')salaLobby();return}
+ if(m.t==='online'){Z.online=m.lista||[];if(Z.view==='lobby')salaLobby();else if(Z.view==='jogo')salaStatus();return}
+ if(m.t==='placar'){Z.placar=m.placar||{};Z.nomes=m.nomes||{};if(Z.view==='placar')salaPlacar();return}
  if(m.t==='convite'){Z.convites=Z.convites.filter(c=>c.id!==m.id);Z.convites.push(m);sfx.pick();if(Z.view==='lobby')salaLobby();else toast(`${salaNome(m.nde,m.de)} te convidou para ${MPJ[m.jogo]?.n||m.jogo}. Volte à sala para responder.`);return}
  if(m.t==='convite_cancelado'){Z.convites=Z.convites.filter(c=>c.id!==m.id);if(Z.view==='lobby')salaLobby();return}
  if(m.t==='convite_ok'){Z.esperando=m;if(Z.view==='lobby')salaLobby();return}
  if(m.t==='recusado'){Z.esperando=null;toast(`${salaNome(m.nome,m.por)} não pode jogar agora.`);if(Z.view==='lobby')salaLobby();return}
  if(m.t==='sala'){const s=m.sala;Z.esperando=null;Z.minhas=[s,...Z.minhas.filter(x=>x.id!==s.id)];if(Z.cur&&Z.cur.id===s.id&&Z.view==='jogo'&&m.x==='atrasado'){Object.assign(Z.cur,s);salaTab();salaStatus();return}Z.cur=s;Z.revanche=false;salaJogo();return}
- if(m.t==='lance'){const s=Z.cur;if(!s||s.id!==m.sala)return;const novo=m.por!==Z.eu;s.estado=m.estado;s.v=m.v;s.fim=m.fim||'';if(novo)tone(520,.08,'triangle',.05);salaTab();salaStatus();if(s.fim)salaFimSom();return}
+ if(m.t==='lance'){const s=Z.cur;if(!s||s.id!==m.sala)return;const novo=m.por!==Z.eu;s.estado=m.estado;s.v=m.v;s.fim=m.fim||'';if(m.serie)s.serie=m.serie;if(m.hist)s.hist=m.hist;if(novo)tone(520,.08,'triangle',.05);salaTab();salaStatus();if(s.fim)salaFimSom();return}
  if(m.t==='chat'){const s=Z.cur;if(!s||s.id!==m.sala)return;s.chat.push(m.c);salaChatAdd(m.c);if(m.c.u!==Z.eu)tone(880,.05,'sine',.04);return}
- if(m.t==='saiu'){const s=Z.cur;if(s&&s.id===m.sala){s.fim=s.fim||`${salaNome(m.nome,m.por)} saiu da partida`;salaStatus();if(Z.rt)Z.rt.parar()}return}
+ if(m.t==='saiu'){const s=Z.cur;if(s&&s.id===m.sala){if(m.serie)s.serie=m.serie;if(m.hist)s.hist=m.hist;if(m.por!==Z.eu)s.fim=s.fim||`${salaNome(m.nome,m.por)} desistiu da partida`;salaStatus();if(Z.rt)Z.rt.parar()}return}
  if(m.t==='revanche'){const s=Z.cur;if(s&&s.id===m.sala){Z.revanche=true;salaStatus()}return}
- if(m.t==='erro'){toast(m.x||'Algo deu errado na sala.');if(m.sala&&Z.cur&&Z.cur.id===m.sala){Z.cur=null;Z.minhas=Z.minhas.filter(x=>x.id!==m.sala);salaLobby()}return}}
+ if(m.t==='erro'){toast(m.x||'Algo deu errado na sala.');if(m.conv){Z.esperando=m.meu?{id:m.meu.id,para:m.meu.para,jogo:m.meu.jogo}:null;if(Z.view==='lobby')salaLobby()}if(m.sala&&Z.cur&&Z.cur.id===m.sala){Z.cur=null;Z.minhas=Z.minhas.filter(x=>x.id!==m.sala);salaLobby()}return}}
 const salaChips=(attr)=>JOGOS_MP.map(([g,l])=>`<p class="muted" style="margin:8px 0 4px">${g}</p><div class="chips">${l.map(([id,n,ic])=>`<button type="button" ${attr}="${id}">${ic} ${esc(n)}</button>`).join('')}</div>`).join('');
 function salaLobby(){const Z=SALA;if(!Z)return;Z.view='lobby';if(Z.rt){Z.rt.parar();Z.rt=null}clearTimeout(Z.cpuT);Z.cur=null;if(Z.onde!==''&&Z.conectado){Z.onde='';salaEnviar({t:'onde',sala:''},true)}
  const outros=Z.online.filter(p=>p.u!==Z.eu).sort((a,b)=>a.u.localeCompare(b.u));
  const minhas=Z.minhas.filter(s=>!s.fim);
  Z.box.innerHTML=`${Z.convites.map(c=>`<div class="sconv"><b>${esc(salaNome(c.nde,c.de))}</b> te convidou para jogar <b>${esc(MPJ[c.jogo]?.ic||'')} ${esc(MPJ[c.jogo]?.n||c.jogo)}</b>!<div class="row" style="margin-top:8px"><button class="btn main" data-aceita="${esc(c.id)}">Aceitar</button><button class="btn" data-recusa="${esc(c.id)}">Agora não</button></div></div>`).join('')}
-  ${Z.esperando?`<div class="sconv espera">Convite enviado para <b>${esc(Z.esperando.para.toUpperCase())}</b> (${esc(MPJ[Z.esperando.jogo]?.n||'')}). Esperando a resposta… <button class="btn" id="scanc">Cancelar convite</button></div>`:''}
+  <div class="row" style="justify-content:flex-end;margin:0 0 6px"><button class="btn" id="splac">🏆 Placar dos jogos</button></div>
+  ${Z.esperando?`<div class="sconv espera">Convite enviado para <b>${esc(Z.esperando.para.toUpperCase())}</b> (${esc(MPJ[Z.esperando.jogo]?.n||'')}). Esperando a resposta… ${Z.esperando.id?'<button class="btn" id="scanc">Cancelar convite</button>':'<small class="muted">enviando…</small>'}</div>`:''}
   ${minhas.length?`<h3 class="sh">Partidas em andamento</h3><div class="slist">${minhas.map(s=>{const o=s.a===Z.eu?salaNome(s.nb,s.b):salaNome(s.na,s.a);return`<button class="btn" data-cont="${esc(s.id)}">${esc(MPJ[s.jogo]?.ic||'')} ${esc(MPJ[s.jogo]?.n||s.jogo)} com ${esc(o)}</button>`}).join('')}</div>`:''}
   <h3 class="sh">Quem está na sala agora</h3>
-  ${Z.offline?'<p class="muted">A conexão com a sala não abriu agora. Você ainda pode jogar contra o computador aqui embaixo.</p>':!Z.conectado?'<p class="muted">Abrindo a porta…</p>':outros.length?`<div class="spess">${outros.map(p=>`<div class="spes"><div><b>${esc(salaNome(p.n,p.u))}</b>${p.f?`<small>${esc(p.f)}</small>`:''}${p.sala?'<span class="pill">jogando</span>':''}</div><button class="btn main" data-conv="${esc(p.u)}">Convidar</button></div>`).join('')}</div>`:'<p class="muted">Ninguém mais entrou na sala ainda. Quando alguém abrir a porta 🚪, aparece aqui. Enquanto isso, jogue contra o computador!</p>'}
-  ${Z.escolher?`<div class="sesc"><p style="margin:0 0 6px">Jogar o quê com <b>${esc(Z.escolher.toUpperCase())}</b>?</p>${salaChips('data-jogo')}<div class="row" style="margin-top:10px"><button class="btn" id="sesccx">Cancelar</button></div></div>`:''}
+  ${Z.offline?'<p class="muted">A conexão com a sala não abriu agora. Você ainda pode jogar contra o computador aqui embaixo.</p>':!Z.conectado?'<p class="muted">Abrindo a porta…</p>':outros.length?`<div class="spess">${outros.map(p=>`<div class="spes"><div><b>${esc(salaNome(p.n,p.u))}</b>${p.f?`<small>${esc(p.f)}</small>`:''}${p.sala?'<span class="pill">jogando</span>':''}</div>${Z.esperando?`<button class="btn" disabled>${Z.esperando.para===p.u?'Convidado':'Convidar'}</button>`:`<button class="btn main" data-conv="${esc(p.u)}">Convidar</button>`}</div>`).join('')}</div>`:'<p class="muted">Ninguém mais entrou na sala ainda. Quando alguém abrir a porta 🚪, aparece aqui. Enquanto isso, jogue contra o computador!</p>'}
+  ${Z.escolher&&!Z.esperando?`<div class="sesc"><p style="margin:0 0 6px">Jogar o quê com <b>${esc(Z.escolher.toUpperCase())}</b>?</p>${salaChips('data-jogo')}<div class="row" style="margin-top:10px"><button class="btn" id="sesccx">Cancelar</button></div></div>`:''}
   <h3 class="sh">🤖 Jogar sozinho, contra o computador</h3><div class="sesc" style="margin-top:0">${salaChips('data-solo')}</div>
   <p class="muted" style="font-size:12px;margin-top:12px">Só aparece em "Quem está na sala" quem está com a porta aberta. Para jogar com alguém, toque em "Convidar" ao lado do nome.</p>`;
  Z.box.onclick=e=>{const t=e.target.closest('button');if(!t)return;
   if(t.dataset.conv){Z.escolher=t.dataset.conv;salaLobby();setTimeout(()=>Z.box.querySelector('.sesc')?.scrollIntoView({block:'nearest'}),30);return}
-  if(t.dataset.jogo){salaEnviar({t:'convite',para:Z.escolher,jogo:t.dataset.jogo});Z.escolher=null;salaLobby();return}
+  if(t.id==='splac'){Z.pj=Z.pj||'xadrez';salaPlacar();return}
+  if(t.dataset.jogo){if(Z.esperando||!Z.escolher)return;if(salaEnviar({t:'convite',para:Z.escolher,jogo:t.dataset.jogo}))Z.esperando={para:Z.escolher,jogo:t.dataset.jogo};Z.escolher=null;salaLobby();return}
   if(t.dataset.solo){salaSolo(t.dataset.solo);return}
   if(t.id==='sesccx'){Z.escolher=null;salaLobby();return}
-  if(t.id==='scanc'){salaEnviar({t:'cancelar_convite',id:Z.esperando.id});Z.esperando=null;salaLobby();return}
+  if(t.id==='scanc'){if(!Z.esperando||!Z.esperando.id)return;salaEnviar({t:'cancelar_convite',id:Z.esperando.id});Z.esperando=null;salaLobby();return}
   if(t.dataset.aceita||t.dataset.recusa){const id=t.dataset.aceita||t.dataset.recusa;salaEnviar({t:'resposta',id,aceita:!!t.dataset.aceita});Z.convites=Z.convites.filter(c=>c.id!==id);salaLobby();return}
   if(t.dataset.cont){salaEnviar({t:'entrar',sala:t.dataset.cont});return}}}
-function salaSolo(jogo){const Z=SALA;Z.cur={id:'local',local:true,jogo,a:Z.eu,b:'cpu',na:(S.player&&S.player.nick)||'Você',nb:'Computador',estado:null,v:0,chat:[],fim:''};Z.revanche=false;trail('sala',`Jogou ${MPJ[jogo]?.n||jogo} contra o computador`);salaJogo()}
+const salaLS=(k,v)=>{const key='sala_'+k+'_'+(SALA?SALA.eu:LOGIN_USER);try{if(v===undefined)return JSON.parse(localStorage.getItem(key)||'{}');localStorage.setItem(key,JSON.stringify(v))}catch(e){return{}}};
+const SALA_RT=['pingpong','pebolim'];
+const salaSerieFeita=se=>!!se&&Math.max(0,...Object.values(se.w||{}))>=2;
+function salaSolo(jogo,deNovo){const Z=SALA,eu=Z.eu,U=salaLS('ult');const euA=SALA_RT.includes(jogo)||U[jogo]!=='a';U[jogo]=euA?'a':'b';salaLS('ult',U);
+ const nick=(S.player&&S.player.nick)||'Você';Z.soloSerie=Z.soloSerie||{};if(!deNovo||salaSerieFeita(Z.soloSerie[jogo]))Z.soloSerie[jogo]={n:0,w:{}};
+ const L=salaLS('pl')[jogo]||{v:0,d:0,e:0};
+ Z.cur={id:'local',local:true,jogo,a:euA?eu:'cpu',b:euA?'cpu':eu,na:euA?nick:'Computador',nb:euA?'Computador':nick,estado:null,v:0,chat:[],fim:'',serie:Z.soloSerie[jogo],hist:{w:{[eu]:L.v,cpu:L.d},e:L.e}};
+ Z.revanche=false;if(!deNovo)trail('sala',`Jogou ${MPJ[jogo]?.n||jogo} contra o computador`);salaJogo()}
+/* quem venceu, a partir da frase de fim de jogo */
+function salaRes(fim){if(!fim)return'';if(/empat/i.test(fim))return'e';const ve=p=>{const n=salaNomeDe(p);return fim.includes(n+' venceu')||fim.includes(n+' bateu')},a=ve('a'),b=ve('b');return a&&!b?'a':b&&!a?'b':''}
+function salaRegistraLocal(s,res){const eu=SALA.eu,se=s.serie=s.serie||{n:0,w:{}},u=res==='a'?s.a:res==='b'?s.b:'';se.n++;if(u)se.w[u]=(se.w[u]||0)+1;
+ const r=u===eu?'v':u==='cpu'?'d':res==='e'?'e':'';if(!r)return;const P=salaLS('pl'),L=P[s.jogo]=P[s.jogo]||{v:0,d:0,e:0};L[r]++;salaLS('pl',P);s.hist={w:{[eu]:L.v,cpu:L.d},e:L.e};
+ salaEnviar({t:'solo_res',jogo:s.jogo,res:r},true)}
 const salaPapel=()=>SALA&&SALA.cur?(SALA.cur.a===SALA.eu?'a':'b'):'a';
 const salaNomeDe=p=>{const s=SALA.cur;return p==='a'?salaNome(s.na,s.a):salaNome(s.nb,s.b)};
 function salaJogo(){const Z=SALA,s=Z.cur;if(!s)return;Z.view='jogo';if(Z.rt){Z.rt.parar();Z.rt=null}if(!s.local&&Z.onde!==s.id){Z.onde=s.id;salaEnviar({t:'onde',sala:s.id},true)}const J=MPJ[s.jogo]||{n:s.jogo,ic:''};
- Z.box.innerHTML=`<div class="sbar"><button class="btn" id="svolta">← Sala</button><b>${esc(J.ic)} ${esc(J.n)}</b>${s.local?'<span class="pill">contra o computador</span>':''}<span class="muted" id="sstat"></span></div>
+ Z.box.innerHTML=`<div class="sbar"><button class="btn" id="svolta">← Sala</button><b>${esc(J.ic)} ${esc(J.n)}</b>${s.local?'<span class="pill">contra o computador</span>':''}<span class="muted" id="sstat"></span></div><div id="sserie" class="sserie"></div>
   <div class="sgrid ${s.local?'solo':''}"><div><div id="stab" class="stab"></div><div class="row" id="sacoes" style="margin-top:8px"></div></div>
   ${s.local?'':`<div class="schat"><p class="muted" style="margin:0 0 4px;font-size:12px">Chat desta partida</p><div class="smsgs" id="smsgs"></div><form id="schf" class="row" style="gap:6px;flex-wrap:nowrap"><input type="text" id="schi" maxlength="300" autocomplete="off" placeholder="Escreva…" style="flex:1;min-width:0"><button class="btn main">Enviar</button></form></div>`}</div>`;
  $('#svolta',Z.box).onclick=()=>salaLobby();
  const f=$('#schf',Z.box);if(f)f.onsubmit=e=>{e.preventDefault();const i=$('#schi',Z.box),x=i.value.trim();if(!x)return;if(salaEnviar({t:'chat',sala:s.id,x}))i.value=''};
  (s.chat||[]).forEach(salaChatAdd);
- if(!s.estado&&salaPapel()==='a'&&MP[s.jogo]){salaJogar(MP[s.jogo].ini(),'')}
+ if(!s.estado&&(s.local||salaPapel()==='a')&&MP[s.jogo]){salaJogar(MP[s.jogo].ini(),'')}
  salaTab();salaStatus();salaCpu()}
 function salaChatAdd(c){const box=SALA&&$('#smsgs',SALA.box);if(!box)return;const d=document.createElement('div');d.className='smsg '+(c.u===SALA.eu?'eu':'ele');
  const s=SALA.cur,nm=c.u===SALA.eu?'você':(c.u===s.a?salaNome(s.na,s.a):salaNome(s.nb,s.b));d.innerHTML=`<small>${esc(nm)}</small>${esc(c.x)}`;box.appendChild(d);box.scrollTop=box.scrollHeight}
-function salaJogar(estado,fim){const Z=SALA,s=Z&&Z.cur;if(!s)return;
- if(s.local){s.estado=estado;s.v++;s.fim=fim||'';salaTab();salaStatus();if(fim)salaFimSom();else salaCpu();return}
- if(salaEnviar({t:'lance',sala:s.id,v:s.v+1,estado,fim:fim||''})){s.estado=estado;s.v++;s.fim=fim||'';salaTab();salaStatus();if(fim)salaFimSom()}}
-function salaCpu(){const Z=SALA,s=Z&&Z.cur;if(!s||!s.local||s.fim||!s.estado||s.estado.vez!=='b')return;const G=MP[s.jogo];if(!G||!G.cpu)return;clearTimeout(Z.cpuT);
- Z.cpuT=setTimeout(()=>{if(SALA!==Z||Z.cur!==s||s.fim)return;let r;try{r=G.cpu(clone(s.estado),'b',salaNomeDe)}catch(e){console.error(e);return}if(r)salaJogar(r[0],r[1]||'')},G.atraso||850)}
+function salaJogar(estado,fim){const Z=SALA,s=Z&&Z.cur;if(!s)return;const res=fim?salaRes(fim):'';
+ if(s.local){s.estado=estado;s.v++;s.fim=fim||'';if(fim)salaRegistraLocal(s,res);salaTab();salaStatus();if(fim)salaFimSom();else salaCpu();return}
+ if(salaEnviar({t:'lance',sala:s.id,v:s.v+1,estado,fim:fim||'',res})){s.estado=estado;s.v++;s.fim=fim||'';salaTab();salaStatus();if(fim)salaFimSom()}}
+function salaCpu(){const Z=SALA,s=Z&&Z.cur;if(!s||!s.local||s.fim||!s.estado)return;const cp=s.a==='cpu'?'a':'b';if(s.estado.vez!==cp)return;const G=MP[s.jogo];if(!G||!G.cpu)return;clearTimeout(Z.cpuT);
+ Z.cpuT=setTimeout(()=>{if(SALA!==Z||Z.cur!==s||s.fim)return;let r;try{r=G.cpu(clone(s.estado),cp,salaNomeDe)}catch(e){console.error(e);return}if(r)salaJogar(r[0],r[1]||'')},G.atraso||850)}
 function salaFimSom(){try{sfx.win()}catch(e){}}
 function salaStatus(){const Z=SALA;if(!Z||Z.view!=='jogo'||!Z.cur)return;const s=Z.cur,st=$('#sstat',Z.box),ac=$('#sacoes',Z.box);if(!st)return;const p=salaPapel(),o=outroP(p),G=MP[s.jogo];
  const ou=p==='a'?s.b:s.a,on=s.local||Z.online.some(x=>x.u===ou);
  const extra=G&&G.status&&s.estado?G.status(s.estado,p):'';
  st.textContent=s.fim?s.fim:!s.estado?'Preparando…':extra||(s.estado.vez===p?'Sua vez!':`Vez de ${salaNomeDe(o)}${on?'':' (saiu da sala)'}`);
  st.className=s.fim?'svez':s.estado&&s.estado.vez===p?'svez':'muted';
- ac.innerHTML=s.fim?(s.local?'<button class="btn main" id="srv">Jogar de novo</button>':Z.revanche?`<button class="btn main" id="srvok">${esc(salaNomeDe(o))} quer jogar de novo: aceitar</button>`:'<button class="btn main" id="srv">Jogar de novo</button>'):'<button class="btn ghost" id="ssair">Desistir da partida</button>';
+ const sv=salaSerieInfo(s),bl=sv.botao||'Jogar de novo';
+ ac.innerHTML=s.fim?(s.local?`<button class="btn main" id="srv">${bl}</button>`:Z.revanche?`<button class="btn main" id="srvok">${esc(salaNomeDe(o))} quer jogar de novo: aceitar</button>`:`<button class="btn main" id="srv">${bl}</button>`):'<button class="btn ghost" id="ssair">Desistir da partida</button>';
+ const sb=$('#sserie',Z.box);if(sb)sb.innerHTML=sv.html;
  const rv=$('#srv',Z.box),rk=$('#srvok',Z.box),sr=$('#ssair',Z.box);
- if(rv)rv.onclick=()=>{if(s.local){s.estado=null;s.v=0;s.fim='';salaJogo();return}salaEnviar({t:'revanche',sala:s.id});rv.disabled=true;rv.textContent='Esperando resposta…'};
+ if(rv)rv.onclick=()=>{if(s.local){salaSolo(s.jogo,true);return}salaEnviar({t:'revanche',sala:s.id});rv.disabled=true;rv.textContent='Esperando resposta…'};
  if(rk)rk.onclick=()=>salaEnviar({t:'revanche_ok',sala:s.id});
- if(sr)sr.onclick=()=>{if(!sr.dataset.sure){sr.dataset.sure=1;sr.textContent='Toque de novo para desistir';return}if(!s.local)salaEnviar({t:'sair',sala:s.id});s.fim=`${salaNomeDe(p)} desistiu`;if(Z.rt)Z.rt.parar();clearTimeout(Z.cpuT);salaStatus()}}
+ if(sr)sr.onclick=()=>{if(!sr.dataset.sure){sr.dataset.sure=1;sr.textContent='Toque de novo para desistir';return}if(!s.local)salaEnviar({t:'sair',sala:s.id});s.fim=`${salaNomeDe(p)} desistiu`;if(s.local)salaRegistraLocal(s,o);if(Z.rt)Z.rt.parar();clearTimeout(Z.cpuT);salaStatus()}}
+function salaSerieInfo(s){const se=s.serie||{n:0,w:{}},pm=salaPapel(),po=outroP(pm),A=salaNomeDe(pm),B=salaNomeDe(po),ua=s[pm],ub=s[po],wa=se.w[ua]||0,wb=se.w[ub]||0,J=MPJ[s.jogo]?.n||s.jogo;
+ const placarS=`<b>${esc(A)}</b> ${wa} × ${wb} <b>${esc(B)}</b>`;let linha='',botao='';
+ if(s.fim){if(se.n>=2&&Math.max(wa,wb)>=2){linha=`🏆 <b>${esc(wa>wb?A:B)}</b> venceu a melhor de 3! (${wa} × ${wb})`;botao='Nova série'}
+  else if(se.n===2&&wa===wb){linha=`Série empatada: ${placarS}. Que tal uma <b>melhor de 3</b>? A próxima partida decide!`;botao='Partida decisiva'}
+  else if(se.n===2){linha=`Série: ${placarS}. Que tal uma <b>melhor de 3</b>? Se ${esc(wa>wb?A:B)} vencer a próxima, leva a série!`;botao='Próxima partida'}
+  else if(se.n>2){linha=`Melhor de 3: ${placarS}. Ninguém chegou a 2 vitórias: mais uma decide!`;botao='Mais uma'}
+  else if(se.n===1){linha=`Série: ${placarS}`;botao=s.local?'Revanche':'Pedir revanche'}}
+ else{const k=se.n+1;if(k===2)linha=`Partida 2 · série ${placarS}`;else if(k>=3)linha=`<b>Melhor de 3</b> · partida decisiva · ${placarS}`}
+ const h=s.hist;let hist='';if(h&&h.w){const ha=h.w[ua]||0,hb=h.w[ub]||0;if(ha+hb+(h.e||0)>0)hist=`Placar geral de vocês no ${esc(J)}: <b>${esc(A)}</b> ${ha} × ${hb} <b>${esc(B)}</b>${h.e?` · ${h.e} empate${h.e>1?'s':''}`:''}`}
+ return{html:(linha?`<p style="margin:0">${linha}</p>`:'')+(hist?`<p class="muted" style="margin:2px 0 0;font-size:13px">${hist}</p>`:''),botao}}
+function salaPlacar(){const Z=SALA;if(!Z)return;const nova=Z.view!=='placar';Z.view='placar';if(Z.rt){Z.rt.parar();Z.rt=null}clearTimeout(Z.cpuT);Z.cur=null;if(nova&&Z.conectado)salaEnviar({t:'placar'},true);
+ const jogo=Z.pj||'xadrez',J=MPJ[jogo],eu=Z.eu,nm=u=>u===eu?'Você':u==='cpu'?'🤖 Computador':salaNome((Z.nomes||{})[u]||'',u);
+ let corpo='';
+ if(!Z.placar){const L=salaLS('pl')[jogo];corpo=Z.conectado?'<p class="muted">Carregando o placar…</p>':`<p class="muted">Sem conexão com a sala agora. Aqui no aparelho: contra o computador você tem <b>${L?L.v:0}</b> vitória(s), <b>${L?L.d:0}</b> derrota(s) e <b>${L?L.e:0}</b> empate(s).</p>`}
+ else{const pares=Object.entries(Z.placar[jogo]||{}),R={},C={},meus=[];
+  pares.forEach(([k,r])=>{const[u1,u2]=k.split('|'),cpu=u1==='cpu'||u2==='cpu';
+   if(cpu){const h=u1==='cpu'?u2:u1;const c=C[h]=C[h]||{v:0,d:0,e:0};c.v+=r.w[h]||0;c.d+=r.w.cpu||0;c.e+=r.e||0}
+   else[u1,u2].forEach(u=>{const o=u===u1?u2:u1,x=R[u]=R[u]||{v:0,d:0,e:0};x.v+=r.w[u]||0;x.d+=r.w[o]||0;x.e+=r.e||0});
+   if(u1===eu||u2===eu){const o=u1===eu?u2:u1;meus.push([o,r.w[eu]||0,r.w[o]||0,r.e||0])}});
+  const rk=Object.entries(R).filter(([,x])=>x.v+x.d+x.e>0).sort((a,b)=>b[1].v-a[1].v||a[1].d-b[1].d);
+  const ck=Object.entries(C).filter(([,x])=>x.v+x.d+x.e>0).sort((a,b)=>b[1].v-a[1].v);
+  const tab=(rows,cab)=>`<table class="splac"><tr>${cab.map(c=>`<th>${c}</th>`).join('')}</tr>${rows.join('')}</table>`;
+  corpo=`<h3 class="sh">Ranking entre a família</h3>${rk.length?tab(rk.map(([u,x],i)=>`<tr class="${u===eu?'eu':''}"><td>${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</td><td>${esc(nm(u))}</td><td>${x.v}</td><td>${x.e}</td><td>${x.d}</td></tr>`),['','Quem','Vitórias','Empates','Derrotas']):'<p class="muted">Ninguém jogou este jogo contra outra pessoa ainda.</p>'}
+   <h3 class="sh">Seus confrontos</h3>${meus.length?`<div class="slist">${meus.sort((a,b)=>(b[1]+b[2])-(a[1]+a[2])).map(([o,v,d,e])=>`<p style="margin:2px 0"><b>Você</b> ${v} × ${d} <b>${esc(nm(o))}</b>${e?` <small class="muted">· ${e} empate${e>1?'s':''}</small>`:''}</p>`).join('')}</div>`:'<p class="muted">Você ainda não jogou este jogo.</p>'}
+   <h3 class="sh">Contra o computador</h3>${ck.length?tab(ck.map(([u,x])=>`<tr class="${u===eu?'eu':''}"><td>${esc(nm(u))}</td><td>${x.v}</td><td>${x.e}</td><td>${x.d}</td></tr>`),['Quem','Venceu','Empates','Perdeu']):'<p class="muted">Ninguém jogou contra o computador ainda.</p>'}`}
+ Z.box.innerHTML=`<div class="sbar"><button class="btn" id="svolta">← Sala</button><b>🏆 Placar dos jogos</b></div>
+  <div class="chips" style="margin:6px 0">${JOGOS_MP.flatMap(([,l])=>l).map(([id,n,ic])=>`<button type="button" data-pj="${id}" class="${id===jogo?'on':''}">${ic} ${esc(n)}</button>`).join('')}</div>
+  <h3 class="sh" style="margin-top:8px">${esc(J.ic)} ${esc(J.n)}</h3>${corpo}`;
+ Z.box.onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.id==='svolta'){salaLobby();return}if(t.dataset.pj){Z.pj=t.dataset.pj;salaPlacar()}}}
 function salaTab(){const Z=SALA;if(!Z||Z.view!=='jogo'||!Z.cur)return;const s=Z.cur,el=$('#stab',Z.box);if(!el)return;const G=MP[s.jogo];
  if(!G){el.innerHTML='<p>Este jogo ainda está sendo preparado.</p>';return}if(!s.estado){el.innerHTML='<p class="muted">Esperando o outro jogador preparar o jogo…</p>';return}
  const p=salaPapel();G.render(el,{st:s.estado,papel:p,vez:!s.fim&&s.estado.vez===p,fim:!!s.fim,jogar:salaJogar,nome:salaNomeDe,local:!!s.local,sala:s})}
@@ -4377,7 +4438,8 @@ MP.trilha={ini:()=>({p:Array(24).fill(''),mao:{a:9,b:9},vez:'a',tirar:false}),
   const dica=!g.vez?'':st.tirar?'Moinho! Toque numa peça do outro jogador para tirar.':st.mao[me]>0?`Coloque uma peça num ponto vazio (faltam ${st.mao[me]}).`:triSel<0?(voa?'Você tem 3 peças: pode voar para qualquer ponto! Escolha uma peça.':'Escolha uma peça sua para mover.'):'Agora toque no ponto para onde ela vai.';
   const X=i=>20+TRI_P[i][0]*40,Y=i=>20+TRI_P[i][1]*40;
   const lin=[[0,2],[3,5],[6,8],[9,11],[12,14],[15,17],[18,20],[21,23],[0,21],[3,18],[6,15],[1,7],[16,22],[8,17],[5,20],[2,23]].map(([a,b])=>`<line x1="${X(a)}" y1="${Y(a)}" x2="${X(b)}" y2="${Y(b)}"/>`).join('');
-  el.innerHTML=`<p class="muted" style="margin:0 0 4px">Você: <b class="tri-${me}">●</b> (na mão: ${st.mao[me]}) · Outro: <b class="tri-${op}">●</b> (na mão: ${st.mao[op]})</p><p class="svez" style="margin:0 0 6px;min-height:1.2em">${dica}</p>
+  const perd=x=>9-st.mao[x]-triConta(st.p,x);
+  el.innerHTML=`<p class="muted" style="margin:0 0 2px">Você <b class="tri-${me}">●</b>: na mão ${st.mao[me]} · no tabuleiro ${triConta(st.p,me)} · <b>tirou ${perd(op)}</b> do outro</p><p class="muted" style="margin:0 0 4px">Outro <b class="tri-${op}">●</b>: na mão ${st.mao[op]} · no tabuleiro ${triConta(st.p,op)} · tirou ${perd(me)} suas</p><p class="svez" style="margin:0 0 6px;min-height:1.2em">${dica}</p>
   <svg viewBox="0 0 280 280" class="strilha"><g class="tl">${lin}</g>${TRI_P.map((q,i)=>{const v=st.p[i];return`<circle data-i="${i}" cx="${X(i)}" cy="${Y(i)}" r="${v?13:8}" class="${v?'tri-'+v:'tri-vazio'}${triSel===i?' sel':''}"/>`}).join('')}</svg>`;
   el.onclick=e=>{const c=e.target.closest('[data-i]');if(!c||!g.vez)return;const i=+c.dataset.i;let r=null;
    if(st.tirar){if(st.p[i]!==op)return;if(!triTiravel(st.p,op,i)){toast('Essa peça está num moinho. Escolha outra.');return}r=triTira(st,me,i,g.nome)}
@@ -4422,8 +4484,12 @@ MP.dama={ini:()=>{const b=Array(64).fill('');for(let i=0;i<64;i++){const r=i>>3,
  render(el,g){const st=g.st,me=g.papel,L=g.vez?damLances(st,me):[];if(!g.vez)damSel=-1;if(st.cont>=0&&g.vez)damSel=st.cont;
   const temCap=L.some(m=>m.cap!=null),alvos=L.filter(m=>m.de===damSel).map(m=>m.para),podem=new Set(L.map(m=>m.de));
   const ordem=[...Array(64).keys()];if(me==='b')ordem.reverse();
+  const op=outroP(me),tem=x=>st.b.filter(v=>damDono(v)===x).length,dam=x=>st.b.filter(v=>v===x.toUpperCase()).length,bol=(x,n)=>!n?'':`<span class="scapd spec">${`<i class="pc ${x==='a'?'br':'pr'}"></i>`.repeat(n)}</span>`;
+  const comeuEu=12-tem(op),comeuEle=12-tem(me);
   el.innerHTML=`<p class="muted" style="margin:0 0 4px">Você joga com as <b>${me==='a'?'brancas':'pretas'}</b>.${g.vez&&temCap?' <b class="svez">Captura obrigatória!</b>':''}${st.cont>=0&&g.vez?' Continue capturando com a mesma peça.':''}</p>
-  <div class="sdama">${ordem.map(i=>{const r=i>>3,c=i&7,v=st.b[i];return`<div data-i="${i}" class="${(r+c)%2?'esc':'cla'}${damSel===i?' sel':''}${alvos.includes(i)?' alvo':''}${g.vez&&podem.has(i)?' pode':''}">${v?`<span class="pc ${damDono(v)==='a'?'br':'pr'}${v===v.toUpperCase()?' rei':''}"></span>`:''}</div>`}).join('')}</div>`;
+  <p class="scap">O outro comeu <b>${comeuEle}</b> ${bol(me,comeuEle)} · ainda tem ${tem(op)} peças${dam(op)?` (${dam(op)} dama${dam(op)>1?'s':''})`:''}</p>
+  <div class="sdama">${ordem.map(i=>{const r=i>>3,c=i&7,v=st.b[i];return`<div data-i="${i}" class="${(r+c)%2?'esc':'cla'}${damSel===i?' sel':''}${alvos.includes(i)?' alvo':''}${g.vez&&podem.has(i)?' pode':''}">${v?`<span class="pc ${damDono(v)==='a'?'br':'pr'}${v===v.toUpperCase()?' rei':''}"></span>`:''}</div>`}).join('')}</div>
+  <p class="scap">Você comeu <b>${comeuEu}</b> ${bol(op,comeuEu)} · você tem ${tem(me)} peças${dam(me)?` (${dam(me)} dama${dam(me)>1?'s':''})`:''}</p>`;
   el.onclick=e=>{const q=e.target.closest('[data-i]');if(!q||!g.vez)return;const i=+q.dataset.i;
    if(damDono(st.b[i])===me&&st.cont<0){if(!podem.has(i)){toast(temCap?'Tem uma captura obrigatória com outra peça.':'Essa peça não tem para onde ir.');return}damSel=i;MP.dama.render(el,g);return}
    const m=L.find(x=>x.de===damSel&&x.para===i);if(!m)return;const r=damAplica(st,me,m,g.nome);damSel=r[0].cont>=0?r[0].cont:-1;g.jogar(r[0],r[1])}},
@@ -4434,12 +4500,17 @@ MP.dama={ini:()=>{const b=Array(64).fill('');for(let i=0;i<64;i++){const r=i>>3,
 
 /* --- Xadrez --- */
 let xadSel=-1;
-function xadAplica(st,me,m,nome){const ns=make(st.s,m),lv=legal(ns);const fim=!lv.length?(inCheck(ns)?`Xeque-mate! ${nome(me)} venceu!`:'Empate: o rei ficou afogado.'):ns.half>=100?'Empate: 50 lances sem captura.':'';return[{s:ns,vez:outroP(me)},fim]}
+const XAD_VAL={p:1,n:3,b:3,r:5,q:9};
+function xadComida(antes,depois,dele){const c=b=>{const o={};b.forEach(p=>{if(p&&side(p)===dele)o[p]=(o[p]||0)+1});return o},A=c(antes),D=c(depois);for(const p in A)if((D[p]||0)<A[p])return p;return''}
+function xadCapHTML(st,quem){const L=(st.cap&&st.cap[quem])||[];return L.slice().sort((x,y)=>XAD_VAL[y.toLowerCase()]-XAD_VAL[x.toLowerCase()]).map(p=>`<span class="${isW(p)?'pw':'pb'}">${GLY[p.toLowerCase()]}</span>`).join('')}
+const xadPts=(st,q)=>((st.cap&&st.cap[q])||[]).reduce((t,p)=>t+XAD_VAL[p.toLowerCase()],0);
+function xadAplica(st,me,m,nome){const ns=make(st.s,m),lv=legal(ns);const cap={a:((st.cap||{}).a||[]).slice(),b:((st.cap||{}).b||[]).slice()},com=xadComida(st.s.b,ns.b,me==='a'?'b':'w');if(com)cap[me].push(com);const fim=!lv.length?(inCheck(ns)?`Xeque-mate! ${nome(me)} venceu!`:'Empate: o rei ficou afogado.'):ns.half>=100?'Empate: 50 lances sem captura.':'';return[{s:ns,vez:outroP(me),cap},fim]}
 MP.xadrez={ini:()=>({s:chessStart(),vez:'a'}),atraso:500,
  render(el,g){const st=g.st,s=st.s,me=g.papel,minha=me==='a'?'w':'b',L=g.vez?legal(s):[];if(!g.vez)xadSel=-1;
   const alvos=L.filter(m=>m.f===xadSel).map(m=>m.t),xq=inCheck(s);const ordem=[...Array(64).keys()];if(me==='b')ordem.reverse();
+  const op=outroP(me),dif=xadPts(st,me)-xadPts(st,op),capL=(q,t)=>`<p class="scap">${t}: ${xadCapHTML(st,q)?`<span class="spec">${xadCapHTML(st,q)}</span>`:'<small class="muted">nenhuma ainda</small>'}${q===me&&dif>0?` <b class="svez">+${dif}</b>`:q===op&&dif<0?` <b>+${-dif}</b>`:''}</p>`;
   el.innerHTML=`<p class="muted" style="margin:0 0 4px">Você joga com as <b>${me==='a'?'brancas':'pretas'}</b>.${xq&&g.vez?' <b class="svez">Seu rei está em xeque!</b>':''}</p>
-  <div class="sxad">${ordem.map(i=>{const r=i>>3,c=i&7,p=s.b[i];return`<div data-i="${i}" class="${(r+c)%2?'esc':'cla'}${xadSel===i?' sel':''}${alvos.includes(i)?' alvo':''}">${p?`<span class="${isW(p)?'pw':'pb'}">${GLY[p.toLowerCase()]}</span>`:''}</div>`}).join('')}</div>`;
+  ${capL(op,'Peças suas que o outro comeu')}<div class="sxad">${ordem.map(i=>{const r=i>>3,c=i&7,p=s.b[i];return`<div data-i="${i}" class="${(r+c)%2?'esc':'cla'}${xadSel===i?' sel':''}${alvos.includes(i)?' alvo':''}">${p?`<span class="${isW(p)?'pw':'pb'}">${GLY[p.toLowerCase()]}</span>`:''}</div>`}).join('')}</div>${capL(me,'Peças do outro que você comeu')}<p class="muted" style="font-size:12px;margin:2px 0 0">Valor: peão 1 · cavalo e bispo 3 · torre 5 · rainha 9</p>`;
   el.onclick=e=>{const q=e.target.closest('[data-i]');if(!q||!g.vez)return;const i=+q.dataset.i,p=s.b[i];
    if(p&&side(p)===minha){xadSel=i;MP.xadrez.render(el,g);return}
    const m=L.find(x=>x.f===xadSel&&x.t===i);if(!m)return;xadSel=-1;const r=xadAplica(st,me,m,g.nome);g.jogar(r[0],r[1])}},
@@ -4458,9 +4529,9 @@ function navTiro(st,me,cel,nome){const op=outroP(me),n=clone(st);n.t[me].push(ce
 MP.navalgrid=(st,dono,tiros,meus,clicavel)=>{let h='<div class="snav">';for(let i=0;i<NAV_N*NAV_N;i++){const navio=st.f[dono].find(s=>s.includes(i)),tiro=tiros.includes(i),af=navio&&navAfundou(navio,tiros);
   const cls=tiro?(navio?(af?'afund':'fogo'):'agua'):(meus&&navio?'navio':'');h+=`<div data-i="${i}" class="${cls}${clicavel&&!tiro?' alvo':''}">${tiro?(navio?'✹':'•'):''}</div>`}return h+'</div>'};
 MP.naval={ini:()=>({f:{a:navFrota(),b:navFrota()},t:{a:[],b:[]},vez:'a'}),
- render(el,g){const st=g.st,me=g.papel,op=outroP(me),afund=st.f[op].filter(s=>navAfundou(s,st.t[me])).length;
+ render(el,g){const st=g.st,me=g.papel,op=outroP(me),afund=st.f[op].filter(s=>navAfundou(s,st.t[me])).length,perdi=st.f[me].filter(s=>navAfundou(s,st.t[op])).length;
   const u=st.ultimo?(st.ultimo.por===me?(st.ultimo.acertou?'Você acertou! Jogue de novo.':'Água… vez do outro.'):(st.ultimo.acertou?'O outro acertou um navio seu!':'O outro errou o tiro.')):'Toque no mar do outro para atirar. Quem acerta joga de novo.';
-  el.innerHTML=`<p class="muted" style="margin:0 0 6px">${u} · Navios afundados: ${afund} de ${NAV_FROTA.length}</p><div class="snavs"><div><p style="margin:0 0 4px"><b>Mar do outro</b></p>${MP.navalgrid(st,op,st.t[me],false,g.vez)}</div><div><p style="margin:0 0 4px"><b>Seu mar</b></p>${MP.navalgrid(st,me,st.t[op],true,false)}</div></div>`;
+  el.innerHTML=`<p class="muted" style="margin:0 0 6px">${u}</p><p class="scap">Você afundou <b>${afund}</b> de ${NAV_FROTA.length} navios · O outro afundou <b>${perdi}</b> de ${NAV_FROTA.length} seus</p><div class="snavs"><div><p style="margin:0 0 4px"><b>Mar do outro</b></p>${MP.navalgrid(st,op,st.t[me],false,g.vez)}</div><div><p style="margin:0 0 4px"><b>Seu mar</b></p>${MP.navalgrid(st,me,st.t[op],true,false)}</div></div>`;
   el.querySelector('.snavs>div').onclick=e=>{const q=e.target.closest('[data-i]');if(!q||!g.vez)return;const i=+q.dataset.i;if(st.t[me].includes(i))return;const r=navTiro(st,me,i,g.nome);g.jogar(r[0],r[1])}},
  cpu(st,me,nome){const op=outroP(me),T=st.t[me],acertos=T.filter(c=>st.f[op].some(s=>s.includes(c)&&!navAfundou(s,T)));
   const viz=c=>{const r=Math.floor(c/NAV_N),k=c%NAV_N;return[[r-1,k],[r+1,k],[r,k-1],[r,k+1]].filter(([a,b])=>a>=0&&a<NAV_N&&b>=0&&b<NAV_N).map(([a,b])=>a*NAV_N+b)};
@@ -4477,7 +4548,7 @@ const ludoXY=(p,r,k)=>{if(r<0){const base=p==='a'?[[1.5,1.5],[3.5,1.5],[1.5,3.5]
 function ludoPode(st,me,k,d){const r=st.p[me][k];if(r===57)return false;if(r<0)return d===6;return r+d<=57}
 function ludoMove(st,me,k,nome){const op=outroP(me),n=clone(st),d=n.dado;let r=n.p[me][k];r=r<0?0:r+d;n.p[me][k]=r;let capt=false;
  if(r<=50){const ab=ludoAbs(me,r);if(!LUDO_SEG.includes(ab))n.p[op]=n.p[op].map(x=>x>=0&&x<=50&&ludoAbs(op,x)===ab?(capt=true,-1):x)}
- n.dado=0;const ganhou=n.p[me].every(x=>x===57);n.msg=capt?`${nome(me)} capturou um peão!`:r===57?`${nome(me)} levou um peão para casa!`:'';
+ n.dado=0;if(capt){n.capt=n.capt||{a:0,b:0};n.capt[me]++}const ganhou=n.p[me].every(x=>x===57);n.msg=capt?`${nome(me)} capturou um peão!`:r===57?`${nome(me)} levou um peão para casa!`:'';
  if(!(d===6||capt||r===57))n.vez=op;return[n,ganhou?`${nome(me)} venceu o Ludo!`:'']}
 function ludoDado(st,me,nome){const n=clone(st),d=1+rnd(6);n.dado=d;n.ultDado=d;const pode=[0,1,2,3].some(k=>ludoPode(n,me,k,d));n.msg=`${nome(me)} tirou ${d}.`;if(!pode){n.dado=0;n.vez=outroP(me);n.msg+=' Nenhum peão pode andar.'}return[n,'']}
 MP.ludo={ini:()=>({p:{a:[-1,-1,-1,-1],b:[-1,-1,-1,-1]},vez:'a',dado:0,ultDado:0,msg:''}),atraso:900,
@@ -4486,7 +4557,7 @@ MP.ludo={ini:()=>({p:{a:[-1,-1,-1,-1],b:[-1,-1,-1,-1]},vez:'a',dado:0,ultDado:0,
   for(let s=1;s<=6;s++){cells+=`<rect x="${s*C}" y="${7*C}" width="${C}" height="${C}" fill="${LUDO_COR.a}" opacity=".55" stroke="#999" stroke-width=".6"/><rect x="${(14-s)*C}" y="${7*C}" width="${C}" height="${C}" fill="${LUDO_COR.b}" opacity=".55" stroke="#999" stroke-width=".6"/>`}
   const pode=g.vez&&st.dado?[0,1,2,3].filter(k=>ludoPode(st,me,k,st.dado)):[];
   const peoes=['a','b'].map(p=>st.p[p].map((r,k)=>{const[x,y]=ludoXY(p,r,k),cx=r<0?x*C:x*C+10,cy=r<0?y*C:y*C+10;const ok=p===me&&pode.includes(k);return`<circle data-k="${p===me?k:''}" cx="${cx}" cy="${cy}" r="${ok?9:7.5}" fill="${LUDO_COR[p]}" stroke="${ok?'#ffd27a':'#222'}" stroke-width="${ok?3.5:1.5}" class="${ok?'lpode':''}"/>`}).join('')).join('');
-  el.innerHTML=`<p class="muted" style="margin:0 0 4px">Você é o <b style="color:${LUDO_COR[me]}">${me==='a'?'vermelho':'azul'}</b>. Tire 6 para sair da base. ${esc(st.msg||'')}</p>
+  el.innerHTML=`<p class="muted" style="margin:0 0 4px">Você é o <b style="color:${LUDO_COR[me]}">${me==='a'?'vermelho':'azul'}</b>. Tire 6 para sair da base. ${esc(st.msg||'')}</p><p class="scap">Em casa: você <b>${st.p[me].filter(x=>x===57).length}</b>/4 · outro <b>${st.p[outroP(me)].filter(x=>x===57).length}</b>/4 · Capturas: você <b>${(st.capt||{})[me]||0}</b> · outro <b>${(st.capt||{})[outroP(me)]||0}</b></p>
   <div class="row" style="gap:8px;margin:0 0 6px;align-items:center"><span class="sdado">${['','⚀','⚁','⚂','⚃','⚄','⚅'][st.dado||st.ultDado||0]||'🎲'}</span>${g.vez&&!st.dado?'<button class="btn main" id="ldado">Jogar o dado</button>':g.vez&&st.dado?'<b class="svez">Toque num peão que brilha</b>':''}</div>
   <svg viewBox="0 0 300 300" class="sludo"><rect x="0" y="0" width="120" height="120" fill="${LUDO_COR.a}" opacity=".35"/><rect x="180" y="180" width="120" height="120" fill="${LUDO_COR.b}" opacity=".35"/><rect x="180" y="0" width="120" height="120" fill="#ddd"/><rect x="0" y="180" width="120" height="120" fill="#ddd"/><polygon points="120,120 180,120 150,150" fill="#ddd"/><polygon points="120,120 120,180 150,150" fill="${LUDO_COR.a}"/><polygon points="180,120 180,180 150,150" fill="${LUDO_COR.b}"/><polygon points="120,180 180,180 150,150" fill="#ddd"/>${cells}${peoes}</svg>`;
   const bd=$('#ldado',el);if(bd)bd.onclick=()=>{const r=ludoDado(st,me,g.nome);g.jogar(r[0],r[1])};
@@ -4606,6 +4677,7 @@ MP.buraco={ini:()=>{const d=burBaralho();return{mao:{a:d.splice(0,11),b:d.splice
   el.innerHTML=`<p class="muted" style="margin:0 0 4px">Monte: <b>${st.monte.length}</b> · Outro: <b>${st.mao[op].length}</b> cartas${st.morto[op]?' (com morto)':' (já pegou o morto)'} · Você ${st.morto[me]?'ainda tem o morto':'já pegou o morto'}${st.msg?' · '+esc(st.msg):''}</p>
   <div class="row" style="gap:12px;align-items:center;margin:4px 0"><span>Lixo:</span>${cartaHTML(st.lixo[st.lixo.length-1],'')}<small class="muted">(${st.lixo.length})</small>
    ${g.vez&&st.fase==='comprar'?'<button class="btn main" id="bmon">Comprar do monte</button>'+(st.lixo.length?'<button class="btn" id="blix">Pegar o lixo</button>':''):''}</div>
+  <p class="scap">Se a rodada acabasse agora: você <b>${burPontos(st,me)}</b> · outro <b>${burPontos(st,op)}</b> pontos</p>
   <p style="margin:6px 0 2px"><b>Jogos do outro</b></p><div class="bjogos">${jogosHTML(op,false)}</div>
   <p style="margin:6px 0 2px"><b>Seus jogos</b>${g.vez&&st.fase==='jogar'?' · selecione cartas e toque num jogo para adicionar':''}</p><div class="bjogos">${jogosHTML(me,true)}</div>
   <p style="margin:8px 0 2px"><b>Sua mão</b> <small class="muted">(toque para selecionar)</small></p><div class="smao">${mao.map(c=>`<button class="cbtn ${burSelSet.has(c.id)?'selc':''}" data-c="${esc(c.id)}">${cartaHTML(c)}</button>`).join('')}</div>
@@ -4667,8 +4739,6 @@ function rtRender(tipo){return function(el,g){const Z=SALA;if(g.fim){if(Z.rt)Z.r
  if(Z.rt&&Z.rt.el===el&&Z.rt.vivo)return;if(Z.rt)Z.rt.parar();Z.rt=rtMotor(el,g,tipo)}}
 MP.pingpong={ini:()=>({vez:'a',placar:[0,0]}),render:rtRender('pong'),status:(st)=>'Jogo em andamento'};
 MP.pebolim={ini:()=>({vez:'a',placar:[0,0]}),render:rtRender('pebolim'),status:(st)=>'Jogo em andamento'};
-
-
 /* ========= inicialização ========= */
 $('#bJournal').onclick=()=>S.player?openJournal('pages'):onboarding();
 $('#bMail').onclick=()=>openMail();if(UNICO&&location.protocol==='https:'){$('#bDoor').hidden=false}$('#bDoor').onclick=()=>salaAbrir();$('#rotok').onclick=()=>{document.body.classList.add('rotok');try{sessionStorage.setItem('dm-rotok','1')}catch(e){}};try{if(sessionStorage.getItem('dm-rotok'))document.body.classList.add('rotok')}catch(e){}
