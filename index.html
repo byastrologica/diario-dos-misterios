@@ -154,6 +154,8 @@ small,.muted{color:var(--muted)}
 .mailb{position:relative;padding:0 12px;font-size:20px;display:inline-flex;align-items:center}.mailb svg.env{display:block}.mailb .mface{position:absolute;top:-14px;right:-6px;font-size:20px;animation:mhop .7s ease-in-out infinite}.mailb .mcount{position:absolute;bottom:-6px;right:-6px;background:var(--bad);color:#fff;border-radius:999px;font-size:11px;padding:1px 6px}
 @keyframes mhop{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-7px) rotate(8deg)}}
 .mthread{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto;padding:6px 2px;margin:10px 0}.mthread .mm{max-width:80%;padding:8px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}.mthread .me{align-self:flex-end;background:var(--accent,#ffd166);color:#2a2000}.mthread .ot{align-self:flex-start;background:var(--bg2);border:1px solid var(--line)}.mthread .tm{display:block;font-size:11px;opacity:.6;margin-top:2px}
+.quem{grid-column:1/-1;display:flex;flex-direction:column;gap:2px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg2)}.quem b{font-size:18px}.quem span{opacity:.85}.quem i{opacity:.7}
+.mfriends button:has(small){flex-direction:column;align-items:flex-start;justify-content:center}.mfriends button small{display:block;font-weight:400;font-size:11px;opacity:.8;max-width:22ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mfriends{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;padding:10px 4px 8px;scroll-snap-type:x proximity}.mfriends button{position:relative;flex:0 0 auto;scroll-snap-align:start}.mfriends .nb{position:absolute;top:-8px;right:-8px;background:var(--bad);color:#fff;border-radius:999px;font-size:11px;padding:1px 6px}
 .msg{max-width:86%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
 .msay{margin-top:6px;font:inherit;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer;opacity:.85}.msay:hover{opacity:1}
@@ -497,9 +499,14 @@ let PERF=null;try{PERF=JSON.parse(localStorage.getItem(PKEY))}catch(e){}PERF=PER
 if(!VISITA&&!PERF.list.length){try{const r=JSON.parse(localStorage.getItem('diario-misterios-v1'));if(r&&r.player)PERF.list.push({id:'p1',nick:r.player.nick,name:r.player.name,color:r.player.color,pts:r.points||0})}catch(e){}}
 const keyOf=id=>id==='p1'?'diario-misterios-v1':'diario-misterios-v1-'+id;
 const LOGIN_USER=(()=>{try{const m=document.cookie.match(/(?:^|;\s*)basti_user=([^;]*)/);return m?decodeURIComponent(m[1]).toLowerCase():''}catch(e){return''}})();
-let PID=null;if(!VISITA){try{PID=sessionStorage.getItem('dm-pid')}catch(e){}if(PID&&!PERF.list.some(p=>p.id===PID)&&PID!==sessionStorage.getItem('dm-new'))PID=null;
+const UNICO=!VISITA&&!!LOGIN_USER;const quemSou=(nk,u)=>`${nk||nomeBonitoU(u)} (${String(u||'').toUpperCase()})`;function nomeBonitoU(u){return String(u||'').replace(/(^|[\s_-])(\S)/g,(m,a,b)=>a+b.toUpperCase())}
+let PID=null;if(UNICO){PID='u-'+LOGIN_USER;try{if(!localStorage.getItem(keyOf(PID))){const nn=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,''),eu=nn(LOGIN_USER);
+  const outros=PERF.list.filter(p=>p.login&&p.login!==LOGIN_USER),soltos=PERF.list.filter(p=>!p.login&&!/^u-/.test(p.id));
+  let c=PERF.list.filter(p=>p.login===LOGIN_USER&&p.id!==PID);if(!c.length&&eu.length>=3)c=soltos.filter(p=>nn(p.name+' '+p.nick).includes(eu));if(!c.length&&soltos.length===1&&!outros.length)c=soltos;
+  c.sort((a,b)=>(b.pts||0)-(a.pts||0));const r=c[0]&&localStorage.getItem(keyOf(c[0].id));if(r)localStorage.setItem(keyOf(PID),r)}}catch(e){}}
+else if(!VISITA){try{PID=sessionStorage.getItem('dm-pid')}catch(e){}if(PID&&!PERF.list.some(p=>p.id===PID)&&PID!==sessionStorage.getItem('dm-new'))PID=null;
  if(!PID&&LOGIN_USER){const mine=PERF.list.filter(p=>p.login===LOGIN_USER);if(mine.length===1){PID=mine[0].id;try{sessionStorage.setItem('dm-pid',PID)}catch(e){}}}}
-const NEED_PICK=!VISITA&&!PID&&PERF.list.length>0;let PICKING=false;
+const NEED_PICK=!UNICO&&!VISITA&&!PID&&PERF.list.length>0;let PICKING=false;
 if(!VISITA&&!PID&&!PERF.list.length)PID='p1';
 const KEY=VISITA?'diario-misterios-visita':keyOf(PID||'p1');
 function genSecrets(){const o={};['loja','floresta','biblioteca','torre','lago','caverna','observatorio'].forEach(k=>o[k]=2+rnd(8));return o}
@@ -508,7 +515,7 @@ function load(){let out=fresh();try{const r=localStorage.getItem(KEY);if(r){cons
  try{const c=JSON.parse(localStorage.getItem(CFGKEY)||'null');if(c&&c.key&&!out.settings.key){out.settings.key=c.key;out.settings.model=c.model||out.settings.model}else if(out.settings.key&&!c)localStorage.setItem(CFGKEY,JSON.stringify({key:out.settings.key,model:out.settings.model}))}catch(e){}return out}
 let S=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
- if(!VISITA&&PID&&S.player&&!PICKING){try{let e=PERF.list.find(p=>p.id===PID);if(!e){e={id:PID};PERF.list.push(e)}let novo='';try{novo=sessionStorage.getItem('dm-new')}catch(x){}if(!S.player.login&&LOGIN_USER&&novo===PID)S.player.login=LOGIN_USER;Object.assign(e,{nick:S.player.nick,name:S.player.name,color:S.player.color,pts:S.points,login:S.player.login||e.login||''});localStorage.setItem(PKEY,JSON.stringify(PERF))}catch(e){}}}
+ if(!VISITA&&PID&&S.player&&!PICKING){try{let e=PERF.list.find(p=>p.id===PID);if(!e){e={id:PID};PERF.list.push(e)}let novo='';try{novo=sessionStorage.getItem('dm-new')}catch(x){}if(UNICO)S.player.login=LOGIN_USER;else if(!S.player.login&&LOGIN_USER&&novo===PID)S.player.login=LOGIN_USER;Object.assign(e,{nick:S.player.nick,name:S.player.name,color:S.player.color,pts:S.points,login:S.player.login||e.login||''});localStorage.setItem(PKEY,JSON.stringify(PERF))}catch(e){}}}
 function addLog(t){S.log.unshift({t:Date.now(),text:t});S.log=S.log.slice(0,200);save();trail('marco',t)}
 /* Rastro completo do jogador (para o relatório dos pais) */
 function trail(ty,tx){try{if(!S||!S.player)return;S.trail=S.trail||[];const loc=(typeof CUR!=='undefined'&&CUR&&CUR.loc)||'';const last=S.trail[S.trail.length-1];
@@ -657,7 +664,7 @@ function owlLine(){
 }
 function renderTop(){
  $('#sPages').textContent=nPages()+'/7';$('#sPts').textContent=S.points;$('#sRank').textContent=rank();
- const p=S.player;$('#sName').textContent=p?p.nick:'detetive';$('#sBadge').textContent=p?(p.name[0]||'?').toUpperCase():'?';
+ const p=S.player;$('#sName').textContent=p?(UNICO?quemSou(p.nick,LOGIN_USER):p.nick):'detetive';$('#sBadge').textContent=p?(p.name[0]||'?').toUpperCase():'?';
  document.documentElement.style.setProperty('--me',p?.color||'#ff6b8b');
  if(p)$('#heroTitle').textContent=`${p.nick}, o segredo do Vale Sussurro espera por você`;
 }
@@ -3934,21 +3941,23 @@ const normTxt=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCa
 function openMenu(){if(!S.player)return onboarding();const st=S.settings;
  const tile=(id,t,d,cls='')=>`<button class="mtile ${cls}" id="${id}"><b>${t}</b><small>${d}</small></button>`;
  const b=openPanel('Menu',`<div class="mgrid">
-  ${tile('m_ed','Meu cartão de detetive','Mudar nome, cor e gostos')}
+  ${UNICO&&S.player?`<div class="quem"><b>${esc(quemSou(S.player.nick,LOGIN_USER))}</b><span>${S.player.frase?esc(S.player.frase):'<i>Sem frase do dia. Escreva uma no seu cartão!</i>'}</span></div>`:''}
+  ${tile('m_ed','Meu cartão de detetive',UNICO?'Apelido, frase do dia, cor e gostos':'Mudar nome, cor e gostos')}
   ${tile('m_rk','Ranking','Placar de todos os detetives')}
   ${tile('m_pr','Presentes valiosos','Personagens e jogos especiais')}
   ${tile('m_rv','Renovar desafios ↻','Perguntas e textos novos')}
   ${tile('m_sd',st.sound?'Sons: ligados':'Sons: desligados','Toque para trocar')}
   <div class="mtile"><b>Salvar progresso</b><small>Guardar ou trazer de outro computador</small><div class="row" style="gap:6px;margin-top:6px"><button class="btn lamp" id="ex" style="min-height:36px;padding:4px 12px">Baixar</button><label class="btn" style="margin:0;min-height:36px;padding:4px 12px">Carregar<input type="file" id="im" accept=".json,application/json" hidden></label></div></div>
   </div><div class="fb" id="mfb"></div>
-  <div class="row" style="margin-top:12px;justify-content:space-between">${VISITA?'<span></span>':'<button class="btn" id="m_tj">Trocar jogador</button>'}<button class="btn ghost" id="m_ad">Ajustes (área do adulto)</button></div>`);
+  <div class="row" style="margin-top:12px;justify-content:space-between">${VISITA?'<span></span>':UNICO?'<button class="btn" id="m_tj">Sair (entrar com outro usuário)</button>':'<button class="btn" id="m_tj">Trocar jogador</button>'}<button class="btn ghost" id="m_ad">Ajustes (área do adulto)</button></div>`);
  $('#m_ed',b).onclick=()=>onboarding(true);$('#m_rk',b).onclick=openRanking;$('#m_pr',b).onclick=()=>openJournal('presentes');
  $('#m_rv',b).onclick=e=>{const t=e.currentTarget;if(!t.dataset.sure){t.dataset.sure=1;t.querySelector('small').textContent='Toque de novo para renovar';return}renovar();t.querySelector('small').textContent='Renovado!';delete t.dataset.sure};
  $('#m_sd',b).onclick=e=>{st.sound=!st.sound;save();e.currentTarget.querySelector('b').textContent=st.sound?'Sons: ligados':'Sons: desligados';if(st.sound)sfx.ok()};
  $('#ex',b).onclick=()=>{const data=JSON.parse(JSON.stringify(S));data.settings.key='';const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`diario-dos-misterios-${(S.player?.name||'save').replace(/\W+/g,'')}-${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);fbk($('#mfb',b),true,'Arquivo baixado.')};
  $('#im',b).onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const o=JSON.parse(rd.result);if(!o||typeof o!=='object'||!o.secrets||!('pages' in o))throw 0;const key=S.settings.key;const f0=fresh();S=Object.assign(f0,o,{settings:Object.assign(f0.settings,o.settings||{},{key})});save();renderAll();fbk($('#mfb',b),true,'Progresso carregado!')}catch(err){fbk($('#mfb',b),false,'Esse arquivo não parece um salvamento do Diário.')}};rd.readAsText(f)};
- $('#m_ad',b).onclick=openSettings;const tj=$('#m_tj',b);if(tj)tj.onclick=trocarJogador}
+ $('#m_ad',b).onclick=openSettings;const tj=$('#m_tj',b);if(tj)tj.onclick=UNICO?sairLogin:trocarJogador}
+function sairLogin(){save();location.href='/sair?de='+encodeURIComponent(LOGIN_USER)}
 function openSettings(){const st=S.settings;
  const b=openPanel('Ajustes · área do adulto',`<div class="adgrid"><div>
   <h3>Chave do Gemini</h3><p class="muted" style="margin:.2em 0 .6em">Usada no chat e nos desafios criados pela IA. Crie grátis em <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--sky)">aistudio.google.com/apikey</a>. Fica só neste navegador.</p>
@@ -3989,7 +3998,12 @@ function openSettings(){const st=S.settings;
 let MAIL=null,mailTimer=null;
 const nomeBonito=u=>String(u||'').replace(/(^|[\s_-])(\S)/g,(m,a,b)=>a+b.toUpperCase());
 let MAIL_OUTRO='',MAIL_LIGAR='';
+function cleanFrase(t){t=String(t||'').replace(/\s+/g,' ').trim().slice(0,60);try{const low=t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');if(BAD_S.some(w=>low.includes(w))||low.split(/[^a-z]+/).some(w=>BAD_X.includes(w)))return''}catch(e){}return t}
+let PERFIL_ENV='';function perfilSync(force){if(!UNICO||!S.player)return;const pf={nick:S.player.nick||'',frase:S.player.frase||'',cor:S.player.color||''},k=JSON.stringify(pf);if(!force&&k===PERFIL_ENV)return;PERFIL_ENV=k;
+ fetch('/api/correio',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({perfil:pf})}).catch(()=>{PERFIL_ENV=''})}
+const quemAmigo=(d,u)=>{const f=(d&&d.perfis||{})[u]||{};return{t:quemSou(f.n,u),f:f.s||''}};
 async function mailFetch(){try{MAIL_OUTRO='';MAIL_LIGAR='';if(VISITA||!S.player){MAIL=null;return null}const r=await fetch('/api/correio',{cache:'no-store',credentials:'same-origin'});if(!r.ok){MAIL=null;return null}const d=await r.json();if(!d||!d.amigos)return null;
+ if(UNICO){S.player.login=d.eu;const me=(d.perfis||{})[d.eu];if(!me||me.n!==(S.player.nick||'')||(me.s||'')!==(S.player.frase||''))perfilSync()}
  if(!S.player.login){const nm=norm((S.player.name||'')+' '+(S.player.nick||'')),eu=norm(d.eu);
   if(PERF.list.length<=1||(eu.length>=3&&nm.includes(eu))){S.player.login=d.eu;save()}else{MAIL=null;MAIL_LIGAR=d.eu;return null}}
  if(S.player.login!==d.eu){MAIL=null;MAIL_OUTRO=d.eu;return null}
@@ -4005,16 +4019,16 @@ async function openMail(sel){const d=MAIL||await mailFetch();
  const fmt=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
  const cv=sel?(d.convs[sel]||{msgs:[]}).msgs:[];
  const b=openPanel('Correio dos amigos ✉️',`<form id="madd" class="row" style="gap:8px;flex-wrap:nowrap;margin-top:0"><input type="text" id="mnome" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Procure um amigo pelo nome de usuário" style="flex:1"><button class="btn">🔍 Buscar</button></form><div class="mfriends" id="mres" hidden></div><div class="fb" id="mafb"></div>
-  ${am.length?`<p class="muted" style="margin:10px 0 6px">Seus amigos:</p><div class="mfriends">${am.map(u=>`<button class="btn ${u===sel?'main':''}" data-u="${esc(u)}">${esc(nomeBonito(u))}${(d.convs[u]||{}).novas?`<span class="nb">${d.convs[u].novas}</span>`:''}</button>`).join('')}</div>`:`<p class="muted">Para escrever para alguém, digite acima o nome de usuário que essa pessoa usa para entrar no Bastiland. Depois disso, o nome fica guardado aqui.</p>`}
-  ${sel?`<div class="mthread" id="mth">${cv.length?cv.map(m=>`<div class="mm ${m.f===d.eu?'me':'ot'}">${esc(m.x)}<span class="tm">${m.f===d.eu?'você':esc(nomeBonito(m.f))} · ${fmt(m.t)}</span><button type="button" class="msay" data-say="${esc(m.x)}">🔊</button></div>`).join(''):`<p class="muted">Ainda não tem mensagens com ${esc(nomeBonito(sel))}. Que tal mandar a primeira?</p>`}</div>
-  <form id="mform" class="row" style="gap:8px;flex-wrap:nowrap"><button type="button" class="btn" id="mmic" title="Falar a mensagem" style="padding:0 14px;font-size:20px">🎤</button><input type="text" id="mtx" maxlength="500" autocomplete="off" placeholder="Escreva para ${esc(nomeBonito(sel))}…" style="flex:1"><button class="btn main" id="msend">Enviar</button></form><div class="fb" id="mfb"></div>`:''}
+  ${am.length?`<p class="muted" style="margin:10px 0 6px">Seus amigos:</p><div class="mfriends">${am.map(u=>{const q=quemAmigo(d,u);return`<button class="btn ${u===sel?'main':''}" data-u="${esc(u)}" style="height:auto;min-height:44px;padding:6px 14px;text-align:left;line-height:1.2"><span>${esc(q.t)}</span>${q.f?`<small>${esc(q.f)}</small>`:''}${(d.convs[u]||{}).novas?`<span class="nb">${d.convs[u].novas}</span>`:''}</button>`}).join('')}</div>`:`<p class="muted">Para escrever para alguém, digite acima o nome de usuário que essa pessoa usa para entrar no Bastiland. Depois disso, o nome fica guardado aqui.</p>`}
+  ${sel?`<div class="quem" style="margin-bottom:8px"><b>${esc(quemAmigo(d,sel).t)}</b>${quemAmigo(d,sel).f?`<span>${esc(quemAmigo(d,sel).f)}</span>`:''}</div><div class="mthread" id="mth">${cv.length?cv.map(m=>`<div class="mm ${m.f===d.eu?'me':'ot'}">${esc(m.x)}<span class="tm">${m.f===d.eu?'você':esc(quemAmigo(d,m.f).t)} · ${fmt(m.t)}</span><button type="button" class="msay" data-say="${esc(m.x)}">🔊</button></div>`).join(''):`<p class="muted">Ainda não tem mensagens com ${esc(quemAmigo(d,sel).t)}. Que tal mandar a primeira?</p>`}</div>
+  <form id="mform" class="row" style="gap:8px;flex-wrap:nowrap"><button type="button" class="btn" id="mmic" title="Falar a mensagem" style="padding:0 14px;font-size:20px">🎤</button><input type="text" id="mtx" maxlength="500" autocomplete="off" placeholder="Escreva para ${esc(quemAmigo(d,sel).t)}…" style="flex:1"><button class="btn main" id="msend">Enviar</button></form><div class="fb" id="mfb"></div>`:''}
   <p class="muted" style="font-size:12px">As mensagens chegam em até 1 minuto. Os adultos da família podem ver as conversas no relatório.</p>`);
  b.onclick=e=>{const u=e.target.closest('[data-u]');if(u){openMail(u.dataset.u);return}const sy=e.target.closest('[data-say]');if(sy)speak(sy.dataset.say,'pt-BR',.95)};
  $('#madd',b).onsubmit=async e=>{e.preventDefault();const q=$('#mnome',b).value.trim().toLowerCase();const res=$('#mres',b),fb=$('#mafb',b);res.hidden=true;fb.textContent='';fb.className='fb';
   if(q.length<2){fbk(fb,false,'Digite pelo menos 2 letras do nome.');return}
-  try{const r=await fetch('/api/correio',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({busca:q})});const j=await r.json();const ach=(j.achados||[]).filter(u=>u!==d.eu);
+  try{const r=await fetch('/api/correio',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({busca:q})});const j=await r.json();const ach=(j.achados||[]).filter(u=>u!==d.eu);d.perfis=Object.assign(d.perfis||{},j.perfis||{});
    if(!r.ok||!ach.length){fbk(fb,false,'Não achei ninguém com esse nome. Confira com um adulto como se escreve.');return}
-   res.innerHTML=`<span class="muted" style="align-self:center">Achei:</span>`+ach.map(u=>am.includes(u)?`<button type="button" class="btn" data-u="${esc(u)}">${esc(nomeBonito(u))} ✓</button>`:`<button type="button" class="btn main" data-add="${esc(u)}">➕ ${esc(nomeBonito(u))}</button>`).join('');res.hidden=false}
+   res.innerHTML=`<span class="muted" style="align-self:center">Achei:</span>`+ach.map(u=>am.includes(u)?`<button type="button" class="btn" data-u="${esc(u)}">${esc(quemAmigo(d,u).t)} ✓</button>`:`<button type="button" class="btn main" data-add="${esc(u)}">➕ ${esc(quemAmigo(d,u).t)}</button>`).join('');res.hidden=false}
   catch(err){fbk(fb,false,'Não consegui procurar agora. Tente de novo daqui a pouco.')}};
  $('#mres',b).addEventListener('click',async e=>{const ad=e.target.closest('[data-add]');if(!ad)return;e.stopPropagation();const nm=ad.dataset.add;ad.disabled=true;
   try{const r=await fetch('/api/correio',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({add:nm})});const j=await r.json();if(!r.ok)throw 0;
@@ -4072,7 +4086,7 @@ function enterL2(){const go=()=>{if(!L2().visited){L2().visited=true;save();intr
 const COLORS=['#ff6b8b','#7fd8ff','#ffd166','#b9e769','#b9a4ff','#ff9f5a'];
 const TOPICS=['Matemática','Universo','Música','Inglês','Espanhol','Animais','Dinossauros','Corpo humano','Oceanos','Códigos secretos','Invenções','Geografia','Natureza'];
 function shareKey(){try{localStorage.setItem(CFGKEY,JSON.stringify({key:S.settings.key,model:S.settings.model}))}catch(e){}}
-function trocarJogador(){save();try{sessionStorage.removeItem('dm-pid');sessionStorage.removeItem('dm-new')}catch(e){}location.reload()}
+function trocarJogador(){if(UNICO)return sairLogin();save();try{sessionStorage.removeItem('dm-pid');sessionStorage.removeItem('dm-new')}catch(e){}location.reload()}
 function pickPlayer(){PICKING=true;$('#pClose').style.visibility='hidden';$('#pHelp').style.visibility='hidden';
  const all=[...PERF.list].sort((a,c)=>(c.login===LOGIN_USER)-(a.login===LOGIN_USER)),list=all.slice(0,12);let apagar=false;
  const b=openPanel('Quem está jogando?',`<p class="muted" style="margin-top:0">Toque no seu cartão de detetive. Cada jogador tem o seu próprio progresso.${LOGIN_USER?` Você entrou como <b>${esc(LOGIN_USER)}</b>.`:''}</p>
@@ -4090,19 +4104,22 @@ function onboarding(edit){
  const b=openPanel(edit?'Meu cartão de detetive':'Bem-vindo ao Vale Sussurro',`<div class="two"><div>
   ${edit?'':`<div class="row" style="align-items:flex-start;flex-wrap:nowrap"><svg viewBox="0 0 64 64" style="width:80px;flex:none">${OWL}</svg><p style="margin:0;font-size:18px">Huu-huu! Sou <b>Ônix</b>, a coruja guardiã. Alguém arrancou <b>sete páginas</b> do Diário dos Mistérios e escondeu pela cidade. Preciso de um detetive. Vamos fazer seu cartão?</p></div>`}
   <label for="fn">Seu nome</label><input type="text" id="fn" maxlength="30" value="${esc(p.name)}">
+  ${UNICO?`<p class="muted" style="margin:.4em 0 0">Seu usuário: <b>${esc(LOGIN_USER.toUpperCase())}</b>. Os amigos veem você assim: <b id="fq">${esc(quemSou(p.nick,LOGIN_USER))}</b></p>`:''}
   <label for="fk">Apelido de detetive</label><input type="text" id="fk" maxlength="30" value="${esc(p.nick)}" placeholder="Ex.: Lince Noturno">
   <div class="chips" style="margin-top:8px" id="sug">${['Lince Noturno','Olho de Coruja','Agente Enigma','Capitão Cifra','Raposa Curiosa'].map(s=>`<button type="button">${s}</button>`).join('')}</div>
+  ${UNICO?`<label for="ff">Frase do dia <span class="muted" style="font-weight:400">(os amigos veem no correio)</span></label><input type="text" id="ff" maxlength="60" value="${esc(p.frase||'')}" placeholder="Ex.: Hoje estou cansada :,|">`:''}
   <div class="row" style="gap:16px"><div style="flex:1"><label for="fa">Idade</label><input type="number" id="fa" min="5" max="14" value="${+p.age||9}"></div><div style="flex:2"><label for="fz">Animal favorito</label><input type="text" id="fz" maxlength="30" value="${esc(p.animal)}"></div></div>
   <label for="fi">Instrumentos que você toca ou quer aprender</label><input type="text" id="fi" maxlength="80" value="${esc(p.inst||'')}" placeholder="Ex.: teclado, flauta, quero aprender violão"></div>
   <div><label>Cor do seu detetive</label><div class="swatches" id="sw">${COLORS.map(c=>`<button type="button" data-c="${c}" style="background:${c}" class="${c===col?'on':''}" aria-label="Cor ${c}"></button>`).join('')}</div>
   <label>Assuntos que você mais gosta <span class="muted" style="font-weight:400">(toque para tirar o que não quiser)</span></label><div class="chips" id="tp">${TOPICS.map(t=>`<button type="button" class="${tp.has(t)?'on':''}">${t}</button>`).join('')}</div>
   <p class="muted">Os personagens e as perguntas da IA usam esses assuntos.</p>
   <div class="row" style="margin-top:14px"><button class="btn main" id="fs">${edit?'Salvar':'Começar a aventura'}</button></div><div class="fb" id="fb"></div></div></div>`);
- $('#sug',b).onclick=e=>{const t=e.target.closest('button');if(t)$('#fk',b).value=t.textContent};
+ const fq=()=>{const q=$('#fq',b);if(q)q.textContent=quemSou($('#fk',b).value.trim()||'Detetive '+($('#fn',b).value.trim()||''),LOGIN_USER)};$('#fk',b).oninput=fq;
+ $('#sug',b).onclick=e=>{const t=e.target.closest('button');if(t){$('#fk',b).value=t.textContent;fq()}};
  $('#sw',b).onclick=e=>{const t=e.target.closest('button');if(!t)return;col=t.dataset.c;$$('#sw button',b).forEach(x=>x.classList.toggle('on',x===t))};
  $('#tp',b).onclick=e=>{const t=e.target.closest('button');if(!t)return;tp.has(t.textContent)?tp.delete(t.textContent):tp.add(t.textContent);t.classList.toggle('on')};
  $('#fs',b).onclick=()=>{const name=$('#fn',b).value.trim();if(!name)return fbk($('#fb',b),false,'Escreva seu nome primeiro.');
-  const isNew=!S.player;S.player={name,nick:$('#fk',b).value.trim()||'Detetive '+name,age:Math.min(14,Math.max(5,+$('#fa',b).value||9)),color:col,animal:$('#fz',b).value.trim(),inst:$('#fi',b).value.trim(),topics:[...tp],tpAll:1};
+  const isNew=!S.player;S.player={name,nick:$('#fk',b).value.trim()||'Detetive '+name,age:Math.min(14,Math.max(5,+$('#fa',b).value||9)),color:col,animal:$('#fz',b).value.trim(),inst:$('#fi',b).value.trim(),topics:[...tp],tpAll:1,frase:$('#ff',b)?cleanFrase($('#ff',b).value):(p.frase||''),login:UNICO?LOGIN_USER:p.login};if(UNICO)perfilSync(true);
   if(isNew)addLog(`${S.player.nick} chegou ao Vale Sussurro.`);save();sfx.ok();closePanel();if(isNew)toast(`Bem-vindo, ${S.player.nick}! Comece pela Loja de Curiosidades: é a etapa 1 de 12.`);setTimeout(aiWarm,2000)};
  cleanup=()=>{};
 }
