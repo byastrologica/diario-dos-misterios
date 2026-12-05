@@ -461,7 +461,7 @@ body.jr .pbody{font-size:19px}body.jr .pbody h3{font-size:clamp(24px,3.4vw,32px)
   <section class="band">
     <div class="hero">
       <h1 id="heroTitle">O segredo do Vale Sussurro</h1>
-      <p id="heroText">Sete páginas do Diário dos Mistérios foram arrancadas e escondidas pela cidade. São 12 etapas em sequência: resolva os enigmas, recupere as páginas, abra o Cofre do Sétimo Símbolo e, no fim, vença o Eclipso na Lua.</p>
+      <p id="heroText">Sete páginas do Diário dos Mistérios foram arrancadas e escondidas pela cidade. São 12 etapas, na ordem que você quiser: resolva os enigmas, recupere as páginas, abra o Cofre do Sétimo Símbolo e, no fim, vença o Eclipso na Lua.</p>
     </div>
     <div class="mapwrap"><svg id="map" viewBox="0 0 1000 560" role="img" aria-label="Mapa do Vale Sussurro"></svg></div>
     <div class="owlsay"><svg viewBox="0 0 64 64" aria-hidden="true" id="owlSmall"></svg><div><b>Ônix, a coruja guardiã</b><div id="owlLine">Clique num lugar aceso do mapa para começar.</div><div id="vsb" class="vsb"></div><div id="xbar" class="xbar"></div></div></div>
@@ -584,7 +584,7 @@ const nPages=()=>PAGE_IDS.filter(k=>S.pages[k]).length;
 /* Modo livre: tudo liberado (pelo login marcado como livre no Bastiland, ou ligado em Ajustes para o jogador) */
 const LOGIN_LIVRE=(()=>{try{return /(?:^|;\s*)basti_livre=1(?:;|$)/.test(document.cookie)}catch(e){return false}})();
 function freeMode(){return LOGIN_LIVRE||!!(S&&S.freeMode)}
-const isOpen=l=>VISITA||freeMode()||(l.id==='cofre'?nPages()>=7&&seqOpen(SEQ1,LOC,isDone,'cofre'):seqOpen(SEQ1,LOC,isDone,l.id));
+const isOpen=l=>VISITA||freeMode()||(l.boss?tudoAntes(SEQ1,LOC,isDone,l.id):l.id==='cofre'?nPages()>=7:true);
 
 /* ========= coruja (personagem original) ========= */
 const OWL=`<ellipse cx="32" cy="40" rx="20" ry="21" fill="#5b4b8a"/><ellipse cx="32" cy="45" rx="12" ry="13" fill="#8f7fc2"/><path d="M14 22 L19 10 L25 20Z M50 22 L45 10 L39 20Z" fill="#5b4b8a"/><circle cx="24" cy="30" r="9" fill="#f4f0ff"/><circle cx="40" cy="30" r="9" fill="#f4f0ff"/><circle cx="24" cy="30" r="4.5" fill="#1a1230"/><circle cx="40" cy="30" r="4.5" fill="#1a1230"/><circle cx="25.5" cy="28.5" r="1.5" fill="#fff"/><circle cx="41.5" cy="28.5" r="1.5" fill="#fff"/><path d="M29 36 L35 36 L32 41Z" fill="#ffd166"/><path d="M24 60 v3 M28 60 v3 M36 60 v3 M40 60 v3" stroke="#ffd166" stroke-width="2"/>`;
@@ -647,7 +647,7 @@ $('#map').addEventListener('keydown',e=>{const n=e.target.closest('.node');if(n&
 
 function renderCards(){
  $('#cards').innerHTML=SEQ1.map(k=>LOC[k]).map((l,ix)=>{const done=isDone(l),open=isOpen(l),hid=l.boss&&!S.vaultOpen&&!VISITA;
-  const st=done?(l.boss?'Eclipso derrotado ✓':l.id==='cofre'?'Cofre aberto ✓':l.selo?'Selo conquistado ✓':'Página recuperada ✓'):open?'Aberto — clique para explorar':l.id==='cofre'&&isDone(LOC.universo)?`Precisa das 7 páginas (você tem ${nPages()})`:`Conclua "${prevName(SEQ1,LOC,l.id)}" para abrir`;
+  const st=done?(l.boss?'Eclipso derrotado ✓':l.id==='cofre'?'Cofre aberto ✓':l.selo?'Selo conquistado ✓':'Página recuperada ✓'):open?'Aberto — clique para explorar':l.id==='cofre'?`Precisa das 7 páginas (você tem ${nPages()})`:`Batalha final: complete todas as etapas (faltam ${faltamAntes(SEQ1,LOC,isDone,l.id).length})`;
   return `<button class="card ${done?'done':open?'':'locked'}" data-id="${l.id}"><h3>${esc(hid?'Lua misteriosa':l.name)}</h3><span class="tag">Etapa ${ix+1} de 12</span><span class="tag">${esc(hid?'Chefão final do Vale':l.type)}</span><span class="tag" style="font-style:italic">${esc(hid?'A lua guarda um segredo.':rumorOf(l))}</span><span class="st">${st}</span></button>`}).join('');
 }
 $('#cards').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)goLoc(c.dataset.id)});
@@ -682,7 +682,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#chat').class
 
 function openLoc(id){
  const l=LOC[id];if(!S.player)return onboarding();
- if(!isOpen(l)){sfx.bad();toast(l.id==='cofre'&&isDone(LOC.universo)?`O cofre precisa das 7 páginas. Você tem ${nPages()}.`:`Ainda trancado! Primeiro complete: ${prevName(SEQ1,LOC,id)}.`);return}
+ if(!isOpen(l)){sfx.bad();toast(l.id==='cofre'?`O cofre precisa das 7 páginas. Você tem ${nPages()}.`:msgFinal(SEQ1,LOC,isDone,id));return}
  const done=isDone(l);
  const b=openPanel(l.name,`<div class="two"><div><p style="font-size:19px;margin-top:0">${esc(introOf(l))}</p>
   <p class="muted">Enigma: <b style="color:var(--ink)">${esc(l.type)}</b>${done?' · você já completou este lugar — jogue de novo para treinar e ganhar pontos':''}</p>
@@ -1612,7 +1612,7 @@ const LOCS2=[
   intros:['O Farol está apagado. Oito cristais de luz guardam oito palavras. Juntas, elas formam a frase que acende o Farol.'],facts:[]}];
 const LOC2=Object.fromEntries(LOCS2.map(l=>[l.id,l]));
 const FRASE_FAROL=['O','CORAJOSO','RESPIRA','SENTE','ESCUTA','PENSA','E','SÓ','DEPOIS','DECIDE'];
-const isOpen2=l=>VISITA||freeMode()||(l.id==='farol'?n2()>=NCRIS&&seqOpen(SEQ2,LOC2,isDone2,'farol'):seqOpen(SEQ2,LOC2,isDone2,l.id));
+const isOpen2=l=>VISITA||freeMode()||(l.id==='paciencia'?tudoAntes(SEQ2,LOC2,isDone2,'paciencia'):l.id==='farol'?n2()>=NCRIS:true);
 const isDone2=l=>l.id==='paciencia'?!!L2().finished:l.id==='farol'?!!(L2().farolLit||L2().finished):!!L2().crystals[l.id];
 const ICONS2={
  escola:`<rect x="-30" y="-10" width="60" height="38" fill="#e9d8b8"/><path d="M-36 -10 L0 -34 L36 -10Z" fill="#c0504d"/><rect x="-6" y="-48" width="12" height="16" fill="#e9d8b8"/><path d="M-9 -48 L0 -56 L9 -48Z" fill="#c0504d"/><circle cy="-40" r="3.5" fill="#ffd27a"/><rect x="-7" y="10" width="14" height="18" fill="#6b4a3a"/><rect x="-24" y="-2" width="10" height="9" fill="#7fb2ff"/><rect x="14" y="-2" width="10" height="9" fill="#7fb2ff"/>`,
@@ -1645,7 +1645,7 @@ function renderNodes2(){const g=$('#nodes');if(!g)return;
   <rect x="${-w/2}" y="56" width="${w}" height="26" rx="13" fill="#1b1430" stroke="#4d3d7a"/><text y="74" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="14" fill="#f3eeff">${esc(l.name)}</text></g>`}).join('')}
 const RUM2={escola:['O sino toca no tempo errado.','As palavras fogem do quadro.'],anfiteatro:['O eco aplaude quem lê devagar.','Tem uma lanterna para cada vírgula.'],museu:['As estátuas discutem à noite.','A ampulheta anda para trás.'],oficina:['O X muda de valor toda manhã.','A máquina só liga em ordem.'],padaria:['Tem pizza cortada em oito.','O padeiro só fala em porcentagem.'],estacao:['O trem fala francês.','A bilheteira tem ouvido fino.'],jardim:['Aqui até o vento respira.','A água do lago anda devagar.'],fogueira:['A fogueira escuta segredos.','Ninguém sai igual de lá.'],farol:['Oito palavras acendem a luz.']};
 function renderCards2(){$('#cards').innerHTML=LOCS2.map((l,ix)=>{const done=isDone2(l),open=isOpen2(l);
- const st=done?(l.id==='paciencia'?'Paciência vencida ✓':l.id==='farol'?'Farol aceso ✓':`Cristal conquistado ✓ · palavra: ${l.word}`):open?'Aberto — clique para explorar':l.id==='farol'&&isDone2(LOC2.fogueira)?`Precisa dos ${NCRIS} cristais (você tem ${n2()})`:`Conclua "${prevName(SEQ2,LOC2,l.id)}" para abrir`;
+ const st=done?(l.id==='paciencia'?'Paciência vencida ✓':l.id==='farol'?'Farol aceso ✓':`Cristal conquistado ✓ · palavra: ${l.word}`):open?'Aberto — clique para explorar':l.id==='farol'?`Precisa dos ${NCRIS} cristais (você tem ${n2()})`:`Desafio final: complete todas as etapas (faltam ${faltamAntes(SEQ2,LOC2,isDone2,l.id).length})`;
  RUM[l.id+'2']??=pick(RUM2[l.id]||['']);
  return `<button class="card ${done?'done':open?'':'locked'}" data-id="${l.id}"><h3>${esc(l.name)}</h3><span class="tag">Etapa ${ix+1} de 12 · ${FASES2[l.id]}</span><span class="tag">${esc(l.type)}</span><span class="tag" style="font-style:italic">${esc(RUM[l.id+'2'])}</span><span class="st">${esc(st)}</span></button>`}).join('')}
 function guideLine2(){const nick=S.player?.nick||'viajante';let t;const nx=nextStage(SEQ2,LOC2,isDone2,isOpen2);
@@ -1658,7 +1658,7 @@ function renderTopLv(two){
  $('.owlsay b').textContent=two?'Ita, a professora dos mil anos':'Ônix, a coruja guardiã';$('#owlSmall').setAttribute('viewBox','0 0 64 64');$('#owlSmall').innerHTML=two?itaInner(itaLook()):OWL;
  const p=S.player;
  $('#heroTitle').textContent=two?`${p?p.nick+', o':'O'} Farol da Aurora espera por você`:(p?`${p.nick}, o segredo do Vale Sussurro espera por você`:'O segredo do Vale Sussurro');
- $('#heroText').textContent=two?'No alto do Monte Aurora, onde o sol nasce primeiro, o Farol se apagou. Dez cristais de luz guardam dez palavras, em 12 etapas: primeiro a razão, depois os sentidos, as emoções e, por fim, a paciência. Aqui a pressa não ajuda: quem vai com calma enxerga mais longe.':'Sete páginas do Diário dos Mistérios foram arrancadas e escondidas pela cidade. São 12 etapas em sequência: resolva os enigmas, recupere as páginas, abra o Cofre do Sétimo Símbolo e, no fim, vença o Eclipso na Lua.'}
+ $('#heroText').textContent=two?'No alto do Monte Aurora, onde o sol nasce primeiro, o Farol se apagou. Dez cristais de luz guardam dez palavras, em 12 etapas: primeiro a razão, depois os sentidos, as emoções e, por fim, a paciência. Aqui a pressa não ajuda: quem vai com calma enxerga mais longe.':'Sete páginas do Diário dos Mistérios foram arrancadas e escondidas pela cidade. São 12 etapas, na ordem que você quiser: resolva os enigmas, recupere as páginas, abra o Cofre do Sétimo Símbolo e, no fim, vença o Eclipso na Lua.'}
 function renderRegions(){let r=$('#regions');if(!r){$('#heroText').insertAdjacentHTML('afterend','<div class="regions" id="regions"></div>');r=$('#regions')}
  const o=lv2Open();
  const o3=lv3Open();
@@ -1683,7 +1683,7 @@ function intro2(){const b=openPanel('Bem-vindo ao Monte Aurora',`<div class="two
  <p><b>Um segredo de tartaruga:</b> a pressa não ajuda. Quem vai com calma enxerga mais longe.</p>
  <button class="btn main" id="ok2">Vamos devagar</button></div></div>`);$('#ok2',b).onclick=closePanel}
 function openLoc2(id){const l=LOC2[id];if(!S.player)return onboarding();
- if(!isOpen2(l)){sfx.bad();toast(l.id==='farol'&&isDone2(LOC2.fogueira)?`O Farol precisa dos ${NCRIS} cristais. Você tem ${n2()}.`:`Ainda fechado! Primeiro complete: ${prevName(SEQ2,LOC2,id)}.`);return}
+ if(!isOpen2(l)){sfx.bad();toast(l.id==='farol'?`O Farol precisa dos ${NCRIS} cristais. Você tem ${n2()}.`:msgFinal(SEQ2,LOC2,isDone2,id));return}
  const done=isDone2(l);
  const b=openPanel(l.name,`<div class="two"><div><p style="font-size:19px;margin-top:0">${esc(rot1('in2_'+id,l.intros))}</p><p class="muted">Desafio: <b style="color:var(--ink)">${esc(l.type)}</b>${done?' · já conquistado: jogue de novo para treinar e ganhar pontos':''}</p>
   <div class="row" style="margin-top:14px"><button class="btn main" id="go">${done?'Jogar de novo':'Começar'}</button><button class="btn" id="askHelp">Conversar com a Ita</button></div></div>
@@ -2165,7 +2165,7 @@ const HELP={
  paciencia:'Paciência. Leve todas as cartas para as 4 casas de cima, do Ás até o Rei, cada naipe na sua casa. Nas 7 colunas, uma carta pode ir em cima de outra que seja 1 número maior e de cor diferente (um 6 vermelho vai em cima de um 7 preto). Só um Rei pode ocupar uma coluna vazia. Toque no monte para virar uma carta nova; quando ele acabar, toque de novo para recomeçar o monte. Toque numa carta para escolher e depois toque onde quer colocar. Desfazer volta a jogada. Todo embaralhamento deste jogo tem solução.',
  atelie:'Ateliê da Ita. Escolha chapéu, casco, cores, óculos e acessório. Os itens com cadeado abrem quando você conquista cristais no Monte Aurora. Ao salvar, a Ita vira o ícone do rádio flutuante.'};
 const placeName=k=>({eclipso:'Lua do Eclipso (chefão do Vale)',paciencia:'Paciência da Aurora (desafio final do Monte Aurora)',atelie:'Ateliê da Ita'})[k]||LOC[k]?.name||LOC2[k]?.name||k;
-const MANUAL=()=>`Módulo 3, Parque Arco-Íris (acolhimento e identificação), guiado pelo Pierrô: abre depois da Paciência do Monte Aurora. São 12 etapas em sequência: Espelho Mágico (7 erros), Tiro ao Alvo (tabuada), Pescaria das Palavras, Boca do Palhaço, Carrossel das Emoções, Pular Corda do Ritmo, Baile de Máscaras, Corrida Caça-Palavras, Palavras Cruzadas, Casa dos Espelhos (labirinto espelhado), Camarim do Pierrô (quem eu sou) e, no fim, a Batalha Naval contra o Capitão Tormenta. Cada etapa dá um ingresso dourado com uma frase; a batalha precisa dos 11 ingressos. O Módulo 4 é um mistério, com lançamento previsto para segunda-feira, 07/12/2026, ao meio-dia. Cartas Trunfo: servem para pular uma etapa cansativa (fica liberada com metade dos pontos). Ganha-se uma a cada 3 etapas vencidas, a cada 3 dias seguidos no Enigma do dia e acertando tudo na Revisão relâmpago; guarda até 3; não valem no Cofre, Lua do Eclipso, Farol e Paciência. Dentro do desafio, a carta aparece no alto da janela. Se o jogo perceber cansaço e não houver carta, oferece pular dessa vez (uma vez por dia). Extras no mapa: Enigma do dia (3 perguntas por dia; cada dia seguido aumenta a chama), Revisão relâmpago (as perguntas erradas voltam a partir do dia seguinte, valendo pontos em dobro), Modo Turbo (60 segundos de perguntas dos lugares já vencidos; libera depois de 3 etapas) e Medalhas (aba no Diário). O jogo tem módulos, e cada módulo é uma trilha de 12 etapas em sequência: só abre a próxima quando termina a anterior. Módulo 1, Vale Sussurro (curiosidade e raciocínio): Loja, Coreto, Floresta, Biblioteca, Ponte dos Idiomas, Lago, Torre, Observatório, Caverna, Planetário, Cofre e, por último, o chefão Eclipso no xadrez. Módulo 2, Monte Aurora (razão, emoção e paciência): Escola, Museu, Oficina do X, Padaria, Estação dos Idiomas, Anfiteatro, Cascata das Notas, Prisma das Cores, Jardim da Calma, Círculo da Fogueira, Farol e Paciência; dez etapas dão cristais com palavras. Na trilha do Monte Aurora o Farol pede as 10 palavras dos cristais em ordem: O CORAJOSO, depois RESPIRA, SENTE, ESCUTA, PENSA (em qualquer ordem), depois E SÓ DEPOIS DECIDE; depois é preciso ler a frase em voz alta (ou um adulto aprova) e vencer a Paciência. No Diário há a página Presentes valiosos, com os personagens ganhos e os jogos especiais (xadrez e paciência). No mapa, embaixo da coruja, o botão Ateliê dos Amigos abre o lugar onde se cria e se muda o visual da Ita, do Pierrô e dos próximos amigos. O botão Menu tem o cartão de detetive, o ranking, renovar desafios e salvar progresso. Há um botão "?" no topo de cada desafio que explica as regras.
+const MANUAL=()=>`Módulo 3, Parque Arco-Íris (acolhimento e identificação), guiado pelo Pierrô: abre depois da Paciência do Monte Aurora. São 12 etapas, livres (só a Batalha Naval final espera todas as outras): Espelho Mágico (7 erros), Tiro ao Alvo (tabuada), Pescaria das Palavras, Boca do Palhaço, Carrossel das Emoções, Pular Corda do Ritmo, Baile de Máscaras, Corrida Caça-Palavras, Palavras Cruzadas, Casa dos Espelhos (labirinto espelhado), Camarim do Pierrô (quem eu sou) e, no fim, a Batalha Naval contra o Capitão Tormenta. Cada etapa dá um ingresso dourado com uma frase; a batalha precisa dos 11 ingressos. O Módulo 4 é um mistério, com lançamento previsto para segunda-feira, 07/12/2026, ao meio-dia. Cartas Trunfo: servem para pular uma etapa cansativa (fica liberada com metade dos pontos). Ganha-se uma a cada 3 etapas vencidas, a cada 3 dias seguidos no Enigma do dia e acertando tudo na Revisão relâmpago; guarda até 3; não valem no Cofre, Lua do Eclipso, Farol e Paciência. Dentro do desafio, a carta aparece no alto da janela. Se o jogo perceber cansaço e não houver carta, oferece pular dessa vez (uma vez por dia). Extras no mapa: Enigma do dia (3 perguntas por dia; cada dia seguido aumenta a chama), Revisão relâmpago (as perguntas erradas voltam a partir do dia seguinte, valendo pontos em dobro), Modo Turbo (60 segundos de perguntas dos lugares já vencidos; libera depois de 3 etapas) e Medalhas (aba no Diário). O jogo tem módulos, e cada módulo tem 12 etapas que a criança faz na ordem que quiser; só a batalha final de cada módulo (Lua do Eclipso, Paciência da Aurora e Batalha Naval) espera todas as outras etapas. O Cofre precisa das 7 páginas e o Farol precisa dos cristais. Módulo 1, Vale Sussurro (curiosidade e raciocínio): Loja, Coreto, Floresta, Biblioteca, Ponte dos Idiomas, Lago, Torre, Observatório, Caverna, Planetário, Cofre e, por último, o chefão Eclipso no xadrez. Módulo 2, Monte Aurora (razão, emoção e paciência): Escola, Museu, Oficina do X, Padaria, Estação dos Idiomas, Anfiteatro, Cascata das Notas, Prisma das Cores, Jardim da Calma, Círculo da Fogueira, Farol e Paciência; dez etapas dão cristais com palavras. Na trilha do Monte Aurora o Farol pede as 10 palavras dos cristais em ordem: O CORAJOSO, depois RESPIRA, SENTE, ESCUTA, PENSA (em qualquer ordem), depois E SÓ DEPOIS DECIDE; depois é preciso ler a frase em voz alta (ou um adulto aprova) e vencer a Paciência. No Diário há a página Presentes valiosos, com os personagens ganhos e os jogos especiais (xadrez e paciência). No mapa, embaixo da coruja, o botão Ateliê dos Amigos abre o lugar onde se cria e se muda o visual da Ita, do Pierrô e dos próximos amigos. O botão Menu tem o cartão de detetive, o ranking, renovar desafios e salvar progresso. Há um botão "?" no topo de cada desafio que explica as regras.
 ${Object.entries(HELP).map(([k,v])=>`- ${placeName(k)}: ${v}`).join('\n')}`;
 
 /* ----- Rostos dos personagens ----- */
@@ -2291,29 +2291,31 @@ const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).sli
 const rankName=()=>S.rname||cleanName(S.player?.nick)||cleanName(S.player?.name)||'DETETIVE';
 const lvTag=()=>L2().finished?'Aurora ★':lv2Open()?'Monte Aurora':S.finished?'Vale ★':'Vale Sussurro';
 let rankT=null;
-function rankSubmit(now){if(VISITA||!RANK_URL||!S.player||S.settings.rankOff)return Promise.resolve();clearTimeout(rankT);
+function rankSubmit(now){if(UNICO){if(!now||!S.player)return Promise.resolve();return Promise.resolve(regSync()).catch(()=>{}).then(()=>fetch('/api/ranking',{cache:'no-store'})).then(r=>r.json()).then(j=>{if(j&&j.ok){S.rankCache={top:j.top,me:j.me,total:j.total,at:Date.now()};save()}}).catch(()=>{})}
+ if(VISITA||!RANK_URL||!S.player||S.settings.rankOff)return Promise.resolve();clearTimeout(rankT);
  return new Promise(res=>{rankT=setTimeout(async()=>{try{S.rid=S.rid||rid();S.rtok=S.rtok||rid()+rid();save();
   const q=new URLSearchParams({a:'submit',id:S.rid,tk:S.rtok,n:rankName(),p:S.points,t:Math.round((S.time?.total||0)/1000),l:lvTag()});
   const r=await fetch(RANK_URL+'?'+q);const j=await r.json();if(j.ok){S.rankCache={top:j.top,me:j.me,total:j.total,at:Date.now()};save()}}catch(e){}res()},now?0:4000)})}
 {const a0=addLog;addLog=t=>{a0(t);rankSubmit()}}
 const RIVAIS=[['ONIX',820,14400],['FORD',640,12600],['MABEL',480,11700],['DIPPER',360,10800],['ITA',240,9900],['ECLIPSO',120,9000]];
 const ORD=['1º','2º','3º','4º','5º','6º','7º','8º','9º','10º'];
-function rankRows(){const me={n:rankName(),p:S.points,t:Math.round((S.time?.total||0)/1000),me:true};const C=S.rankCache;
- let rows;if(C&&C.top&&RANK_URL&&!S.settings.rankOff){rows=C.top.map(r=>({n:r.n,p:+r.p,t:+r.t,me:r.me,pos:r.pos}));if(!rows.some(r=>r.me))rows.push(me);if(rows.length<4)RIVAIS.forEach(([n,p,t])=>rows.push({n,p,t,cpu:true}))}
+function rankRows(){const me={n:UNICO?quemSou(S.player?.nick,LOGIN_USER):rankName(),p:S.points,t:Math.round((S.time?.total||0)/1000),me:true};const C=S.rankCache;
+ let rows;if(C&&C.top&&(UNICO||RANK_URL&&!S.settings.rankOff)){rows=C.top.map(r=>({n:r.n,p:+r.p,t:+r.t,me:r.me,pos:r.pos}));if(!rows.some(r=>r.me))rows.push(me);if(rows.length<4)RIVAIS.forEach(([n,p,t])=>rows.push({n,p,t,cpu:true}))}
  else rows=[...RIVAIS.map(([n,p,t])=>({n,p,t,cpu:true})),me];
  rows.sort((a,b)=>(a.pos||0)-(b.pos||0)||b.p-a.p||a.t-b.t);return rows}
 function openRanking(){if(!S.player)return onboarding();
  const draw=(status)=>{const rows=rankRows(),cols=['#ff5050','#ffb000','#ffef40','#50ff70','#40f0ff','#5090ff','#c070ff','#ff70c8'];const pos=rows.findIndex(r=>r.me);const top=rows.slice(0,10);
   const line=(r,i)=>`<div class="arow ${r.me?'me':''} ${r.cpu?'cpu':''}" style="color:${cols[i%cols.length]}"><span>${r.pos?r.pos+'º':ORD[i]||(i+1)+'º'}</span><span>${esc(r.n)}${r.cpu?' ★':''}</span><span>${String(r.p).padStart(5,'0')}</span><span>${fmtDur(r.t*1000)}</span></div>`;
-  $('#arc').innerHTML=`<div class="atitle">RANKING GLOBAL</div><div class="asub">${status}</div>
+  $('#arc').innerHTML=`<div class="atitle">${UNICO?'RANKING DA FAMÍLIA':'RANKING GLOBAL'}</div><div class="asub">${status}</div>
   <div class="arow ahead"><span>POS</span><span>NOME</span><span>PONTOS</span><span>TEMPO</span></div>${top.map(line).join('')}
   ${pos>=10?`<div class="arow adots"><span>...</span></div>${line(rows[pos],pos)}`:''}
   <div class="ablink">${pos===0?'VOCÊ É O NÚMERO 1!':'INSIRA MAIS MISTÉRIOS PARA SUBIR!'}</div>
   <p class="anote">★ = personagens do jogo. Empate em pontos: fica na frente quem gastou menos tempo. Terminar uma região rápido dá bônus de rapidez.</p>`};
  const b=openPanel('Ranking dos Detetives',`<div class="arcade" id="arc"></div>
-  <div class="row" style="margin-top:14px;align-items:flex-end"><div><label for="rn" style="margin-top:0">Seu nome no ranking (apelido, nunca o nome completo)</label><input type="text" id="rn" maxlength="14" value="${esc(rankName())}" style="text-transform:uppercase;width:220px"></div><button class="btn main" id="rs">Salvar nome</button></div><div class="fb" id="rfb"></div>`);
+  ${UNICO?'<p class="muted" style="margin-top:14px">Seu nome no ranking é o seu apelido. Para mudar, abra Menu → Meu cartão de detetive.</p>':''}<div class="row" style="margin-top:14px;align-items:flex-end${UNICO?';display:none':''}"><div><label for="rn" style="margin-top:0">Seu nome no ranking (apelido, nunca o nome completo)</label><input type="text" id="rn" maxlength="14" value="${esc(rankName())}" style="text-transform:uppercase;width:220px"></div><button class="btn main" id="rs">Salvar nome</button></div><div class="fb" id="rfb"></div>`);
  CUR=null;draw(RANK_URL?'CARREGANDO...':'RANKING DO VALE · MODO LOCAL');
  $('#rs',b).onclick=()=>{const n=cleanName($('#rn',b).value);if(!n)return fbk($('#rfb',b),false,'Escolha outro nome (de 2 a 14 letras, sem palavras feias).');S.rname=n;save();fbk($('#rfb',b),true,'Nome salvo!');draw(RANK_URL?'ATUALIZANDO...':'RANKING DO VALE · MODO LOCAL');rankSubmit(true).then(()=>$('#arc')&&draw(RANK_URL?'JOGADORES DO MUNDO TODO':'RANKING DO VALE · MODO LOCAL'))};
+ if(UNICO){draw('CARREGANDO...');rankSubmit(true).then(()=>{if($('#arc'))draw(S.rankCache?`${S.rankCache.total||0} DETETIVES DA FAMÍLIA`:'SEM CONEXÃO · MOSTRANDO O ÚLTIMO PLACAR')});return}
  if(RANK_URL){(async()=>{try{if(!S.settings.rankOff&&!VISITA)await rankSubmit(true);else{const r=await fetch(RANK_URL+'?a=top&id='+(S.rid||''));const j=await r.json();if(j.ok){S.rankCache={top:j.top,me:j.me,total:j.total,at:Date.now()};save()}}
   if($('#arc'))draw(S.settings.rankOff?'VOCÊ ESTÁ FORA DO RANKING (AJUSTES)':`${S.rankCache?.total||0} DETETIVES NO MUNDO`)}catch(e){if($('#arc'))draw('SEM CONEXÃO · MOSTRANDO O ÚLTIMO PLACAR')}})()}}
 
@@ -2563,6 +2565,10 @@ Object.assign(SUBJ,{cascata:'musica',cores:'ciencia'});CLICKY.push('cores');
 const nDone1=()=>SEQ1.filter(k=>isDone(LOC[k])).length;
 const isDone2b=l=>l.id==='paciencia'?!!L2().finished:l.id==='farol'?!!(L2().farolLit||L2().finished):!!L2().crystals[l.id];
 const nDone2=()=>SEQ2.filter(k=>isDone2b(LOC2[k])).length;
+/* Etapas livres: qualquer etapa abre a qualquer hora; só a batalha final espera todas as outras. */
+const faltamAntes=(seq,map,done,id)=>seq.filter(k=>k!==id&&!done(map[k])).map(k=>map[k].name);
+const tudoAntes=(seq,map,done,id)=>!faltamAntes(seq,map,done,id).length;
+const msgFinal=(seq,map,done,id)=>{const f=faltamAntes(seq,map,done,id);return f.length?`A batalha final abre quando você completar todas as etapas. ${f.length===1?'Falta':'Faltam'} ${f.length}: ${f.slice(0,4).join(', ')}${f.length>4?'…':''}.`:''};
 function seqOpen(seq,map,done,id){const i=seq.indexOf(id);if(i<=0)return true;return done(map[id])||done(map[seq[i-1]])}
 const prevName=(seq,map,id)=>{const i=seq.indexOf(id);return i>0?map[seq[i-1]].name:''};
 function trailSVG(seq,map,isOpenF,lit,dim){let s='';for(let i=1;i<seq.length;i++){const a=map[seq[i-1]],b=map[seq[i]],on=isOpenF(b);
@@ -3375,7 +3381,7 @@ const LOCS3=[
   intros:['No lago do parque, o navio do Capitão Tormenta escondeu as cores e as risadas dos brinquedos. Só uma batalha naval pode devolvê-las!'],facts:[]}];
 const LOC3=Object.fromEntries(LOCS3.map(l=>[l.id,l]));
 const isDone3=l=>l.id==='naval'?!!L3().finished:!!L3().tickets[l.id];
-const isOpen3=l=>VISITA||freeMode()||(l.id==='naval'?n3()>=NTIX&&seqOpen(SEQ3,LOC3,isDone3,'naval'):seqOpen(SEQ3,LOC3,isDone3,l.id));
+const isOpen3=l=>VISITA||freeMode()||(l.id==='naval'?tudoAntes(SEQ3,LOC3,isDone3,'naval'):true);
 const nDone3=()=>SEQ3.filter(k=>isDone3(LOC3[k])).length;
 const RUM3={espelho:['Um espelho mente em sete detalhes.'],tiro:['Os alvos giram mais rápido de tarde.'],pescaria:['Tem peixe que carrega palavra errada.'],palhaco:['Os palhaços adoram uma bola certeira.'],carrossel:['Cada cavalinho sente uma coisa.'],corda:['A corda tem o ritmo de um coração.'],mascaras:['Nem todo sorriso é alegria.'],kart:['O papagaio pirata corre muito.'],cruzadas:['Uma palavra segura a outra.'],espelhos:['Lá dentro, direita é esquerda.'],camarim:['Os espelhos mostram quem você é.'],naval:['O navio pirata está escondido no lago.']};
 
@@ -3415,7 +3421,7 @@ function renderNodes3(){const g=$('#nodes');if(!g)return;
   ${st==='locked'?`<g transform="translate(36 -38)"><circle r="13" fill="#463d8f"/><rect x="-6" y="-2" width="12" height="9" rx="2" fill="#c9c2ee"/><path d="M-4 -2 v-4 a4 4 0 0 1 8 0 v4" stroke="#c9c2ee" stroke-width="2.4" fill="none"/></g>`:''}
   <rect x="${-w/2}" y="56" width="${w}" height="26" rx="13" fill="#141233" stroke="#463d8f"/><text y="74" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="14" fill="#f3eeff">${esc(l.name)}</text></g>`}).join('')}
 function renderCards3(){$('#cards').innerHTML=LOCS3.map((l,ix)=>{const done=isDone3(l),open=isOpen3(l);
- const st=done?(l.id==='naval'?'Capitão Tormenta vencido ✓':`Ingresso dourado ✓ · "${l.frase}"`):open?'Aberto: clique para brincar':l.id==='naval'&&isDone3(LOC3.camarim)?`Precisa dos ${NTIX} ingressos (você tem ${n3()})`:`Conclua "${prevName(SEQ3,LOC3,l.id)}" para abrir`;
+ const st=done?(l.id==='naval'?'Capitão Tormenta vencido ✓':`Ingresso dourado ✓ · "${l.frase}"`):open?'Aberto: clique para brincar':`Batalha final: complete todas as etapas (faltam ${faltamAntes(SEQ3,LOC3,isDone3,l.id).length})`;
  return `<button class="card ${done?'done':open?'':'locked'}" data-id="${l.id}"><h3>${esc(l.name)}</h3><span class="tag">Etapa ${ix+1} de 12 · ${FASES3[l.id]}</span><span class="tag">${esc(l.type)}</span><span class="tag" style="font-style:italic">${esc(RUM3[l.id][0])}</span><span class="st">${esc(st)}</span></button>`}).join('')}
 function guideLine3(){const nick=S.player?.nick||'amigo';const pn=pieLook().name;let t;const nx=nextStage(SEQ3,LOC3,isDone3,isOpen3);
  if(L3().finished)t=rot1('pie1',[`O parque voltou a sorrir, ${nick}! Pode brincar de novo quando quiser.`,'Obrigado por cuidar do parque e de você mesmo. Que tal uma revanche no lago?',`O Módulo 4 chega segunda-feira, dia 07/12, ao meio-dia. Aguarde!`]);
@@ -3427,7 +3433,7 @@ function renderTopLv3(){const b=$('#sPages');b.nextElementSibling.textContent='i
  const p=S.player;$('#heroTitle').textContent=`${p?p.nick+', o':'O'} Parque Arco-Íris precisa de você`;
  $('#heroText').textContent='O Capitão Tormenta ancorou no lago do parque e escondeu as cores e as risadas dos brinquedos. São 12 etapas: primeiro olhar com atenção, depois sentir, depois acolher, descobrir quem você é e, no fim, vencer o pirata numa batalha naval. Cada brinquedo devolve um ingresso dourado com uma frase para guardar no coração.'}
 function openLoc3(id){const l=LOC3[id];if(!S.player)return onboarding();
- if(!isOpen3(l)){sfx.bad();toast(id==='naval'&&isDone3(LOC3.camarim)?`A batalha naval precisa dos ${NTIX} ingressos. Você tem ${n3()}.`:`Ainda fechado! Primeiro complete: ${prevName(SEQ3,LOC3,id)}.`);return}
+ if(!isOpen3(l)){sfx.bad();toast(msgFinal(SEQ3,LOC3,isDone3,id));return}
  const done=isDone3(l),pn=pieLook().name;
  const b=openPanel(l.name,`<div class="two"><div><p style="font-size:19px;margin-top:0">${esc(rot1('in3_'+id,l.intros))}</p><p class="muted">Brinquedo: <b style="color:var(--ink)">${esc(l.type)}</b>${done?' · ingresso já conquistado: brinque de novo para treinar e ganhar pontos':''}</p>
   <div class="row" style="margin-top:14px"><button class="btn main" id="go">${done?'Brincar de novo':'Começar'}</button><button class="btn" id="askHelp">Conversar com ${esc(pn)}</button></div></div>
@@ -3965,7 +3971,7 @@ function regSync(beacon){if(!UNICO||!S.player||location.protocol!=='https:')retu
   ia:{calls:U.calls||0,in:U.in||0,out:U.out||0,days:U.days||{}},chats:ch,amostra:amostra.sort((a,b)=>b.t-a.t).slice(0,30),certs:Object.keys(S.certs||{}),livre:!!(typeof freeMode==='function'&&freeMode())};
  const body=JSON.stringify({resumo,novos:nv});
  if(beacon){if(navigator.sendBeacon&&navigator.sendBeacon('/api/registro',new Blob([body],{type:'application/json'}))&&nv.length){S.regT=nv[nv.length-1].t;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}return}
- fetch('/api/registro',{method:'POST',headers:{'Content-Type':'application/json'},body}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ate){S.regT=j.ate;save()}}).catch(()=>{})}catch(e){}}
+ return fetch('/api/registro',{method:'POST',headers:{'Content-Type':'application/json'},body}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ate){S.regT=j.ate;save()}}).catch(()=>{})}catch(e){}}
 function sairLogin(){regSync(true);save();location.href='/sair?de='+encodeURIComponent(LOGIN_USER)}
 function openSettings(){const st=S.settings;
  const b=openPanel('Ajustes · área do adulto',`<div class="adgrid"><div>
