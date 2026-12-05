@@ -45,6 +45,7 @@ export async function onRequest(ctx) {
         out.headers.set('Cache-Control', 'private, no-store');
         const livres = String(ctx.env.LIVRES || LIVRES_PADRAO).split(/[\s,;]+/).map(x => x.trim().toLowerCase()).filter(Boolean);
         out.headers.append('Set-Cookie', `basti_livre=${livres.includes(u) ? 1 : 0}; Path=/; Secure; SameSite=Lax; Max-Age=31536000`);
+        out.headers.append('Set-Cookie', `basti_user=${encodeURIComponent(u)}; Path=/; Secure; SameSite=Lax; Max-Age=31536000`);
         return out;
       }
     } catch (e) { /* cai no pedido de login */ }
