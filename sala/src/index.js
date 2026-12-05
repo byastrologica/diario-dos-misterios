@@ -16,9 +16,12 @@ export class Sala extends DurableObject {
     this.salas = (await this.ctx.storage.get('salas')) || {};
     this.placar = (await this.ctx.storage.get('placar')) || {}; // {jogo: {"u1|u2": {w:{u:n}, e:n, ult:u}}}
     this.nomes = (await this.ctx.storage.get('nomes')) || {};
-    // limpa partidas velhas (mais de 3 dias sem mexer)
-    const lim = Date.now() - 3 * 864e5;
-    for (const [id, s] of Object.entries(this.salas)) if ((s.at || 0) < lim) delete this.salas[id];
+    // uma partida por dupla e por jogo: junta repetidas (fica a mais recente) e apaga as paradas há mais de 30 dias
+    const lim = Date.now() - 30 * 864e5, vistas = {};
+    for (const s of Object.values(this.salas).sort((x, y) => (y.at || 0) - (x.at || 0))) {
+      const k = s.jogo + ':' + this.par(s.a, s.b);
+      if ((s.at || 0) < lim || vistas[k]) delete this.salas[s.id]; else vistas[k] = 1;
+    }
   }
   async gravar() { await this.ctx.storage.put('salas', this.salas); }
   par(a, b) { return [a, b].sort().join('|'); }
@@ -102,19 +105,47 @@ export class Sala extends DurableObject {
       delete conv[m.id]; await this.ctx.storage.put('convites', conv);
       if (!m.aceita) { this.enviar(c.de, { t: 'recusado', por: eu.u, nome: eu.n, jogo: c.jogo }); return; }
       const id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const velha = Object.values(this.salas).find(x => x.jogo === c.jogo && this.par(x.a, x.b) === this.par(c.de, eu.u));
+      if (velha && velha.estado && !velha.fim) { // partida parada no meio: continua de onde parou
+        if (velha.a === c.de) { velha.na = c.nde || c.de; velha.nb = eu.n || eu.u; } else { velha.nb = c.nde || c.de; velha.na = eu.n || eu.u; }
+        velha.at = Date.now(); await this.gravar();
+        const p = this.pub(velha); this.enviar(velha.a, { t: 'sala', sala: p }); this.enviar(velha.b, { t: 'sala', sala: p }); return;
+      }
       // quem começa (brancas, X, primeira jogada) alterna entre a mesma dupla em cada jogo
       const r = this.regPar(c.jogo, c.de, eu.u), tempoReal = c.jogo === 'pingpong' || c.jogo === 'pebolim';
       const euComeco = !tempoReal && r.ult === c.de;
       const A = euComeco ? { u: eu.u, n: eu.n || eu.u } : { u: c.de, n: c.nde || c.de }, B = euComeco ? { u: c.de, n: c.nde || c.de } : { u: eu.u, n: eu.n || eu.u };
       r.ult = A.u; await this.ctx.storage.put('placar', this.placar);
-      const s = { id, jogo: c.jogo, a: A.u, b: B.u, na: A.n, nb: B.n, estado: null, v: 0, chat: [], at: Date.now(), serie: { n: 0, w: {} } };
-      this.salas[id] = s; await this.gravar();
+      let s;
+      if (velha) { // mesma dupla, mesmo jogo: nova partida na mesma sala, mantendo a série e o chat
+        s = velha; const se = s.serie || { n: 0, w: {} }; if (Math.max(0, ...Object.values(se.w)) >= 2) s.serie = { n: 0, w: {} };
+        Object.assign(s, { a: A.u, b: B.u, na: A.n, nb: B.n, estado: null, v: 0, fim: '', at: Date.now() });
+      } else { s = { id, jogo: c.jogo, a: A.u, b: B.u, na: A.n, nb: B.n, estado: null, v: 0, chat: [], at: Date.now(), serie: { n: 0, w: {} } }; this.salas[id] = s; }
+      await this.gravar();
       const p = this.pub(s);
       this.enviar(s.a, { t: 'sala', sala: p }); this.enviar(s.b, { t: 'sala', sala: p }); return;
     }
     if (m.t === 'cancelar_convite') {
       const conv = (await this.ctx.storage.get('convites')) || {}; const c = conv[m.id];
       if (c && c.de === eu.u) { delete conv[m.id]; await this.ctx.storage.put('convites', conv); this.enviar(c.para, { t: 'convite_cancelado', id: m.id }); }
+      return;
+    }
+    if (m.t === 'zerar') { // zera o placar de uma dupla (com = usuário ou 'cpu') ou todo o meu placar num jogo (com = '*')
+      const jogo = String(m.jogo || '').slice(0, 20), com = String(m.com || '').toLowerCase(), J = this.placar[jogo] || {}, afetados = new Set([eu.u]);
+      for (const k of Object.keys(J)) {
+        const [u1, u2] = k.split('|'); if (u1 !== eu.u && u2 !== eu.u) continue; const o = u1 === eu.u ? u2 : u1;
+        if (com !== '*' && o !== com) continue;
+        J[k] = { w: {}, e: 0, ult: J[k].ult }; afetados.add(o);
+      }
+      await this.ctx.storage.put('placar', this.placar);
+      for (const s of Object.values(this.salas)) {
+        if (s.jogo !== jogo || (s.a !== eu.u && s.b !== eu.u)) continue; const o = s.a === eu.u ? s.b : s.a;
+        if (com !== '*' && o !== com) continue;
+        s.serie = { n: 0, w: {} }; const msg = { t: 'zerado', sala: s.id, jogo, por: eu.u, nome: eu.n, serie: s.serie, hist: this.hist(s) };
+        this.enviar(s.a, msg); this.enviar(s.b, msg);
+      }
+      await this.gravar();
+      for (const u of afetados) if (u !== 'cpu') this.enviar(u, { t: 'placar', placar: this.placar, nomes: this.nomes, zerou: u === eu.u ? '' : (eu.n || eu.u), jogo });
       return;
     }
     if (m.t === 'placar') { ws.send(json({ t: 'placar', placar: this.placar, nomes: this.nomes })); return; }
