@@ -188,6 +188,8 @@ small,.muted{color:var(--muted)}
 .orbit{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:56px;background:#081613;border:2px dashed var(--line);border-radius:16px;padding:10px}
 .orbit .sun{width:40px;height:40px;border-radius:50%;background:radial-gradient(#fff3b0,#ffb347);box-shadow:0 0 18px #ffb347}
 .word{font-size:clamp(34px,6vw,54px);font-weight:900;color:var(--lamp);line-height:1.1}
+.lcard{margin:.2em 0 10px}.lcard .lw{margin:0;line-height:1.15}.lcard .lpr{font-size:clamp(22px,3.6vw,32px);font-weight:700;color:var(--ink);opacity:.9;white-space:nowrap}.lcard .ltr{margin:.15em 0 0;font-size:clamp(22px,3.4vw,30px);font-weight:800;color:#8fe3c0}
+.lrev{margin-top:14px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}.lrev .lrow{padding:4px 0;font-size:17px}.lrev .lrow .lpr{opacity:.8}.lrev .lrow span{opacity:.85}
 .keys{display:flex;gap:8px;margin:10px 0}
 .keys span{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#0a1a17;border:2px solid var(--line);font-weight:900}
 .keys span.got{background:var(--lamp);color:#2b2000;border-color:var(--lamp)}
@@ -1318,10 +1320,12 @@ function idiomaRound(lk,done){
  const show=()=>{const[t,pt,pg]=list[i];tries=0;const pr=pronOf(lk,t,pg);
   CUR={loc:'idiomas',desc:`Treino de pronúncia em ${L.nome}: precisa falar no microfone "${t}" (significa "${pt}")${pr?`, pronúncia mostrada na tela: ${pr}`:''}. Ensine como se pronuncia, com sílabas aproximadas em português.`};
   w.innerHTML=`<div class="keys">${[0,1,2,3,4].map(k=>`<span class="${k<keys?'got':''}">${k<keys?'✓':k+1}</span>`).join('')}</div>
-   <p class="muted" style="margin:0">Palavra mágica ${i+1} de 5</p><p class="word">${esc(t)}</p>${pr?`<p style="font-size:22px;margin:.1em 0 4px">Pronúncia: <b style="letter-spacing:.5px">${esc(pr)}</b></p><p class="muted" style="font-size:13px;margin:0 0 8px">${/[A-ZÁÉÍÓÚÂÊÔÃÕÜ]{2}/.test(pr)?'A parte em MAIÚSCULA é a mais forte.':''}${/th|dh/.test(pr)?' "th"/"dh": encoste a pontinha da língua nos dentes de cima.':''}${/ü/.test(pr)?' "ü": faça biquinho de "u" e diga "i".':''}</p>`:''}<p style="font-size:21px;margin:.3em 0 14px"><span style="display:inline-block;background:#fff3b0;color:#3a2a00;border:2px solid #e8c547;border-radius:12px;padding:6px 14px;font-weight:700">Em português: ${esc(pt)}</span></p>
+   <p class="muted" style="margin:0">Palavra mágica ${i+1} de 5</p>
+   <div class="lcard"><p class="lw"><span class="word">${esc(t)}</span>${pr?` <span class="lpr">(${esc(pr)})</span>`:''}</p><p class="ltr">${esc(pt)}</p></div>${pr?`<p class="muted" style="font-size:13px;margin:0 0 8px">${/[A-ZÁÉÍÓÚÂÊÔÃÕÜ]{2}/.test(pr)?'A parte em MAIÚSCULA é a mais forte.':''}${/th|dh/.test(pr)?' "th"/"dh": encoste a pontinha da língua nos dentes de cima.':''}${/ü/.test(pr)?' "ü": faça biquinho de "u" e diga "i".':''}</p>`:''}
    <div class="row"><button class="btn lamp" id="hear">Ouvir</button><button class="btn" id="slow">Ouvir devagar</button></div>
    <div class="row" style="margin-top:12px"><button class="btn main mic" id="mic">Falar no microfone</button><button class="btn ghost" id="skip">Trocar palavra</button></div>
-   <div class="fb" id="fb"></div><p class="muted" id="heard"></p><div id="adult"></div>`;
+   <div class="fb" id="fb"></div><p class="muted" id="heard"></p><div id="adult"></div>
+   ${i?`<div class="lrev"><p class="muted" style="margin:0 0 4px">Você já aprendeu:</p>${list.slice(0,i).map(([t2,pt2,pg2])=>{const pr2=pronOf(lk,t2,pg2);return`<div class="lrow"><b>${esc(t2)}</b>${pr2?` <span class="lpr">(${esc(pr2)})</span>`:''}<br><span>${esc(pt2)}</span></div>`}).join('')}</div>`:''}`;
   // O microfone não pode ouvir a voz do próprio jogo: ouvir desliga o microfone, e falar desliga a voz.
   let ouvindo=false,falouEm=0;const pararMic=()=>{if(!ouvindo)return;ouvindo=false;try{rec&&rec.abort()}catch(e){}const m=$('#mic',b);if(m){m.classList.remove('rec');m.textContent='Falar no microfone'}};
   const say=r=>{pararMic();falouEm=Date.now();speak(t,L.code,r)};
