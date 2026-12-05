@@ -1,5 +1,5 @@
 // Correio do Bastiland: mensagens de texto entre as crianças da família.
-// Precisa de um KV ligado ao projeto com o nome CORREIO. Quem está logado vem do porteiro (_middleware.js). Ativado em 04/12/2026.
+// Precisa de um KV ligado ao projeto com o nome CORREIO. Quem está logado vem do porteiro (_middleware.js). Ativado em 04/12/2026 (usuários atualizados às 21h).
 const MAX_TXT = 500, MAX_CONV = 500;
 const lista = env => {
   const m = [];
