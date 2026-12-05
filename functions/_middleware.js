@@ -38,6 +38,15 @@ export async function onRequest(ctx) {
       const u = txt.slice(0, i).trim().toLowerCase();
       const p = txt.slice(i + 1);
       if (i > 0 && usuarios.has(u) && usuarios.get(u) === p) {
+        // Sair: pede a senha de novo até alguém entrar com OUTRO usuário.
+        const url = new URL(ctx.request.url);
+        if (url.pathname === '/sair') {
+          const de = (url.searchParams.get('de') || '').toLowerCase();
+          if (!de || de === u) return pedirLogin('Você saiu. Para entrar com outro usuário, digite o nome e a senha dele. <a href="/">Voltar ao jogo</a>');
+          const ida = new Response(null, { status: 302, headers: { Location: '/', 'Cache-Control': 'no-store' } });
+          ida.headers.append('Set-Cookie', `basti_user=${encodeURIComponent(u)}; Path=/; Secure; SameSite=Lax; Max-Age=31536000`);
+          return ida;
+        }
         ctx.data = ctx.data || {};
         ctx.data.user = u;
         const r = await ctx.next();
