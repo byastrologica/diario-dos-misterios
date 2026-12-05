@@ -1268,7 +1268,12 @@ function pronCheck(heard,target){const sp=x=>simpl(String(x||'').toLowerCase().r
   if(k<0)bad.push(w);else j=k+1}
  return{ok:!bad.length,bad}}
 const sim=(a,b)=>{a=simpl(a);b=simpl(b);if(!a||!b)return 0;if(a===b||a.includes(b))return 1;return 1-lev(a,b)/Math.max(a.length,b.length)};
-function speak(text,code,rate=.85){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=code;u.rate=rate;const v=femVoice(code);if(v)u.voice=v;if(!v||!FEM_V.test(v.name))u.pitch=1.25;speechSynthesis.speak(u)}catch(e){}}
+/* Microfones abertos: quando o jogo fala, eles são fechados e o que ouviram não vale (senão o jogo se escuta). */
+const MIC_ATIVOS=new Set();
+function micAbre(r){try{speechSynthesis.cancel()}catch(e){}try{AUD_EL&&AUD_EL.pause()}catch(e){}r._mudo=false;MIC_ATIVOS.add(r);r.addEventListener('end',()=>MIC_ATIVOS.delete(r));return r}
+function micFecha(){MIC_ATIVOS.forEach(r=>{r._mudo=true;try{r.abort()}catch(e){}});MIC_ATIVOS.clear()}
+const MIC_ECO='O microfone parou porque o jogo começou a falar. Toque no botão do microfone de novo e fale sem apertar Ouvir.';
+function speak(text,code,rate=.85){micFecha();try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=code;u.rate=rate;const v=femVoice(code);if(v)u.voice=v;if(!v||!FEM_V.test(v.name))u.pitch=1.25;speechSynthesis.speak(u)}catch(e){}}
 function puzIdiomas(){
  const b=openPanel('Ponte dos Idiomas',`<p style="margin-top:0">Lumi, a arara guardiã, abre a ponte para quem pronuncia bem 5 palavras mágicas. Escolha a língua:</p>
   <div class="row"><button class="btn main" data-l="ingles">Inglês ${S.selos.ingles?'✓':''}</button><button class="btn main" data-l="espanhol">Espanhol ${S.selos.espanhol?'✓':''}</button></div>
@@ -1329,9 +1334,9 @@ function idiomaRound(lk,done){
   $('#mic',b).onclick=()=>{try{rec&&rec.abort()}catch(e){}try{speechSynthesis.cancel()}catch(e){}
    if(Date.now()-falouEm<600){setTimeout(()=>$('#mic',b)&&$('#mic',b).click(),650);return}
    ouvindo=true;const inicio=Date.now();
-   rec=new SR();rec.lang=L.code;rec.interimResults=false;rec.maxAlternatives=1;rec.continuous=false;
+   rec=micAbre(new SR());rec.lang=L.code;rec.interimResults=false;rec.maxAlternatives=1;rec.continuous=false;
    const mic=$('#mic',b);mic.classList.add('rec');mic.textContent='Ouvindo… fale agora';
-   rec.onresult=e=>{if(!ouvindo||falouEm>inicio||speechSynthesis.speaking){fbk($('#fb',b),false,'O microfone escutou a voz do jogo junto. Toque em "Falar no microfone" e fale sem apertar Ouvir.');return}ouvindo=false;const r0=e.results[0][0],heard=r0.transcript,conf=r0.confidence||0;const pc=pronCheck(heard,t);trail('fala',`Falou "${heard}" (tinha que falar "${t}")`);const clara=!(conf>0&&conf<.7);
+   rec.onresult=e=>{if(!ouvindo||rec._mudo||falouEm>inicio||speechSynthesis.speaking){fbk($('#fb',b),false,'O microfone escutou a voz do jogo junto. Toque em "Falar no microfone" e fale sem apertar Ouvir.');return}ouvindo=false;const r0=e.results[0][0],heard=r0.transcript,conf=r0.confidence||0;const pc=pronCheck(heard,t);trail('fala',`Falou "${heard}" (tinha que falar "${t}")`);const clara=!(conf>0&&conf<.7);
     $('#heard',b).textContent=`Lumi ouviu: "${heard}"`;
     if(pc.ok&&clara)win();else if(pc.ok&&!clara){tries++;fbk($('#fb',b),false,'Quase! As palavras estavam certas, mas a pronúncia não ficou bem clara. Ouça de novo e fale devagar, caprichando em cada som.');if(tries>=3)adultBtn('Se um adulto achar que a pronúncia ficou boa, pode aprovar.')}else{tries++;const tw=t.split(/\s+/),bw=pc.bad.map(x=>tw.find(y=>simpl(y.toLowerCase().replace(/ñ/g,'nh'))===x)||x);fbk($('#fb',b),false,(bw.length&&tw.length>1?`Faltou caprichar em: ${bw.join(', ')}. `:`Ainda não saiu "${t}". Preste atenção no final da palavra. `)+(tries<3?'Ouça de novo e repita devagar.':'Está difícil essa! Ouça devagar, ou troque de palavra.'));if(tries>=3)adultBtn('Se um adulto achar que a pronúncia ficou boa, pode aprovar.')}};
    rec.onerror=e=>{const m=micErr(e.error);fbk($('#fb',b),false,m);if(e.error==='not-allowed')adultBtn('Você também pode pedir para um adulto ouvir e aprovar.')};
@@ -1828,16 +1833,16 @@ function puzLeitura(){
   const adultBtn=msg=>{$('#adult',b).innerHTML=`<div class="fact">${msg}<div class="row" style="margin-top:8px"><button class="btn main" id="ok18">Um adulto ouviu: li devagar e certinho</button></div></div>`;$('#ok18',b).onclick=()=>pass(0)};
   if(!SR){$('#mic',b).disabled=true;adultBtn('Este navegador não reconhece voz. Leia a frase para um adulto, bem devagar, e peça para ele aprovar.');return}
   $('#mic',b).onclick=()=>{try{rec&&rec.abort()}catch(e){}let t0=0,t1=0,heard='',matched=target.map(()=>false),stopped=false;
-   rec=new SR();rec.lang='pt-BR';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
+   rec=micAbre(new SR());rec.lang='pt-BR';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;const meu=rec;
    const mic=$('#mic',b);mic.classList.add('rec');mic.textContent='Ouvindo… leia agora';$('#stop',b).hidden=false;let idle;
    const finish=()=>{if(stopped)return;stopped=true;clearTimeout(idle);try{rec.stop()}catch(e){}evaluate()};
-   rec.onresult=e=>{if(!t0)t0=performance.now();t1=performance.now();heard=[...e.results].map(r=>r[0].transcript).join(' ');
+   rec.onresult=e=>{if(meu._mudo||speechSynthesis.speaking)return;if(!t0)t0=performance.now();t1=performance.now();heard=[...e.results].map(r=>r[0].transcript).join(' ');
     const hw=simpl(heard).split(' ').map(x=>NUMW[x]||x).filter(Boolean);matched=target.map(()=>false);let j=0;
     for(const h of hw){for(let k=j;k<Math.min(target.length,j+4);k++){if(!matched[k]&&wsim(h,target[k])){matched[k]=true;j=k+1;break}}}
     $$('.cur .w',b).forEach((s,i)=>s.classList.toggle('ok',!!matched[i]));$('#heard',b).textContent='Ouvi: "'+heard+'"';
     clearTimeout(idle);idle=setTimeout(finish,matched.every(Boolean)?900:3500)};
    rec.onerror=e=>{const m=micErr(e.error);fbk($('#fb',b),false,m);if(e.error==='not-allowed')adultBtn('Ou leia para um adulto e peça para ele aprovar.')};
-   rec.onend=()=>{if(!alive)return;const m=$('#mic',b);if(m){m.classList.remove('rec');m.textContent='Ler em voz alta'}if(!stopped&&t0)finish()};
+   rec.onend=()=>{if(!alive)return;const m=$('#mic',b);if(m){m.classList.remove('rec');m.textContent='Ler em voz alta'}if(meu._mudo){stopped=true;clearTimeout(idle);$('#stop',b).hidden=true;fbk($('#fb',b),false,MIC_ECO);return}if(!stopped&&t0)finish()};
    $('#stop',b).onclick=finish;
    const evaluate=()=>{if(!alive)return;$('#stop',b).hidden=true;const acc=matched.filter(Boolean).length/target.length,dur=Math.max(.5,(t1-t0)/1000+.6),wps=target.length/dur;
     $$('.cur .w',b).forEach((s,i)=>{s.classList.toggle('ok',!!matched[i]);s.classList.toggle('miss',!matched[i])});
@@ -2122,8 +2127,8 @@ function puzFarol(){if(L2().farolLit&&!L2().finished)return farolLit();const b=o
   w.innerHTML=`<p style="margin-top:0">Leia a frase em voz alta, bem devagar. Na vírgula, respire.</p><div class="sentence" style="text-align:center">${esc(frase)}</div><div class="row" style="justify-content:center;margin-top:12px"><button class="btn lamp" id="hr">Ouvir</button><button class="btn main mic" id="mc">Ler em voz alta</button><button class="btn" id="ad">Um adulto ouviu e aprovou</button></div><div class="fb" id="fb"></div>`;
   $('#hr',b).onclick=()=>speak(frase,'pt-BR',.8);$('#ad',b).onclick=farolLit;
   if(!SR){$('#mc',b).disabled=true;return}
-  $('#mc',b).onclick=()=>{const r=new SR();r.lang='pt-BR';r.maxAlternatives=3;const m=$('#mc',b);m.classList.add('rec');m.textContent='Ouvindo…';
-   r.onresult=e=>{const best=Math.max(...[...e.results[0]].map(a=>sim(a.transcript,frase)));if(best>=.75)farolLit();else fbk($('#fb',b),false,'Quase! Leia de novo, palavra por palavra.')};
+  $('#mc',b).onclick=()=>{const r=micAbre(new SR());r.lang='pt-BR';r.maxAlternatives=3;const m=$('#mc',b);m.classList.add('rec');m.textContent='Ouvindo…';
+   r.onresult=e=>{if(r._mudo||speechSynthesis.speaking){fbk($('#fb',b),false,MIC_ECO);return}const best=Math.max(...[...e.results[0]].map(a=>sim(a.transcript,frase)));if(best>=.75)farolLit();else fbk($('#fb',b),false,'Quase! Leia de novo, palavra por palavra.')};
    r.onerror=e=>fbk($('#fb',b),false,micErr(e.error,' Se não der, peça para um adulto ouvir e aprovar.'));r.onend=()=>{m.classList.remove('rec');m.textContent='Ler em voz alta'};try{r.start()}catch(e){}}};
 
  draw()}
