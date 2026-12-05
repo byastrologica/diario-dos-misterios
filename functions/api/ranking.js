@@ -12,7 +12,7 @@ export async function montarRanking(env, eu, comOcultos) {
     const [r, pf] = await Promise.all([get(`resumo:${u}`, null), get(`perfil:${u}`, null)]);
     if (!r) continue;
     const nick = (pf && pf.n) || r.nick || u;
-    linhas.push({ id: 'u:' + u, u, n: (cfg.nomes || {})['u:' + u] || `${nick} (${u.toUpperCase()})`, p: +r.pts || 0, t: +r.tempo || 0, l: 'Fase ' + (r.fase || 1), oculto: (cfg.ocultos || []).includes('u:' + u), me: u === eu, origem: 'usuário' });
+    linhas.push({ id: 'u:' + u, u, n: (cfg.nomes || {})['u:' + u] || (comOcultos ? `${nick} (${u.toUpperCase()})` : nick), p: +r.pts || 0, t: +r.tempo || 0, l: 'Fase ' + (r.fase || 1), oculto: (cfg.ocultos || []).includes('u:' + u), me: u === eu, origem: 'usuário' });
   }
   (cfg.legado || []).forEach(x => linhas.push({ id: x.id, n: (cfg.nomes || {})[x.id] || x.n, p: +x.p || 0, t: +x.t || 0, l: x.l || '', oculto: (cfg.ocultos || []).includes(x.id), me: false, origem: 'ranking antigo' }));
   linhas.sort((a, b) => b.p - a.p || a.t - b.t);
