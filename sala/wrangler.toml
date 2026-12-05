@@ -1,0 +1,13 @@
+# Servidor da Sala de Jogos do Bastiland (Cloudflare Worker com Durable Object).
+# Publicado automaticamente pela Cloudflare (Workers Builds) a partir desta pasta.
+name = "bastiland-sala"
+main = "src/index.js"
+compatibility_date = "2025-04-01"
+
+[[durable_objects.bindings]]
+name = "SALA"
+class_name = "Sala"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Sala"]
