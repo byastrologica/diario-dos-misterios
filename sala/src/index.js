@@ -49,7 +49,7 @@ export class Sala extends DurableObject {
       const a = this.quem(ws);
       if (!a.u) continue;
       const j = a.j || (a.sala && this.salas && this.salas[a.sala] ? this.salas[a.sala].jogo : '');
-      mapa[a.u] = { u: a.u, n: a.n || '', f: a.f || '', sala: a.sala || '', j, c: a.c || '', p: a.p || null };
+      mapa[a.u] = { u: a.u, n: a.n || '', f: a.f || '', sala: a.sala || '', j, c: a.c || '', p: a.p || null, av: a.av || null };
     }
     return Object.values(mapa);
   }
@@ -87,6 +87,8 @@ export class Sala extends DurableObject {
     if (m.t === 'ola') {
       eu.n = String(m.n || '').slice(0, 30); eu.f = String(m.f || '').slice(0, 60); eu.sala = ''; eu.j = '';
       eu.c = /^#[0-9a-f]{3,8}$/i.test(String(m.c || '')) ? String(m.c) : '';
+      eu.av = null; // bonequinho: só números pequenos, cada um escolhe as peças no cartão do detetive
+      if (m.av && typeof m.av === 'object') { const av = {}; for (const k of ['p', 'h', 'hc', 'r', 'rc', 'c', 's', 'a', 'o', 'b']) { const v = m.av[k]; if (Number.isInteger(v) && v >= -1 && v <= 40) av[k] = v; } eu.av = av; }
       ws.serializeAttachment(eu);
       if (eu.n && this.nomes[eu.u] !== eu.n) { this.nomes[eu.u] = eu.n; await this.ctx.storage.put('nomes', this.nomes); }
       const cv = this.meusConvites((await this.ctx.storage.get('convites')) || {}, eu.u);
