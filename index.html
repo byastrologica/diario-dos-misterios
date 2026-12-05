@@ -298,6 +298,31 @@ b.tri-a{text-shadow:0 0 2px #000}b.tri-b{color:#111;text-shadow:0 0 2px #fff}
 .chk{display:flex;flex-wrap:wrap;gap:8px}.chk button{min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:var(--bg2);font-weight:800}.chk button.on{background:var(--sky);color:#06222e;border-color:var(--sky)}
 @media(max-width:700px){.mem{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:700px){.kb button{height:120px;font-size:13px}.mazebox{height:48vh}.mhud{gap:4px 14px;font-size:15px}.pbody{padding:12px}.two{grid-template-columns:minmax(0,1fr)}.strip,.az{grid-template-columns:repeat(9,minmax(0,1fr))}.top{gap:10px}.brand{font-size:21px}.stat b{font-size:16px}}
+.badge{border:0;cursor:pointer;font-size:17px;font-family:inherit;transition:box-shadow .15s,transform .15s}.badge:hover,.badge:focus-visible{box-shadow:0 0 0 3px var(--lamp);transform:scale(1.06)}
+.ajudab{width:44px;min-width:44px;padding:0;font-size:22px;font-weight:900;color:var(--lamp)}
+.contasm{position:fixed;z-index:95;background:var(--bg);border:2px solid var(--line);border-radius:18px;padding:8px;box-shadow:0 18px 50px rgba(0,0,0,.6);animation:pop2 .2s;max-height:calc(100vh - 90px);overflow:auto}
+.contasm .ctit{margin:4px 8px 6px;font-weight:900;font-size:14px;color:var(--mut,#aaa)}
+.cconta,.cacao{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-radius:12px;padding:8px;color:inherit;font:inherit;text-align:left;cursor:pointer}.cconta:hover,.cacao:hover{background:rgba(255,255,255,.07)}
+.cconta.eu{background:rgba(124,242,154,.1);outline:2px solid rgba(124,242,154,.45)}.cconta .pav{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#1b0b10;flex:none}
+.cnome{display:flex;flex-direction:column;min-width:0;flex:1}.cnome b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cnome small{color:var(--mut,#aaa);font-size:12px}.cconta i{font-style:normal;font-size:12px;font-weight:800;color:var(--lamp);white-space:nowrap}.cconta.eu i{color:#7cf29a}
+.csep{height:1px;background:var(--line);margin:6px 4px}.cacao{font-weight:700;font-size:15px}
+.ajudac{position:fixed;z-index:96;right:16px;bottom:104px;width:min(430px,calc(100vw - 24px));max-height:calc(100vh - 130px);overflow:auto;background:var(--paper);color:var(--paperInk);border:3px solid var(--lamp);border-radius:22px;padding:14px 16px;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:pop2 .22s}
+.ajtopo{display:flex;align-items:center;gap:12px}.ajtopo small{font-weight:800;color:#4d6158}.ajtopo h3{margin:0;font-size:20px;line-height:1.15}.ajtopo .x{margin-left:auto;align-self:flex-start;background:transparent;color:var(--paperInk);border-color:#9fb8ad;width:36px;height:36px;font-size:18px;flex:none}
+.ajint{margin:10px 0 6px;font-size:16px}.ajq details{border-top:1px solid rgba(0,0,0,.12);padding:6px 0}.ajq summary{cursor:pointer;font-weight:800;list-style:none;padding:4px 0}.ajq summary::before{content:'▸ ';color:#c9772a}.ajq details[open] summary::before{content:'▾ '}.ajq summary::-webkit-details-marker{display:none}.ajq p{margin:4px 0 6px 16px}
+.ajudac .btn{min-height:40px;padding:6px 14px;color:var(--ink)}.ajudac .btn.main{color:#2a0711}.ajudac .btn.ghost{color:var(--paperInk);border-color:#9fb8ad}
+@media (max-width:720px){.ajudac{right:12px;left:12px;width:auto;bottom:70px}}
+.vivo,.vivo2{display:inline-block;line-height:0}.vivo{transform-origin:50% 92%;animation:vivoResp 3.6s ease-in-out infinite}.vivo2{transform-origin:50% 90%}
+.vivo svg{overflow:visible}.vivo .olhos{transform-box:fill-box;transform-origin:center;animation:vivoPisca 4.7s infinite}.vivo .pupila{animation:vivoOlha 8s ease-in-out infinite}
+@keyframes vivoResp{0%,100%{transform:rotate(-3deg) scale(1,1)}25%{transform:rotate(0) scale(1.025,.975)}50%{transform:rotate(3deg) scale(.99,1.03)}75%{transform:rotate(0) scale(1.025,.975)}}
+@keyframes vivoPisca{0%,91%,97%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}}
+@keyframes vivoOlha{0%,28%{transform:translate(0,0)}34%,48%{transform:translate(-1.8px,.5px)}54%,70%{transform:translate(1.8px,.3px)}76%,100%{transform:translate(0,0)}}
+.fab.fala .vivo2{animation:vivoFala .55s ease-in-out infinite}@keyframes vivoFala{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.05,.96)}}
+.fab.t-pulo .vivo2{animation:vivoPulo 1.1s ease}@keyframes vivoPulo{0%{transform:none}15%{transform:scale(1.12,.86)}40%{transform:translateY(-14px) scale(.94,1.08)}62%{transform:translateY(0) scale(1.1,.9)}78%{transform:translateY(-4px)}100%{transform:none}}
+.fab.t-gira .vivo2{animation:vivoGira 1.2s ease}@keyframes vivoGira{0%,100%{transform:none}20%{transform:rotate(-14deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(5deg)}}
+.fab.t-espia .vivo2{animation:vivoEspia 1.3s ease}@keyframes vivoEspia{0%,100%{transform:none}30%,70%{transform:translateX(-7px) rotate(-10deg)}}
+.fab.t-aceno .vivo2{animation:vivoAceno 1.3s ease}@keyframes vivoAceno{0%,100%{transform:none}20%{transform:translateY(-6px) rotate(8deg)}35%{transform:translateY(-6px) rotate(-8deg)}50%{transform:translateY(-6px) rotate(8deg)}65%{transform:translateY(-6px) rotate(-6deg)}80%{transform:translateY(0)}}
+.fab:hover .vivo2{animation:vivoPulo .9s ease}
+@media (prefers-reduced-motion:reduce){.vivo,.vivo2,.vivo .olhos,.vivo .pupila{animation:none!important}}
 .fab{position:fixed;right:16px;bottom:16px;z-index:65;width:74px;height:74px;border-radius:50%;border:3px solid var(--lamp);background:radial-gradient(circle at 35% 30%,var(--moss),var(--bg));box-shadow:0 8px 24px rgba(0,0,0,.55);padding:4px;display:grid;place-items:center;animation:bob 3.2s ease-in-out infinite}
 .fab>span{display:grid;place-items:center}.fab .av{display:grid}
 .fab .dot{position:absolute;top:0;right:0;width:18px;height:18px;border-radius:50%;background:var(--pink);border:3px solid var(--bg)}
@@ -526,12 +551,12 @@ body.jr .pbody{font-size:19px}body.jr .pbody h3{font-size:clamp(24px,3.4vw,32px)
   <div class="stat"><b id="sPages">0/7</b><span>páginas</span></div>
   <div class="stat"><b id="sPts">0</b><span>pontos</span></div>
   <div class="stat"><b id="sRank">Novato</b><span id="sName">detetive</span></div>
-  <div class="badge" id="sBadge">?</div>
+  <button class="badge" id="sBadge" aria-label="Contas e cartão de detetive" title="Trocar de conta">?</button>
   <div class="row">
     <button class="btn mailb" id="bMail" hidden aria-label="Correio dos amigos" title="Correio dos amigos"><svg class="env" viewBox="0 0 40 28" width="30" height="21" aria-hidden="true"><rect x="1.5" y="1.5" width="37" height="25" rx="3.5" fill="#fff6d6" stroke="#e0a63a" stroke-width="2"/><path d="M2.5 3.5 L20 16 L37.5 3.5" fill="none" stroke="#e0a63a" stroke-width="2.4" stroke-linejoin="round"/><path d="M2.5 25 L15 13.5 M37.5 25 L25 13.5" fill="none" stroke="#e0a63a" stroke-width="1.6" opacity=".7"/><circle cx="20" cy="16" r="3" fill="#ff6b8b"/></svg><span class="mface" hidden>😄</span><b class="mcount" hidden></b></button>
     <button class="btn doorb" id="bDoor" hidden aria-label="Sala de Jogos" title="Sala de Jogos"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect x="5" y="3" width="20" height="27" rx="2" fill="#3a2a55" stroke="#e0a63a" stroke-width="2"/><path d="M8 5 L19 7.5 L19 30 L8 28 Z" fill="#c98b5a" stroke="#8a5a2f" stroke-width="1.4"/><circle cx="16.5" cy="18.5" r="1.4" fill="#ffd27a"/><path d="M21 12 L28 10 M21 17 L29 17 M21 22 L28 24" stroke="#ffd27a" stroke-width="1.6" stroke-linecap="round" opacity=".85"/></svg></button>
     <button class="btn" id="bJournal">Diário</button>
-    <button class="btn main" id="bChat">Conversar</button>
+    <button class="btn ajudab" id="bAjuda" aria-label="Ajuda desta tela" title="Dúvidas sobre esta tela">?</button>
     <button class="btn ghost" id="bSet" aria-label="Menu">Menu</button>
   </div>
 </header>
@@ -666,7 +691,7 @@ function freeMode(){return LOGIN_LIVRE||!!(S&&S.freeMode)}
 const isOpen=l=>VISITA||freeMode()||(l.boss?tudoAntes(SEQ1,LOC,isDone,l.id):l.id==='cofre'?nPages()>=7:true);
 
 /* ========= coruja (personagem original) ========= */
-const OWL=`<ellipse cx="32" cy="40" rx="20" ry="21" fill="#5b4b8a"/><ellipse cx="32" cy="45" rx="12" ry="13" fill="#8f7fc2"/><path d="M14 22 L19 10 L25 20Z M50 22 L45 10 L39 20Z" fill="#5b4b8a"/><circle cx="24" cy="30" r="9" fill="#f4f0ff"/><circle cx="40" cy="30" r="9" fill="#f4f0ff"/><circle cx="24" cy="30" r="4.5" fill="#1a1230"/><circle cx="40" cy="30" r="4.5" fill="#1a1230"/><circle cx="25.5" cy="28.5" r="1.5" fill="#fff"/><circle cx="41.5" cy="28.5" r="1.5" fill="#fff"/><path d="M29 36 L35 36 L32 41Z" fill="#ffd166"/><path d="M24 60 v3 M28 60 v3 M36 60 v3 M40 60 v3" stroke="#ffd166" stroke-width="2"/>`;
+const OWL=`<ellipse cx="32" cy="40" rx="20" ry="21" fill="#5b4b8a"/><ellipse cx="32" cy="45" rx="12" ry="13" fill="#8f7fc2"/><path d="M14 22 L19 10 L25 20Z M50 22 L45 10 L39 20Z" fill="#5b4b8a"/><g class="olhos"><circle cx="24" cy="30" r="9" fill="#f4f0ff"/><circle cx="40" cy="30" r="9" fill="#f4f0ff"/><g class="pupila"><circle cx="24" cy="30" r="4.5" fill="#1a1230"/><circle cx="40" cy="30" r="4.5" fill="#1a1230"/><circle cx="25.5" cy="28.5" r="1.5" fill="#fff"/><circle cx="41.5" cy="28.5" r="1.5" fill="#fff"/></g></g><path d="M29 36 L35 36 L32 41Z" fill="#ffd166"/><path d="M24 60 v3 M28 60 v3 M36 60 v3 M40 60 v3" stroke="#ffd166" stroke-width="2"/>`;
 $('#owlSmall').innerHTML=OWL;
 
 /* ========= mapa ilustrado ========= */
@@ -1441,7 +1466,7 @@ function openJournal(tab){jTab=tab||jTab;const b=openPanel('Meu Diário',`<div c
   $('#ns',jb).onclick=()=>{const v=$('#nt',jb).value.trim();if(!v)return;S.notes.unshift({t:Date.now(),text:v});save();sfx.ok();openJournal('notes')};
   jb.onclick=e=>{const d=e.target.closest('[data-del]');if(!d)return;if(d.dataset.sure){S.notes.splice(+d.dataset.del,1);save();openJournal('notes')}else{d.dataset.sure=1;d.textContent='Tem certeza?'}}}
  if(jTab==='log')jb.innerHTML=`<ul class="loglist">${S.log.map(l=>`<li><span>${esc(l.text)}</span><time>${fmtT(l.t)}</time></li>`).join('')||'<li class="muted">Suas descobertas aparecem aqui.</li>'}</ul>`;
- if(jTab==='chats'){const ids=CHARS.filter(c=>(S.chats[c.id]||[]).length);jb.innerHTML=ids.length?`<div class="pages">${ids.map(c=>{const m=S.chats[c.id],last=m[m.length-1];return`<div class="card"><div class="row"><div class="av" style="background:${c.color}">${c.ini}</div><h3>${esc(c.name)}</h3></div><span class="tag">${m.length} mensagens · ${fmtT(last.t)}</span><p style="margin:.4em 0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical">${esc(last.text)}</p><button class="btn main" data-c="${c.id}" style="margin-top:auto">Continuar conversa</button></div>`}).join('')}</div>`:'<p class="muted">Nenhuma conversa ainda. Toque em "Conversar" lá em cima!</p>';
+ if(jTab==='chats'){const ids=CHARS.filter(c=>(S.chats[c.id]||[]).length);jb.innerHTML=ids.length?`<div class="pages">${ids.map(c=>{const m=S.chats[c.id],last=m[m.length-1];return`<div class="card"><div class="row"><div class="av" style="background:${c.color}">${c.ini}</div><h3>${esc(c.name)}</h3></div><span class="tag">${m.length} mensagens · ${fmtT(last.t)}</span><p style="margin:.4em 0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical">${esc(last.text)}</p><button class="btn main" data-c="${c.id}" style="margin-top:auto">Continuar conversa</button></div>`}).join('')}</div>`:'<p class="muted">Nenhuma conversa ainda. Toque na bolinha do canto da tela para conversar!</p>';
   jb.onclick=e=>{const c=e.target.closest('[data-c]');if(c)openChat(c.dataset.c)}}
 }
 
@@ -2299,7 +2324,7 @@ ${Object.entries(HELP).map(([k,v])=>`- ${placeName(k)}: ${v}`).join('\n')}`;
 /* ----- Rostos dos personagens ----- */
 function eclipsoInner(){let sp='';for(let i=0;i<14;i++){const a=i/14*Math.PI*2,a1=a-.16,a2=a+.16,R=i%2?44:40;sp+=`<path d="M${50+Math.cos(a1)*28} ${52+Math.sin(a1)*28} L${50+Math.cos(a)*R} ${52+Math.sin(a)*R} L${50+Math.cos(a2)*28} ${52+Math.sin(a2)*28}Z" fill="${i%2?'#ff4fd8':'#ffb347'}"/>`}
  return `<circle cx="50" cy="52" r="40" fill="#ff4fd8" opacity=".18"/>${sp}<circle cx="50" cy="52" r="30" fill="#1a0f2e" stroke="#ff4fd8" stroke-width="3"/><path d="M28 44 A24 24 0 0 1 58 26" stroke="#7b5cff" stroke-width="3" fill="none" stroke-linecap="round"/>
- <path d="M32 47 Q40 39 47 47 Q40 51 32 47Z" fill="#fff36b"/><path d="M53 47 Q60 39 68 47 Q60 51 53 47Z" fill="#fff36b"/><circle cx="41" cy="46.5" r="2.4" fill="#1a0f2e"/><circle cx="59" cy="46.5" r="2.4" fill="#1a0f2e"/>
+ <g class="olhos"><path d="M32 47 Q40 39 47 47 Q40 51 32 47Z" fill="#fff36b"/><path d="M53 47 Q60 39 68 47 Q60 51 53 47Z" fill="#fff36b"/><circle cx="41" cy="46.5" r="2.4" fill="#1a0f2e"/><circle cx="59" cy="46.5" r="2.4" fill="#1a0f2e"/></g>
  <path d="M31 40 L45 42 M69 40 L55 42" stroke="#ff4fd8" stroke-width="2.6" stroke-linecap="round"/>
  <path d="M35 59 Q50 74 65 59 Q50 64 35 59Z" fill="#3a1450" stroke="#ff4fd8" stroke-width="2"/><path d="M39 61 l3 4 l3 -3 l3 4 l3 -4 l3 4 l3 -3 l3 4" stroke="#fff" stroke-width="1.6" fill="none"/>
  <g transform="rotate(-14 50 20)"><path d="M38 24 L40 12 L46 19 L50 9 L54 19 L60 12 L62 24Z" fill="#ffd166" stroke="#b8860b" stroke-width="1"/><circle cx="50" cy="20" r="2" fill="#ff4fd8"/></g>
@@ -2338,7 +2363,7 @@ function itaInner(L){L=Object.assign({},ITA_DEF,L||{});const sk=L.skin,sd=shade(
   medalha:'<path d="M44 38 L47 45 L50 38" stroke="#3d5bd9" stroke-width="2" fill="none"/><circle cx="47" cy="46.5" r="3.4" fill="#ffd27a" stroke="#b8860b" stroke-width="1"/><path d="M47 44.6 l.7 1.4 1.5 .2 -1.1 1 .3 1.5 -1.4 -.7 -1.4 .7 .3 -1.5 -1.1 -1 1.5 -.2z" fill="#b8860b"/>'};
  return `<ellipse cx="30" cy="58" rx="22" ry="3" fill="#000" opacity=".22"/><path d="M8 46 L1 50 L9 51Z" fill="${sk}"/><rect x="12" y="48" width="7" height="9" rx="3" fill="${sd}"/><rect x="33" y="48" width="7" height="9" rx="3" fill="${sk}"/>
  <ellipse cx="27" cy="47" rx="21" ry="5" fill="${sd}"/>${shells[L.shell]||shells.classico}<path d="M6 47 Q27 52 48 47" stroke="${sh}" stroke-width="2.4" fill="none"/>
- <path d="M40 45 Q43 37 46 34 L53 37 Q48 44 47 48Z" fill="${sk}"/><circle cx="50" cy="32" r="8" fill="${sk}"/><circle cx="53" cy="30.5" r="1.7" fill="#1b1430"/><circle cx="53.6" cy="30" r=".55" fill="#fff"/><path d="M50.5 35.4 q2.5 1.8 5 0" stroke="#1b1430" stroke-width="1.3" fill="none" stroke-linecap="round"/><circle cx="48" cy="34" r="1.6" fill="#ff9e9e" opacity=".6"/>
+ <path d="M40 45 Q43 37 46 34 L53 37 Q48 44 47 48Z" fill="${sk}"/><circle cx="50" cy="32" r="8" fill="${sk}"/><g class="olhos"><circle cx="53" cy="30.5" r="1.7" fill="#1b1430"/><circle cx="53.6" cy="30" r=".55" fill="#fff"/></g><path d="M50.5 35.4 q2.5 1.8 5 0" stroke="#1b1430" stroke-width="1.3" fill="none" stroke-linecap="round"/><circle cx="48" cy="34" r="1.6" fill="#ff9e9e" opacity=".6"/>
  ${glasses[L.glasses]||''}${hats[L.hat]||''}${accs[L.acc]||''}`}
 const itaSVG=(L,st='')=>`<svg viewBox="0 0 64 64" aria-hidden="true" ${st}>${itaInner(L)}</svg>`;
 function faceHTML(id,size=44){
@@ -2361,13 +2386,14 @@ const charOK=c=>c.id==='ita'?hasIta():c.id==='eclipso'?hasEcl():c.id==='pierro'?
 /* ----- Rádio flutuante + intervenções ----- */
 document.body.insertAdjacentHTML('beforeend',`<div class="fabsay" id="fabSay" hidden role="status"></div><button class="fab" id="fab" aria-label="Abrir o rádio dos mistérios"><span id="fabFace"></span><i class="dot" hidden></i></button>`);
 let fabWho=null,sayT=null;
-function renderFab(){const id=fabWho||helperId();$('#fabFace').innerHTML=faceHTML(id,58);$('#fab').title=`Conversar com ${CH[id]?.name||'Ônix'}`}
-function hideSay(){$('#fabSay').hidden=true;fabWho=null;$('#fab .dot').hidden=true;renderFab()}
+const faceVivo=(id,size)=>`<span class="vivo"><span class="vivo2">${faceHTML(id,size)}</span></span>`;
+function renderFab(){const id=fabWho||helperId();$('#fabFace').innerHTML=faceVivo(id,58);$('#fab').title=`Conversar com ${CH[id]?.name||'Ônix'}`}
+function hideSay(){$('#fabSay').hidden=true;$('#fab').classList.remove('fala');fabWho=null;$('#fab .dot').hidden=true;renderFab()}
 function showSay(who,text,kind){clearTimeout(sayT);fabWho=who;renderFab();const c=CH[who];const f=$('#fab');f.classList.remove('wig');void f.offsetWidth;f.classList.add('wig');$('#fab .dot').hidden=false;tone(740,.1,'triangle',.05);setTimeout(()=>tone(990,.12,'triangle',.05),120);
- const box=$('#fabSay');box.hidden=false;box.innerHTML=`<div class="row" style="flex-wrap:nowrap;gap:10px;align-items:center">${faceHTML(who,40)}<b>${esc(c?.name||'')}</b><button class="x" id="sx" aria-label="Fechar" style="margin-left:auto;width:34px;height:34px;font-size:18px">×</button></div><p style="margin:.5em 0 .7em">${esc(text)}</p><div class="row" style="gap:8px">${kind?`<button class="btn main" id="sc">Conversar</button>`:''}${CUR&&HELP[CUR.loc]?'<button class="btn" id="sh">Como funciona?</button>':''}<button class="btn ghost" id="so">Valeu!</button></div>`;
+ const box=$('#fabSay');box.hidden=false;$('#fab').classList.add('fala');box.innerHTML=`<div class="row" style="flex-wrap:nowrap;gap:10px;align-items:center">${faceVivo(who,40)}<b>${esc(c?.name||'')}</b><button class="x" id="sx" aria-label="Fechar" style="margin-left:auto;width:34px;height:34px;font-size:18px">×</button></div><p style="margin:.5em 0 .7em">${esc(text)}</p><div class="row" style="gap:8px">${kind?`<button class="btn main" id="sc">Conversar</button>`:''}${CUR&&HELP[CUR.loc]?'<button class="btn" id="sh">Como funciona?</button>':''}<button class="btn ghost" id="so">Valeu!</button></div>`;
  $('#sx',box).onclick=hideSay;$('#so',box).onclick=hideSay;
  const sc=$('#sc',box);if(sc)sc.onclick=()=>{(S.chats[who]=S.chats[who]||[]).push({role:'model',text,t:Date.now()});save();hideSay();openChat(who)};
- const shb=$('#sh',box);if(shb)shb.onclick=()=>{hideSay();showHelp(true)};
+ const shb=$('#sh',box);if(shb)shb.onclick=()=>{hideSay();ajudaAbre()};
  sayT=setTimeout(hideSay,30000)}
 $('#fab').onclick=()=>{const who=fabWho||helperId();hideSay();openChat(who)};
 const COACH={miss:[],clicks:[],last:0,per:{},note:''};
@@ -2396,11 +2422,136 @@ document.addEventListener('pointerdown',e=>{if(!CUR||!CLICKY.includes(CUR.loc)||
 
 /* ----- Botão "?" com as regras do desafio ----- */
 $('#pClose').insertAdjacentHTML('beforebegin','<button class="x" id="pHelp" aria-label="Como funciona?" title="Como funciona?">?</button>');
-function showHelp(force){const old=$('#helpBox');if(old&&!force){old.remove();return}if(old)old.remove();const k=CUR?.loc;const who=helperId();
- const t=HELP[k]||'Escolha um lugar no mapa e toque nele para começar. Cada lugar tem um tipo de enigma diferente. No Diário você encontra suas páginas, cristais e presentes.';
- $('#pBody').insertAdjacentHTML('afterbegin',`<div class="fact helpbox" id="helpBox"><div class="row" style="flex-wrap:nowrap;align-items:flex-start;gap:12px">${faceHTML(who,54)}<div><b>${esc(CH[who]?.name||'Ônix')} explica: ${esc(k?placeName(k):'como jogar')}</b><p style="margin:.3em 0 .6em">${esc(t)}</p><div class="row" style="gap:8px"><button class="btn" id="hq">Perguntar no rádio</button><button class="btn ghost" id="hc">Entendi</button></div></div></div></div>`);
- $('#hc').onclick=()=>$('#helpBox').remove();$('#hq').onclick=()=>openChat(who);$('#ov').scrollTop=0}
-$('#pHelp').onclick=()=>showHelp();
+function showHelp(){ajudaAbre()}
+$('#pHelp').onclick=()=>ajudaAbre();
+/* ----- Ajuda "?" que entende a tela aberta ----- */
+const AJ_GERAL=[
+ ['Como ganho pontos?','Vencendo os desafios do mapa, fazendo o Enigma do dia e criando o visual dos amigos no Ateliê. Os pontos aparecem lá em cima e no Ranking.'],
+ ['Quem é a bolinha do canto da tela?','É o <b>rádio dos mistérios</b>: um amigo do jogo (Ônix, Ita ou Pierrô) que tira dúvidas, dá pistas e conversa com você. Toque nela para conversar.'],
+ ['Como troco de conta?','Toque na bolinha com a sua letra, lá em cima. Aparecem as contas que já entraram neste aparelho: é só escolher uma. Para uma conta nova, toque em <b>Entrar com outra conta</b> e digite o nome e a senha dela.']];
+const AJ={
+ mapa:{t:'O mapa da aventura',i:'Aqui fica a história do módulo. Cada lugar do mapa é um desafio.',q:[
+  ['O que eu faço aqui?','Toque num lugar do mapa para abrir o desafio dele. As etapas vão abrindo uma depois da outra, e cada vitória devolve uma página, um cristal ou um ingresso dourado.'],
+  ['Como troco de módulo?','Use os cartões embaixo do título (Vale Sussurro, Monte Aurora, Parque Arco-Íris…). Um módulo novo abre quando você termina o anterior ou quando chega a data dele.'],
+  ['Para que servem os botões lá em cima?','<b>✉️</b> Correio dos amigos · <b>🚪</b> Sala de Jogos · <b>Diário</b> com suas páginas, presentes e medalhas · <b>Menu</b> com cartão de detetive, ranking e ajustes · <b>bolinha com a sua letra</b> para trocar de conta.'],
+  ...AJ_GERAL]},
+ desafio:{q:[
+  ['E se eu errar?','Errar faz parte da investigação: é só tentar de novo. Se você errar algumas vezes, um amigo aparece no rádio com uma pista (sem entregar a resposta).'],
+  ['Posso sair e voltar depois?','Pode. O <b>×</b> fecha o desafio e tudo o que você já conquistou fica salvo.'],
+  ['Para que serve o 🔊?','Ele lê a tela em voz alta. Toque de novo para pausar.']]},
+ sala:{t:'Sala de Jogos',i:'Jogos para jogar com a família e os amigos, ou contra o computador.',q:[
+  ['Como jogo com alguém?','Quem está na sala aparece na lista. Toque no nome da pessoa, escolha o jogo e mande o convite. Só dá para mandar <b>um convite por vez</b>: espere a resposta ou cancele.'],
+  ['E se não tiver ninguém?','Escolha o jogo e toque em <b>🤖 Jogar contra o computador</b>.'],
+  ['Onde vejo quem está ganhando?','No <b>🏆 Placar</b>: tem o ranking da família em cada jogo, os seus confrontos e o placar contra o computador. Dá para zerar o placar de uma dupla.'],
+  ['Como entro na sala em 3D?','Toque em <b>🕹️ Entrar na sala 3D</b>. Lá você anda pela sala e vê os amigos como bonequinhos.']]},
+ mundo:{t:'Sala de Jogos em 3D',i:'Você é a câmera: anda pela sala e encontra os amigos.',q:[
+  ['Como eu ando?','No computador: setas ou W A S D, e arraste o mouse para olhar. No celular ou tablet: use o joystick do canto e arraste a tela para olhar.'],
+  ['Como começo um jogo?','Chegue perto de uma mesa: aparece o botão para jogar (no computador, aperte <b>E</b>). Aí escolha jogar contra o computador ou convidar alguém da sala.'],
+  ['Para que servem as figurinhas?','👋 😂 ❤️ 👍 🎉 😮 aparecem em cima do seu bonequinho para todo mundo ver, e ele mexe o corpo junto.'],
+  ['Como mudo o meu bonequinho?','No <b>Menu → Meu cartão de detetive</b>. Salve o cartão e entre de novo na sala para os outros verem a mudança.'],
+  ['Como saio daqui?','<b>🚪 Sair</b> fecha a sala. <b>📋 Lista</b> mostra a sala do jeito simples, sem 3D.']]},
+ placar:{t:'Placar dos jogos',i:'Escolha um jogo nos botões de cima para ver o placar dele.',q:[
+  ['O que é o ranking da família?','Soma as vitórias, empates e derrotas de cada pessoa contra outras pessoas naquele jogo. Partidas contra o computador ficam numa tabela separada.'],
+  ['Como zero o placar?','Em <b>Seus confrontos</b>, toque em <b>Zerar</b> ao lado da dupla (toque de novo para confirmar), ou zere todo o seu placar naquele jogo.']]},
+ cartao:{t:'Meu cartão de detetive',i:'É aqui que você monta o seu bonequinho e conta quem você é.',q:[
+  ['Como monto o bonequinho?','Use as abas <b>Pele, Cabelo, Roupa, Acessório e Rosto</b>. O 🎲 Sortear monta um bonequinho surpresa. Arraste o bonequinho para girar e use os botões Andar, Dançar, Acenar e Pular.'],
+  ['Onde salvo?','No botão <b>💾 Salvar cartão</b>, que fica sempre no rodapé. Se você tentar fechar sem salvar, o jogo pergunta antes.'],
+  ['Quem vê o meu cartão?','Os amigos veem o seu apelido, a frase do dia (no correio) e o bonequinho (na Sala de Jogos). O nome verdadeiro não aparece no ranking.'],
+  ['Para que servem os assuntos?','Os personagens e as perguntas da IA usam esses assuntos para conversar sobre o que você gosta.']]},
+ correio:{t:'Correio dos amigos',i:'Mensagens entre os detetives da família e os amigos.',q:[
+  ['Como acho um amigo?','Escreva o nome de usuário dele na busca e toque em 🔍 Buscar.'],
+  ['Como mando uma mensagem?','Toque no amigo, escreva a mensagem e envie. Quando chega mensagem nova, o envelope lá em cima mostra um número.'],
+  ['O que é a frase do dia?','É um recadinho que aparece para os amigos. Você muda no seu cartão de detetive.']]},
+ diario:{t:'Meu Diário',i:'Tudo o que você conquistou fica guardado aqui.',q:[
+  ['O que tem em cada aba?','<b>Páginas</b>: páginas, cristais e ingressos · <b>Presentes valiosos</b>: amigos e jogos especiais · <b>Certificados</b> e <b>Medalhas</b> · <b>Eu</b>: o que você contou sobre você · <b>Anotações</b>: suas pistas · <b>Descobertas</b> e <b>Conversas</b> com os personagens.'],
+  ['Como uso as Anotações?','Escreva pistas e teorias. Elas ficam salvas só para você e ajudam nos enigmas.']]},
+ menu:{t:'Menu',i:'Os atalhos do jogo.',q:[
+  ['O que tem aqui?','Cartão de detetive, Ranking, Presentes, Renovar desafios (perguntas novas), som, e salvar ou carregar o progresso.'],
+  ['O que faz "Renovar desafios"?','Troca as perguntas e os textos dos desafios por outros novos. O que você já conquistou não muda.'],
+  ['Como troco de conta?','Pela bolinha com a sua letra lá em cima: lá aparecem as contas deste aparelho.']]},
+ ranking:{t:'Ranking dos Detetives',i:'O placar de pontos de todos os detetives.',q:[
+  ['Como subo no ranking?','Ganhando pontos nos desafios do mapa. Quem termina as etapas mais rápido também ganha um bônus.'],
+  ['Por que aparece só o apelido?','Para proteger a privacidade: o nome verdadeiro não aparece para os outros.']]},
+ atelie:{t:'Ateliê dos Amigos',i:'Aqui você muda o visual dos amigos que ganhou na aventura.',q:[
+  ['Como mudo o visual?','Toque no amigo e escolha cores, roupas e acessórios. Os itens com cadeado abrem conforme você avança.'],
+  ['Vale pontos?','Criar o visual de um amigo pela primeira vez vale 50 pontos.']]},
+ ajustes:{t:'Ajustes',i:'Esta parte é para os adultos.',q:[['O que dá para mudar aqui?','Configurações do jogo, como chaves e voz. Se não souber o que mexer, chame um adulto.']]},
+ painel:{q:[['Como fecho esta janela?','Toque no <b>×</b> lá em cima. O que você fez fica salvo.']]}
+};
+const AJ_JOGO={
+ velha:'Cada um coloca o seu símbolo numa casa, um de cada vez. Quem fizer 3 iguais em linha (deitada, em pé ou na diagonal) vence.',
+ trilha:'Primeiro, cada um coloca as suas peças no tabuleiro. Depois, elas andam pelas linhas. Quem formar um moinho (3 peças seguidas na mesma linha) tira uma peça do outro. Com só 3 peças, as suas podem voar para qualquer ponto. Vence quem deixar o outro com só 2 peças ou sem jogada.',
+ dama:'As peças andam na diagonal, para a frente. Para comer, pule por cima da peça do outro (comer é obrigatório). Chegou ao outro lado, vira dama e anda para os dois lados. As peças comidas aparecem no placar.',
+ xadrez:'Toque numa peça sua: os pontinhos mostram para onde ela pode ir. Vence quem der xeque-mate. As peças que cada um comeu aparecem ao lado do tabuleiro. Na próxima partida da mesma dupla, quem jogou de brancas joga de pretas.',
+ naval:'O seu mar fica à esquerda e o do adversário à direita. Toque no mar do outro para atirar. Acertou um navio, joga de novo. Vence quem afundar todos os navios primeiro.',
+ ludo:'Role o dado. Com 6 você tira uma peça da casa. Leve as suas peças pelo caminho até o centro. Caiu em cima da peça do outro, ela volta para a casa (menos nas casas com estrela, que são seguras).',
+ domino:'Encaixe uma peça sua numa das pontas da mesa, com o mesmo número. Sem peça que encaixe, você compra ou passa. Vence quem acabar as peças primeiro.',
+ uno:'Jogue uma carta da mesma cor ou do mesmo número da carta da mesa. As especiais pulam a vez, invertem a ordem, fazem o outro comprar (+2, +4) ou trocam a cor. Vence quem acabar as cartas primeiro.',
+ rouba:'Se a carta da mesa ou o topo do monte do outro for igual à sua, você rouba. Se não, deixa a sua carta na mesa. No fim, vence quem tiver o maior monte.',
+ buraco:'Na sua vez, compre: toque no <b>monte</b> ou no <b>lixo</b> (o lixo vem inteiro). Depois baixe jogos (3 ou mais cartas seguidas do mesmo naipe, o 2 vale como curinga) e termine descartando 1 carta. Para juntar cartas a um jogo seu, selecione na mão e toque no jogo. Canastra = 7 cartas (limpa 200, suja 100); de ás a ás vale 1000. Só pode bater depois de pegar o morto e ter uma canastra.',
+ sinuca:'Mire arrastando e escolha a força. Quem encaçapar primeiro escolhe: lisas ou listradas. Encaçape todas as suas e depois a bola 8 para vencer. Se a branca cair, a vez passa para o outro. Se a 8 cair antes da hora, o outro vence.',
+ pelucia:'Mexa a garra com o joystick ou com as setas e toque em <b>PEGAR</b>. Você tem 5 fichas. As pelúcias que você pega vão para a sua coleção.',
+ pingpong:'Mova o dedo ou o mouse sobre a mesa (ou use ↑ ↓) para mexer a raquete. Não deixe a bola passar!',
+ pebolim:'Mova o dedo ou o mouse sobre a mesa (ou use ↑ ↓) para mexer os bonequinhos e chutar a bola para o gol do outro.'};
+function ajudaCtx(){
+ if(document.body.classList.contains('mundo-on'))return{k:'mundo'};
+ if(!$('#ov').classList.contains('on'))return{k:'mapa'};
+ const tit=$('#pTitle').textContent||'';
+ if(SALA&&SALA.box&&SALA.box.isConnected){if(SALA.view==='jogo'&&SALA.cur)return{k:'jogo',j:SALA.cur.jogo,solo:!!SALA.cur.local};if(SALA.view==='placar')return{k:'placar'};return{k:'sala'}}
+ if(CUR&&CUR.loc&&HELP[CUR.loc])return{k:'desafio',loc:CUR.loc};
+ if(/cart[ãa]o de detetive|Bem-vindo ao Vale/.test(tit))return{k:'cartao'};if(/Correio/.test(tit))return{k:'correio'};if(/Meu Diário/.test(tit))return{k:'diario'};
+ if(/^Menu/.test(tit))return{k:'menu'};if(/^Ajustes/.test(tit))return{k:'ajustes'};if(/Ranking/.test(tit))return{k:'ranking'};if(/Ateliê/.test(tit))return{k:'atelie'};
+ return{k:'painel',t:tit}}
+function ajudaFecha(){const c=$('#ajudaC');if(c)c.remove();document.removeEventListener('pointerdown',ajudaFora,true)}
+function ajudaFora(e){if(!e.target.closest('#ajudaC,#pHelp,#bAjuda,[data-h="ajuda"]'))ajudaFecha()}
+function ajudaAbre(){if($('#ajudaC')){ajudaFecha();return}const c=ajudaCtx(),who=helperId(),nm=CH[who]?.name||'Ônix';let t,i,q;
+ if(c.k==='jogo'){const J=MPJ[c.j]||{n:c.j,ic:''};t=`${J.ic} ${J.n}`;i=AJ_JOGO[c.j]||'Siga as instruções do tabuleiro.';
+  q=[['Como desisto da partida?','Toque em <b>Desistir da partida</b>, embaixo do jogo (toque de novo para confirmar). Conta como vitória do outro.'],
+   ['O que é a melhor de 3?','Depois de 2 partidas seguidas da mesma dupla, o jogo sugere uma terceira para decidir. O placar da série aparece em cima do tabuleiro.'],
+   ['Quem começa?','Na mesma dupla, quem começa vai alternando a cada partida.'],
+   ...(c.solo?[]:[['Como falo com o outro jogador?','Use o chat da partida, ao lado do jogo.']]),
+   ...(c.j==='buraco'?[['Como vejo a mesa em 3D ou do jeito simples?','Use o botão <b>🧊 Sentar à mesa em 3D</b> ou <b>🃏 Ver mesa simples</b>. Na mesa 3D, arraste a tela para olhar em volta.']]:[])]}
+ else if(c.k==='desafio'){t=placeName(c.loc);i=HELP[c.loc];q=AJ.desafio.q}
+ else{const A=AJ[c.k]||AJ.painel;t=A.t||c.t||'Ajuda';i=A.i||'';q=A.q}
+ const d=document.createElement('div');d.id='ajudaC';d.className='ajudac';d.setAttribute('role','dialog');d.setAttribute('aria-label','Ajuda');
+ d.innerHTML=`<div class="ajtopo">${faceVivo(who,50)}<div style="min-width:0"><small>${esc(nm)} explica</small><h3>${esc(t)}</h3></div><button class="x" id="ajx" aria-label="Fechar a ajuda">×</button></div>
+  ${i?`<p class="ajint">${i}</p>`:''}<div class="ajq">${q.map((x,k)=>`<details${k===0&&!i?' open':''}><summary>${x[0]}</summary><p>${x[1]}</p></details>`).join('')}</div>
+  <div class="row" style="gap:8px;margin-top:10px"><button class="btn main" id="ajr">📻 Perguntar para ${esc(nm)}</button><button class="btn ghost" id="ajok">Entendi</button></div>`;
+ document.body.appendChild(d);tone(660,.06,'triangle',.04);
+ d.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='ajx'||b.id==='ajok'){ajudaFecha();return}if(b.id==='ajr'){ajudaFecha();openChat(who)}};
+ setTimeout(()=>document.addEventListener('pointerdown',ajudaFora,true),0)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ajudaC')){ajudaFecha();e.stopImmediatePropagation();e.preventDefault()}},true);
+
+/* ----- Contas do aparelho: o botão redondo com a inicial ----- */
+function contasFecha(){const m=$('#contasM');if(m)m.remove();document.removeEventListener('pointerdown',contasFora,true)}
+function contasFora(e){if(!e.target.closest('#contasM,#sBadge'))contasFecha()}
+function contasPos(m){const r=$('#sBadge').getBoundingClientRect(),w=Math.min(330,innerWidth-16);m.style.width=w+'px';m.style.top=(r.bottom+8)+'px';m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px'}
+function contasVai(u){try{regSync(true)}catch(e){}try{save()}catch(e){}location.href=u}
+async function contasAbre(){if($('#contasM')){contasFecha();return}
+ if(!UNICO){if(VISITA||!S.player)return onboarding(!!S.player);return trocarJogador()}
+ const m=document.createElement('div');m.id='contasM';m.className='contasm';m.innerHTML='<p class="muted" style="margin:6px">Procurando as contas deste aparelho…</p>';document.body.appendChild(m);contasPos(m);
+ setTimeout(()=>document.addEventListener('pointerdown',contasFora,true),0);
+ let d=null;try{const r=await fetch('/api/contas',{cache:'no-store'});if(r.ok)d=await r.json()}catch(e){}
+ if(!$('#contasM'))return;
+ const eu=LOGIN_USER,salvas=[eu,...((d&&d.contas)||[]).filter(u=>u!==eu)];
+ const soLocais=[...new Set(PERF.list.map(p=>p.login).filter(u=>u&&!salvas.includes(u)))];
+ const info=u=>{if(u===eu&&S.player)return{nick:S.player.nick,color:S.player.color,pts:S.points,ini:(S.player.name||S.player.nick||u)[0]};const p=PERF.list.find(x=>x.id==='u-'+u)||PERF.list.find(x=>x.login===u)||{};return{nick:p.nick||nomeBonitoU(u),color:p.color||'#7c6cff',pts:p.pts,ini:(p.name||p.nick||u)[0]}};
+ const linha=(u,salva)=>{const I=info(u);return`<button class="cconta ${u===eu?'eu':''}" data-u="${esc(u)}" data-s="${salva?1:0}"><span class="pav" style="background:${esc(I.color||'#7c6cff')}">${esc(String(I.ini||'?').toUpperCase())}</span><span class="cnome"><b>${esc(I.nick||u)}</b><small>${esc(u.toUpperCase())}${I.pts!=null?' · '+I.pts+' pontos':''}</small></span><i>${u===eu?'✓ em uso':salva?'trocar':'🔑 senha'}</i></button>`};
+ m.innerHTML=`<p class="ctit">Contas neste aparelho</p>${salvas.map(u=>linha(u,true)).join('')}${soLocais.map(u=>linha(u,false)).join('')}
+  ${d?'':'<p class="muted" style="font-size:12px;margin:4px 6px">Não deu para ver as outras contas agora. Confira a internet.</p>'}
+  <div class="csep"></div><button class="cacao" data-a="nova">➕ Entrar com outra conta</button><button class="cacao" data-a="cartao">🪪 Meu cartão de detetive</button><button class="cacao" data-a="sair">🚪 Tirar esta conta do aparelho</button>`;
+ contasPos(m);
+ m.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.u){const u=b.dataset.u;if(u===eu){contasFecha();return}b.querySelector('i').textContent='abrindo…';contasVai(b.dataset.s==='1'?'/trocar?u='+encodeURIComponent(u):'/sair?de='+encodeURIComponent(salvas.join(',')));return}
+  const a=b.dataset.a;if(a==='cartao'){contasFecha();onboarding(true);return}
+  if(a==='nova'){contasVai('/sair?de='+encodeURIComponent(salvas.join(',')));return}
+  if(a==='sair'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent=salvas.length>1?'Toque de novo: esta conta sai do aparelho e abre a próxima':'Toque de novo: vai pedir senha para entrar';return}contasVai('/esquecer')}}}
+$('#sBadge').onclick=contasAbre;
+addEventListener('resize',()=>{const m=$('#contasM');if(m)contasPos(m)});
+
+/* ----- Bolinha do rádio com vida: respira, pisca, olha em volta e faz graça de vez em quando ----- */
+setInterval(()=>{const f=$('#fab');if(!f||f.classList.contains('fala')||document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const t=['pulo','gira','espia','aceno'][Math.floor(Math.random()*4)];f.classList.add('t-'+t);setTimeout(()=>f.classList.remove('t-'+t),1400)},9000);
+
 
 /* ----- Tempo de jogo ----- */
 let lastAct=Date.now();['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{lastAct=Date.now()},{passive:true,capture:true}));
@@ -3633,7 +3784,7 @@ function pieInner(L){L=Object.assign({},PIE_DEF,L||{});const hc=L.hatC,cl=L.coll
   lua:`<path d="M78 96 L80 66" stroke="#e9e2c9" stroke-width="2"/><path d="M86 56 a9 9 0 1 0 0 14 a7 7 0 1 1 0 -14Z" fill="#ffd166"/>`,
   estrela:`<path d="M78 96 L80 70" stroke="#e9e2c9" stroke-width="2"/>${starP(80.5,64,8,'#ffd166')}`};
  return `<ellipse cx="50" cy="99" rx="26" ry="2.6" fill="#000" opacity=".2"/><path d="M24 100 Q26 76 50 74 Q74 76 76 100Z" fill="#f7f4ff" stroke="#e2daf6" stroke-width="1.2"/><circle cx="50" cy="86" r="3.6" fill="${hc==='#ffffff'?ink:hc}"/><circle cx="50" cy="96" r="3.6" fill="${hc==='#ffffff'?ink:hc}"/>${ruff}
- <circle cx="50" cy="47" r="23" fill="#fffdfd" stroke="#ece4fa" stroke-width="1.5"/>${eyes[L.eyes]||eyes.brilho}${cheek(36)}${cheek(64)}<path d="M45.5 60 Q50 64 54.5 60" stroke="${ink}" stroke-width="1.7" fill="none" stroke-linecap="round"/>${tears[L.tear]||''}${hats[L.hat]||''}${accs[L.acc]||''}`}
+ <circle cx="50" cy="47" r="23" fill="#fffdfd" stroke="#ece4fa" stroke-width="1.5"/><g class="olhos">${eyes[L.eyes]||eyes.brilho}</g>${cheek(36)}${cheek(64)}<path d="M45.5 60 Q50 64 54.5 60" stroke="${ink}" stroke-width="1.7" fill="none" stroke-linecap="round"/>${tears[L.tear]||''}${hats[L.hat]||''}${accs[L.acc]||''}`}
 const pieSVG=(L,st='')=>`<svg viewBox="0 0 100 100" aria-hidden="true" ${st}>${pieInner(L)}</svg>`;
 const PATL={hat:[['cone','Chapéu de cone'],['calota','Touca clássica'],['flores','Coroa de flores'],['cartola','Cartolinha'],['gorro','Gorro de estrelas'],['none','Sem chapéu']],
  eyes:[['brilho','Olhos brilhantes'],['emotivo','Olhos emotivos'],['curioso','Olhos curiosos'],['sonho','Olhos sonhadores'],['feliz','Olhos sorridentes']],
@@ -4675,14 +4826,14 @@ function mundoCria(T,Z,wrap){
  cv.addEventListener('pointercancel',()=>{olhar=null});
  /* HUD */
  const ehToque=matchMedia('(pointer:coarse)').matches;
- hud.innerHTML=`<div class="mtopo"><button class="mb" data-h="sair">🚪 Sair</button><button class="mb" data-h="lista">📋 Lista</button><button class="mb" data-h="placar">🏆 Placar</button><span class="mon" id="mon"></span></div>
+ hud.innerHTML=`<div class="mtopo"><button class="mb" data-h="sair">🚪 Sair</button><button class="mb" data-h="lista">📋 Lista</button><button class="mb" data-h="placar">🏆 Placar</button><button class="mb" data-h="ajuda">❓ Ajuda</button><span class="mon" id="mon"></span></div>
   <div class="mdir" id="mdir"></div><div class="mdica" id="mdica">${ehToque?'Use o joystick para andar e arraste a tela para olhar. Chegue perto de uma mesa para jogar!':'Ande com as setas ou W A S D. Arraste o mouse para olhar. Chegue perto de uma mesa e aperte E para jogar!'}</div>
   <div class="mmira"></div><button class="mjogar" id="mjogar" hidden></button>
   <div class="memo">${MUNDO_EMO.map(e=>`<button data-emo="${e}" aria-label="Mandar ${e}">${e}</button>`).join('')}</div>
   ${ehToque?'<div class="mjoy" id="mjoy"><div class="mjoyb"></div></div>':''}<div class="mmenu" id="mmenu" hidden></div><div class="meuemo" id="meuemo"></div>`;
  const $h=s=>hud.querySelector(s);
  hud.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const h=b.dataset.h;
-  if(h==='sair'){closePanel();return}if(h==='lista'){Z.modo3d=false;salaLS('modo',{m:'lista'});salaLista();return}if(h==='placar'){Z.pj=Z.pj||'xadrez';salaPlacar();return}
+  if(h==='sair'){closePanel();return}if(h==='lista'){Z.modo3d=false;salaLS('modo',{m:'lista'});salaLista();return}if(h==='placar'){Z.pj=Z.pj||'xadrez';salaPlacar();return}if(h==='ajuda'){ajudaAbre();return}
   if(b.dataset.emo){const em=b.dataset.emo;salaEnviar({t:'emo',e:em},true);const d=$h('#meuemo');d.textContent=em;d.classList.remove('on');void d.offsetWidth;d.classList.add('on');tone(660,.06,'triangle',.04);return}
   if(b.id==='mjogar'&&perto){abreMenu(perto);return}
   if(b.dataset.aceita||b.dataset.recusa){const id=b.dataset.aceita||b.dataset.recusa;salaEnviar({t:'resposta',id,aceita:!!b.dataset.aceita});Z.convites=Z.convites.filter(c=>c.id!==id);hudConvites();return}
@@ -5644,7 +5795,7 @@ $('#bJournal').onclick=()=>S.player?openJournal('pages'):onboarding();
 $('#bMail').onclick=()=>openMail();if(UNICO&&location.protocol==='https:'){$('#bDoor').hidden=false}$('#bDoor').onclick=()=>salaAbrir();$('#rotok').onclick=()=>{document.body.classList.add('rotok');try{sessionStorage.setItem('dm-rotok','1')}catch(e){}};try{if(sessionStorage.getItem('dm-rotok'))document.body.classList.add('rotok')}catch(e){}
 if(!VISITA&&location.protocol==='https:')setTimeout(mailStart,1500);
 if(UNICO){setTimeout(regSync,6000);setInterval(()=>{if(!document.hidden)regSync()},120000);document.addEventListener('visibilitychange',()=>{if(document.hidden)regSync(true)});addEventListener('pagehide',()=>regSync(true))}
-$('#bChat').onclick=()=>openChat();
+$('#bAjuda').onclick=()=>ajudaAbre();
 $('#bSet').onclick=openMenu;
 if(S.finished&&!S.bossWon&&!S.mig3){S.vaultOpen=true;L2().unlocked=true;S.finished=false}S.mig3=1;save();
 if(VISITA){if(!S.player)S.player={name:'Visitante',nick:'Visitante',age:9,color:'#ff9e7a',animal:'',inst:'',topics:['Matemática','Universo','Música','Inglês']};L2().unlocked=true;L2().visited=true;L3().unlocked=true;if(!S.vmode){S.level=2;S.vmode=1}save();$('.brand').insertAdjacentHTML('beforeend','<span style="font:800 13px Nunito,sans-serif;background:var(--pink);color:#2a0711;border-radius:999px;padding:4px 10px">Modo visita</span>');setTimeout(()=>toast('Modo visita: tudo liberado e separado do jogo dele.'),800)}
