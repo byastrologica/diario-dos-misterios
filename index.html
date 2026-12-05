@@ -3949,7 +3949,7 @@ function openMenu(){if(!S.player)return onboarding();const st=S.settings;
   ${tile('m_sd',st.sound?'Sons: ligados':'Sons: desligados','Toque para trocar')}
   <div class="mtile"><b>Salvar progresso</b><small>Guardar ou trazer de outro computador</small><div class="row" style="gap:6px;margin-top:6px"><button class="btn lamp" id="ex" style="min-height:36px;padding:4px 12px">Baixar</button><label class="btn" style="margin:0;min-height:36px;padding:4px 12px">Carregar<input type="file" id="im" accept=".json,application/json" hidden></label></div></div>
   </div><div class="fb" id="mfb"></div>
-  <div class="row" style="margin-top:12px;justify-content:space-between">${VISITA?'<span></span>':UNICO?'<button class="btn" id="m_tj">Sair (entrar com outro usuário)</button>':'<button class="btn" id="m_tj">Trocar jogador</button>'}<button class="btn ghost" id="m_ad">Ajustes (área do adulto)</button></div>`);
+  <div class="row" style="margin-top:12px;justify-content:space-between">${VISITA?'<span></span>':UNICO?'<button class="btn" id="m_tj">Sair (entrar com outro usuário)</button>':'<button class="btn" id="m_tj">Trocar jogador</button>'}<span class="row" style="gap:8px">${ADMIN_UI?'<a class="btn" href="/admin.html" target="_blank" rel="noopener">📊 Painel da administradora</a>':''}<button class="btn ghost" id="m_ad">Ajustes (área do adulto)</button></span></div>`);
  $('#m_ed',b).onclick=()=>onboarding(true);$('#m_rk',b).onclick=openRanking;$('#m_pr',b).onclick=()=>openJournal('presentes');
  $('#m_rv',b).onclick=e=>{const t=e.currentTarget;if(!t.dataset.sure){t.dataset.sure=1;t.querySelector('small').textContent='Toque de novo para renovar';return}renovar();t.querySelector('small').textContent='Renovado!';delete t.dataset.sure};
  $('#m_sd',b).onclick=e=>{st.sound=!st.sound;save();e.currentTarget.querySelector('b').textContent=st.sound?'Sons: ligados':'Sons: desligados';if(st.sound)sfx.ok()};
@@ -3957,7 +3957,16 @@ function openMenu(){if(!S.player)return onboarding();const st=S.settings;
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`diario-dos-misterios-${(S.player?.name||'save').replace(/\W+/g,'')}-${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);fbk($('#mfb',b),true,'Arquivo baixado.')};
  $('#im',b).onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const o=JSON.parse(rd.result);if(!o||typeof o!=='object'||!o.secrets||!('pages' in o))throw 0;const key=S.settings.key;const f0=fresh();S=Object.assign(f0,o,{settings:Object.assign(f0.settings,o.settings||{},{key})});save();renderAll();fbk($('#mfb',b),true,'Progresso carregado!')}catch(err){fbk($('#mfb',b),false,'Esse arquivo não parece um salvamento do Diário.')}};rd.readAsText(f)};
  $('#m_ad',b).onclick=openSettings;const tj=$('#m_tj',b);if(tj)tj.onclick=UNICO?sairLogin:trocarJogador}
-function sairLogin(){save();location.href='/sair?de='+encodeURIComponent(LOGIN_USER)}
+/* Registro para o painel da administradora: resumo + rastro novo, a cada 2 minutos e ao sair */
+const ADMIN_UI=['yona'].includes(LOGIN_USER);
+function regSync(beacon){if(!UNICO||!S.player||location.protocol!=='https:')return;try{const since=S.regT||0,nv=(S.trail||[]).filter(x=>x.t>since).slice(-500),U=S.usage||{};
+ const ch={},amostra=[];Object.entries(S.chats||{}).forEach(([k,v])=>{v=v||[];ch[k]=v.length;v.filter(m=>m.role==='user').slice(-4).forEach(m=>amostra.push({c:k,t:m.t,x:String(m.text||'').slice(0,160)}))});
+ const resumo={nick:S.player.nick||'',nome:S.player.name||'',idade:S.player.age||0,frase:S.player.frase||'',nv:NV(),fase:S.level||1,pts:S.points||0,paginas:nPages(),tempo:Math.round((S.time?.total||0)/1000),
+  ia:{calls:U.calls||0,in:U.in||0,out:U.out||0,days:U.days||{}},chats:ch,amostra:amostra.sort((a,b)=>b.t-a.t).slice(0,30),certs:Object.keys(S.certs||{}),livre:!!(typeof freeMode==='function'&&freeMode())};
+ const body=JSON.stringify({resumo,novos:nv});
+ if(beacon){if(navigator.sendBeacon&&navigator.sendBeacon('/api/registro',new Blob([body],{type:'application/json'}))&&nv.length){S.regT=nv[nv.length-1].t;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}return}
+ fetch('/api/registro',{method:'POST',headers:{'Content-Type':'application/json'},body}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ate){S.regT=j.ate;save()}}).catch(()=>{})}catch(e){}}
+function sairLogin(){regSync(true);save();location.href='/sair?de='+encodeURIComponent(LOGIN_USER)}
 function openSettings(){const st=S.settings;
  const b=openPanel('Ajustes · área do adulto',`<div class="adgrid"><div>
   <h3>Chave do Gemini</h3><p class="muted" style="margin:.2em 0 .6em">Usada no chat e nos desafios criados pela IA. Crie grátis em <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--sky)">aistudio.google.com/apikey</a>. Fica só neste navegador.</p>
@@ -4154,6 +4163,7 @@ function openSettingsOld(){
 $('#bJournal').onclick=()=>S.player?openJournal('pages'):onboarding();
 $('#bMail').onclick=()=>openMail();$('#rotok').onclick=()=>{document.body.classList.add('rotok');try{sessionStorage.setItem('dm-rotok','1')}catch(e){}};try{if(sessionStorage.getItem('dm-rotok'))document.body.classList.add('rotok')}catch(e){}
 if(!VISITA&&location.protocol==='https:')setTimeout(mailStart,1500);
+if(UNICO){setTimeout(regSync,6000);setInterval(()=>{if(!document.hidden)regSync()},120000);document.addEventListener('visibilitychange',()=>{if(document.hidden)regSync(true)});addEventListener('pagehide',()=>regSync(true))}
 $('#bChat').onclick=()=>openChat();
 $('#bSet').onclick=openMenu;
 if(S.finished&&!S.bossWon&&!S.mig3){S.vaultOpen=true;L2().unlocked=true;S.finished=false}S.mig3=1;save();
