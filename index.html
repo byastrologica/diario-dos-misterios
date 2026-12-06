@@ -650,7 +650,7 @@ body.jr .pbody{font-size:19px}body.jr .pbody h3{font-size:clamp(24px,3.4vw,32px)
 .tblog{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#e2d4f4}.tblog p{margin:0;background:rgba(255,255,255,.05);border-radius:8px;padding:4px 8px}.tbfim{font-size:18px;font-weight:900}.tbrank{margin:0;padding-left:20px}.tbrank small{display:block;font-size:11px;color:#7a6070}
 .cvroleta{display:flex;align-items:center;justify-content:center;gap:10px;font-size:30px}.cvroleta b{background:#111;color:#ffd27a;border-radius:12px;padding:2px 16px;font-family:"Courier New",monospace;min-width:60px;text-align:center}
 @media (max-width:820px){.tbw,.bcw,.dtw{flex-direction:column;overflow:auto}.tblado{width:100%;flex:none}.tbcv{min-height:55vh}}
-/* banco da cidade */
+/* banco da cidade (antigo) */
 .bctab{flex:1;min-width:0;aspect-ratio:1;max-height:100%;display:grid;grid-template-columns:repeat(11,1fr);grid-template-rows:repeat(11,1fr);gap:2px;background:#cde6c8;border-radius:12px;padding:4px;align-self:center;max-width:calc(100vh - 110px)}
 .bcc{background:#f4f9ef;color:#2a3a20;border-radius:4px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden;cursor:pointer;font-size:clamp(6px,.7vw,10px);line-height:1.05;text-align:center;padding-bottom:2px}
 .bcc.sel{outline:3px solid #ff3f7f;z-index:2}.bcc small{font-size:1em;font-weight:800;padding:1px}.bcc em{font-style:normal;font-size:.95em;color:#3a6a2a;font-weight:900}.bcfaixa{width:100%;min-height:22%;font-size:1em;line-height:1.2}.bcico{font-size:1.9em;line-height:1.3}
@@ -666,7 +666,82 @@ body.jr .pbody{font-size:19px}body.jr .pbody h3{font-size:clamp(24px,3.4vw,32px)
 .dtnotas{background:#fff8ec;color:#3a2050;border-radius:14px;padding:6px 10px}.dtnotas summary{font-weight:900;cursor:pointer}.dtnt{margin:6px 0 2px;font-weight:900;font-size:12px}.dtng{display:flex;flex-wrap:wrap;gap:3px}
 .dtn{border:1px solid #d8c4ae;background:#fff;border-radius:8px;font:inherit;font-size:11px;padding:2px 6px;cursor:pointer}.dtn.mao{background:#d7f5d0;border-color:#7ec070}.dtn.viu{background:#d8e9ff;border-color:#7aa8e0}.dtn.x{text-decoration:line-through;opacity:.55}.dtn.q{background:#fff2b8}
 .dtmao span{display:inline-block;background:#3a2050;color:#fff;border-radius:8px;padding:1px 6px;margin:2px;font-size:12px}.dtviu{background:#d8e9ff;border-radius:10px;padding:6px 8px}.dtsel{display:flex;flex-direction:column;gap:4px}.dtsel select{font:inherit;padding:5px;border-radius:8px}
-.tbacao .btn:not(.main),.vlcaixa .btn:not(.main),.vlconvc .btn:not(.main),.vlmodo .btn:not(.main){background:#fff;color:#3a2050;border-color:#e0cdb4}</style>
+.tbacao .btn:not(.main),.vlcaixa .btn:not(.main),.vlconvc .btn:not(.main),.vlmodo .btn:not(.main){background:#fff;color:#3a2050;border-color:#e0cdb4}/* dados de chacoalhar */
+.chw{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;outline:none}.chw small{color:inherit;opacity:.85;text-align:center;font-size:12px;max-width:260px}
+.chmao{position:relative;font-size:46px;line-height:1;--ch:0;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}.chmao .chhand{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:52px}.chmao .chdados{opacity:.9}
+.chmao.bate{animation:chbate .18s ease-in-out}@keyframes chbate{0%{transform:rotate(0)}25%{transform:translate(calc(var(--ch)*-10px),calc(var(--ch)*-8px)) rotate(calc(var(--ch)*-22deg))}75%{transform:translate(calc(var(--ch)*10px),calc(var(--ch)*6px)) rotate(calc(var(--ch)*22deg))}100%{transform:rotate(0)}}
+.chw.solta .chmao{animation:chsolta .3s ease-out forwards}@keyframes chsolta{to{transform:translateY(-30px) scale(1.25) rotate(25deg);opacity:0}}
+.chbar{position:relative;width:200px;height:18px;border-radius:999px;background:rgba(0,0,0,.25);overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,.4)}.chbar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#4fc3f7,#b388ff,#ff5fa2);box-shadow:0 0 12px #b388ff;transition:width .08s}.chbar b{position:absolute;inset:0;display:grid;place-items:center;font-size:10px;letter-spacing:1px;color:#fff;text-shadow:0 1px 2px #000}
+.vldados{display:flex;gap:8px;justify-content:center;font-size:58px;line-height:1;color:#222}.vldados span{display:inline-block;background:#fff;border-radius:12px;line-height:.85;padding:2px 3px 6px;box-shadow:0 5px 0 #bbb,0 8px 14px rgba(0,0,0,.35)}.vldados.rola span{animation:vlrola .75s cubic-bezier(.2,.8,.3,1.2) both;animation-delay:calc(var(--i)*.08s)}@keyframes vlrola{0%{transform:translate(-60px,-50px) rotate(-540deg) scale(.6);opacity:0}70%{transform:translate(4px,4px) rotate(20deg) scale(1.08);opacity:1}100%{transform:none}}
+/* banco da cidade: pista */
+.bcw2{position:relative;display:flex;gap:12px;width:100%;height:100%;min-height:0}.bcpista{position:relative;flex:1;min-width:0;aspect-ratio:16/10;max-height:100%;align-self:center;container-type:inline-size;background:radial-gradient(ellipse at 50% 50%,#8fd47e,#4f9a43);border-radius:24px;box-shadow:inset 0 0 0 6px #2f6a2a,0 10px 30px rgba(0,0,0,.4);overflow:hidden}
+.bcsvg{position:absolute;inset:0;width:100%;height:100%}
+.bcc2{position:absolute;transform:translate(-50%,-50%);width:8.6cqw;height:9.4cqw;background:#fffdf6;color:#2a2030;border:none;border-radius:1.1cqw;box-shadow:0 .35cqw 0 rgba(0,0,0,.25),0 .6cqw 1cqw rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:0 .3cqw .3cqw;cursor:pointer;overflow:hidden;font:inherit;z-index:2}
+.bcc2::before{content:'';position:absolute;left:0;right:0;top:0;height:1.5cqw;background:var(--cor)}.bcc2.tini::before{background:repeating-linear-gradient(90deg,#111 0 .75cqw,#fff .75cqw 1.5cqw)}.bcc2.ts::before{background:linear-gradient(90deg,#ff5fa2,#ffd23a,#4fc3f7)}.bcc2.tpri::before,.bcc2.tvap::before{background:#455a64}.bcc2.timp::before{background:#8d6e63}.bcc2.tliv::before{background:#26a69a}
+.bcc2.sel{outline:.35cqw solid #ff3f7f;z-index:3}.bcc2:hover{transform:translate(-50%,-55%)}
+.bcfx{position:relative;height:1.5cqw;font-size:1cqw;line-height:1.5cqw;z-index:1}.bci{font-size:3.6cqw;line-height:1.1;margin-top:.2cqw}.bcc2 small{font-size:1.2cqw;font-weight:900;line-height:1.05;text-align:center;color:#2a2030}.bcc2 em{font-style:normal;font-size:1.05cqw;font-weight:900;color:#2e7d32;margin-top:auto}
+.bcdono{position:absolute;right:.4cqw;top:1.9cqw;width:1.4cqw;height:1.4cqw;border-radius:50%;border:.25cqw solid #fff;box-shadow:0 0 0 .1cqw rgba(0,0,0,.4)}
+.bcpe2{position:absolute;transform:translate(-50%,-50%);font-size:3.2cqw;z-index:5;transition:left .16s ease,top .16s ease;filter:drop-shadow(0 0 .25cqw var(--pc)) drop-shadow(0 0 .25cqw var(--pc)) drop-shadow(0 .3cqw .3cqw rgba(0,0,0,.5));pointer-events:none}.bcpe2.vez{animation:bcpulo .7s ease-in-out infinite alternate}@keyframes bcpulo{to{margin-top:-.8cqw}}
+.bcmeio{position:absolute;left:15%;right:15%;top:22%;bottom:22%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2cqw;color:#fff;z-index:1}
+.bclogo{font-size:2.6cqw;font-weight:900;text-align:center;transform:rotate(-4deg);background:#e53935;color:#fff;padding:.6cqw 2cqw;border-radius:1.2cqw;box-shadow:0 .5cqw 0 #8a1a1a;letter-spacing:.1cqw}
+.bcdc{min-height:12cqw;display:grid;place-items:center;color:#1a3a1a}.bcdc .chw small{color:#123012;font-weight:800;font-size:1.25cqw;max-width:30cqw}.bcdc .chmao{font-size:5cqw}.bcdc .chhand{font-size:5.6cqw}.bcdc .chbar{width:22cqw}.bcdc .vldados{font-size:6cqw}
+.bcesp{font-weight:900;font-size:1.6cqw;color:#123012;background:rgba(255,255,255,.7);border-radius:999px;padding:.6cqw 1.6cqw}.bcfim{font-size:2.4cqw;font-weight:900;color:#3a2a00;background:#ffd27a;border-radius:1.2cqw;padding:1cqw 2cqw}
+.bcev{min-height:2.4cqw;font-size:1.45cqw;font-weight:800;text-align:center;color:#fff;background:rgba(20,40,20,.55);border-radius:999px;padding:.4cqw 1.6cqw;max-width:60cqw}.bcev:empty{background:none}
+.bclado{width:290px;flex:0 0 290px;display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0}
+.bcj2{background:rgba(255,255,255,.08);border:2px solid transparent;border-left:6px solid var(--pc);border-radius:12px;padding:6px 8px}.bcj2.vez{border-color:#ffd27a;border-left-color:var(--pc);background:rgba(255,210,122,.14)}.bcj2.fora{opacity:.5}
+.bcjt{display:flex;align-items:center;gap:6px}.bcjt i{font-style:normal;font-size:18px;filter:drop-shadow(0 0 2px var(--pc)) drop-shadow(0 0 2px var(--pc))}.bcjt b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bcjt span{font-weight:900;color:#a5f5a0}
+.bcji{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}.bcji>span{font-size:18px}
+.bcmini{width:30px;height:32px;border:none;border-top:5px solid var(--cor);border-radius:6px;background:#fffdf6;font-size:17px;line-height:1;cursor:pointer;padding:0;box-shadow:0 2px 0 rgba(0,0,0,.3)}.bcmini.g{width:92px;height:auto;min-height:74px;font-size:30px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px}.bcmini.g small{font-size:11px;font-weight:800;color:#3a2a40;line-height:1.1}
+.bcac{display:flex;flex-direction:column;gap:6px}.bcac .btn{min-height:40px;flex-direction:column;gap:0}.bcac .btn small{font-size:12px;opacity:.85}.bcvez{margin:0;text-align:center;font-weight:800;color:#fff7d6}
+.bclog{background:rgba(255,255,255,.06);border-radius:12px;padding:4px 8px;font-size:12px;color:#e2d4f4}.bclog summary{cursor:pointer;font-weight:800}.bclog p{margin:3px 0}
+.bcmod{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:rgba(10,5,20,.55);padding:10px;overflow:auto}
+.bcjan{background:#fff8ec;color:#2a1a30;border-radius:22px;padding:14px;width:min(420px,96%);max-height:96%;overflow:auto;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.5);animation:bcentra .25s ease-out}@keyframes bcentra{from{transform:scale(.85);opacity:0}}.bcjan.fixa{animation:none}
+.bcjan h3{margin:0;display:flex;justify-content:space-between;align-items:center}.bcjan h3 small{color:#2e7d32}.bcjan h4{margin:4px 0 0}
+.bccard{border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 0 0 4px var(--cor),0 8px 18px rgba(0,0,0,.2)}.bccth{background:var(--cor);color:#fff;font-weight:900;font-size:20px;text-align:center;padding:8px;text-shadow:0 2px 3px rgba(0,0,0,.5)}
+.bcart{position:relative;height:150px;overflow:hidden}.bcxm{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);font-size:84px;filter:drop-shadow(0 8px 8px rgba(0,0,0,.3));animation:bcbob 2.4s ease-in-out infinite}@keyframes bcbob{50%{transform:translate(-50%,-58%)}}.bcx{position:absolute;font-size:34px;opacity:.9}.bcx0{left:10%;top:12%}.bcx1{right:12%;top:18%}.bcx2{left:18%;bottom:8%}
+.bcpreco{display:flex;justify-content:center;align-items:baseline;gap:8px;background:#fff3c4;padding:4px;font-weight:900}.bcpreco b{font-size:28px;color:#2e7d32}.bcpreco small{font-size:12px;color:#7a6a40}
+.bclin{padding:4px 12px 8px;font-size:14px}.bclin p{display:flex;justify-content:space-between;margin:2px 0}.bclin p.on{background:#fff3c4;border-radius:6px;font-weight:900}.bclin .dica{display:block;font-size:12px;color:#7a6070;text-align:center}.bcdn{margin:0;padding:0 12px 8px;font-size:14px}
+.bcvend{display:flex;align-items:center;gap:10px;font-size:40px}.bcvend span{font-size:15px;background:#fff;border-radius:14px;padding:8px 12px;box-shadow:0 2px 8px rgba(0,0,0,.12);position:relative}
+.bcpag{margin:0;background:#fff3c4;border-radius:12px;padding:8px 10px;font-size:15px}.bcpag b.ok{color:#2e7d32}
+.bcnts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.bcpilha{display:flex;flex-direction:column;align-items:center;gap:2px}.bcpilha small{font-weight:900;color:#5a4a60}
+.bcnota{position:relative;width:100%;max-width:120px;aspect-ratio:2.1;border:2px solid rgba(0,0,0,.18);border-radius:8px;background:repeating-linear-gradient(45deg,var(--nc),var(--nc) 6px,color-mix(in srgb,var(--nc) 80%,#fff) 6px 12px);cursor:pointer;display:grid;place-items:center;box-shadow:0 3px 0 rgba(0,0,0,.2),3px 3px 0 -1px var(--nc),5px 5px 0 -2px rgba(0,0,0,.15);padding:0;font:inherit}
+.bcnota b{font-size:22px;font-weight:900;color:#2a2030;text-shadow:0 1px 0 #fff}.bcnota em{position:absolute;left:6px;top:50%;transform:translateY(-50%);font-style:normal;font-size:20px;opacity:.85}.bcnota small{position:absolute;bottom:1px;left:0;right:0;font-size:6px;letter-spacing:.5px;color:#3a2a40;opacity:.7}.bcnota:hover{transform:translateY(-2px)}
+.bcvazio{width:100%;max-width:120px;aspect-ratio:2.1;border:2px dashed #d8c8b0;border-radius:8px;display:grid;place-items:center;color:#c8b8a0;font-weight:900}
+.bcmesa{min-height:64px;background:#2e6a3a;border-radius:14px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;box-shadow:inset 0 3px 8px rgba(0,0,0,.4)}.bcmesa .bcnota{width:84px}.bcmesa .muted{color:#cfe8cf}
+.bcmeus{display:flex;flex-wrap:wrap;gap:6px}
+.bcsorte{width:220px;height:280px;margin:0 auto;border-radius:18px;border:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;font:inherit;text-align:center;box-shadow:0 10px 24px rgba(0,0,0,.3)}.bcsorte span{font-size:70px}.bcsorte b{font-size:18px}.bcsorte em{font-style:normal;font-size:26px;font-weight:900}.bcsorte em.mais{color:#2e7d32}.bcsorte em.menos{color:#c62828}
+.bcsorte.costas{cursor:pointer;background:repeating-linear-gradient(45deg,#ff5fa2 0 14px,#ffd23a 14px 28px);color:#fff;text-shadow:0 2px 3px rgba(0,0,0,.5);animation:vlpulso 1s infinite alternate}.bcsorte.vira{background:#fff;color:#2a1a30;animation:bcvira .5s ease-out}@keyframes bcvira{from{transform:rotateY(90deg)}}
+@media (max-width:820px){.bcw2{flex-direction:column;overflow:auto}.bclado{width:100%;flex:none}.bcpista{width:100%;flex:none}}
+/* detetive do vale do sussurro */
+.vljsub{font-size:12px;font-weight:700;color:#e8d8ff;opacity:.9;margin-left:10px;max-width:520px;line-height:1.2}
+.dtw2{display:flex;gap:12px;width:100%;height:100%;min-height:0}.dtmap2{position:relative;flex:1;min-width:0;aspect-ratio:960/660;max-height:100%;align-self:center;border-radius:18px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.5)}.dtmap2 canvas{position:absolute;inset:0;width:100%;height:100%}
+.dtgrade{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);container-type:inline-size}
+.dtq{position:relative;background:none;border:none;margin:1.4cqw;border-radius:1.2cqw;cursor:default;font:inherit;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:.6cqw}
+.dtq.pode{cursor:pointer;background:rgba(255,230,120,.18);box-shadow:inset 0 0 0 .45cqw #ffd27a,0 0 2cqw #ffd27a;animation:dtbrilho .9s infinite alternate}@keyframes dtbrilho{to{background:rgba(255,240,160,.32);box-shadow:inset 0 0 0 .45cqw #fff3a0,0 0 3cqw #ffd27a}}.dtq.aqui{box-shadow:inset 0 0 0 .3cqw rgba(255,255,255,.7)}
+.dtql{font-size:1.55cqw;background:rgba(20,10,30,.72);border-radius:999px;padding:.2cqw 1cqw;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.dtpas{font-size:1.1cqw;background:rgba(0,0,0,.55);border-radius:999px;padding:0 .7cqw;position:absolute;right:.6cqw;bottom:3.6cqw}
+.dtpes{display:flex;gap:.4cqw;flex-wrap:wrap;justify-content:center;min-height:3cqw}.dtpes i{width:3cqw;height:3cqw;border-radius:50%;background:var(--pc);border:.3cqw solid #fff;font-style:normal;font-weight:900;font-size:1.5cqw;display:grid;place-items:center;box-shadow:0 .4cqw .5cqw rgba(0,0,0,.5)}.dtpes em{font-style:normal;font-size:2.6cqw;filter:drop-shadow(0 .3cqw .3cqw rgba(0,0,0,.6))}
+.dtlado{width:330px;flex:0 0 330px;display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0}
+.dtjog{background:rgba(255,255,255,.08);border:2px solid transparent;border-left:6px solid var(--pc);border-radius:12px;padding:6px 8px}.dtjog.vez{border-color:#ffd27a;border-left-color:var(--pc);background:rgba(255,210,122,.12)}.dtjog.fora{opacity:.55}
+.dtjt{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.dtjt i{width:14px;height:14px;border-radius:50%;background:var(--pc);border:2px solid #fff}.dtjt b{flex:1}.dtjt small{color:#cbb8e6;font-size:11px}
+.dtmao2{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.dtcostas{display:flex;gap:3px;margin-top:5px}.dtcostas span{width:16px;height:22px;border-radius:3px;background:repeating-linear-gradient(45deg,#6a4aa8 0 4px,#8a6ad0 4px 8px);border:1px solid #fff}
+.dtcarta{width:64px;min-height:84px;border-radius:9px;border:none;background:#fff8ec;color:#2a1a30;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:3px;font:inherit;box-shadow:0 3px 0 rgba(0,0,0,.25);cursor:default}.dtcarta em{font-style:normal;font-size:8px;text-transform:uppercase;letter-spacing:.5px;color:#fff;border-radius:999px;padding:0 5px}.dtcarta.ts em{background:#8e24aa}.dtcarta.to em{background:#00897b}.dtcarta.tr em{background:#ef6c00}
+.dtcarta span{font-size:28px;line-height:1}.dtcarta b{font-size:9.5px;line-height:1.05;text-align:center}.dtcarta.pode{cursor:pointer;box-shadow:0 0 0 3px #ffd27a,0 0 14px #ffd27a;animation:vlpulso 1s infinite alternate}.dtcarta.apaga{opacity:.35}
+.dtcarta.grande{width:150px;min-height:200px;margin:0 auto}.dtcarta.grande span{font-size:72px}.dtcarta.grande b{font-size:16px}.dtcarta.grande em{font-size:12px}
+.dtac{background:#fff8ec;color:#3a2050;border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}.dtac p{margin:0}.dtac .btn{min-height:38px}.dtac .bcvez{color:#3a2050}.dtac .vldados{font-size:44px}.dtac .chw small{color:#3a2050}
+.dtpt{font-weight:900;font-size:13px;margin:4px 0 0!important}.dtesc{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.dtop{border:2px solid #e0cdb4;background:#fff;border-radius:10px;padding:3px;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center}.dtop span{font-size:24px}.dtop small{font-size:10px;line-height:1.05;text-align:center;color:#3a2050}.dtop.on{border-color:#8e24aa;background:#f3e5f5;box-shadow:0 0 0 2px #8e24aa}
+.dtpisca{background:#fff3c4;border-radius:10px;padding:6px 8px;animation:vlpulso 1s infinite alternate}.dtsol{display:flex;gap:6px;justify-content:center}
+.dtrev{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,5,20,.6);z-index:5}.dtrevc{background:#fff8ec;color:#2a1a30;border-radius:20px;padding:16px;text-align:center;display:flex;flex-direction:column;gap:10px;animation:bcentra .3s ease-out;max-width:320px}
+@media (max-width:820px){.dtw2{flex-direction:column;overflow:auto}.dtlado{width:100%;flex:none}.dtmap2{width:100%;flex:none}}
+.bcjan .btn:not(.main),.dtac .btn:not(.main),.dtrevc .btn:not(.main){background:#fff;color:#3a2050;border-color:#e0cdb4}.bcjan .muted,.dtac .muted,.dtrevc .muted{color:#7a6070}
+.bcmesa .bcnota em{display:none}.bcmesa .bcnota b{font-size:19px}
+/* fliperama */
+.arw{display:flex;flex-direction:column;align-items:center;width:100%;height:100%;gap:6px;min-height:0}.artop{display:flex;gap:16px;align-items:center;font-family:"Courier New",monospace;font-weight:900;color:#ffe23a;font-size:20px;text-shadow:0 0 8px rgba(255,226,58,.6)}.arvid{font-size:16px;letter-spacing:2px}.arinf{color:#7ef0ff;font-size:15px}
+.arcv{position:relative;flex:1;min-height:0;width:100%;display:grid;place-items:center}.arcv canvas{border-radius:12px;box-shadow:0 0 0 4px #2a1a4a,0 0 30px rgba(126,240,255,.25),0 14px 30px rgba(0,0,0,.6);image-rendering:pixelated;touch-action:none;background:#000}
+.artela{position:absolute;inset:0;display:grid;place-items:center;cursor:pointer}.artc{background:rgba(10,5,30,.88);border:3px solid #7ef0ff;border-radius:18px;padding:18px 22px;max-width:min(420px,90%);text-align:center;color:#fff;display:flex;flex-direction:column;gap:8px;box-shadow:0 0 30px rgba(126,240,255,.4)}
+.artc b{font-size:24px;color:#ffe23a;font-family:"Courier New",monospace}.artc p{margin:0;font-size:15px;line-height:1.35}.artc small{color:#cbb8e6}.argr{font-size:22px!important;font-weight:900;color:#7ef0ff}.arbt{display:inline-block;margin-top:4px;background:#ff3fa4;color:#fff;font-weight:900;border-radius:999px;padding:8px 16px;animation:vlpulso 1s infinite alternate}
+.arctl{display:none;gap:8px;justify-content:center;flex-wrap:wrap;padding-bottom:4px}.arctl button{min-width:58px;height:52px;border-radius:14px;border:2px solid #7ef0ff;background:rgba(126,240,255,.12);color:#fff;font-size:20px;font-weight:900;touch-action:none;user-select:none;-webkit-user-select:none}.arctl button.on{background:#7ef0ff;color:#14104a}
+@media (pointer:coarse){.arctl{display:flex}}
+</style>
 </head>
 <body>
 <header class="top">
@@ -5214,7 +5289,7 @@ const VLJ={
  botao:{n:'Futebol de Botão',ic:'⚽',il:'fam',t:'botao',tipo:'dupla',et:4,a:-1.5},
  vida:{n:'Caminhos da Vida',ic:'🚗',il:'fam',t:'mesa',tipo:'equipe',et:4,a:-0.5},
  banco:{n:'Banco da Cidade',ic:'🏦',il:'fam',t:'mesa',tipo:'equipe',et:4,a:0.5},
- detetive:{n:'Detetive da Mansão',ic:'🔎',il:'fam',t:'mesa',tipo:'equipe',et:4,a:1.5}};
+ detetive:{n:'Detetive do Vale do Sussurro!',ic:'🔎',sub:'Alguém sumiu com a Página Dourada do Diário! Descubra QUEM foi, COM o quê e ONDE.',il:'fam',t:'mesa',tipo:'equipe',et:4,a:1.5}};
 const VL_TIPO={solo:'👤 individual',dupla:'👥 em dupla',equipe:'👨‍👩‍👧‍👦 em equipe'};
 const VL_ETAPA={2:'na próxima etapa (Fliperama)',3:'na etapa dos jogos de plataforma e corrida',4:'na etapa dos jogos de família, com convites'};
 let VL=null,VLJOGO=null;
@@ -5246,7 +5321,7 @@ function vlEscolhe(id){const J=VLJ[id];if(!J)return;if(!vlPronto(id)){sfx.bad();
 /* moldura de um jogo */
 async function vlJogo(id,opt={}){const J=VLJ[id];if(!J||!J.cria)return;vlJogoFecha(true);
  const o=document.createElement('div');o.className='vljo vljogo';o.id='vljo';o.dataset.j=id;
- o.innerHTML=`<div class="vljh"><b class="vljt">${J.ic} ${esc(J.n)}</b><span class="vlrec" id="vlrec"></span><span style="flex:1"></span><button class="mb somb" data-v="som"></button><button class="mb" data-v="aj">?</button><button class="mb" data-v="x" aria-label="Fechar o jogo">✕</button></div><div class="vljb" id="vljb"><div class="mcarrega">Ligando…</div></div>`;
+ o.innerHTML=`<div class="vljh"><b class="vljt">${J.ic} ${esc(J.n)}</b>${J.sub?`<span class="vljsub">${esc(J.sub)}</span>`:''}<span class="vlrec" id="vlrec"></span><span style="flex:1"></span><button class="mb somb" data-v="som"></button><button class="mb" data-v="aj">?</button><button class="mb" data-v="x" aria-label="Fechar o jogo">✕</button></div><div class="vljb" id="vljb"><div class="mcarrega">Ligando…</div></div>`;
  document.body.appendChild(o);somMostra();if(VL)VL.pausa(true);else if(MUNDO&&document.body.classList.contains('mundo-on')){MUNDO.esconde();o.dataset.mundo=1}document.body.classList.add('vl-on');
  const api={id,box:o.querySelector('#vljb'),modo:'',T:null,vivo:true,
   rec(v,maior=true){S.vl=S.vl||{rec:{}};S.vl.rec=S.vl.rec||{};const k=id+(api.modo?':'+api.modo:''),old=S.vl.rec[k],novo=old==null||(maior?v>old:v<old);if(novo){S.vl.rec[k]=v;save()}api.mostraRec();return novo},
@@ -5953,9 +6028,22 @@ function vlTurnos(api,cfg){const mp=api.mp;let E=null,cpuT=0;
   if(!E.fim&&!mp){const q=cfg.quem?cfg.quem(E):E.vez,j=E.jog[q];if(j&&j.cpu)cpuT=setTimeout(()=>{if(api.vivo&&E===e){const r=cfg.cpu(vlC(E),q);if(r)ctl.envia(r,r.fim)}},cfg.atraso||1000)}}
  if(mp){mp.on.lance=(e,por)=>aplica(e,por);mp.on.saiu=()=>{if(E)cfg.render(E,E,'')};setTimeout(()=>aplica(mp.estado,''),0)}
  ctl.para=()=>clearTimeout(cpuT);return ctl}
+/* ---------- dados de chacoalhar: cada clique (ou Espaço) sacode a mão e enche a força; cheia, os dados voam ---------- */
+const VL_FACES='⚀⚁⚂⚃⚄⚅';
+function vlChacoalha(el,o){
+ el.innerHTML=`<div class="chw" role="button" tabindex="0" aria-label="Chacoalhar os dados"><div class="chmao"><span class="chdados">${o.n>1?'🎲🎲':'🎲'}</span><span class="chhand">✊</span></div><div class="chbar"><i></i><b>${o.rot||'FORÇA'}</b></div><small>${o.msg||'Clique várias vezes (ou aperte <b>Espaço</b>) para chacoalhar!'}</small></div>`;
+ const w=el.querySelector('.chw'),m=el.querySelector('.chmao'),bar=el.querySelector('.chbar i');let f=0,fim=false,raf=0,ult=performance.now();
+ const limpa=()=>{fim=true;document.removeEventListener('keydown',kd,true);cancelAnimationFrame(raf)};
+ const bate=()=>{if(fim)return;if(!el.isConnected){limpa();return}f=Math.min(1,f+(o.passo||.1));m.style.setProperty('--ch',f.toFixed(2));m.classList.remove('bate');void m.offsetWidth;m.classList.add('bate');bar.style.width=(f*100)+'%';
+  tone(150+f*380+Math.random()*60,.035,'square',.025);if(f>=1){limpa();w.classList.add('solta');tone(620,.08,'triangle',.05);setTimeout(()=>o.cb&&o.cb(),260)}};
+ const kd=e=>{if(!el.isConnected){limpa();return}if((e.key===' '||e.code==='Space')&&!/INPUT|TEXTAREA|SELECT/.test((e.target&&e.target.tagName)||'')){e.preventDefault();e.stopPropagation();if(!e.repeat)bate()}};
+ const laco=t=>{if(fim)return;if(!el.isConnected){limpa();return}const dt=Math.min(.1,(t-ult)/1000);ult=t;if(f>0&&f<1){f=Math.max(0,f-dt*.1);bar.style.width=(f*100)+'%'}raf=requestAnimationFrame(laco)};
+ w.addEventListener('pointerdown',e=>{e.preventDefault();bate()});document.addEventListener('keydown',kd,true);raf=requestAnimationFrame(laco);return limpa}
+/* mostra os dados caindo e parando no valor */
+function vlDadosHTML(v,rola){return`<div class="vldados ${rola?'rola':''}">${v.map((x,i)=>`<span style="--i:${i}">${VL_FACES[x-1]}</span>`).join('')}</div>`}
 /* tela de início do modo sozinho: escolher quantos robôs */
-function vlSetup(box,o,cb){box.innerHTML=`<div class="vlsetup"><div class="vlcaixa"><h3>${o.t}</h3><p>${o.d}</p><p class="muted" style="margin:10px 0 4px">Quantos robôs vão jogar com você?</p>
- <div class="tjnivs" style="grid-template-columns:repeat(${o.max-o.min+1},1fr)">${Array.from({length:o.max-o.min+1},(_,i)=>`<button data-n="${o.min+i}" class="${o.min+i===o.pad?'on':''}">${o.min+i}</button>`).join('')}</div>
+function vlSetup(box,o,cb){box.innerHTML=`<div class="vlsetup"><div class="vlcaixa"><h3>${o.t}</h3><p>${o.d}</p>${o.min===o.max?`<p class="muted" style="margin:10px 0 4px">Você vai jogar contra o <b>🤖 Robô Bip</b>.</p>`:`<p class="muted" style="margin:10px 0 4px">Quantos robôs vão jogar com você?</p>
+ <div class="tjnivs" style="grid-template-columns:repeat(${o.max-o.min+1},1fr)">${Array.from({length:o.max-o.min+1},(_,i)=>`<button data-n="${o.min+i}" class="${o.min+i===o.pad?'on':''}">${o.min+i}</button>`).join('')}</div>`}
  ${o.extra||''}<button class="btn main" data-go="1">▶ Começar</button>${SALA&&SALA.conectado?`<p class="muted" style="font-size:13px;margin:8px 0 0">Para jogar com a família, use <b>👥 Jogar com alguém do salão</b> no brinquedo.</p>`:''}</div></div>`;
  let n=o.pad;box.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.n){n=+b.dataset.n;box.querySelectorAll('[data-n]').forEach(z=>z.classList.toggle('on',z===b));return}if(b.dataset.go){box.onclick=null;cb(n,vlOpLe(box))}}}
 const vlJogSolo=(n)=>[{u:'eu',nome:nickVis(S.player)||'Você'}].concat(Array.from({length:n},(_,i)=>({cpu:1,nome:['🤖 Robô Bip','🤖 Robô Bop','🤖 Robô Zip','🤖 Robô Zap','🤖 Robô Tic'][i]})));
@@ -6096,169 +6184,508 @@ function vlVida(api){const box=api.box,mp=api.mp;
   if(!ctl.minha())return;const N=vlC(E);let r=null;if(b.dataset.cv)r=faz(N,b.dataset.cv);else if(b.dataset.car!=null)r=faz(N,'car',+b.dataset.car);else if(b.dataset.casa!=null)r=faz(N,'casa',+b.dataset.casa);if(r){sfx.ok();ctl.envia(r,r.fim)}});
  ctl=vlTurnos(api,{render:mostra,cpu,atraso:1300});
  function comeca(){const t=box.querySelector('.tbw');t.style.display='none';const s=document.createElement('div');s.className='vlsetupw';box.appendChild(s);
-  vlSetup(s,{t:'🚗 Caminhos da Vida',d:'Gire a roleta e siga pela estrada da vida: estude ou trabalhe, case, tenha filhos, compre uma casa e faça gentilezas (cada uma vale 20 no fim). Quem se aposentar com a vida mais rica vence!',min:1,max:5,pad:2},n=>{s.remove();t.style.display='';tam();ctl.inicia(cvInicio(vlJogSolo(n),{}))})}
+  vlSetup(s,{t:'🚗 Caminhos da Vida',d:'Gire a roleta e siga pela estrada da vida: estude ou trabalhe, case, tenha filhos, compre uma casa e faça gentilezas (cada uma vale 20 no fim). Quem se aposentar com a vida mais rica vence!',min:1,max:1,pad:1},n=>{s.remove();t.style.display='';tam();ctl.inicia(cvInicio(vlJogSolo(n),{}))})}
  tam();raf=requestAnimationFrame(laco);if(!mp)comeca();
  return{destroi(){cancelAnimationFrame(raf);ro.disconnect();ctl.para()}}}
 /* ---------- Banco da Cidade ---------- */
-const BC_GR=[['#8d5524',50],['#81d4fa',50],['#f06292',100],['#ffa726',100],['#e53935',150],['#fdd835',150],['#43a047',200],['#283593',200]];
-const BC=(()=>{const P=(n,g,pr)=>({t:'p',n,g,pr}),E=n=>({t:'e',n,pr:200}),C=n=>({t:'c',n,pr:150});
- return[{t:'ini',n:'Início'},P('Rua da Coruja',0,60),{t:'s',n:'Sorte ou Revés'},P('Travessa do Pão',0,60),{t:'imp',n:'Imposto',v:200},E('Estação do Trem'),P('Vila Sussurro',1,100),{t:'s',n:'Sorte ou Revés'},P('Ponte das Runas',1,100),P('Lago da Lanterna',1,120),
-  {t:'pri',n:'Detenção (só visitando)'},P('Mercado do Vale',2,140),C('Companhia de Luz'),P('Bosque das Corujas',2,140),P('Praça do Relógio',2,160),E('Porto dos Barcos'),P('Rua dos Cristais',3,180),{t:'s',n:'Sorte ou Revés'},P('Monte Aurora',3,180),P('Mirante do Eco',3,200),
-  {t:'liv',n:'Parada livre'},P('Avenida do Farol',4,220),{t:'s',n:'Sorte ou Revés'},P('Porto da Aurora',4,220),P('Cais das Gaivotas',4,240),E('Aeroporto'),P('Parque Arco-Íris',5,260),P('Av. do Carrossel',5,260),C('Companhia de Água'),P('Praça do Circo',5,280),
-  {t:'vap',n:'Vá para a detenção'},P('Bairro das Estrelas',6,300),P('Observatório',6,300),{t:'s',n:'Sorte ou Revés'},P('Jardim Botânico',6,320),E('Rodoviária'),{t:'s',n:'Sorte ou Revés'},P('Mansão da Colina',7,350),{t:'imp',n:'Taxa de luxo',v:100},P('Avenida Bastiland',7,400)]})();
-const BC_ALUG=pr=>{const r=Math.max(2,Math.round(pr/12));return[r,r*5,r*15,r*40,r*55,r*70]};
-const BC_SORTE=[['Você ganhou o concurso de pipas!',+100],['Pagou a conta do sorvete de todo mundo',-50],['Dividendos da padaria',+150],['Conserto do telhado',-100],['Aniversário! Cada jogador te dá 20','aniv'],['Avance até o Início','ini'],['Vá para a detenção','pri'],['Achou uma nota no bolso',+50],['Multa por andar de bicicleta na calçada',-30],['Prêmio por plantar árvores',+80],['Livre da detenção (guarde esta carta)','livre'],['Volte 3 casas','v3'],['Doação para o abrigo de animais',-40],['Herança de uma tia distante',+200]];
-function bcInicio(jog,op){return{jog:jog.map((j,i)=>Object.assign(j,{pos:0,din:1500,pri:0,livre:0,fal:0,cor:VL_CORJ[i]})),dono:{},casas:{},vez:0,fase:'rolar',dados:null,dupla:0,volta:1,log:['Bem-vindos ao Banco da Cidade! Cada um começa com B$ 1500.'],op,cid:0}}
-function vlBanco(api){const box=api.box,mp=api.mp;
- box.innerHTML=`<div class="bcw"><div class="bctab" id="bct"></div><div class="tblado"><div class="tbjogs" id="bcj"></div><div class="tbacao" id="bca"></div><div class="tblog" id="bcl"></div></div></div>`;
- let ctl,E,sel=null;const fmt=v=>`B$ ${v}`;
- const coord=i=>i<=10?[11-i,11]:i<=20?[1,11-(i-10)]:i<=30?[1+(i-20),1]:[11,1+(i-30)];
- const ICO={ini:'🏁',s:'❓',imp:'💸',pri:'🚔',liv:'🅿️',vap:'👮',e:'🚉',c:'💡'};
- function tab(){const t=box.querySelector('#bct');t.innerHTML=BC.map((c,i)=>{const[cx,cy]=coord(i),d=E&&E.dono[i],h=E&&E.casas[i]||0;const quem=E?E.jog.map((j,k)=>j.pos===i&&!j.fal?`<i class="bcpeao" style="background:${j.cor}">${k+1}</i>`:'').join(''):'';
-   return`<div class="bcc ${c.t} ${sel===i?'sel':''}" data-c="${i}" style="grid-column:${cx};grid-row:${cy}">${c.t==='p'?`<span class="bcfaixa" style="background:${BC_GR[c.g][0]}">${h===5?'🏨':'🏠'.repeat(h)}</span>`:`<span class="bcico">${c.t==='c'&&/Água/.test(c.n)?'🚰':ICO[c.t]||''}</span>`}<small>${esc(c.n)}</small>${c.pr?`<em>${c.pr}</em>`:''}${d!=null?`<b class="bcdono" style="background:${E.jog[d].cor}"></b>`:''}<div class="bcpe">${quem}</div></div>`}).join('')
-  +`<div class="bcmeio"><div class="bclogo">🏦 BANCO<br>DA CIDADE</div><div class="bcdados">${E&&E.dados?E.dados.map(v=>`<span>${'⚀⚁⚂⚃⚄⚅'[v-1]}</span>`).join(''):''}</div><div id="bccarta"></div></div>`;
-  if(sel!=null)cartaProp(sel)}
- function cartaProp(i){const c=BC[i],el=box.querySelector('#bccarta');if(!el||!c.pr)return;const d=E.dono[i];
-  el.innerHTML=`<div class="bcprop"><div class="bcph" style="background:${c.t==='p'?BC_GR[c.g][0]:'#555'}">${esc(c.n)}</div>${c.t==='p'?BC_ALUG(c.pr).map((r,k)=>`<p><span>${['Aluguel','1 casa','2 casas','3 casas','4 casas','Hotel'][k]}</span><b>${r}</b></p>`).join('')+`<p><span>Cada casa</span><b>${BC_GR[c.g][1]}</b></p>`:c.t==='e'?'<p><span>1 / 2 / 3 / 4 estações</span><b>25/50/100/200</b></p>':'<p><span>Aluguel</span><b>dados × 4 (×10 com as 2)</b></p>'}<p><span>Preço</span><b>${c.pr}</b></p><p>${d!=null?`Dono: <b>${esc(E.jog[d].nome)}</b>`:'Ainda sem dono'}</p></div>`}
- function painel(){box.querySelector('#bcj').innerHTML=E.jog.map((j,i)=>{const props=Object.keys(E.dono).filter(k=>E.dono[k]===i).length;return`<div class="tbj ${i===E.vez?'vez':''} ${j.fal?'feito':''}"><i style="background:${j.cor}">${i+1}</i><div><b>${esc(j.nome)}</b>${i===ctl.meu()?' <small>(você)</small>':''}<small>${j.fal?'faliu':`${props} propriedade${props===1?'':'s'}${j.pri?' · 🚔 detido':''}${j.livre?' · 🎟️':''}`}</small></div><span>${fmt(j.din)}</span></div>`}).join('');
-  box.querySelector('#bcl').innerHTML=E.log.slice(-6).reverse().map(l=>`<p>${esc(l)}</p>`).join('')}
- const grupoCompleto=(N,g,dono)=>BC.every((c,i)=>c.t!=='p'||c.g!==g||N.dono[i]===dono);
- function construiveis(N,k){return BC.map((c,i)=>i).filter(i=>BC[i].t==='p'&&N.dono[i]===k&&grupoCompleto(N,BC[i].g,k)&&(N.casas[i]||0)<5)}
- function acao(){const a=box.querySelector('#bca'),j=E.jog[E.vez],minha=ctl.minha();
-  if(E.fim){a.innerHTML=`<p class="tbfim">🏆 ${esc(E.fim)}</p>${E.rank?`<ol class="tbrank">${E.rank.map(r=>`<li>${esc(r.n)} · <b>${fmt(r.v)}</b></li>`).join('')}</ol>`:''}<button class="btn" data-bc="nova">Jogar de novo</button>`;return}
-  if(!minha){a.innerHTML=`<p>Vez de <b>${esc(j.nome)}</b>…</p>`;return}
-  const c=BC[j.pos];let h='';
-  if(E.fase==='rolar'){h=`<p><b>Sua vez!</b>${j.pri?' Você está na detenção: tire dois dados iguais, pague B$ 50 ou use a carta.':''}</p><button class="btn main" data-bc="rolar">🎲 Jogar os dados</button>${j.pri?`<button class="btn" data-bc="fianca" ${j.din<50?'disabled':''}>Pagar B$ 50</button>${j.livre?'<button class="btn" data-bc="usalivre">🎟️ Usar a carta</button>':''}`:''}`}
-  else if(E.fase==='comprar')h=`<p>Você caiu em <b>${esc(c.n)}</b>, que custa <b>${fmt(c.pr)}</b>.</p><button class="btn main" data-bc="comprar" ${j.din<c.pr?'disabled':''}>Comprar</button><button class="btn" data-bc="passar">Não comprar</button>`;
-  else if(E.fase==='fim')h=`<button class="btn main" data-bc="fimvez">✔ Terminar a vez</button>`;
-  const cons=construiveis(E,E.vez);if((E.fase==='rolar'||E.fase==='fim')&&cons.length)h+=`<details class="bcconst"><summary>🏠 Construir casas</summary>${cons.map(i=>`<button class="btn" data-casa="${i}" ${j.din<BC_GR[BC[i].g][1]?'disabled':''}>${esc(BC[i].n)} <small>${(E.casas[i]||0)===4?'hotel':'casa'} · ${BC_GR[BC[i].g][1]}</small></button>`).join('')}</details>`;
-  a.innerHTML=h}
- function mostra(n,ant){E=n;tab();painel();acao();if(n.dados&&(!ant||ant.cid!==n.cid))tone(260,.06,'square',.04);if(n.fim&&(!ant||!ant.fim)){const eu=ctl.meu();if(n.rank&&n.rank[0].i===eu)api.festa();if(!mp&&n.rank){const r=n.rank.find(r=>r.i===eu);if(r)api.rec(r.v)}}}
+/* ---------- Banco da Cidade: pista de corrida, carteira de notas e cartões de propriedade ---------- */
+const BC_GR=[['#a1673a',50],['#4fc3f7',50],['#f06292',100],['#ffa726',100],['#e53935',150],['#fdd835',150],['#43a047',200],['#3949ab',200]];
+const BC_NOTAS=[500,100,50,20,10,5];
+const BC_NOTA={500:['#f7b6d2','🦉'],100:['#a9d8f7','🌉'],50:['#ffe08a','🕰️'],20:['#b8ebb0','🌳'],10:['#ffcf9f','🥖'],5:['#d9c9f7','⭐']};
+const BC=(()=>{const P=(n,ic,g,pr,cena,bg)=>({t:'p',n,ic,g,pr,cena,bg});
+ return[{t:'ini',n:'Largada',ic:'🏁'},
+  P('Rua da Coruja','🦉',0,60,['🌙','🌳','✨'],['#2c3570','#7a8fe0']),P('Travessa do Pão','🥖',0,60,['🧁','🥐','☕'],['#ffcf9f','#fff3e0']),
+  {t:'s',n:'Sorte ou Revés',ic:'❓'},
+  P('Vila Sussurro','🏘️',1,100,['🌷','🐈','☁️'],['#8fd3ff','#e6f7ff']),P('Ponte das Runas','🌉',1,120,['🪨','🌊','✨'],['#5aa9e6','#d6f0ff']),
+  {t:'e',n:'Estação do Trem',ic:'🚂',pr:200,cena:['💨','🛤️','🎫'],bg:['#9e9e9e','#eeeeee']},
+  {t:'pri',n:'Detenção',ic:'🚔'},
+  P('Mercado do Vale','🧺',2,140,['🍎','🥕','🍇'],['#ffb3c7','#fff0f4']),P('Bosque das Corujas','🌳',2,160,['🦉','🍄','🦔'],['#3f8f4e','#c9f2c0']),
+  {t:'c',n:'Companhia de Luz',ic:'💡',pr:150,cena:['⚡','🔌','🌟'],bg:['#ffe082','#fffde7']},
+  P('Praça do Relógio','🕰️',3,180,['🕊️','⛲','🌼'],['#ffcc80','#fff8e1']),
+  {t:'s',n:'Sorte ou Revés',ic:'❓'},
+  P('Monte Aurora','🏔️',3,200,['🌄','🐐','☁️'],['#ff9e80','#ffe0d6']),
+  {t:'liv',n:'Pit stop',ic:'🅿️'},
+  P('Farol da Aurora','🗼',4,220,['🌊','🐬','⭐'],['#ef5350','#ffd6d6']),P('Cais das Gaivotas','🐦',4,240,['⛵','🐟','🌊'],['#e57373','#fff0f0']),
+  {t:'e',n:'Porto dos Barcos',ic:'⛵',pr:200,cena:['⚓','🌊','🐳'],bg:['#4fc3f7','#e1f5fe']},
+  {t:'s',n:'Sorte ou Revés',ic:'❓'},
+  P('Parque Arco-Íris','🎡',5,260,['🌈','🎈','🍭'],['#fff176','#fffde7']),P('Praça do Circo','🎪',5,280,['🤡','🎠','🍿'],['#ffee58','#fffbe0']),
+  {t:'vap',n:'Vá para a detenção',ic:'👮'},
+  P('Observatório','🔭',6,300,['🪐','🌠','🌙'],['#2e7d32','#a5d6a7']),P('Jardim Botânico','🌺',6,320,['🦋','🌿','🐝'],['#66bb6a','#e8f5e9']),
+  {t:'imp',n:'Imposto da cidade',ic:'💸',v:100},
+  {t:'e',n:'Aeroporto',ic:'✈️',pr:200,cena:['☁️','🧳','🌍'],bg:['#90caf9','#e3f2fd']},
+  P('Mansão da Colina','🏰',7,350,['🦇','🌙','🕯️'],['#3949ab','#c5cae9']),P('Avenida Bastiland','🌟',7,400,['💎','🎆','👑'],['#283593','#9fa8da'])]})();
+const BC_ALUG=pr=>{const r=Math.max(5,Math.round(pr/50)*5);return[r,r*5,r*15,r*40,r*55,r*70]};
+const BC_SORTE=[['Você ganhou o concurso de pipas!',100,'🪁'],['Pagou o sorvete de todo mundo',-50,'🍦'],['A padaria deu lucro!',150,'🥐'],['Conserto do telhado',-100,'🔨'],['Aniversário! Cada jogador te dá B$ 20','aniv','🎂'],['Avance até a Largada','ini','🏁'],['Vá para a detenção','pri','🚔'],['Achou uma nota no bolso',50,'💵'],['Multa: bicicleta na calçada',-30,'🚲'],['Prêmio por plantar árvores',80,'🌱'],['Livre da detenção (guarde esta carta)','livre','🎟️'],['Volte 3 casas','v3','↩️'],['Doação para o abrigo de animais',-40,'🐶'],['Herança de uma tia distante',200,'👵']];
+const bcTotal=c=>BC_NOTAS.reduce((s,v)=>s+v*(c[v]||0),0);
+function bcNotas(valor){const c={};for(const v of BC_NOTAS){const n=Math.floor(valor/v);if(n){c[v]=n;valor-=n*v}}return c}
+function bcSoma(a,b){for(const v of BC_NOTAS)if(b[v])a[v]=(a[v]||0)+b[v];return a}
+/* o robô escolhe as notas: o mais perto possível do valor, sem faltar */
+function bcEscolhe(cart,valor){const sel={};let falta=valor;for(const v of BC_NOTAS){const n=Math.min(cart[v]||0,Math.floor(falta/v));if(n){sel[v]=n;falta-=n*v}}
+ if(falta>0){const v=BC_NOTAS.slice().reverse().find(x=>x>=falta&&(cart[x]||0)>(sel[x]||0))||BC_NOTAS.find(x=>(cart[x]||0)>(sel[x]||0));if(v){sel[v]=(sel[v]||0)+1;falta-=v}}
+ return falta>0?null:sel}
+function bcInicio(jog,op){return{jog:jog.map((j,i)=>Object.assign(j,{pos:0,cart:{500:2,100:2,50:2,20:6,10:5,5:6},pri:0,livre:0,fal:0,cor:VL_CORJ[i]})),dono:{},casas:{},vez:0,fase:'rolar',dados:null,dupla:0,volta:1,ev:'Bem-vindos à pista! Cada um começa com B$ 1500 na carteira.',log:['Começou o Banco da Cidade!'],op,cid:0,pend:null,sorte:null}}
+function vlBanco(api){const box=api.box,mp=api.mp,N4=BC.length;
+ box.innerHTML=`<div class="bcw2"><div class="bcpista" id="bcp"></div><div class="bclado"><div class="bcjs" id="bcj"></div><div class="bcac" id="bca"></div><details class="bclog"><summary>📜 O que aconteceu</summary><div id="bcl"></div></details></div><div class="bcmod" id="bcm" hidden></div></div>`;
+ let ctl,E=null,ver=null,cart=false,mesa={},limpaCh=null,vis=[],animT=0,ultCid=-1;const fmt=v=>`B$ ${v}`,din=j=>bcTotal(j.cart);
+ /* pista: retângulo de cantos redondos, 28 casas igualmente espaçadas */
+ const PW=1600,PH=1000,PM=78,PR=230;const ptos=(()=>{const x0=PM,y0=PM,x1=PW-PM,y1=PH-PM,r=PR,segs=[['l',x0+r,y1,x1-r,y1],['a',x1-r,y1-r,Math.PI/2,0],['l',x1,y1-r,x1,y0+r],['a',x1-r,y0+r,0,-Math.PI/2],['l',x1-r,y0,x0+r,y0],['a',x0+r,y0+r,-Math.PI/2,-Math.PI],['l',x0,y0+r,x0,y1-r],['a',x0+r,y1-r,-Math.PI,-Math.PI*1.5]];
+  const len=s=>s[0]==='l'?Math.hypot(s[3]-s[1],s[4]-s[2]):r*Math.abs(s[4]-s[3]),tot=segs.reduce((a,s)=>a+len(s),0),P=[];
+  for(let i=0;i<N4;i++){let d=(PW/2-x0-r)+i*tot/N4;d=((d%tot)+tot)%tot;for(const s of segs){const L=len(s);if(d<=L){const k=d/L;P.push(s[0]==='l'?[s[1]+(s[3]-s[1])*k,s[2]+(s[4]-s[2])*k]:[s[1]+Math.cos(s[3]+(s[4]-s[3])*k)*r,s[2]+Math.sin(s[3]+(s[4]-s[3])*k)*r]);break}d-=L}}return P})();
+ const pc=i=>({l:ptos[i][0]/PW*100,t:ptos[i][1]/PH*100});
+ const cIco=c=>c.ic,cCor=c=>c.t==='p'?BC_GR[c.g][0]:c.t==='e'?'#78909c':c.t==='c'?'#fbc02d':'#ffffff';
+ function cena(c,grande){const bg=c.bg||['#ffcc80','#fff3e0'];return`<div class="bcart ${grande?'g':''}" style="background:linear-gradient(160deg,${bg[0]},${bg[1]})">${(c.cena||[]).map((e,k)=>`<span class="bcx bcx${k}">${e}</span>`).join('')}<span class="bcxm">${c.ic}</span></div>`}
+ function cartao(i,extra){const c=BC[i],d=E&&E.dono[i],h=E&&E.casas[i]||0;const linhas=c.t==='p'?BC_ALUG(c.pr).map((r,k)=>`<p class="${h===k&&d!=null?'on':''}"><span>${['Aluguel','com 1 🏠','com 2 🏠','com 3 🏠','com 4 🏠','com 🏨'][k]}</span><b>${fmt(r)}</b></p>`).join('')+`<p><span>Cada casa</span><b>${fmt(BC_GR[c.g][1])}</b></p><p class="dica">Com as duas da mesma cor, o aluguel dobra!</p>`
+   :c.t==='e'?'<p><span>Com 1 transporte</span><b>B$ 25</b></p><p><span>Com 2</span><b>B$ 50</b></p><p><span>Com os 3</span><b>B$ 100</b></p>':'<p><span>Aluguel</span><b>soma dos dados × 5</b></p>';
+  return`<div class="bccard" style="--cor:${cCor(c)}"><div class="bccth">${esc(c.n)}</div>${cena(c,true)}<div class="bcpreco"><small>preço</small><b>${fmt(c.pr)}</b></div><div class="bclin">${linhas}</div>${d!=null?`<p class="bcdn">Dono: <b style="color:${E.jog[d].cor}">${esc(E.jog[d].nome)}</b></p>`:''}${extra||''}</div>`}
+ function nota(v,attr){const[c,e]=BC_NOTA[v];return`<button class="bcnota" ${attr||''} style="--nc:${c}"><em>${e}</em><b>${v}</b><small>BANCO DA CIDADE</small></button>`}
+ /* tabuleiro */
+ function pista(){const p=box.querySelector('#bcp');if(!p.dataset.ok){p.dataset.ok=1;p.innerHTML=`<svg class="bcsvg" viewBox="0 0 ${PW} ${PH}" preserveAspectRatio="none"><defs><pattern id="bcxadrez" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#111"/><rect x="20" y="20" width="20" height="20" fill="#111"/><rect x="20" width="20" height="20" fill="#fff"/><rect y="20" width="20" height="20" fill="#fff"/></pattern></defs>
+   <rect x="${PM}" y="${PM}" width="${PW-2*PM}" height="${PH-2*PM}" rx="${PR}" fill="none" stroke="#e53935" stroke-width="196" stroke-dasharray="40 40"/><rect x="${PM}" y="${PM}" width="${PW-2*PM}" height="${PH-2*PM}" rx="${PR}" fill="none" stroke="#4a4f5a" stroke-width="172"/>
+   <rect x="${PM}" y="${PM}" width="${PW-2*PM}" height="${PH-2*PM}" rx="${PR}" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="30 30" opacity=".6"/><rect x="${PW/2-26}" y="${PH-PM-86}" width="52" height="172" fill="url(#bcxadrez)"/></svg>
+   <div class="bcmeio"><div class="bclogo">🏦 BANCO DA CIDADE</div><div class="bcdc" id="bcd"></div><div class="bcev" id="bcev"></div></div><div id="bccs"></div><div id="bcps"></div>`}
+  p.querySelector('#bccs').innerHTML=BC.map((c,i)=>{const{l,t}=pc(i),d=E&&E.dono[i],h=E&&E.casas[i]||0;return`<button class="bcc2 t${c.t} ${ver===i?'sel':''}" data-c="${i}" style="left:${l}%;top:${t}%;--cor:${cCor(c)}"><span class="bcfx">${c.t==='p'?(h===5?'🏨':'🏠'.repeat(h)):''}</span><span class="bci">${cIco(c)}</span><small>${esc(c.n)}</small>${c.pr?`<em>${c.pr}</em>`:c.v?`<em>−${c.v}</em>`:''}${d!=null?`<b class="bcdono" style="background:${E.jog[d].cor}"></b>`:''}</button>`}).join('');
+  pecas()}
+ function pecas(){const el=box.querySelector('#bcps');if(!E)return;if(el.children.length!==E.jog.length)el.innerHTML=E.jog.map((j,k)=>`<div class="bcpe2" style="--pc:${j.cor}">🏎️</div>`).join('');
+  E.jog.forEach((j,k)=>{if(vis[k]==null)vis[k]=j.pos;const p=pc(vis[k]),d=el.children[k];d.style.left=`calc(${p.l}% + ${(k%3-1)*14}px)`;d.style.top=`calc(${p.t}% + ${(Math.floor(k/3)*12)-4}px)`;d.style.display=j.fal?'none':'';d.classList.toggle('vez',k===E.vez)})}
+ function anda(){clearTimeout(animT);let mexeu=false;E.jog.forEach((j,k)=>{if(vis[k]==null){vis[k]=j.pos;return}if(vis[k]!==j.pos){mexeu=true;const dist=((j.pos-vis[k])+N4)%N4;if(dist>12||j.pri){vis[k]=j.pos}else{vis[k]=(vis[k]+1)%N4;tone(300+vis[k]*8,.03,'triangle',.025)}}});pecas();if(mexeu)animT=setTimeout(anda,170)}
+ /* lateral */
+ function painel(){const eu=ctl.meu();box.querySelector('#bcj').innerHTML=E.jog.map((j,i)=>{const props=BC.map((c,k)=>k).filter(k=>E.dono[k]===i);return`<div class="bcj2 ${i===E.vez?'vez':''} ${j.fal?'fora':''}" style="--pc:${j.cor}"><div class="bcjt"><i>🏎️</i><b>${esc(j.nome)}</b><span>${j.fal?'faliu':fmt(din(j))}</span></div><div class="bcji">${props.map(k=>`<button class="bcmini" data-c="${k}" style="--cor:${cCor(BC[k])}" title="${esc(BC[k].n)}">${BC[k].ic}</button>`).join('')}${j.pri?'<span title="na detenção">🚔</span>':''}${j.livre?'<span title="carta: livre da detenção">🎟️</span>':''}</div></div>`}).join('');
+  box.querySelector('#bcl').innerHTML=E.log.slice(-12).reverse().map(l=>`<p>${esc(l)}</p>`).join('')}
+ function centro(){const d=box.querySelector('#bcd'),ev=box.querySelector('#bcev'),j=E.jog[E.vez];if(limpaCh){limpaCh();limpaCh=null}
+  ev.innerHTML=E.ev?esc(E.ev):'';
+  if(E.fim){d.innerHTML=`<div class="bcfim">🏆 ${esc(E.fim)}</div>`;return}
+  if(E.fase==='rolar'&&ctl.minha()){limpaCh=vlChacoalha(d,{n:2,msg:j.pri?'Na detenção: tire dois dados iguais para sair! Clique várias vezes (ou <b>Espaço</b>).':'Sua vez! Clique várias vezes (ou aperte <b>Espaço</b>) para chacoalhar os dados.',cb:()=>joga('rolar')});return}
+  if(E.fase==='rolar'){d.innerHTML=`<div class="bcesp">🫳 ${esc(j.nome)} está chacoalhando os dados…</div>`;return}
+  d.innerHTML=E.dados?vlDadosHTML(E.dados,E.cid!==ultCid):'';if(E.cid!==ultCid){ultCid=E.cid;tone(240,.06,'square',.04);setTimeout(()=>tone(320,.05,'square',.03),180)}}
+ function acoes(){const a=box.querySelector('#bca'),eu=ctl.meu(),me=E.jog[eu],j=E.jog[E.vez],minha=ctl.minha();let h=me&&!me.fal?`<button class="btn" data-bc="carteira">👛 Minha carteira <small>${fmt(din(me))}</small></button>`:'';
+  if(E.fim){a.innerHTML=`<ol class="tbrank">${(E.rank||[]).map(r=>`<li>${esc(r.n)} · <b>${fmt(r.v)}</b></li>`).join('')}</ol><button class="btn main" data-bc="nova">Jogar de novo</button>`;return}
+  if(minha&&E.fase==='rolar'){if(j.pri)h+=`<button class="btn" data-bc="fianca">Pagar B$ 50 e sair</button>${j.livre?'<button class="btn" data-bc="usalivre">🎟️ Usar a carta e sair</button>':''}`;const cons=construiveis(E,E.vez);if(cons.length)h+=`<button class="btn" data-bc="construir">🏠 Construir casas</button>`}
+  if(!minha)h+=`<p class="bcvez">Vez de <b style="color:${j.cor}">${esc(j.nome)}</b></p>`;a.innerHTML=h}
+ /* janelas: cartão, carteira, sorte, pagar */
+ function modal(){const m=box.querySelector('#bcm'),eu=ctl.meu(),me=E.jog[eu],minha=ctl.minha();let h='';
+  if(cart&&me){const alvo=minha&&(E.fase==='comprar'||E.fase==='pagar')?(E.fase==='comprar'?BC[me.pos].pr:E.pend.valor):0,sm=bcTotal(mesa),props=BC.map((c,k)=>k).filter(k=>E.dono[k]===eu);
+   h=`<div class="bcjan bccarteira"><h3>👛 Sua carteira <small>${fmt(din(me))}</small></h3>${alvo?`<p class="bcpag">Para pagar: <b>${fmt(alvo)}</b> · Você separou: <b class="${sm>=alvo?'ok':''}">${fmt(sm)}</b>${sm<alvo?` · falta <b>${fmt(alvo-sm)}</b>`:sm>alvo?` · troco de <b>${fmt(sm-alvo)}</b>`:' · certinho! 👏'}</p>`:''}
+    <div class="bcnts">${BC_NOTAS.map(v=>{const n=(me.cart[v]||0)-(mesa[v]||0);return`<div class="bcpilha">${n?nota(v,`data-tira="${v}"`):`<span class="bcvazio">${v}</span>`}<small>× ${n}</small></div>`}).join('')}</div>
+    ${alvo?`<p class="muted" style="margin:4px 0">Toque nas notas para colocar na mesa. Toque na mesa para devolver.</p><div class="bcmesa">${BC_NOTAS.flatMap(v=>Array(mesa[v]||0).fill(v)).map(v=>nota(v,`data-volta="${v}"`)).join('')||'<span class="muted">mesa vazia</span>'}</div><div class="row" style="gap:8px;justify-content:center"><button class="btn main" data-bc="paga" ${sm>=alvo?'':'disabled'}>✅ Pagar ${fmt(alvo)}</button><button class="btn" data-bc="fecha">Voltar</button></div>`
+     :`<h4>🏆 Meus cartões</h4><div class="bcmeus">${props.map(k=>`<button class="bcmini g" data-c="${k}" style="--cor:${cCor(BC[k])}">${BC[k].ic}<small>${esc(BC[k].n)}</small></button>`).join('')||'<span class="muted">Ainda nenhum. Compre lugares na pista!</span>'}</div><button class="btn" data-bc="fecha">Fechar</button>`}</div>`}
+  else if(minha&&E.fase==='comprar'){const c=BC[me.pos],ok=din(me)>=c.pr;h=`<div class="bcjan">${cartao(me.pos)}<div class="bcvend">🧑‍💼 <span>${ok?'Gostou? Abra a carteira e separe as notas!':'Ih, falta dinheiro para este. Quem sabe na próxima!'}</span></div><div class="row" style="gap:8px;justify-content:center"><button class="btn main" data-bc="abrecart" ${ok?'':'disabled'}>👛 Abrir a carteira e comprar</button><button class="btn" data-bc="passar">Agora não</button></div></div>`}
+  else if(minha&&E.fase==='pagar'){const p=E.pend,ok=din(me)>=p.valor;h=`<div class="bcjan">${p.i!=null?cartao(p.i):''}<div class="bcvend">${p.para!=null?'🧑‍💼':'🏦'} <span>${esc(p.motivo)}<br><b>${fmt(p.valor)}</b></span></div><div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap">${ok?'<button class="btn main" data-bc="abrecart">👛 Abrir a carteira e pagar</button>':BC.some((c,k)=>E.dono[k]===eu)?`<p style="margin:0">Falta dinheiro! Venda um cartão ao banco (pela metade do preço):</p>${BC.map((c,k)=>k).filter(k=>E.dono[k]===eu).map(k=>`<button class="btn" data-vende="${k}">${BC[k].ic} ${esc(BC[k].n)} <small>+${fmt(BC[k].pr/2+(E.casas[k]||0)*(BC[k].t==='p'?BC_GR[BC[k].g][1]/2:0))}</small></button>`).join('')}`:'<button class="btn main" data-bc="falir">💥 Não dá para pagar: falir</button>'}${p.cancela?'<button class="btn" data-bc="cancela">Desistir</button>':''}</div></div>`}
+  else if(minha&&E.fase==='sorte'){h=E.sorte?`<div class="bcjan"><div class="bcsorte vira"><span>${E.sorte[2]}</span><b>${esc(E.sorte[0])}</b>${typeof E.sorte[1]==='number'?`<em class="${E.sorte[1]>0?'mais':'menos'}">${E.sorte[1]>0?'+':'−'}${fmt(Math.abs(E.sorte[1]))}</em>`:''}</div><button class="btn main" data-bc="ok">${typeof E.sorte[1]==='number'&&E.sorte[1]>0?'💵 Guardar na carteira':'Continuar'}</button></div>`
+   :`<div class="bcjan"><p style="margin:0 0 6px;font-weight:900">Você caiu em Sorte ou Revés!</p><button class="bcsorte costas" data-bc="sorte"><span>❓</span><b>Toque para virar a carta</b></button></div>`}
+  else if(minha&&E.fase==='construir'){const L=construiveis(E,eu);h=`<div class="bcjan"><h3>🏠 Construir</h3><p class="muted">Você tem todas as casas da mesma cor destes lugares:</p><div class="bcmeus">${L.map(i=>`<button class="bcmini g" data-casa="${i}" style="--cor:${cCor(BC[i])}">${BC[i].ic}<small>${esc(BC[i].n)} · ${(E.casas[i]||0)===4?'hotel':'casa'} ${fmt(BC_GR[BC[i].g][1])}</small></button>`).join('')}</div><button class="btn" data-bc="cancela">Voltar</button></div>`}
+  else if(ver!=null&&BC[ver].pr)h=`<div class="bcjan">${cartao(ver)}<button class="btn" data-bc="fechaver">Fechar</button></div>`;
+  const chave=(cart?'c':'')+E.fase+(ver!=null?'v'+ver:'')+(E.sorte?'s':'');m.hidden=!h;if(h){m.innerHTML=h;const jn=m.querySelector('.bcjan');if(jn&&m.dataset.k===chave)jn.classList.add('fixa')}m.dataset.k=h?chave:''}
+ function mostra(n,ant){E=n;if(!ant||ant.vez!==n.vez||ant.fase!==n.fase){mesa={};if(n.fase!=='comprar'&&n.fase!=='pagar')cart=cart&&!ant?false:cart&&n.fase===ant.fase}
+  if(n.fase==='comprar'||n.fase==='pagar'){if(!ant||ant.fase!==n.fase)cart=false}
+  pista();anda();painel();centro();acoes();modal();
+  if(n.fim&&(!ant||!ant.fim)){const eu=ctl.meu();if(n.rank&&n.rank[0].i===eu)api.festa();if(!mp&&n.rank){const r=n.rank.find(r=>r.i===eu);if(r)api.rec(r.v)}}}
  /* regras */
  const vivos=N=>N.jog.map((j,i)=>i).filter(i=>!N.jog[i].fal);
- function patrimonio(N,k){let v=N.jog[k].din;for(const i in N.dono)if(N.dono[i]===k){v+=BC[i].pr+(N.casas[i]||0)*(BC[i].t==='p'?BC_GR[BC[i].g][1]:0)}return v}
- function terminar(N){const r=vivos(N).map(i=>({i,n:N.jog[i].nome,v:patrimonio(N,i)})).sort((a,b)=>b.v-a.v);N.rank=r;N.fim=`${r[0].n} venceu o Banco da Cidade!`}
- function cobrar(N,k,v,para){const j=N.jog[k];j.din-=v;if(para!=null)N.jog[para].din+=v;
-  while(j.din<0){const comCasa=Object.keys(N.casas).find(i=>N.dono[i]===k&&N.casas[i]>0);if(comCasa){N.casas[comCasa]--;j.din+=BC_GR[BC[comCasa].g][1]/2;continue}const p=Object.keys(N.dono).find(i=>N.dono[i]===k);if(p){delete N.dono[p];j.din+=BC[p].pr/2;N.log.push(`${j.nome} vendeu ${BC[p].n} ao banco.`);continue}break}
-  if(j.din<0){j.fal=1;j.din=0;N.log.push(`💥 ${j.nome} faliu!`);if(vivos(N).length<=1)terminar(N)}}
+ const grupoCompleto=(N,g,dono)=>BC.every((c,i)=>c.t!=='p'||c.g!==g||N.dono[i]===dono);
+ function construiveis(N,k){return BC.map((c,i)=>i).filter(i=>BC[i].t==='p'&&N.dono[i]===k&&grupoCompleto(N,BC[i].g,k)&&(N.casas[i]||0)<5)}
+ function patrimonio(N,k){let v=din(N.jog[k]);for(const i in N.dono)if(N.dono[i]===k)v+=BC[i].pr+(N.casas[i]||0)*(BC[i].t==='p'?BC_GR[BC[i].g][1]:0);return v}
+ function terminar(N){const r=vivos(N).map(i=>({i,n:N.jog[i].nome,v:patrimonio(N,i)})).sort((a,b)=>b.v-a.v);N.rank=r;N.fim=`${r[0].n} venceu o Banco da Cidade!`;N.fase='fim'}
+ function recebe(N,k,v){bcSoma(N.jog[k].cart,bcNotas(v))}
  function aluguel(N,i,soma){const c=BC[i],d=N.dono[i];if(c.t==='p'){const h=N.casas[i]||0,r=BC_ALUG(c.pr);return h?r[h]:r[0]*(grupoCompleto(N,c.g,d)?2:1)}
-  if(c.t==='e'){const n=BC.filter((x,k)=>x.t==='e'&&N.dono[k]===d).length;return[0,25,50,100,200][n]}const n=BC.filter((x,k)=>x.t==='c'&&N.dono[k]===d).length;return soma*(n===2?10:4)}
- function cai(N,soma){const k=N.vez,j=N.jog[k],c=BC[j.pos];N.fase='fim';
-  if(c.pr){const d=N.dono[j.pos];if(d==null)N.fase='comprar';else if(d!==k&&!N.jog[d].fal){const v=aluguel(N,j.pos,soma);N.log.push(`${j.nome} pagou ${fmt(v)} de aluguel a ${N.jog[d].nome}.`);cobrar(N,k,v,d)}}
-  else if(c.t==='imp'){N.log.push(`${j.nome} pagou ${c.n.toLowerCase()} (${c.v}).`);cobrar(N,k,c.v)}
-  else if(c.t==='vap'){prender(N,k)}
-  else if(c.t==='s'){const s=BC_SORTE[Math.floor(Math.random()*BC_SORTE.length)];N.log.push(`❓ ${j.nome}: ${s[0]}`);
-   if(typeof s[1]==='number'){if(s[1]>0)j.din+=s[1];else cobrar(N,k,-s[1])}else if(s[1]==='aniv'){N.jog.forEach((o,i)=>{if(i!==k&&!o.fal)cobrar(N,i,20,k)})}else if(s[1]==='ini'){j.pos=0;j.din+=200}else if(s[1]==='pri')prender(N,k);else if(s[1]==='livre')j.livre++;else if(s[1]==='v3'){j.pos=(j.pos+37)%40;return cai(N,soma)}}
-  return N}
- function prender(N,k){const j=N.jog[k];j.pos=10;j.pri=1;N.dupla=0;N.fase='fim';N.log.push(`🚔 ${j.nome} foi para a detenção!`)}
- function prox(N){if(N.fim)return N;const v=vivos(N);let i=N.vez;do{i=(i+1)%N.jog.length}while(N.jog[i].fal);if(i<=N.vez)N.volta++;N.vez=i;N.fase='rolar';N.dupla=0;
-  const lim=N.op&&+N.op.voltas||0;if(lim&&N.volta>lim){N.log.push(`Acabaram as ${lim} voltas!`);terminar(N)}return N}
- function faz(N,cmd,arg){const k=N.vez,j=N.jog[k];
-  if(cmd==='rolar'){const d=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)],soma=d[0]+d[1],dup=d[0]===d[1];N.dados=d;N.cid=(N.cid||0)+1;
-   if(j.pri){if(dup){j.pri=0;N.log.push(`${j.nome} tirou dados iguais e saiu da detenção!`)}else{j.pri++;if(j.pri>3){j.pri=0;N.log.push(`${j.nome} pagou B$ 50 para sair.`);cobrar(N,k,50)}else{N.log.push(`${j.nome} continua na detenção.`);N.fase='fim';return N}}}
-   else if(dup){N.dupla++;if(N.dupla>=3){prender(N,k);return N}}
-   const ant=j.pos;j.pos=(j.pos+soma)%40;if(j.pos<ant){j.din+=200;N.log.push(`${j.nome} passou pelo Início e ganhou B$ 200.`)}N.log.push(`${j.nome} tirou ${d[0]}+${d[1]} e foi para ${BC[j.pos].n}.`);
-   cai(N,soma);if(dup&&!j.pri&&!j.fal&&N.fase==='fim'&&!N.fim){N.fase='rolar';N.log.push('Dados iguais: joga de novo!')}return N}
-  if(cmd==='comprar'){const c=BC[j.pos];if(j.din>=c.pr){j.din-=c.pr;N.dono[j.pos]=k;N.log.push(`🏷️ ${j.nome} comprou ${c.n}.`)}N.fase=N.dupla&&N.dados&&N.dados[0]===N.dados[1]?'rolar':'fim';return N}
-  if(cmd==='passar'){N.fase=N.dados&&N.dados[0]===N.dados[1]&&N.dupla?'rolar':'fim';return N}
-  if(cmd==='fimvez')return prox(N);
-  if(cmd==='fianca'){cobrar(N,k,50);j.pri=0;N.log.push(`${j.nome} pagou B$ 50 e saiu da detenção.`);return N}
-  if(cmd==='usalivre'){j.livre--;j.pri=0;N.log.push(`${j.nome} usou a carta e saiu da detenção.`);return N}
-  if(cmd==='casa'){const i=arg,cu=BC_GR[BC[i].g][1];if(j.din>=cu&&(N.casas[i]||0)<5){j.din-=cu;N.casas[i]=(N.casas[i]||0)+1;N.log.push(`🏠 ${j.nome} construiu em ${BC[i].n}.`)}return N}}
+  if(c.t==='e')return[0,25,50,100][BC.filter((x,k)=>x.t==='e'&&N.dono[k]===d).length];return soma*5}
+ function seguir(N){if(N.fim)return N;N.pend=null;N.sorte=null;const j=N.jog[N.vez];if(N.dados&&N.dados[0]===N.dados[1]&&!j.pri&&!j.fal&&N.dupla){N.fase='rolar';N.ev=`${N.ev?N.ev+' · ':''}Dados iguais: ${j.nome} joga de novo!`;return N}return prox(N)}
+ function prox(N){if(N.fim)return N;let i=N.vez;do{i=(i+1)%N.jog.length}while(N.jog[i].fal);if(i<=N.vez)N.volta++;N.vez=i;N.fase='rolar';N.dupla=0;N.pend=null;N.sorte=null;
+  const lim=N.op&&+N.op.voltas||0;if(lim&&N.volta>lim){N.log.push(`Acabaram as ${lim} rodadas!`);terminar(N)}return N}
+ function cobra(N,k,valor,para,motivo,i,cancela){N.fase='pagar';N.pend={valor,para,motivo,i,cancela};return N}
+ function cai(N,soma){const k=N.vez,j=N.jog[k],c=BC[j.pos];
+  if(c.pr){const d=N.dono[j.pos];if(d==null){N.fase='comprar';return N}if(d!==k&&!N.jog[d].fal){const v=aluguel(N,j.pos,soma);return cobra(N,k,v,d,`${c.ic} ${c.n} é de ${N.jog[d].nome}. Aluguel:`,j.pos)}return seguir(N)}
+  if(c.t==='imp')return cobra(N,k,c.v,null,`${c.ic} ${c.n}:`);
+  if(c.t==='vap'){prender(N,k);return prox(N)}
+  if(c.t==='s'){N.fase='sorte';N.sorte=null;return N}
+  return seguir(N)}
+ function prender(N,k){const j=N.jog[k];j.pos=7;j.pri=1;N.dupla=0;N.ev=`🚔 ${j.nome} foi para a detenção!`;N.log.push(N.ev)}
+ function pagaNotas(N,k,sel,valor,para){const j=N.jog[k];for(const v of BC_NOTAS)if((sel[v]||0)>(j.cart[v]||0))return false;const s=bcTotal(sel);if(s<valor)return false;
+  for(const v of BC_NOTAS)if(sel[v])j.cart[v]-=sel[v];if(s>valor)recebe(N,k,s-valor);if(para!=null)recebe(N,para,valor);return s-valor}
+ function faz(N,cmd,a){const k=N.vez,j=N.jog[k];
+  if(cmd==='rolar'&&N.fase==='rolar'){const d=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)],soma=d[0]+d[1],dup=d[0]===d[1];N.dados=d;N.cid=(N.cid||0)+1;N.ev='';
+   if(j.pri){if(dup){j.pri=0;N.ev=`${j.nome} tirou ${d[0]} e ${d[1]} e saiu da detenção!`;N.dupla=0}else{j.pri++;if(j.pri>3){j.pri=0;N.ev=`3 tentativas: ${j.nome} paga B$ 50 para sair.`;return cobra(N,k,50,null,'Fiança da detenção:')}N.ev=`${j.nome} continua na detenção.`;return prox(N)}}
+   else if(dup){N.dupla++;if(N.dupla>=3){prender(N,k);return prox(N)}}else N.dupla=0;
+   const ant=j.pos;j.pos=(j.pos+soma)%N4;if(j.pos<ant){recebe(N,k,200);N.ev=`💵 ${j.nome} passou pela largada e ganhou B$ 200!`}
+   N.log.push(`${j.nome} tirou ${d[0]}+${d[1]} e foi para ${BC[j.pos].n}.`);return cai(N,soma)}
+  if(cmd==='comprar'&&N.fase==='comprar'){const c=BC[j.pos],t=pagaNotas(N,k,a,c.pr,null);if(t===false)return null;N.dono[j.pos]=k;N.ev=`🏷️ ${j.nome} comprou ${c.ic} ${c.n}!${t?` (troco de B$ ${t})`:''}`;N.log.push(N.ev);return seguir(N)}
+  if(cmd==='passar'&&N.fase==='comprar')return seguir(N);
+  if(cmd==='pagar'&&N.fase==='pagar'){const p=N.pend,t=pagaNotas(N,k,a,p.valor,p.para);if(t===false)return null;N.ev=`${j.nome} pagou B$ ${p.valor}${p.para!=null?` a ${N.jog[p.para].nome}`:''}.${t?` Troco: B$ ${t}.`:''}`;N.log.push(N.ev);
+   if(p.casa!=null){N.casas[p.casa]=(N.casas[p.casa]||0)+1;N.ev=`🏠 ${j.nome} construiu em ${BC[p.casa].ic} ${BC[p.casa].n}!`;N.fase='rolar';N.pend=null;return N}
+   if(p.fianca){j.pri=0;N.fase='rolar';N.pend=null;N.ev=`${j.nome} pagou a fiança e saiu da detenção.`;return N}return seguir(N)}
+  if(cmd==='vender'&&N.fase==='pagar'&&N.dono[a]===k){const v=BC[a].pr/2+(N.casas[a]||0)*(BC[a].t==='p'?BC_GR[BC[a].g][1]/2:0);delete N.dono[a];delete N.casas[a];recebe(N,k,v);N.log.push(`${j.nome} vendeu ${BC[a].n} ao banco.`);return N}
+  if(cmd==='falir'){const p=N.pend;if(p&&p.para!=null)recebe(N,p.para,Math.min(p.valor,din(j)));j.cart={};j.fal=1;for(const i in N.dono)if(N.dono[i]===k){delete N.dono[i];delete N.casas[i]}N.ev=`💥 ${j.nome} faliu!`;N.log.push(N.ev);if(vivos(N).length<=1){terminar(N);return N}return prox(N)}
+  if(cmd==='sorte'&&N.fase==='sorte'&&!N.sorte){const s=BC_SORTE[Math.floor(Math.random()*BC_SORTE.length)];N.sorte=s;N.log.push(`❓ ${j.nome}: ${s[0]}`);return N}
+  if(cmd==='ok'&&N.fase==='sorte'&&N.sorte){const s=N.sorte;N.sorte=null;N.ev=`${s[2]} ${j.nome}: ${s[0]}`;
+   if(typeof s[1]==='number'){if(s[1]>0){recebe(N,k,s[1]);return seguir(N)}return cobra(N,k,-s[1],null,`${s[2]} ${s[0]}:`)}
+   if(s[1]==='aniv'){N.jog.forEach((o,i)=>{if(i!==k&&!o.fal){const sel=bcEscolhe(o.cart,20);if(sel)pagaNotas(N,i,sel,20,k)}});return seguir(N)}
+   if(s[1]==='ini'){j.pos=0;recebe(N,k,200);return seguir(N)}if(s[1]==='pri'){prender(N,k);return prox(N)}if(s[1]==='livre'){j.livre++;return seguir(N)}
+   if(s[1]==='v3'){j.pos=(j.pos+N4-3)%N4;return cai(N,N.dados?N.dados[0]+N.dados[1]:6)}return seguir(N)}
+  if(cmd==='fianca'&&N.fase==='rolar'&&j.pri){N.fase='pagar';N.pend={valor:50,para:null,motivo:'Fiança para sair da detenção:',fianca:1,cancela:1};return N}
+  if(cmd==='usalivre'&&N.fase==='rolar'&&j.livre){j.livre--;j.pri=0;N.ev=`🎟️ ${j.nome} usou a carta e saiu da detenção.`;return N}
+  if(cmd==='construir'&&N.fase==='rolar'){N.fase='construir';return N}
+  if(cmd==='casa'&&N.fase==='construir'&&construiveis(N,k).includes(a)){N.fase='pagar';N.pend={valor:BC_GR[BC[a].g][1],para:null,motivo:`${(N.casas[a]||0)===4?'Hotel':'Casa'} em ${BC[a].ic} ${BC[a].n}:`,casa:a,cancela:1,i:a};return N}
+  if(cmd==='cancela'&&(N.fase==='construir'||(N.fase==='pagar'&&N.pend&&N.pend.cancela))){N.fase='rolar';N.pend=null;return N}
+  return null}
+ /* robô: compra se sobrar dinheiro, paga com as notas, vira as cartas */
  function cpu(N){const k=N.vez,j=N.jog[k];
-  if(N.fase==='comprar')return faz(N,j.din-BC[j.pos].pr>=150?'comprar':'passar');
-  const cons=construiveis(N,k).filter(i=>j.din-BC_GR[BC[i].g][1]>=300);if(cons.length)return faz(N,'casa',cons[0]);
-  if(N.fase==='rolar'){if(j.pri&&j.livre)return faz(N,'usalivre');if(j.pri&&j.din>500)return faz(N,'fianca');return faz(N,'rolar')}return faz(N,'fimvez')}
- box.addEventListener('click',e=>{const cel=e.target.closest('.bcc');if(cel&&E){sel=+cel.dataset.c===sel?null:+cel.dataset.c;tab();return}const b=e.target.closest('button');if(!b||!E)return;
-  if(b.dataset.bc==='nova'){if(mp){if(mp.dono)ctl.envia(bcInicio(E.jog.map(j=>({u:j.u,cpu:j.cpu,nome:j.nome})),E.op),'');else toast('Peça para quem convidou começar outra.')}else comeca();return}
-  if(!ctl.minha())return;const N=vlC(E);const r=b.dataset.bc?faz(N,b.dataset.bc):b.dataset.casa!=null?faz(N,'casa',+b.dataset.casa):null;if(r){sfx.ok();ctl.envia(r,r.fim)}});
- ctl=vlTurnos(api,{render:mostra,cpu,atraso:1100});
- function comeca(){const t=box.querySelector('.bcw');t.style.display='none';const s=document.createElement('div');s.className='vlsetupw';box.appendChild(s);
-  vlSetup(s,{t:'🏦 Banco da Cidade',d:'Jogue os dados, compre os lugares de Bastiland e cobre aluguel de quem cair neles. Com um grupo inteiro da mesma cor, dá para construir casas e hotéis. Quem falir sai do jogo!',min:1,max:5,pad:2,extra:'<label class="vlop1">Duração <select data-op="voltas"><option value="15">curta (15 rodadas)</option><option value="30">média (30 rodadas)</option><option value="0">até sobrar um</option></select></label>'},(n,op)=>{s.remove();t.style.display='';ctl.inicia(bcInicio(vlJogSolo(n),op))})}
+  if(N.fase==='comprar'){const c=BC[j.pos];if(din(j)-c.pr>=150){const s=bcEscolhe(j.cart,c.pr);if(s)return faz(N,'comprar',s)}return faz(N,'passar')}
+  if(N.fase==='pagar'){const s=bcEscolhe(j.cart,N.pend.valor);if(s)return faz(N,'pagar',s);const p=BC.map((c,i)=>i).filter(i=>N.dono[i]===k).sort((a,b)=>BC[a].pr-BC[b].pr)[0];return p!=null?faz(N,'vender',p):faz(N,'falir')}
+  if(N.fase==='sorte')return faz(N,N.sorte?'ok':'sorte');
+  if(N.fase==='construir'){const c=construiveis(N,k).find(i=>din(j)-BC_GR[BC[i].g][1]>=300);return c!=null?faz(N,'casa',c):faz(N,'cancela')}
+  if(N.fase==='rolar'){if(j.pri&&j.livre)return faz(N,'usalivre');if(j.pri&&din(j)>500)return faz(N,'fianca');if(construiveis(N,k).some(i=>din(j)-BC_GR[BC[i].g][1]>=300))return faz(N,'construir');return faz(N,'rolar')}
+  return null}
+ function joga(cmd,a){if(!E||!ctl.minha())return;const N=faz(vlC(E),cmd,a);if(N){if(cmd==='comprar'||cmd==='pagar'){cart=false;mesa={};tone(880,.08,'triangle',.05);setTimeout(()=>tone(1175,.1,'triangle',.05),110)}else sfx.ok();ctl.envia(N,N.fim)}}
+ box.addEventListener('click',e=>{if(!E)return;const t=e.target;const me=E.jog[ctl.meu()];
+  const c=t.closest('[data-c]');if(c&&!t.closest('.bccarteira [data-tira],.bccarteira [data-volta]')){if(!cart||t.closest('.bcmeus')){ver=+c.dataset.c===ver?null:+c.dataset.c;if(t.closest('.bcmeus'))cart=false;pista();modal()}return}
+  const tira=t.closest('[data-tira]');if(tira&&me){const v=+tira.dataset.tira;if((me.cart[v]||0)>(mesa[v]||0)){mesa[v]=(mesa[v]||0)+1;tone(500+v/2,.04,'triangle',.03)}modal();return}
+  const volta=t.closest('[data-volta]');if(volta){const v=+volta.dataset.volta;if(mesa[v]){mesa[v]--;tone(400,.04,'triangle',.03)}modal();return}
+  const vd=t.closest('[data-vende]');if(vd){joga('vender',+vd.dataset.vende);return}
+  const cs=t.closest('[data-casa]');if(cs){joga('casa',+cs.dataset.casa);return}
+  const b=t.closest('[data-bc]');if(!b)return;const k=b.dataset.bc;
+  if(k==='nova'){if(mp){if(mp.dono)ctl.envia(bcInicio(E.jog.map(j=>({u:j.u,cpu:j.cpu,nome:j.nome})),E.op),'');else toast('Peça para quem convidou começar outra.')}else comeca();return}
+  if(k==='carteira'||k==='abrecart'){cart=true;mesa={};ver=null;modal();return}if(k==='fecha'){cart=false;mesa={};modal();return}if(k==='fechaver'){ver=null;pista();modal();return}
+  if(k==='paga'){joga(E.fase==='comprar'?'comprar':'pagar',Object.assign({},mesa));return}
+  joga(k)});
+ ctl=vlTurnos(api,{render:mostra,cpu,atraso:1300});
+ function comeca(){const t=box.querySelector('.bcw2');t.style.display='none';const s=document.createElement('div');s.className='vlsetupw';box.appendChild(s);vis=[];ultCid=-1;
+  vlSetup(s,{t:'🏦 Banco da Cidade',d:'Uma corrida pela cidade! Chacoalhe os dados, ande pela pista, compre lugares pagando com as notas da sua carteira e cobre aluguel de quem cair neles. Com as duas casas da mesma cor, dá para construir. Quem falir sai do jogo!',min:1,max:1,pad:1,extra:'<label class="vlop1">Duração <select data-op="voltas"><option value="15">curta (15 rodadas)</option><option value="30">média (30 rodadas)</option><option value="0">até sobrar um</option></select></label>'},(n,op)=>{s.remove();t.style.display='';ctl.inicia(bcInicio(vlJogSolo(n),op))})}
  if(!mp)comeca();
- return{destroi(){ctl.para()}}}
-/* ---------- Detetive da Mansão ---------- */
-const DT={sus:[['🎩','Barão Bigodudo'],['🪶','Madame Pluma'],['🌶️','Chef Pimenta'],['🌿','Jardineiro Raiz'],['🎻','Maestro Batuta'],['🔬','Doutora Lupa']],
- obj:[['☂️','Guarda-chuva'],['🔍','Lupa gigante'],['🗝️','Chave dourada'],['🪢','Corda de pular'],['🔦','Lanterna'],['🧹','Vassoura']],
- sal:[['📚','Biblioteca'],['🍳','Cozinha'],['💃','Salão de Baile'],['🌺','Jardim de Inverno'],['🎹','Sala de Música'],['🖋️','Escritório'],['🍽️','Sala de Jantar'],['🔭','Observatório'],['🧸','Sótão']]};
+ return{destroi(){ctl.para();clearTimeout(animT);if(limpaCh)limpaCh()}}}
+
+/* ---------- Detetive do Vale do Sussurro ---------- */
+const DT={sus:[['🌑','Eclipso','#4a3a6a'],['🦉','Ônix','#6a4a2a'],['🎭','Pierrô','#c2185b'],['🏴‍☠️','Capitão Tormenta','#1a3a5a'],['👦','Menino Basti','#2e7d32']],
+ obj:[['🔍','Lupa de cristal'],['⏳','Ampulheta'],['🗝️','Chave do cofre'],['🔭','Luneta'],['🪶','Pena de coruja'],['🧭','Bússola']],
+ sal:[['🧿','Loja de Curiosidades'],['📚','Biblioteca Abandonada'],['🕰️','Torre do Relógio'],['🌲','Floresta dos Pinheiros'],['💎','Caverna dos Cristais'],['🪞','Lago Espelhado'],['🌌','Observatório da Colina'],['🔐','Cofre do Sétimo Símbolo'],['🎵','Coreto Musical']]};
+const DT_MIST='Alguém sumiu com a Página Dourada do Diário! Descubra QUEM foi, COM o quê e ONDE.';
 const DT_CARTAS=[...DT.sus.map((c,i)=>'s'+i),...DT.obj.map((c,i)=>'o'+i),...DT.sal.map((c,i)=>'r'+i)];
-const dtNome=k=>{const L={s:DT.sus,o:DT.obj,r:DT.sal}[k[0]][+k.slice(1)];return L[0]+' '+L[1]};
+const dtC=k=>({s:DT.sus,o:DT.obj,r:DT.sal}[k[0]][+k.slice(1)]);
+const dtNome=k=>{const L=dtC(k);return L[0]+' '+L[1]};
 const DT_PASS={0:8,8:0,2:6,6:2};
-function dtInicio(jog,op){const emb=L=>L.slice().sort(()=>Math.random()-.5);const sol={s:'s'+Math.floor(Math.random()*6),o:'o'+Math.floor(Math.random()*6),r:'r'+Math.floor(Math.random()*9)};
- const resto=emb(DT_CARTAS.filter(c=>c!==sol.s&&c!==sol.o&&c!==sol.r));jog=jog.map((j,i)=>Object.assign(j,{mao:[],sala:[0,2,6,8,4,1][i%6],fora:0,cor:VL_CORJ[i],viu:[]}));resto.forEach((c,i)=>jog[i%jog.length].mao.push(c));
- return{jog,sol,vez:0,fase:'rolar',dado:null,pal:null,mostra:null,log:['Alguém sumiu com a Lua Dourada, o troféu da mansão! Descubra QUEM foi, COM o quê e ONDE.'],op,sus:{}}}
+function dtInicio(jog,op){const emb=L=>L.slice().sort(()=>Math.random()-.5);const sol={s:'s'+Math.floor(Math.random()*DT.sus.length),o:'o'+Math.floor(Math.random()*DT.obj.length),r:'r'+Math.floor(Math.random()*DT.sal.length)};
+ const resto=emb(DT_CARTAS.filter(c=>c!==sol.s&&c!==sol.o&&c!==sol.r));jog=jog.map((j,i)=>Object.assign(j,{mao:[],sala:[4,0,2,6,8,1][i%6],fora:0,cor:VL_CORJ[i],viu:[]}));resto.forEach((c,i)=>jog[i%jog.length].mao.push(c));
+ return{jog,sol,vez:0,fase:'rolar',dado:null,pal:null,mostra:null,log:[DT_MIST],op,sus:{},cid:0}}
+/* a planta do vale, desenhada com chão, paredes e tapetes que parecem ter fundo */
+function dtPlanta(cv){const W=cv.width,H=cv.height,x=cv.getContext('2d'),cw=W/3,ch=H/3,pa=14;
+ const rr=(X,Y,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()};
+ const emo=(e,X,Y,s,sombra=true)=>{x.font=`${s}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`;x.textAlign='center';x.textBaseline='middle';if(sombra){x.save();x.globalAlpha=.28;x.filter='blur(3px)';x.fillStyle='#000';x.beginPath();x.ellipse(X+s*.12,Y+s*.42,s*.36,s*.12,0,0,7);x.fill();x.restore()}x.fillText(e,X,Y)};
+ const buraco=(X,Y,R,c1,c2)=>{for(let k=0;k<14;k++){const r=R*(1-k/14);x.fillStyle=k%2?c1:c2;x.globalAlpha=.25+k*.05;x.beginPath();x.ellipse(X,Y,r,r*.62,0,0,7);x.fill()}x.globalAlpha=1;const g=x.createRadialGradient(X,Y,0,X,Y,R*.35);g.addColorStop(0,'#000');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.ellipse(X,Y,R*.4,R*.25,0,0,7);x.fill()};
+ x.fillStyle='#2a1a12';x.fillRect(0,0,W,H);
+ const piso=[(X,Y,w,h)=>{const q=w/8;for(let i=0;i<8;i++)for(let j=0;j<Math.ceil(h/q);j++){x.fillStyle=(i+j)%2?'#e9dcc4':'#7a5a8a';x.fillRect(X+i*q,Y+j*q,q,q)}},
+  (X,Y,w,h)=>{for(let i=0;i<h;i+=16){x.fillStyle=i/16%2?'#8a5a34':'#7a4c2a';x.fillRect(X,Y+i,w,16)}x.strokeStyle='rgba(0,0,0,.15)';for(let i=0;i<h;i+=16)for(let k=(i/16%2)*40;k<w;k+=80){x.beginPath();x.moveTo(X+k,Y+i);x.lineTo(X+k,Y+i+16);x.stroke()}},
+  (X,Y,w,h)=>{x.fillStyle='#9a9aa8';x.fillRect(X,Y,w,h);for(let i=0;i<30;i++){x.fillStyle=`rgba(${i%2?255:40},${i%2?255:40},${i%2?255:60},.12)`;rr(X+(i*53)%w,Y+(i*37)%h,40,26,8);x.fill()}},
+  (X,Y,w,h)=>{const g=x.createLinearGradient(X,Y,X,Y+h);g.addColorStop(0,'#4f9a4a');g.addColorStop(1,'#2f6a34');x.fillStyle=g;x.fillRect(X,Y,w,h);for(let i=0;i<120;i++){x.fillStyle='rgba(180,255,150,.18)';x.fillRect(X+(i*71)%w,Y+(i*43)%h,2,6)}},
+  (X,Y,w,h)=>{x.fillStyle='#3a3046';x.fillRect(X,Y,w,h);for(let i=0;i<40;i++){x.fillStyle=`hsla(${180+i*9},80%,70%,.25)`;x.beginPath();x.moveTo(X+(i*61)%w,Y+(i*29)%h);x.lineTo(X+(i*61)%w+8,Y+(i*29)%h+14);x.lineTo(X+(i*61)%w-8,Y+(i*29)%h+14);x.fill()}},
+  (X,Y,w,h)=>{const g=x.createLinearGradient(X,Y,X+w,Y+h);g.addColorStop(0,'#5fb6e8');g.addColorStop(1,'#1f6aa8');x.fillStyle=g;x.fillRect(X,Y,w,h);x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=2;for(let i=0;i<10;i++){x.beginPath();x.ellipse(X+w/2,Y+h/2,w*.08+i*14,h*.05+i*9,0,0,7);x.stroke()}},
+  (X,Y,w,h)=>{x.fillStyle='#141838';x.fillRect(X,Y,w,h);for(let i=0;i<70;i++){x.fillStyle=`rgba(255,255,255,${.3+(i%5)*.12})`;x.fillRect(X+(i*67)%w,Y+(i*41)%h,2,2)}},
+  (X,Y,w,h)=>{const g=x.createLinearGradient(X,Y,X+w,Y);g.addColorStop(0,'#6a6f78');g.addColorStop(.5,'#9aa0aa');g.addColorStop(1,'#6a6f78');x.fillStyle=g;x.fillRect(X,Y,w,h);x.fillStyle='rgba(0,0,0,.25)';for(let i=12;i<w;i+=24)for(let j=12;j<h;j+=24){x.beginPath();x.arc(X+i,Y+j,2,0,7);x.fill()}},
+  (X,Y,w,h)=>{x.fillStyle='#c8b28a';x.fillRect(X,Y,w,h);x.fillStyle='rgba(120,80,40,.15)';for(let i=0;i<w;i+=22)x.fillRect(X+i,Y,2,h)}];
+ const deco=[(X,Y,w,h)=>{for(let k=0;k<3;k++){x.fillStyle='#5a3a24';x.fillRect(X+10+k*(w-20)/3,Y+8,(w-20)/3-8,18);emo(['🏺','🧸','🪆'][k],X+10+k*(w-20)/3+(w-20)/6-4,Y+4,22,false)}emo('🧿',X+w*.5,Y+h*.55,46)},
+  (X,Y,w,h)=>{const cs=['#c62828','#1565c0','#2e7d32','#f9a825','#6a1b9a','#ef6c00'];for(let i=0;i<(w-20)/9;i++){x.fillStyle=cs[i%6];x.fillRect(X+10+i*9,Y+6,7,26+(i%3)*4)}x.fillStyle='#4a2a14';x.fillRect(X+8,Y+34,w-16,6);buraco(X+w*.5,Y+h*.62,Math.min(w,h)*.3,'#5a2a1a','#d9a46a');emo('📚',X+w*.22,Y+h*.6,30)},
+  (X,Y,w,h)=>{x.fillStyle='rgba(0,0,0,.2)';x.beginPath();x.arc(X+w/2,Y+h*.55,Math.min(w,h)*.34,0,7);x.fill();x.strokeStyle='#e8d8a8';x.lineWidth=5;x.beginPath();x.arc(X+w/2,Y+h*.55,Math.min(w,h)*.3,0,7);x.stroke();emo('🕰️',X+w/2,Y+h*.55,52)},
+  (X,Y,w,h)=>{[[.18,.3],[.8,.28],[.3,.78],[.75,.75],[.55,.35]].forEach(([a,b],k)=>emo(k===4?'🍄':'🌲',X+w*a,Y+h*b,k===4?24:40))},
+  (X,Y,w,h)=>{buraco(X+w/2,Y+h*.6,Math.min(w,h)*.36,'#1a1026','#7a5aa8');[[.2,.3],[.82,.32],[.5,.25]].forEach(([a,b])=>emo('💎',X+w*a,Y+h*b,28))},
+  (X,Y,w,h)=>{emo('🦢',X+w*.3,Y+h*.6,34);emo('🪞',X+w*.72,Y+h*.38,36)},
+  (X,Y,w,h)=>{x.strokeStyle='rgba(180,200,255,.5)';x.lineWidth=3;x.beginPath();x.arc(X+w/2,Y+h*.62,Math.min(w,h)*.32,Math.PI,0);x.stroke();emo('🔭',X+w*.5,Y+h*.58,46);emo('🌙',X+w*.82,Y+h*.24,22,false);emo('🪐',X+w*.18,Y+h*.26,22,false)},
+  (X,Y,w,h)=>{const R=Math.min(w,h)*.32;x.fillStyle='#3a3f48';x.beginPath();x.arc(X+w/2,Y+h*.56,R+8,0,7);x.fill();x.fillStyle='#b0b6c0';x.beginPath();x.arc(X+w/2,Y+h*.56,R,0,7);x.fill();x.strokeStyle='#5a606a';x.lineWidth=4;for(let k=0;k<7;k++){const a=k*Math.PI*2/7;x.beginPath();x.moveTo(X+w/2,Y+h*.56);x.lineTo(X+w/2+Math.cos(a)*R,Y+h*.56+Math.sin(a)*R);x.stroke()}emo('🔐',X+w/2,Y+h*.56,40,false)},
+  (X,Y,w,h)=>{const R=Math.min(w,h)*.36,cx=X+w/2,cy=Y+h*.58;x.fillStyle='#8a5a34';x.beginPath();for(let k=0;k<8;k++){const a=k*Math.PI/4+Math.PI/8;x.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R*.7)}x.closePath();x.fill();x.strokeStyle='#5a3a1a';x.lineWidth=3;x.stroke();emo('🎵',cx-18,cy-8,26,false);emo('🎶',cx+20,cy+4,24,false)}];
+ for(let i=0;i<9;i++){const X=(i%3)*cw,Y=Math.floor(i/3)*ch;
+  x.fillStyle='#4a3020';rr(X+4,Y+4,cw-8,ch-8,16);x.fill();
+  x.save();rr(X+pa,Y+pa,cw-2*pa,ch-2*pa,10);x.clip();piso[i](X+pa,Y+pa,cw-2*pa,ch-2*pa);deco[i](X+pa,Y+pa,cw-2*pa,ch-2*pa);
+  const sh=x.createLinearGradient(X,Y+pa,X,Y+pa+26);sh.addColorStop(0,'rgba(0,0,0,.45)');sh.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=sh;x.fillRect(X+pa,Y+pa,cw-2*pa,26);
+  const sl=x.createLinearGradient(X+pa,Y,X+pa+18,Y);sl.addColorStop(0,'rgba(0,0,0,.3)');sl.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=sl;x.fillRect(X+pa,Y+pa,18,ch-2*pa);x.restore();
+  x.strokeStyle='#c8a070';x.lineWidth=3;rr(X+pa-2,Y+pa-2,cw-2*pa+4,ch-2*pa+4,11);x.stroke();
+  if(DT_PASS[i]!=null){x.fillStyle='#3a2210';rr(X+cw-pa-38,Y+ch-pa-34,30,26,4);x.fill();x.strokeStyle='#d8b07a';x.lineWidth=2;x.stroke();x.fillStyle='#d8b07a';x.fillRect(X+cw-pa-36,Y+ch-pa-22,26,2)}}
+ /* portas entre as salas vizinhas */
+ x.fillStyle='#c8a070';for(let i=0;i<9;i++){const X=(i%3)*cw,Y=Math.floor(i/3)*ch;if(i%3<2){x.fillRect(X+cw-pa-2,Y+ch/2-18,2*pa+4,36)}if(i<6){x.fillRect(X+cw/2-18,Y+ch-pa-2,36,2*pa+4)}}}
 function vlDetetive(api){const box=api.box,mp=api.mp;
- box.innerHTML=`<div class="dtw"><div class="dtmapa" id="dtm"></div><div class="tblado"><div class="tbjogs" id="dtj"></div><div class="tbacao" id="dta"></div><details class="dtnotas" open><summary>📒 Minhas anotações</summary><div id="dtn"></div></details><div class="tblog" id="dtl"></div></div></div>`;
- let ctl,E;const nota={};
- const adj=i=>{const r=Math.floor(i/3),c=i%3,L=[];if(r>0)L.push(i-3);if(r<2)L.push(i+3);if(c>0)L.push(i-1);if(c<2)L.push(i+1);return L};
+ box.innerHTML=`<div class="dtw2"><div class="dtmap2"><canvas id="dtcv" width="960" height="660"></canvas><div class="dtgrade" id="dtg"></div><div class="dtrev" id="dtr" hidden></div></div><div class="dtlado"><div id="dtj"></div><div class="dtac" id="dta"></div><details class="dtnotas"><summary>📒 Minhas anotações</summary><div id="dtn"></div></details><details class="bclog"><summary>📜 O que aconteceu</summary><div id="dtl"></div></details></div></div>`;
+ let ctl,E,limpaCh=null,escS=null,escO=null,escR=null,ultMostra=0,ultCid=-1;const nota={};dtPlanta(box.querySelector('#dtcv'));
  const dist=(a,b)=>Math.abs(Math.floor(a/3)-Math.floor(b/3))+Math.abs(a%3-b%3);
  const alcance=(N,k)=>{const j=N.jog[k],p=Math.ceil(N.dado/2);const L=DT.sal.map((_,i)=>i).filter(i=>i!==j.sala&&dist(i,j.sala)<=p);if(DT_PASS[j.sala]!=null&&!L.includes(DT_PASS[j.sala]))L.push(DT_PASS[j.sala]);return L};
- function mapa(){const eu=ctl.meu(),pode=ctl.minha()&&E.fase==='mover'?alcance(E,eu):[];box.querySelector('#dtm').innerHTML=DT.sal.map((s,i)=>`<button class="dtsala ${pode.includes(i)?'pode':''} ${E.jog[eu]&&E.jog[eu].sala===i?'aqui':''}" data-sala="${i}" ${pode.includes(i)?'':'tabindex="-1"'}><span class="dtse">${s[0]}</span><b>${s[1]}</b>${DT_PASS[i]!=null?'<small class="dtpass">🕳️ passagem secreta</small>':''}
-  <div class="dtpe">${E.jog.map((j,k)=>j.sala===i?`<i style="background:${j.cor}" title="${esc(j.nome)}">${k+1}</i>`:'').join('')}${Object.entries(E.sus).filter(([,v])=>v===i).map(([k])=>`<em title="${esc(DT.sus[k][1])}">${DT.sus[k][0]}</em>`).join('')}</div></button>`).join('')}
- function painel(){const eu=ctl.meu();box.querySelector('#dtj').innerHTML=E.jog.map((j,i)=>`<div class="tbj ${i===E.vez?'vez':''} ${j.fora?'feito':''}"><i style="background:${j.cor}">${i+1}</i><div><b>${esc(j.nome)}</b>${i===eu?' <small>(você)</small>':''}<small>${j.fora?'errou a acusação':DT.sal[j.sala][1]} · ${j.mao.length} cartas</small></div></div>`).join('');
-  box.querySelector('#dtl').innerHTML=E.log.slice(-7).reverse().map(l=>`<p>${esc(l)}</p>`).join('');
+ const carta=(k,attr,cls)=>{const c=dtC(k),tipo={s:'suspeito',o:'objeto',r:'lugar'}[k[0]];return`<button class="dtcarta t${k[0]} ${cls||''}" ${attr||''}><em>${tipo}</em><span>${c[0]}</span><b>${esc(c[1])}</b></button>`};
+ function mapa(){const eu=ctl.meu(),pode=ctl.minha()&&E.fase==='mover'?alcance(E,eu):[];box.querySelector('#dtg').innerHTML=DT.sal.map((s,i)=>`<button class="dtq ${pode.includes(i)?'pode':''} ${E.jog[eu]&&E.jog[eu].sala===i?'aqui':''}" data-sala="${i}" ${pode.includes(i)?'':'tabindex="-1"'}><b class="dtql">${s[0]} ${esc(s[1])}</b>${DT_PASS[i]!=null?'<small class="dtpas">🕳️ passagem secreta</small>':''}
+  <span class="dtpes">${E.jog.map((j,k)=>j.sala===i?`<i style="--pc:${j.cor}" title="${esc(j.nome)}">${esc((j.nome.replace(/^\P{L}+/u,'')||'?')[0].toUpperCase())}</i>`:'').join('')}${Object.entries(E.sus).filter(([,v])=>v===i).map(([k])=>`<em title="${esc(DT.sus[k][1])}">${DT.sus[k][0]}</em>`).join('')}</span></button>`).join('')}
+ function painel(){const eu=ctl.meu();box.querySelector('#dtj').innerHTML=E.jog.map((j,i)=>`<div class="dtjog ${i===E.vez?'vez':''} ${j.fora?'fora':''}" style="--pc:${j.cor}"><div class="dtjt"><i></i><b>${esc(j.nome)}</b><small>${j.fora?'errou a acusação':DT.sal[j.sala][0]+' '+esc(DT.sal[j.sala][1])}</small></div>
+  ${i===eu?`<div class="dtmao2">${j.mao.map(c=>carta(c,E.fase==='responder'&&E.resp===eu&&[E.pal.s,E.pal.o,E.pal.r].includes(c)?`data-mostra="${c}"`:'',E.fase==='responder'&&E.resp===eu?([E.pal.s,E.pal.o,E.pal.r].includes(c)?'pode':'apaga'):'')).join('')}</div>`:`<div class="dtcostas">${j.mao.map(()=>'<span></span>').join('')}</div>`}</div>`).join('');
+  box.querySelector('#dtl').innerHTML=E.log.slice(-10).reverse().map(l=>`<p>${esc(l)}</p>`).join('');
   const me=E.jog[eu];if(!me)return;const visto=new Set(me.viu),mao=new Set(me.mao);
-  box.querySelector('#dtn').innerHTML=[['Quem?','s',DT.sus],['Com o quê?','o',DT.obj],['Onde?','r',DT.sal]].map(([t,p,L])=>`<p class="dtnt">${t}</p><div class="dtng">${L.map((c,i)=>{const k=p+i,st=mao.has(k)?'mao':visto.has(k)?'viu':nota[k]||'';return`<button class="dtn ${st}" data-nota="${k}" title="${st==='mao'?'está na sua mão':st==='viu'?'alguém te mostrou':'toque para marcar'}">${c[0]} ${c[1]}${st==='mao'?' ✋':st==='viu'?' 👁️':st==='x'?' ✗':st==='q'?' ❓':''}</button>`}).join('')}</div>`).join('')}
- function acao(){const a=box.querySelector('#dta'),eu=ctl.meu(),me=E.jog[eu],j=E.jog[E.vez];
-  if(E.fim){a.innerHTML=`<p class="tbfim">🏆 ${esc(E.fim)}</p><p>Foi <b>${dtNome(E.sol.s)}</b>, com <b>${dtNome(E.sol.o)}</b>, no(a) <b>${dtNome(E.sol.r)}</b>!</p><button class="btn" data-dt="nova">Jogar de novo</button>`;return}
-  let h=me?`<p class="dtmao">Suas cartas: ${me.mao.map(c=>`<span>${dtNome(c)}</span>`).join('')}</p>`:'';
-  if(E.mostra&&E.mostra.para===eu&&E.mostra.carta)h+=`<p class="dtviu">👁️ <b>${esc(E.jog[E.mostra.de].nome)}</b> te mostrou: <b>${dtNome(E.mostra.carta)}</b></p>`;
-  if(E.fase==='responder'&&E.resp===eu){const tem=me.mao.filter(c=>[E.pal.s,E.pal.o,E.pal.r].includes(c));a.innerHTML=h+`<p><b>${esc(j.nome)}</b> desconfia de ${dtNome(E.pal.s)} com ${dtNome(E.pal.o)} no(a) ${dtNome(E.pal.r)}. Escolha uma carta sua para mostrar só para essa pessoa:</p>${tem.map(c=>`<button class="btn" data-mostra="${c}">${dtNome(c)}</button>`).join('')}`;return}
-  if(!ctl.minha()){a.innerHTML=h+`<p>${E.fase==='responder'?`Esperando <b>${esc(E.jog[E.resp].nome)}</b> responder…`:`Vez de <b>${esc(j.nome)}</b>…`}</p>`;return}
-  if(E.fase==='rolar')h+=`<p><b>Sua vez!</b> Você está no(a) ${DT.sal[me.sala][1]}.</p><button class="btn main" data-dt="rolar">🎲 Jogar o dado</button><button class="btn" data-dt="ficar">Ficar nesta sala e investigar</button>`;
-  else if(E.fase==='mover')h+=`<p>Tirou <b>${E.dado}</b>! Toque numa sala brilhando no mapa para ir até ela.</p><button class="btn" data-dt="ficar">Ficar onde está</button>`;
-  else if(E.fase==='palpite')h+=`<p>No(a) <b>${DT.sal[me.sala][1]}</b>: quem foi e com o quê?</p><div class="dtsel"><select id="dts">${DT.sus.map((c,i)=>`<option value="s${i}">${c[0]} ${c[1]}</option>`).join('')}</select><select id="dto">${DT.obj.map((c,i)=>`<option value="o${i}">${c[0]} ${c[1]}</option>`).join('')}</select></div><button class="btn main" data-dt="palpite">🕵️ Dar o palpite</button><button class="btn" data-dt="pular">Não investigar agora</button>`;
-  else if(E.fase==='acusar?')h+=`<p>Você já sabe a resposta?</p><button class="btn" data-dt="acusarabre">⚖️ Fazer a acusação final</button><button class="btn main" data-dt="fimvez">✔ Terminar a vez</button>`;
-  else if(E.fase==='acusar')h+=`<p>⚖️ Acusação final (se errar, sai da investigação!):</p><div class="dtsel"><select id="das">${DT.sus.map((c,i)=>`<option value="s${i}">${c[0]} ${c[1]}</option>`).join('')}</select><select id="dao">${DT.obj.map((c,i)=>`<option value="o${i}">${c[0]} ${c[1]}</option>`).join('')}</select><select id="dar">${DT.sal.map((c,i)=>`<option value="r${i}">${c[0]} ${c[1]}</option>`).join('')}</select></div><button class="btn main" data-dt="acusar">⚖️ Acusar!</button><button class="btn" data-dt="fimvez">Desistir e terminar a vez</button>`;
-  a.innerHTML=h}
- function mostra(n,ant){E=n;mapa();painel();acao();if(n.fim&&(!ant||!ant.fim)){const eu=ctl.meu();if(n.venc===eu)api.festa();if(!mp&&n.venc===eu)api.rec((api.recDe()||0)+1)}
-  if(n.mostra&&n.mostra.para===ctl.meu()&&n.mostra.carta&&(!ant||!ant.mostra||ant.mostra.id!==n.mostra.id))tone(880,.1,'triangle',.05)}
+  box.querySelector('#dtn').innerHTML=[['Quem?','s',DT.sus],['Com o quê?','o',DT.obj],['Onde?','r',DT.sal]].map(([t,p,L])=>`<p class="dtnt">${t}</p><div class="dtng">${L.map((c,i)=>{const k=p+i,st=mao.has(k)?'mao':visto.has(k)?'viu':nota[k]||'';return`<button class="dtn ${st}" data-nota="${k}">${c[0]} ${esc(c[1])}${st==='mao'?' ✋':st==='viu'?' 👁️':st==='x'?' ✗':st==='q'?' ❓':''}</button>`}).join('')}</div>`).join('')+'<p class="muted" style="font-size:11px;margin:4px 0 0">✋ está com você · 👁️ te mostraram · toque para marcar ✗ ou ❓</p>'}
+ const escolhe=(tit,p,L,sel)=>`<p class="dtpt">${tit}</p><div class="dtesc">${L.map((c,i)=>`<button class="dtop ${sel===p+i?'on':''}" data-esc="${p+i}"><span>${c[0]}</span><small>${esc(c[1])}</small></button>`).join('')}</div>`;
+ function acao(){const a=box.querySelector('#dta'),eu=ctl.meu(),me=E.jog[eu],j=E.jog[E.vez];if(limpaCh){limpaCh();limpaCh=null}
+  if(E.fim){a.innerHTML=`<p class="tbfim">🏆 ${esc(E.fim)}</p><div class="dtsol">${carta(E.sol.s)}${carta(E.sol.o)}${carta(E.sol.r)}</div><button class="btn main" data-dt="nova">Jogar de novo</button>`;return}
+  if(E.fase==='responder'&&E.resp===eu){a.innerHTML=`<p><b>${esc(j.nome)}</b> desconfia de <b>${dtNome(E.pal.s)}</b> com <b>${dtNome(E.pal.o)}</b> no(a) <b>${dtNome(E.pal.r)}</b>.</p><p class="dtpisca">👇 Escolha nas suas cartas (brilhando, embaixo do seu nome) uma para mostrar só para essa pessoa.</p>`;return}
+  if(!ctl.minha()){a.innerHTML=`<p class="bcvez">${E.fase==='responder'?`Esperando <b>${esc(E.jog[E.resp].nome)}</b> escolher uma carta…`:E.fase==='rolar'?`🫳 <b>${esc(j.nome)}</b> está carregando o dado…`:`Vez de <b style="color:${j.cor}">${esc(j.nome)}</b>…`}</p>${E.dado&&E.fase!=='rolar'?vlDadosHTML([E.dado],false):''}`;return}
+  if(E.fase==='rolar'){a.innerHTML=`<p><b>Sua vez!</b> Você está no(a) ${DT.sal[me.sala][0]} ${esc(DT.sal[me.sala][1])}.</p><div id="dtch"></div><button class="btn" data-dt="ficar">🔎 Ficar aqui e investigar</button>`;
+   limpaCh=vlChacoalha(a.querySelector('#dtch'),{n:1,rot:'CAMPO DE FORÇA',passo:.1,msg:'Aperte <b>Espaço</b> umas 10 vezes (ou clique na mão) para encher o campo de força e lançar o dado!',cb:()=>joga('rolar')});return}
+  if(E.fase==='mover'){a.innerHTML=`${vlDadosHTML([E.dado],E.cid!==ultCid)}<p>Tirou <b>${E.dado}</b>! Toque num lugar que está brilhando no mapa para ir até lá.</p><button class="btn" data-dt="ficar">Ficar onde está</button>`;ultCid=E.cid;return}
+  if(E.fase==='palpite'){a.innerHTML=`<p>No(a) <b>${DT.sal[me.sala][0]} ${esc(DT.sal[me.sala][1])}</b>: quem foi e com o quê?</p>${escolhe('Quem?','s',DT.sus,escS)}${escolhe('Com o quê?','o',DT.obj,escO)}<button class="btn main" data-dt="palpite" ${escS&&escO?'':'disabled'}>🕵️ Dar o palpite</button><button class="btn" data-dt="pular">Não investigar agora</button>`;return}
+  if(E.fase==='acusar?'){a.innerHTML=`<p>Você já sabe a resposta?</p><button class="btn" data-dt="acusarabre">⚖️ Fazer a acusação final</button><button class="btn main" data-dt="fimvez">Passar a vez ➜</button>`;return}
+  if(E.fase==='acusar'){a.innerHTML=`<p>⚖️ Acusação final (se errar, sai da investigação!)</p>${escolhe('Quem?','s',DT.sus,escS)}${escolhe('Com o quê?','o',DT.obj,escO)}${escolhe('Onde?','r',DT.sal,escR)}<button class="btn main" data-dt="acusar" ${escS&&escO&&escR?'':'disabled'}>⚖️ Acusar!</button><button class="btn" data-dt="fimvez">Desistir e passar a vez</button>`}}
+ function revela(){const r=box.querySelector('#dtr'),eu=ctl.meu();const m=E.mostra;if(m&&m.para===eu&&m.carta&&m.id!==ultMostra){ultMostra=m.id;r.hidden=false;r.innerHTML=`<div class="dtrevc"><p><b>${esc(E.jog[m.de].nome)}</b> te mostrou em segredo:</p>${carta(m.carta,'','grande')}<p class="muted">Então essa carta NÃO é a resposta!</p><button class="btn main" data-dt="okrev">Anotei! 📒</button></div>`;tone(880,.1,'triangle',.05)}}
+ function mostra(n,ant){E=n;if(!ant||ant.fase!==n.fase||ant.vez!==n.vez){escS=escO=escR=null}mapa();painel();acao();revela();
+  if(n.fim&&(!ant||!ant.fim)){const eu=ctl.meu();if(n.venc===eu)api.festa();if(!mp&&n.venc===eu)api.rec((api.recDe()||0)+1)}}
  /* regras */
  const quem=N=>N.fase==='responder'?N.resp:N.vez;
- function prox(N){const v=N.jog.map((j,i)=>i).filter(i=>!N.jog[i].fora);if(!v.length){N.fim='Ninguém descobriu o mistério!';return N}let i=N.vez;do{i=(i+1)%N.jog.length}while(N.jog[i].fora);N.vez=i;N.fase='rolar';N.dado=null;return N}
- function proxResp(N,de){let i=de;for(let k=1;k<N.jog.length;k++){i=(N.vez+k)%N.jog.length;if(i===N.vez)break;const tem=N.jog[i].mao.some(c=>[N.pal.s,N.pal.o,N.pal.r].includes(c));if(k>N.passou&&tem)return i}return -1}
+ function prox(N){if(N.jog.every(x=>x.fora)){N.fim='Ninguém descobriu o mistério!';return N}let i=N.vez;do{i=(i+1)%N.jog.length}while(N.jog[i].fora);N.vez=i;N.fase='rolar';N.dado=null;return N}
  function faz(N,cmd,a){const k=N.vez,j=N.jog[k];
-  if(cmd==='rolar'){N.dado=1+Math.floor(Math.random()*6);N.fase='mover';N.log.push(`${j.nome} tirou ${N.dado} no dado.`);return N}
-  if(cmd==='mover'){j.sala=a;N.fase='palpite';N.log.push(`${j.nome} foi para o(a) ${DT.sal[a][1]}.`);return N}
-  if(cmd==='ficar'){N.fase='palpite';return N}
-  if(cmd==='pular'){N.fase='acusar?';return N}
-  if(cmd==='palpite'){N.pal={s:a.s,o:a.o,r:'r'+j.sala};N.sus[+a.s.slice(1)]=j.sala;N.passou=0;N.mostra=null;N.log.push(`🕵️ ${j.nome} desconfia: ${dtNome(a.s)}, com ${dtNome(a.o)}, no(a) ${DT.sal[j.sala][1]}.`);
+  if(cmd==='rolar'&&N.fase==='rolar'){N.dado=1+Math.floor(Math.random()*6);N.cid=(N.cid||0)+1;N.fase='mover';N.log.push(`${j.nome} tirou ${N.dado} no dado.`);return N}
+  if(cmd==='mover'&&N.fase==='mover'){j.sala=a;N.fase='palpite';N.log.push(`${j.nome} foi para o(a) ${DT.sal[a][1]}.`);return N}
+  if(cmd==='ficar'&&(N.fase==='rolar'||N.fase==='mover')){N.fase='palpite';return N}
+  if(cmd==='pular'&&N.fase==='palpite'){N.fase='acusar?';return N}
+  if(cmd==='palpite'&&N.fase==='palpite'){N.pal={s:a.s,o:a.o,r:'r'+j.sala};N.sus[+a.s.slice(1)]=j.sala;N.mostra=null;N.log.push(`🕵️ ${j.nome} desconfia: ${dtNome(a.s)}, com ${dtNome(a.o)}, no(a) ${DT.sal[j.sala][1]}.`);
    for(let s=1;s<N.jog.length;s++){const i=(k+s)%N.jog.length;if(N.jog[i].mao.some(c=>[N.pal.s,N.pal.o,N.pal.r].includes(c))){N.fase='responder';N.resp=i;return N}N.log.push(`${N.jog[i].nome} não tinha nenhuma dessas cartas.`)}
-   N.log.push('Ninguém tinha essas cartas!');N.fase='acusar?';return N}
-  if(cmd==='mostrar'){const r=N.resp;N.mostra={de:r,para:k,carta:a,id:(N.mostra&&N.mostra.id||0)+1};if(!N.jog[k].viu.includes(a))N.jog[k].viu.push(a);N.log.push(`${N.jog[r].nome} mostrou uma carta para ${j.nome}.`);N.fase='acusar?';N.resp=null;return N}
-  if(cmd==='acusarabre'){N.fase='acusar';return N}
-  if(cmd==='fimvez')return prox(N);
-  if(cmd==='acusar'){const ok=a.s===N.sol.s&&a.o===N.sol.o&&a.r===N.sol.r;N.log.push(`⚖️ ${j.nome} acusou ${dtNome(a.s)}, com ${dtNome(a.o)}, no(a) ${dtNome(a.r)}…`);
-   if(ok){N.venc=k;N.fim=`${j.nome} resolveu o mistério!`;return N}j.fora=1;N.log.push(`❌ Errou! ${j.nome} sai da investigação (mas continua mostrando cartas).`);if(N.jog.every(x=>x.fora)){N.fim='Ninguém descobriu o mistério!';return N}return prox(N)}}
+   N.log.push('Ninguém tinha essas cartas! 🤔');N.fase='acusar?';return N}
+  if(cmd==='mostrar'&&N.fase==='responder'){const r=N.resp;N.mostra={de:r,para:k,carta:a,id:(N.mostra&&N.mostra.id||0)+1+(N.cid||0)*100};if(!N.jog[k].viu.includes(a))N.jog[k].viu.push(a);N.log.push(`${N.jog[r].nome} mostrou uma carta em segredo para ${j.nome}.`);N.fase='acusar?';N.resp=null;return N}
+  if(cmd==='acusarabre'&&N.fase==='acusar?'){N.fase='acusar';return N}
+  if(cmd==='fimvez'&&(N.fase==='acusar?'||N.fase==='acusar'))return prox(N);
+  if(cmd==='acusar'&&N.fase==='acusar'){const ok=a.s===N.sol.s&&a.o===N.sol.o&&a.r===N.sol.r;N.log.push(`⚖️ ${j.nome} acusou ${dtNome(a.s)}, com ${dtNome(a.o)}, no(a) ${dtNome(a.r)}…`);
+   if(ok){N.venc=k;N.fim=`${j.nome} resolveu o mistério!`;return N}j.fora=1;N.log.push(`❌ Errou! ${j.nome} sai da investigação (mas continua mostrando cartas).`);return prox(N)}
+  return null}
  function cpu(N,q){if(N.fase==='responder'){const j=N.jog[q],tem=j.mao.filter(c=>[N.pal.s,N.pal.o,N.pal.r].includes(c));return faz(N,'mostrar',tem[Math.floor(Math.random()*tem.length)])}
-  const k=N.vez,j=N.jog[k],sab=new Set(j.mao.concat(j.viu));const falta=p=>DT_CARTAS.filter(c=>c[0]===p&&!sab.has(c));
-  const fs=falta('s'),fo=falta('o'),fr=falta('r');
-  if(fs.length===1&&fo.length===1&&fr.length===1&&(N.fase==='rolar'||N.fase==='acusar?'))return faz(N,'acusar',{s:fs[0],o:fo[0],r:fr[0]});
-  if(N.fase==='rolar')return faz(N,fr.includes('r'+j.sala)&&Math.random()<.5?'ficar':'rolar');
+  const k=N.vez,j=N.jog[k],sab=new Set(j.mao.concat(j.viu));const falta=p=>DT_CARTAS.filter(c=>c[0]===p&&!sab.has(c));const fs=falta('s'),fo=falta('o'),fr=falta('r');
+  if(fs.length===1&&fo.length===1&&fr.length===1&&(N.fase==='rolar'||N.fase==='acusar?')){if(N.fase==='rolar'){N.fase='acusar?'}N.fase='acusar';return faz(N,'acusar',{s:fs[0],o:fo[0],r:fr[0]})}
+  if(N.fase==='rolar')return faz(N,fr.includes('r'+j.sala)&&Math.random()<.4?'ficar':'rolar');
   if(N.fase==='mover'){const L=alcance(N,k),boas=L.filter(i=>fr.includes('r'+i));return faz(N,'mover',(boas.length?boas:L)[Math.floor(Math.random()*(boas.length||L.length))])}
   if(N.fase==='palpite')return faz(N,'palpite',{s:fs.length?fs[Math.floor(Math.random()*fs.length)]:'s0',o:fo.length?fo[Math.floor(Math.random()*fo.length)]:'o0'});
   return faz(N,'fimvez')}
+ function joga(cmd,a){const q=quem(E);if(q!==ctl.meu()||E.fim)return;const N=faz(vlC(E),cmd,a);if(N){sfx.ok();ctl.envia(N,N.fim)}}
  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!E)return;
   if(b.dataset.nota){const k=b.dataset.nota,c=['','x','q'];nota[k]=c[(c.indexOf(nota[k]||'')+1)%3];painel();return}
+  if(b.dataset.dt==='okrev'){box.querySelector('#dtr').hidden=true;return}
+  if(b.dataset.esc){const k=b.dataset.esc;if(k[0]==='s')escS=k;else if(k[0]==='o')escO=k;else escR=k;tone(600,.04,'triangle',.03);acao();return}
   if(b.dataset.dt==='nova'){if(mp){if(mp.dono)ctl.envia(dtInicio(E.jog.map(j=>({u:j.u,cpu:j.cpu,nome:j.nome})),E.op),'');else toast('Peça para quem convidou começar outra.')}else comeca();return}
-  const q=quem(E);if(q!==ctl.meu()||E.fim)return;const N=vlC(E);let r=null;const v=s=>box.querySelector(s).value;
-  if(b.dataset.mostra)r=faz(N,'mostrar',b.dataset.mostra);else if(b.dataset.sala!=null){if(b.classList.contains('pode'))r=faz(N,'mover',+b.dataset.sala)}
-  else if(b.dataset.dt==='palpite')r=faz(N,'palpite',{s:v('#dts'),o:v('#dto')});else if(b.dataset.dt==='acusar')r=faz(N,'acusar',{s:v('#das'),o:v('#dao'),r:v('#dar')});else if(b.dataset.dt)r=faz(N,b.dataset.dt);
-  if(r){sfx.ok();ctl.envia(r,r.fim)}});
- ctl=vlTurnos(api,{render:mostra,cpu,quem,atraso:1300});
- function comeca(){const t=box.querySelector('.dtw');t.style.display='none';const s=document.createElement('div');s.className='vlsetupw';box.appendChild(s);
-  vlSetup(s,{t:'🔎 Detetive da Mansão',d:'Alguém sumiu com a Lua Dourada! Ande pelas salas, dê palpites e veja as cartas que os outros te mostram. As cartas que alguém tem NÃO são a resposta. Quando tiver certeza, faça a acusação final.',min:2,max:5,pad:3},n=>{s.remove();t.style.display='';ctl.inicia(dtInicio(vlJogSolo(n),{}))})}
+  if(b.dataset.mostra){joga('mostrar',b.dataset.mostra);return}
+  if(b.dataset.sala!=null){if(b.classList.contains('pode'))joga('mover',+b.dataset.sala);return}
+  if(b.dataset.dt==='palpite'){joga('palpite',{s:escS,o:escO});return}if(b.dataset.dt==='acusar'){joga('acusar',{s:escS,o:escO,r:escR});return}if(b.dataset.dt)joga(b.dataset.dt)});
+ ctl=vlTurnos(api,{render:mostra,cpu,quem,atraso:1400});
+ function comeca(){const t=box.querySelector('.dtw2');t.style.display='none';const s=document.createElement('div');s.className='vlsetupw';box.appendChild(s);ultMostra=0;
+  vlSetup(s,{t:'🔎 Detetive do Vale do Sussurro!',d:DT_MIST+' Ande pelo vale, dê palpites e veja as cartas que te mostram em segredo. As cartas que alguém tem NÃO são a resposta. Quando tiver certeza, faça a acusação final.',min:1,max:1,pad:1},n=>{s.remove();t.style.display='';ctl.inicia(dtInicio(vlJogSolo(n),{}))})}
  if(!mp)comeca();
- return{destroi(){ctl.para()}}}
+ return{destroi(){ctl.para();if(limpaCh)limpaCh()}}}
+
+/* ========= Fliperama: base comum dos jogos de arcade (tela, teclas, toque, laço, placar) ========= */
+function vlArcade(api,G){const box=api.box;
+ box.innerHTML=`<div class="arw"><div class="artop"><span class="arpts" id="arp">0</span><span class="arvid" id="arv"></span><span class="arinf" id="ari"></span></div><div class="arcv"><canvas id="arc" width="${G.W}" height="${G.H}"></canvas><div class="artela" id="art"></div></div><div class="arctl">${(G.bts||['l','r','u','d','a']).map(b=>`<button data-k="${b}" aria-label="${b}">${{l:'◀',r:'▶',u:'▲',d:'▼',a:G.btA||'●',fl:'◀ PALHETA',fr:'PALHETA ▶',p:'MOLA'}[b]}</button>`).join('')}</div></div>`;
+ const cv=box.querySelector('#arc'),x=cv.getContext('2d'),tela=box.querySelector('#art'),K={l:0,r:0,u:0,d:0,a:0,fl:0,fr:0,p:0},KP={};let est='pronto',raf=0,ult=0,acum=0,pausa=false;
+ const mapa={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',a:'l',d:'r',w:'u',s:'d',A:'l',D:'r',W:'u',S:'d',' ':'a',Enter:'a',z:'fl',Z:'fl',m:'fr',M:'fr','/':'fr'};
+ if(G.teclas)Object.assign(mapa,G.teclas);
+ const kd=e=>{if(!box.isConnected){limpa();return}if(/INPUT|TEXTAREA|SELECT/.test((e.target&&e.target.tagName)||''))return;const k=mapa[e.key];if(e.key==='p'||e.key==='P'||e.key==='Escape'){if(est==='jogo'){pausa=!pausa;mostraTela()}e.preventDefault();return}if(!k)return;e.preventDefault();if(!K[k])KP[k]=1;K[k]=1;
+  if(est!=='jogo'&&(k==='a'||k==='p')&&!e.repeat)comeca()};
+ const ku=e=>{const k=mapa[e.key];if(k){K[k]=0;if(G.solta)G.solta(k)}};
+ document.addEventListener('keydown',kd,true);document.addEventListener('keyup',ku,true);
+ box.querySelector('.arctl').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-k]');if(!b)return;e.preventDefault();const k=b.dataset.k;K[k]=1;KP[k]=1;b.classList.add('on');if(est!=='jogo'&&(k==='a'||k==='p'))comeca();
+  const up=()=>{K[k]=0;b.classList.remove('on');if(G.solta)G.solta(k);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up)};document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)});
+ /* deslizar o dedo na tela vira direção (Come-Come e Gorilão) */
+ let tq=null;cv.addEventListener('pointerdown',e=>{tq={x:e.clientX,y:e.clientY};if(est!=='jogo'){comeca();return}if(G.toque)G.toque(e,cv,K,1)});
+ cv.addEventListener('pointermove',e=>{if(!tq||!G.desliza)return;const dx=e.clientX-tq.x,dy=e.clientY-tq.y;if(Math.hypot(dx,dy)>24){G.desliza(Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u'));tq={x:e.clientX,y:e.clientY}}});
+ const fimT=e=>{tq=null;if(G.toque&&est==='jogo')G.toque(e,cv,K,0)};cv.addEventListener('pointerup',fimT);cv.addEventListener('pointercancel',fimT);
+ tela.addEventListener('click',()=>{if(pausa){pausa=false;mostraTela();return}comeca()});
+ const hud=()=>{box.querySelector('#arp').textContent=G.pts.toLocaleString('pt-BR');box.querySelector('#arv').textContent=G.vidas!=null?(G.icv||'❤️').repeat(Math.max(0,G.vidas)):'';box.querySelector('#ari').textContent=G.info?G.info():''};
+ function mostraTela(){if(pausa){tela.hidden=false;tela.innerHTML=`<div class="artc"><b>⏸ Pausa</b><small>Toque aqui ou aperte P para continuar</small></div>`;return}
+  if(est==='jogo'){tela.hidden=true;return}tela.hidden=false;
+  tela.innerHTML=est==='pronto'?`<div class="artc"><b>${G.titulo}</b><p>${G.como}</p><span class="arbt">▶ Toque aqui ou aperte Espaço</span></div>`
+   :`<div class="artc"><b>${G.fimTxt||'Fim de jogo!'}</b><p class="argr">${G.pts.toLocaleString('pt-BR')} pontos${api.recDe()!=null&&G.pts>=api.recDe()&&G.pts>0?' · 🏆 recorde!':''}</p><span class="arbt">↻ Jogar de novo</span></div>`}
+ function comeca(){if(est==='jogo')return;G.pts=0;G.fimTxt='';G.ini();est='jogo';pausa=false;mostraTela();hud();tone(523,.08,'square',.04);setTimeout(()=>tone(784,.1,'square',.04),90)}
+ G.acabou=(txt)=>{if(est!=='jogo')return;est='fim';G.fimTxt=txt||'';const novo=api.rec(G.pts);if(novo&&G.pts>0)api.festa();hud();setTimeout(mostraTela,500);[392,330,262].forEach((f,i)=>setTimeout(()=>tone(f,.18,'triangle',.05),i*160))};
+ G.hud=hud;
+ const tam=()=>{const p=cv.parentElement,w=p.clientWidth,h=p.clientHeight;const k=Math.min(w/G.W,h/G.H);cv.style.width=Math.floor(G.W*k)+'px';cv.style.height=Math.floor(G.H*k)+'px'};const ro=new ResizeObserver(tam);ro.observe(cv.parentElement);tam();
+ const DT=1/120;function laco(t){raf=requestAnimationFrame(laco);if(!box.isConnected){limpa();return}const dt=Math.min(.05,(t-(ult||t))/1000);ult=t;
+  if(est==='jogo'&&!pausa){acum+=dt;while(acum>=DT){acum-=DT;G.passo(DT,K,KP);for(const k in KP)delete KP[k];if(est!=='jogo')break}hud()}else acum=0;G.desenha(x,est,t/1000)}
+ function limpa(){cancelAnimationFrame(raf);ro.disconnect();document.removeEventListener('keydown',kd,true);document.removeEventListener('keyup',ku,true)}
+ G.ini();G.pts=0;mostraTela();hud();raf=requestAnimationFrame(laco);
+ return{destroi:limpa}}
+const arEmo=(x,e,X,Y,s)=>{x.font=`${s}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(e,X,Y)};
+
+/* ---------- Come-Come: labirinto, bolinhas e fantasmas ---------- */
+const CC_MAPA=["###################","#........#........#","#o##.###.#.###.##o#","#.................#","#.##.#.#####.#.##.#","#....#...#...#....#","####.### # ###.####","   #.#       #.#   ","####.# ##-## #.####","    .  #   #  .    ","####.# ##### #.####","   #.#       #.#   ","####.# ##### #.####","#........#........#","#.##.###.#.###.##.#","#o.#.....P.....#.o#","##.#.#.#####.#.#.##","#....#...#...#....#","#.######.#.######.#","#.................#","###################"];
+function vlComeCome(api){const T=24,CW=19,CH=21;let M,pac,fant,nivel,dots,modo,modoT,medo,comboF,morreT,inicioT,frutaT,piscaT;
+ const parede=(c,r,porta)=>{if(c<0||c>=CW)return r!==9;const ch=(M[r]||'#')[c];return ch==='#'||(ch==='-'&&!porta)};
+ const cor=['#ff3b3b','#ff9ee8','#3ff0ff','#ffb347'];
+ const G={W:CW*T,H:CH*T+8,titulo:'🟡 Come-Come',como:'Coma todas as bolinhas do labirinto sem ser pego pelos fantasmas. As bolonas ⚪ deixam os fantasmas azuis: aí é você quem pega eles! Setas, W A S D ou deslize o dedo.',icv:'🟡',bts:['l','u','d','r'],
+  info:()=>`fase ${nivel}`,
+  ini(){M=CC_MAPA.map(l=>l.split(''));dots=0;for(const l of M)for(const c of l)if(c==='.'||c==='o')dots++;nivel=1;G.vidas=3;novaVida()},
+  desliza(d){pac.quer=d},
+  passo(dt,K){if(inicioT>0){inicioT-=dt;return}if(morreT>0){morreT-=dt;if(morreT<=0){if(G.vidas<=0){G.acabou('Os fantasmas te pegaram!');return}novaVida()}return}
+   for(const k of ['l','r','u','d'])if(K[k])pac.quer=k;
+   modoT-=dt;if(modoT<=0){modo=modo==='disp'?'caca':'disp';modoT=modo==='disp'?6:18;fant.forEach(f=>{if(f.st==='anda')f.dir=[-f.dir[0],-f.dir[1]]})}
+   if(medo>0){medo-=dt;if(medo<=0)fant.forEach(f=>{if(f.st==='medo')f.st='anda'})}
+   move(pac,(nivel>2?5.6:5.1)*(pac.come>0?.88:1),dt,false);if(pac.come>0)pac.come-=dt;
+   const c=Math.round(pac.x),r=Math.round(pac.y);if(M[r]&&(M[r][c]==='.'||M[r][c]==='o')){const g=M[r][c]==='o';M[r][c]=' ';dots--;G.pts+=g?50:10;pac.come=.12;tone(g?300:520+((G.pts/10)%2)*80,.035,'square',.02);
+    if(g){medo=Math.max(2.5,7-nivel);comboF=0;fant.forEach(f=>{if(f.st==='anda'||f.st==='medo'){f.st='medo';f.dir=[-f.dir[0],-f.dir[1]]}})}
+    if(dots<=0){nivel++;G.pts+=500;tone(880,.2,'triangle',.05);M=CC_MAPA.map(l=>l.split(''));dots=0;for(const l of M)for(const ch of l)if(ch==='.'||ch==='o')dots++;novaVida(true);return}}
+   for(const f of fant){f.solta-=dt;if(f.st==='casa'){if(f.solta<=0){f.st='anda';f.x=9;f.y=7;f.dir=[-1,0]}continue}
+    const vel=f.st==='olho'?11:f.st==='medo'?2.8:(4.2+nivel*.35)*(Math.round(f.y)===9&&(f.x<4||f.x>14)?.55:1);moveF(f,vel,dt);
+    if(f.st==='olho'&&Math.abs(f.x-9)<.2&&Math.abs(f.y-7)<.2){f.st='casa';f.solta=1.5;f.x=9;f.y=9}
+    if(Math.hypot(f.x-pac.x,f.y-pac.y)<.62){if(f.st==='medo'){f.st='olho';comboF++;const v=200*Math.pow(2,comboF-1);G.pts+=v;f.txt={v,t:1};tone(980,.12,'square',.04)}else if(f.st==='anda'){G.vidas--;morreT=1.6;[440,370,300,240,190].forEach((q,i)=>setTimeout(()=>tone(q,.12,'triangle',.05),i*120));return}}
+    if(f.txt){f.txt.t-=dt;if(f.txt.t<=0)f.txt=null}}},
+  desenha(x,est,t){x.fillStyle='#05051a';x.fillRect(0,0,G.W,G.H);if(!M)return;
+   for(let r=0;r<CH;r++)for(let c=0;c<CW;c++){const ch=M[r][c],X=c*T,Y=r*T;if(ch==='#'){x.fillStyle='#16186a';x.fillRect(X+1,Y+1,T-2,T-2);x.strokeStyle='#4f6bff';x.lineWidth=2;x.shadowColor='#4f6bff';x.shadowBlur=6;
+     const L=parede(c-1,r,1),Rr=parede(c+1,r,1),U=parede(c,r-1,1),D=parede(c,r+1,1);x.beginPath();if(!U){x.moveTo(X+2,Y+2);x.lineTo(X+T-2,Y+2)}if(!D){x.moveTo(X+2,Y+T-2);x.lineTo(X+T-2,Y+T-2)}if(!L){x.moveTo(X+2,Y+2);x.lineTo(X+2,Y+T-2)}if(!Rr){x.moveTo(X+T-2,Y+2);x.lineTo(X+T-2,Y+T-2)}x.stroke();x.shadowBlur=0}
+    else if(ch==='-'){x.fillStyle='#ff9ee8';x.fillRect(X,Y+T/2-2,T,4)}else if(ch==='.'){x.fillStyle='#ffd8b0';x.fillRect(X+T/2-2,Y+T/2-2,4,4)}else if(ch==='o'&&Math.floor(t*4)%2){x.fillStyle='#fff3d0';x.beginPath();x.arc(X+T/2,Y+T/2,6,0,7);x.fill()}}
+   const pisca=medo>0&&medo<2&&Math.floor(t*8)%2;
+   for(const f of fant){if(f.st==='casa'&&f.solta>8)continue;const X=f.x*T+T/2,Y=f.y*T+T/2;
+    if(f.st!=='olho'){x.fillStyle=f.st==='medo'?(pisca?'#fff':'#2a3cff'):f.c;x.beginPath();x.arc(X,Y-2,10,Math.PI,0);x.lineTo(X+10,Y+9);for(let k=0;k<4;k++)x.lineTo(X+10-k*5-2.5,Y+(k%2?9:5)+Math.sin(t*20+k)*1);x.lineTo(X-10,Y+9);x.closePath();x.fill()}
+    if(f.st==='medo'){x.fillStyle=pisca?'#f33':'#fff';x.fillRect(X-5,Y-4,3,3);x.fillRect(X+2,Y-4,3,3)}else{[-4,4].forEach(dx=>{x.fillStyle='#fff';x.beginPath();x.arc(X+dx,Y-3,3.6,0,7);x.fill();x.fillStyle='#1a2a8a';x.beginPath();x.arc(X+dx+f.dir[0]*1.6,Y-3+f.dir[1]*1.6,1.8,0,7);x.fill()})}
+    if(f.txt){x.fillStyle='#7ef0ff';x.font='bold 12px monospace';x.textAlign='center';x.fillText(f.txt.v,X,Y-14-(1-f.txt.t)*10)}}
+   if(pac){const X=pac.x*T+T/2,Y=pac.y*T+T/2,a=morreT>0?Math.min(Math.PI,(1.6-morreT)*2.2):(Math.abs(Math.sin(t*14))*.7+.05),ang=Math.atan2(pac.dir[1],pac.dir[0]);x.fillStyle='#ffe23a';x.beginPath();x.moveTo(X,Y);x.arc(X,Y,10,ang+a/2,ang-a/2+Math.PI*2);x.closePath();x.fill()}
+   if(inicioT>0&&est==='jogo'){x.fillStyle='#ffe23a';x.font='bold 18px monospace';x.textAlign='center';x.fillText(nivel>1&&inicioT>1.4?`FASE ${nivel}!`:'PRONTO!',G.W/2,11*T+T*.7)}}};
+ function novaVida(nivelNovo){pac={x:9,y:15,dir:[-1,0],quer:'l',come:0};fant=[{x:9,y:7,dir:[-1,0],st:'anda',solta:0,c:cor[0]},{x:9,y:9,dir:[0,-1],st:'casa',solta:2,c:cor[1]},{x:8,y:9,dir:[0,-1],st:'casa',solta:6,c:cor[2]},{x:10,y:9,dir:[0,-1],st:'casa',solta:10,c:cor[3]}];
+  modo='disp';modoT=6;medo=0;morreT=0;inicioT=nivelNovo?2:1.4}
+ const DIRS={l:[-1,0],r:[1,0],u:[0,-1],d:[0,1]};
+ function move(e,vel,dt,porta){const cx=Math.round(e.x),cy=Math.round(e.y),passo=vel*dt,nc=Math.abs(e.x-cx)+Math.abs(e.y-cy)<=passo;
+  if(nc){const q=DIRS[e.quer];if(q&&!parede(cx+q[0],cy+q[1],porta)){if(q[0]!==e.dir[0]||q[1]!==e.dir[1]){e.x=cx;e.y=cy}e.dir=q}if(parede(cx+e.dir[0],cy+e.dir[1],porta)){e.x=cx;e.y=cy;return}}
+  e.x+=e.dir[0]*passo;e.y+=e.dir[1]*passo;if(e.x<-.5)e.x+=CW;if(e.x>CW-.5)e.x-=CW}
+ function alvo(f,i){if(f.st==='olho')return[9,7];if(modo==='disp')return[[17,0],[1,0],[17,20],[1,20]][i];const p=[Math.round(pac.x),Math.round(pac.y)];
+  if(i===1)return[p[0]+pac.dir[0]*4,p[1]+pac.dir[1]*4];if(i===2){const b=fant[0];return[p[0]*2-Math.round(b.x)+pac.dir[0]*2,p[1]*2-Math.round(b.y)+pac.dir[1]*2]}if(i===3&&Math.hypot(f.x-pac.x,f.y-pac.y)<7)return[1,20];return p}
+ function moveF(f,vel,dt){const cx=Math.round(f.x),cy=Math.round(f.y),passo=vel*dt;
+  if(Math.abs(f.x-cx)+Math.abs(f.y-cy)<=passo&&(f.ult!==cx+','+cy)){f.ult=cx+','+cy;f.x=cx;f.y=cy;const porta=f.st==='olho';const ops=Object.values(DIRS).filter(d=>!(d[0]===-f.dir[0]&&d[1]===-f.dir[1])&&!parede(cx+d[0],cy+d[1],porta));
+   if(ops.length){if(f.st==='medo')f.dir=ops[Math.floor(Math.random()*ops.length)];else{const a=alvo(f,fant.indexOf(f));f.dir=ops.reduce((b,d)=>Math.hypot(cx+d[0]-a[0],cy+d[1]-a[1])<Math.hypot(cx+b[0]-a[0],cy+b[1]-a[1])?d:b)}}else f.dir=[-f.dir[0],-f.dir[1]]}
+  f.x+=f.dir[0]*passo;f.y+=f.dir[1]*passo;if(f.x<-.5)f.x+=CW;if(f.x>CW-.5)f.x-=CW}
+ return vlArcade(api,G)}
+
+/* ---------- Patrulha do Rio: voe pelo rio, atire e não deixe a gasolina acabar ---------- */
+function vlPatrulha(api){const W=420,H=560,RH=8;let rios,cam,av,tiros,inim,comb,dist,secao,morreT,vel,pontesP;
+ function linha(i){while(rios.length<=i){const k=rios.length,ult=rios[k-1]||{c:W/2,w:260,ilha:0},sec=k%320;let c=ult.c,w=ult.w,ilha=ult.ilha;
+   if(sec<14||sec>306){c+=(W/2-c)*.2;w+=(120-w)*.25;ilha=0}else{c+=Math.sin(k*.05+Math.sin(k*.013)*3)*3;w+=Math.sin(k*.031)*4;w=Math.max(130,Math.min(340,w));c=Math.max(w/2+20,Math.min(W-w/2-20,c));ilha=w>270&&Math.sin(k*.02)>.4?Math.min(ilha+4,w*.35):Math.max(0,ilha-4)}
+   rios.push({c,w,ilha,ponte:sec===0&&k>0});if(sec===0&&k>0)inim.push({t:'ponte',y:k*RH,x:W/2,v:0,w:W,h:14});
+   else if(sec>30&&sec<300&&k%9===0&&Math.random()<.55){const tipo=Math.random(),lx=c-w/2+30,rx=c+w/2-30;if(tipo<.22)inim.push({t:'gas',y:k*RH,x:lx+Math.random()*(rx-lx),v:0,w:26,h:40});else inim.push({t:tipo<.6?'barco':tipo<.88?'heli':'jato',y:k*RH,x:lx+Math.random()*(rx-lx),v:0,w:tipo<.6?44:30,h:tipo<.6?16:18,ativo:false,dir:Math.random()<.5?-1:1})}}return rios[i]}
+ const bordas=wy=>{const r=linha(Math.max(0,Math.floor(wy/RH)));return r};
+ const G={W,H,titulo:'✈️ Patrulha do Rio',como:'Voe pelo rio sem bater nas margens. Atire (Espaço) nos barcos, helicópteros e pontes. Passe por cima dos postos ⛽ para encher o tanque! ▲ acelera, ▼ freia.',icv:'✈️',bts:['l','u','d','r','a'],btA:'🔥',
+  info:()=>`seção ${secao}`,
+  ini(){rios=[];inim=[];tiros=[];cam=0;dist=0;secao=1;comb=1;G.vidas=4;pontesP=0;morreT=0;av={x:W/2,y:H-90};for(let i=0;i<120;i++)linha(i)},
+  passo(dt,K,KP){if(morreT>0){morreT-=dt;if(morreT<=0){if(G.vidas<=0){G.acabou(comb<=0?'A gasolina acabou!':'Fim da patrulha!');return}const p=pontesP*RH*320;cam=Math.max(0,p-40);av.x=W/2;comb=1;inim=inim.filter(e=>e.y>cam+H||e.t==='ponte'&&e.y>cam);tiros=[]}return}
+   vel=110+(K.u?90:0)-(K.d?55:0);cam+=vel*dt;dist+=vel*dt;comb-=dt*(.045+(K.u?.012:0));
+   av.x+=((K.r?1:0)-(K.l?1:0))*190*dt;av.x=Math.max(10,Math.min(W-10,av.x));
+   if(KP.a&&tiros.length<1){tiros.push({x:av.x,y:cam+(H-av.y)+10});tone(900,.03,'square',.02)}
+   for(const t of tiros)t.y+=520*dt;tiros=tiros.filter(t=>t.y<cam+H+20);
+   const wy=cam+(H-av.y),r=bordas(wy);if(av.x-9<r.c-r.w/2||av.x+9>r.c+r.w/2||(r.ilha>0&&Math.abs(av.x-r.c)<r.ilha/2+8))return explode();
+   for(const e of inim){if(e.y<cam-40||e.y>cam+H+40)continue;if(!e.ativo&&e.y<cam+H-80&&e.t!=='gas'&&e.t!=='ponte')e.ativo=true;
+    if(e.ativo){const sp=e.t==='jato'?150:e.t==='heli'?55:35;e.x+=e.dir*sp*dt;const rr=bordas(e.y);if(e.t!=='jato'&&(e.x-e.w/2<rr.c-rr.w/2||e.x+e.w/2>rr.c+rr.w/2||(rr.ilha>0&&Math.abs(e.x-rr.c)<rr.ilha/2+e.w/2)))e.dir*=-1;if(e.t==='jato'&&(e.x<-40||e.x>W+40))e.morto=true}
+    for(const t of tiros)if(Math.abs(t.x-e.x)<e.w/2+2&&Math.abs(t.y-e.y)<e.h/2+6&&!e.morto){e.morto=true;t.y=1e9;G.pts+={barco:30,heli:60,jato:100,gas:80,ponte:500}[e.t];tone(e.t==='ponte'?160:220,.12,'sawtooth',.04);if(e.t==='ponte'){pontesP=Math.floor(e.y/RH/320);secao++}}
+    if(!e.morto&&Math.abs(av.x-e.x)<e.w/2+8&&Math.abs(wy-e.y)<e.h/2+8){if(e.t==='gas'){comb=Math.min(1,comb+dt*.5);if(Math.random()<.2)tone(1200+comb*400,.02,'sine',.02)}else return explode()}}
+   inim=inim.filter(e=>!e.morto&&e.y>cam-60);if(comb<=0){comb=0;return explode()}
+   for(let i=Math.floor(cam/RH);i<Math.floor((cam+H)/RH)+60;i++)linha(i)},
+  desenha(x,est,t){x.fillStyle='#2f8a3a';x.fillRect(0,0,W,H);if(!rios)return;const i0=Math.floor(cam/RH);
+   for(let i=i0;i<i0+H/RH+2;i++){const r=linha(i),y=H-(i*RH-cam)-RH;x.fillStyle='#2a6bd8';x.fillRect(r.c-r.w/2,y,r.w,RH+1);if(r.ilha>0){x.fillStyle='#2f8a3a';x.fillRect(r.c-r.ilha/2,y,r.ilha,RH+1)}
+    x.fillStyle='rgba(255,255,255,.08)';if(i%6===0)x.fillRect(r.c-r.w/2+((i*37)%Math.max(1,r.w-20)),y,14,2)}
+   for(let i=i0;i<i0+H/RH+2;i+=7){const y=H-(i*RH-cam);if(i%3===0){arEmo(x,'🌳',14+(i*31)%30,y,18);arEmo(x,'🌲',W-16-(i*17)%26,y,18)}}
+   for(const e of inim){const y=H-(e.y-cam);if(y<-40||y>H+40)continue;
+    if(e.t==='ponte'){x.fillStyle='#6a6a6a';x.fillRect(0,y-10,W,20);x.fillStyle='#ffd23a';for(let k=0;k<W;k+=30)x.fillRect(k,y-1,16,2);x.fillStyle='#8a4a2a';x.fillRect(W/2-60,y-12,120,24);x.fillStyle='#fff';x.font='bold 10px monospace';x.textAlign='center';x.fillText('PONTE',W/2,y+3)}
+    else if(e.t==='gas'){x.fillStyle='#e53935';x.fillRect(e.x-13,y-20,26,40);x.fillStyle='#fff';x.font='bold 9px monospace';x.textAlign='center';['G','A','S'].forEach((l,k)=>x.fillText(l,e.x,y-8+k*11))}
+    else arEmo(x,e.t==='barco'?'🚢':e.t==='heli'?'🚁':'🛩️',e.x,y,e.t==='barco'?30:24)}
+   x.fillStyle='#fff7a0';for(const tr of tiros){const y=H-(tr.y-cam);x.fillRect(tr.x-1.5,y-8,3,10)}
+   if(morreT>0){arEmo(x,'💥',av.x,av.y,44)}else if(av){x.save();x.translate(av.x,av.y);x.fillStyle='#ffe23a';x.beginPath();x.moveTo(0,-16);x.lineTo(5,-4);x.lineTo(16,4);x.lineTo(5,4);x.lineTo(4,12);x.lineTo(9,16);x.lineTo(-9,16);x.lineTo(-4,12);x.lineTo(-5,4);x.lineTo(-16,4);x.lineTo(-5,-4);x.closePath();x.fill();x.restore()}
+   /* tanque */x.fillStyle='rgba(0,0,0,.6)';x.fillRect(W/2-90,H-28,180,20);x.fillStyle='#fff';x.font='bold 11px monospace';x.textAlign='left';x.fillText('V',W/2-84,H-14);x.textAlign='right';x.fillText('C',W/2+84,H-14);
+   x.fillStyle=comb<.25&&Math.floor(t*6)%2?'#ff3b3b':'#ffd23a';x.fillRect(W/2-72,H-24,144*Math.max(0,comb),12);x.strokeStyle='#fff';x.strokeRect(W/2-72,H-24,144,12)}};
+ function explode(){G.vidas--;morreT=1.4;tone(120,.4,'sawtooth',.06);setTimeout(()=>tone(80,.3,'sawtooth',.05),150)}
+ return vlArcade(api,G)}
+
+/* ---------- Gorilão: suba as vigas pulando os barris para salvar a Pipoca ---------- */
+function vlGorilao(api){const W=448,H=512;
+ const PL=[{x1:0,y1:490,x2:448,y2:490},{x1:16,y1:420,x2:432,y2:402},{x1:16,y1:320,x2:432,y2:338},{x1:16,y1:254,x2:432,y2:236},{x1:16,y1:152,x2:432,y2:170},{x1:16,y1:96,x2:300,y2:96},{x1:170,y1:46,x2:280,y2:46}];
+ const LD=[{x:396,p:0},{x:96,p:1},{x:350,p:2},{x:120,p:3},{x:260,p:4},{x:230,p:5}];
+ const py=(p,X)=>{const P=PL[p];return P.y1+(P.y2-P.y1)*(X-P.x1)/(P.x2-P.x1)};const dentro=(p,X)=>X>=PL[p].x1&&X<=PL[p].x2;
+ let he,bar,lanc,nivel,morreT,venceT,cnt;
+ const G={W,H,titulo:'🦍 Gorilão',como:'O Gorilão pegou a gatinha Pipoca! Suba pelas escadas até o topo. Pule os barris com Espaço (cada pulo vale 100). Setas ou W A S D para andar e subir.',icv:'🧒',bts:['l','u','d','r','a'],btA:'PULA',
+  info:()=>`nível ${nivel}`,
+  ini(){nivel=1;G.vidas=3;novo()},
+  passo(dt,K,KP){if(venceT>0){venceT-=dt;if(venceT<=0){nivel++;novo()}return}if(morreT>0){morreT-=dt;if(morreT<=0){if(G.vidas<=0){G.acabou('Ai! O barril te pegou!');return}novo(true)}return}
+   const h=he;
+   if(h.esc!=null){const L=LD[h.esc],yb=py(L.p,L.x),yt=py(L.p+1,L.x);if(K.u)h.y-=70*dt;if(K.d)h.y+=70*dt;h.anda+=(K.u||K.d)?dt:0;
+    if(h.y<=yt){h.y=yt;h.p=L.p+1;h.esc=null}else if(h.y>=yb){h.y=yb;h.p=L.p;h.esc=null}}
+   else if(h.vy!=null){h.vy+=600*dt;h.y+=h.vy*dt;h.x+=h.vx*dt;h.x=Math.max(8,Math.min(W-8,h.x));
+    for(let p=0;p<PL.length;p++){if(dentro(p,h.x)){const yy=py(p,h.x);if(h.vy>0&&h.y>=yy&&h.y-h.vy*dt<=yy+2){h.y=yy;h.p=p;h.vy=null;break}}}
+    if(h.y>H+40){perde();return}}
+   else{const dx=(K.r?1:0)-(K.l?1:0);if(dx)h.f=dx;h.x+=dx*72*dt;h.anda+=dx?dt:0;h.x=Math.max(8,Math.min(W-8,h.x));
+    if(!dentro(h.p,h.x)){h.vy=0;h.vx=dx*40}else h.y=py(h.p,h.x);
+    const L=LD.findIndex(l=>Math.abs(l.x-h.x)<8&&((K.u&&l.p===h.p)||(K.d&&l.p+1===h.p)));if(L>=0&&(K.u||K.d)){h.esc=L;h.x=LD[L].x}
+    else if(KP.a){h.vy=-210;h.vx=dx*72;tone(660,.06,'square',.03)}}
+   if(h.p===6&&h.esc==null&&h.vy==null){venceT=2.2;G.pts+=1000+nivel*200;[523,659,784,1046].forEach((q,i)=>setTimeout(()=>tone(q,.14,'triangle',.05),i*120));return}
+   /* barris */lanc-=dt;if(lanc<=0){lanc=Math.max(1.1,3.2-nivel*.35)*(0.7+Math.random()*.6);bar.push({x:60,y:py(5,60)-8,p:5,dir:1,vy:null,esc:null,rot:0,pulou:false});cnt.g=.5}
+   if(cnt.g>0)cnt.g-=dt;
+   for(const b of bar){const sp=70+nivel*12;
+    if(b.esc!=null){b.y+=sp*.9*dt;const L=LD[b.esc];if(b.y>=py(L.p,L.x)-8){b.p=L.p;b.esc=null;b.dir=PL[b.p].y2>PL[b.p].y1?1:-1;if(b.p===0)b.dir=1}}
+    else if(b.vy!=null){b.vy+=500*dt;b.y+=b.vy*dt;b.x+=b.dir*30*dt;for(let p=b.p-1;p>=0;p--){if(dentro(p,b.x)&&b.y+8>=py(p,b.x)){b.p=p;b.vy=null;b.y=py(p,b.x)-8;b.dir=p===0?1:(PL[p].y2>PL[p].y1?1:-1);tone(150,.05,'sine',.03);break}}if(b.y>H+30)b.morto=true}
+    else{b.x+=b.dir*sp*dt;b.rot+=b.dir*dt*8;if(!dentro(b.p,b.x)){if(b.p===0)b.morto=true;else{b.vy=0}}else b.y=py(b.p,b.x)-8;
+     const L=LD.findIndex(l=>l.p+1===b.p&&Math.abs(l.x-b.x)<2.5);if(L>=0&&b.ultL!==L){b.ultL=L;if(Math.random()<.3){b.esc=L;b.x=LD[L].x}}}
+    if(Math.hypot(b.x-h.x,b.y-(h.y-11))<15){perde();return}
+    if(h.vy!=null&&!b.pulou&&Math.abs(b.x-h.x)<12&&h.y<b.y-4&&h.y>b.y-60){b.pulou=true;G.pts+=100;tone(1046,.06,'triangle',.04)}}
+   bar=bar.filter(b=>!b.morto)},
+  desenha(x,est,t){x.fillStyle='#0a0a20';x.fillRect(0,0,W,H);
+   for(const L of LD){const yb=py(L.p,L.x),yt=py(L.p+1,L.x);x.strokeStyle='#3ff0ff';x.lineWidth=2;x.beginPath();x.moveTo(L.x-6,yt);x.lineTo(L.x-6,yb);x.moveTo(L.x+6,yt);x.lineTo(L.x+6,yb);for(let y=yt+6;y<yb;y+=8){x.moveTo(L.x-6,y);x.lineTo(L.x+6,y)}x.stroke()}
+   for(const P of PL){x.save();x.translate(P.x1,P.y1);x.rotate(Math.atan2(P.y2-P.y1,P.x2-P.x1));const len=Math.hypot(P.x2-P.x1,P.y2-P.y1);x.fillStyle='#e0245e';x.fillRect(0,0,len,10);x.strokeStyle='#ff8ab0';x.lineWidth=1.5;x.beginPath();for(let k=0;k<len;k+=12){x.moveTo(k,0);x.lineTo(k+6,10);x.lineTo(k+12,0)}x.stroke();x.restore()}
+   arEmo(x,'🐱',236,30,26);if(Math.floor(t*2)%2){x.fillStyle='#fff';x.font='bold 10px monospace';x.textAlign='center';x.fillText('SOCORRO!',236,8)}
+   arEmo(x,'🦍',52,72+(cnt&&cnt.g>0?-4:0),46);x.fillStyle='#8a4a1a';for(let k=0;k<3;k++){x.beginPath();x.arc(14,90-k*14,7,0,7);x.fill()}
+   if(bar)for(const b of bar){x.save();x.translate(b.x,b.y);x.rotate(b.rot);x.fillStyle='#b5651d';x.beginPath();x.arc(0,0,8,0,7);x.fill();x.strokeStyle='#5a2a08';x.lineWidth=2;x.beginPath();x.moveTo(-8,0);x.lineTo(8,0);x.moveTo(0,-8);x.lineTo(0,8);x.stroke();x.restore()}
+   if(he){if(morreT>0)arEmo(x,'😵',he.x,he.y-12,22);else{x.save();x.translate(he.x,he.y-12);if(he.f<0)x.scale(-1,1);arEmo(x,'🧒',0,Math.sin(he.anda*18)*1.2,22);x.restore()}}
+   if(venceT>0){x.fillStyle='#ffe23a';x.font='bold 20px monospace';x.textAlign='center';x.fillText('VOCÊ SALVOU A PIPOCA! 💖',W/2,H/2)}}};
+ function novo(){he={x:30,y:py(0,30),p:0,f:1,esc:null,vy:null,anda:0};bar=[];lanc=1.2;morreT=0;venceT=0;cnt={g:0}}
+ function perde(){G.vidas--;morreT=1.6;[400,330,260,200].forEach((q,i)=>setTimeout(()=>tone(q,.12,'triangle',.05),i*110))}
+ return vlArcade(api,G)}
+
+/* ---------- Pinball Lua Cheia: palhetas, para-choques e a lua que dá bônus ---------- */
+function vlPinball(api){const W=400,H=640,R=8;
+ const S=[];const seg=(a,b,c,d,k=.6,tag)=>S.push({a:[a,b],b:[c,d],k,tag});
+ /* paredes: contorno, canaleta do lançador e os escorregadores dos cantos */
+ seg(20,620,20,120);seg(20,120,60,50);seg(60,50,150,22);seg(150,22,290,22);seg(290,22,360,50);seg(360,50,385,110);seg(385,110,385,630);seg(355,630,355,150);
+ seg(20,500,112,568);seg(355,500,274,568);
+ seg(70,420,70,470,.5);seg(70,470,118,500,.5);seg(118,500,70,420,1.5,'sling');seg(315,420,315,470,.5);seg(315,470,267,500,.5);seg(267,500,315,420,1.5,'sling');
+ seg(100,90,140,70,.6);seg(255,70,295,90,.6);
+ const B=[{x:150,y:150,r:22},{x:240,y:150,r:22},{x:195,y:215,r:22}];const ALV=[{x:60,y:250},{x:60,y:290},{x:60,y:330}];const LUA={x:300,y:300,r:26};
+ const FL=[{px:118,py:575,len:62,a0:.5,a1:-.45,lado:1},{px:268,py:575,len:62,a0:Math.PI-.5,a1:Math.PI+.45,lado:-1}];
+ let bola,bolas,mola,fl,alv,mult,luaT,dren,lanc,bonus;
+ const G={W,H,titulo:'🎱 Pinball Lua Cheia',como:'Segure Espaço (ou MOLA) para puxar a mola e solte para lançar. As palhetas: ◀/Z e ▶/M (ou os botões). Acenda as 3 estrelas ⭐ para dobrar os pontos e acerte a lua 🌕!',icv:'⚪',bts:['fl','p','fr'],teclas:{ArrowLeft:'fl',ArrowRight:'fr',a:'fl',d:'fr',A:'fl',D:'fr',' ':'p',ArrowDown:'p',Enter:'p'},
+  info:()=>`${mult>1?'×'+mult+' ':''}${bonus?'bônus '+bonus:''}`,
+  ini(){bolas=3;G.vidas=3;alv=[0,0,0];mult=1;luaT=0;bonus=0;fl=FL.map(f=>({a:f.a0,w:0}));nova()},
+  solta(k){if(k==='p'&&bola&&bola.naMola){bola.vy=-(380+mola*820);bola.naMola=false;tone(300+mola*400,.1,'square',.04);mola=0}},
+  toque(e,cv,K,dn){const r=cv.getBoundingClientRect(),X=(e.clientX-r.left)/r.width;if(dn){if(X<.5)K.fl=1;else K.fr=1}else{K.fl=0;K.fr=0}},
+  passo(dt,K){if(dren>0){dren-=dt;if(dren<=0){if(G.vidas<=0){G.acabou('Acabaram as bolinhas!');return}nova()}return}
+   if(bola.naMola){if(K.p){mola=Math.min(1,mola+dt*1.1)}bola.y=600+mola*22;return}
+   fl.forEach((f,i)=>{const F=FL[i],alvoA=(i?K.fr:K.fl)?F.a1:F.a0,ant=f.a;const v=26*dt*(alvoA>f.a?1:-1);if(Math.abs(alvoA-f.a)<=Math.abs(v))f.a=alvoA;else f.a+=v;f.w=(f.a-ant)/dt;if(f.a!==ant&&Math.abs(f.w)>5&&!f.som){tone(140,.03,'square',.03);f.som=1}if(f.a===alvoA)f.som=0});
+   const sub=4;for(let s=0;s<sub;s++){const h=dt/sub;bola.vy+=520*h;bola.x+=bola.vx*h;bola.y+=bola.vy*h;
+    for(const g of S)colSeg(g.a,g.b,g.k,g.tag);
+    fl.forEach((f,i)=>{const F=FL[i],e=[F.px+Math.cos(f.a)*F.len,F.py+Math.sin(f.a)*F.len];colSeg([F.px,F.py],e,.3,'fl',f.w,F)});
+    for(const b of B){const dx=bola.x-b.x,dy=bola.y-b.y,d=Math.hypot(dx,dy);if(d<b.r+R){const nx=dx/d,ny=dy/d;bola.x=b.x+nx*(b.r+R);bola.y=b.y+ny*(b.r+R);const vn=bola.vx*nx+bola.vy*ny;bola.vx-=(1+1)*vn*nx;bola.vy-=(1+1)*vn*ny;bola.vx+=nx*180;bola.vy+=ny*180;b.luz=.25;G.pts+=100*mult;tone(700+Math.random()*200,.05,'square',.03)}}
+    {const dx=bola.x-LUA.x,dy=bola.y-LUA.y,d=Math.hypot(dx,dy);if(d<LUA.r+R){const nx=dx/d,ny=dy/d;bola.x=LUA.x+nx*(LUA.r+R);bola.y=LUA.y+ny*(LUA.r+R);const vn=bola.vx*nx+bola.vy*ny;bola.vx-=1.8*vn*nx;bola.vy-=1.8*vn*ny;if(luaT<=0){luaT=.6;G.pts+=500*mult;bonus+=500;tone(523,.08,'triangle',.05);setTimeout(()=>tone(784,.1,'triangle',.05),80)}}}
+    ALV.forEach((a,i)=>{if(!alv[i]&&Math.hypot(bola.x-a.x,bola.y-a.y)<14+R){alv[i]=1;G.pts+=250*mult;tone(988,.08,'triangle',.04);bola.vx=Math.abs(bola.vx)+60;if(alv.every(v=>v)){mult=Math.min(5,mult+1);alv=[0,0,0];[659,784,988,1318].forEach((q,k)=>setTimeout(()=>tone(q,.1,'triangle',.05),k*90))}}})}
+   if(bola.x>357&&bola.y>592&&bola.vy>0){bola.naMola=true;bola.x=370;bola.vx=0;bola.vy=0;return}
+   const sp=Math.hypot(bola.vx,bola.vy);if(sp>1500){bola.vx*=1500/sp;bola.vy*=1500/sp}
+   B.forEach(b=>{if(b.luz>0)b.luz-=dt});if(luaT>0)luaT-=dt;
+   if(bola.y>H+20){G.vidas--;dren=1.2;mult=1;tone(200,.3,'triangle',.05)}},
+  desenha(x,est,t){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#14104a');g.addColorStop(1,'#3a1a5a');x.fillStyle=g;x.fillRect(0,0,W,H);
+   for(let k=0;k<40;k++){x.fillStyle=`rgba(255,255,255,${.2+(k%4)*.15})`;x.fillRect((k*97)%W,(k*61)%(H-200),2,2)}
+   x.fillStyle='rgba(255,240,180,.08)';x.beginPath();x.arc(LUA.x,LUA.y,LUA.r+18,0,7);x.fill();x.fillStyle=luaT>0?'#fff8c0':'#f2e6a8';x.beginPath();x.arc(LUA.x,LUA.y,LUA.r,0,7);x.fill();x.fillStyle='rgba(180,160,90,.5)';[[-8,-6,6],[9,5,5],[-2,10,4]].forEach(([a,b,r])=>{x.beginPath();x.arc(LUA.x+a,LUA.y+b,r,0,7);x.fill()});
+   for(const b of B){x.fillStyle=b.luz>0?'#fff':'#ff5fa2';x.beginPath();x.arc(b.x,b.y,b.r,0,7);x.fill();x.fillStyle='#ffd23a';x.beginPath();x.arc(b.x,b.y,b.r-8,0,7);x.fill();arEmo(x,'⭐',b.x,b.y,16)}
+   ALV.forEach((a,i)=>{arEmo(x,alv[i]?'🌟':'☆',a.x,a.y,alv[i]?22:20);if(!alv[i]){x.fillStyle='#ffd23a';x.font='bold 18px sans-serif';x.fillText('☆',a.x,a.y)}});
+   x.strokeStyle='#7ef0ff';x.lineWidth=4;x.lineCap='round';x.shadowColor='#7ef0ff';x.shadowBlur=6;for(const s of S){x.strokeStyle=s.tag==='sling'?'#ff5fa2':'#7ef0ff';x.beginPath();x.moveTo(s.a[0],s.a[1]);x.lineTo(s.b[0],s.b[1]);x.stroke()}x.shadowBlur=0;
+   if(fl)fl.forEach((f,i)=>{const F=FL[i];x.strokeStyle='#ffd23a';x.lineWidth=12;x.beginPath();x.moveTo(F.px,F.py);x.lineTo(F.px+Math.cos(f.a)*F.len,F.py+Math.sin(f.a)*F.len);x.stroke();x.fillStyle='#ff8a00';x.beginPath();x.arc(F.px,F.py,7,0,7);x.fill()});
+   x.fillStyle='#555';x.fillRect(358,612+(mola||0)*22,24,26);x.fillStyle='#ffd23a';x.fillRect(358,600,24,6+(mola||0)*22);
+   if(bola&&dren<=0){const gr=x.createRadialGradient(bola.x-3,bola.y-3,1,bola.x,bola.y,R);gr.addColorStop(0,'#fff');gr.addColorStop(1,'#9aa0b0');x.fillStyle=gr;x.beginPath();x.arc(bola.x,bola.y,R,0,7);x.fill()}
+   x.fillStyle='#fff';x.font='bold 13px monospace';x.textAlign='left';x.fillText(`BOLA ${Math.max(1,Math.min(3,4-(G.vidas||1)))}`,26,612);if(mult>1){x.fillStyle='#ffd23a';x.fillText(`×${mult}`,26,596)}
+   if(bola&&bola.naMola&&est==='jogo'){x.fillStyle='#fff';x.textAlign='center';x.font='bold 12px monospace';x.fillText('segure ESPAÇO e solte!',200,450)}}};
+ function nova(){bola={x:370,y:600,vx:0,vy:0,naMola:true};mola=0;dren=0}
+ function colSeg(a,b,k,tag,w,F){const dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy;let u=((bola.x-a[0])*dx+(bola.y-a[1])*dy)/L2;u=Math.max(0,Math.min(1,u));const cx=a[0]+u*dx,cy=a[1]+u*dy,ex=bola.x-cx,ey=bola.y-cy,d=Math.hypot(ex,ey);
+  if(d<R+(tag==='fl'?6:2)&&d>0){const nx=ex/d,ny=ey/d,pen=R+(tag==='fl'?6:2)-d;bola.x+=nx*pen;bola.y+=ny*pen;let vx=bola.vx,vy=bola.vy;
+   if(tag==='fl'){const rx=cx-F.px,ry=cy-F.py;vx-=-w*ry;vy-=w*rx}
+   const vn=vx*nx+vy*ny;if(vn<0){vx-=(1+k)*vn*nx;vy-=(1+k)*vn*ny}
+   if(tag==='fl'){const rx=cx-F.px,ry=cy-F.py;vx+=-w*ry;vy+=w*rx}
+   if(tag==='sling'&&vn<0){vx+=nx*260;vy+=ny*260;G.pts+=50*mult;tone(500,.04,'square',.03)}
+   bola.vx=vx*.995;bola.vy=vy*.995}}
+ return vlArcade(api,G)}
+
 /* liga os jogos de família e o modo online */
 Object.assign(VLJ.botao,{cria:vlBotao,max:2,mp:1,fmt:v=>`saldo de ${v>0?'+':''}${v} gols`,mpOp:[{k:'gols',l:'Gols para vencer',v:[['3','3'],['5','5']]}],mpInicio:(m,op,g)=>({jog:vlJogMp(g),pos:fbFormacao(),gols:[0,0],vez:0,ult:null,ev:''}),desc:'puxe o botão para trás e chute',
  aj:'Na sua vez, toque num botão do seu time (o seu tem o círculo amarelo), puxe para trás para mirar e solte para chutar. Quanto mais puxar, mais forte. Se a bola entrar no gol, o outro time dá a saída. Vence quem fizer os gols primeiro.',q:[['Dá para jogar com alguém?','Dá: no brinquedo, toque em <b>👥 Jogar com alguém do salão</b> e convide uma pessoa.']]});
 Object.assign(VLJ.vida,{cria:vlVida,max:6,mp:1,fmt:v=>`B$ ${v} mil`,mpInicio:(m,op,g)=>cvInicio(vlJogMp(g),op),desc:'gire a roleta e viva a vida',
  aj:'Gire a roleta e ande pela estrada da vida. No começo, escolha entre faculdade (custa 40, mas as profissões pagam mais) e trabalhar já. Em cada <b>💵 dia do pagamento</b> você recebe o salário. Casamento, filhos e casa trazem presentes e gastos. Cada <b>💖 gentileza</b> vale 20 no final. Quando todos se aposentarem, vence quem tiver a vida mais rica.',q:[['E se o dinheiro acabar?','O banco empresta 20 de cada vez. No fim, cada empréstimo custa 25.']]});
-Object.assign(VLJ.banco,{cria:vlBanco,max:6,mp:1,fmt:v=>`B$ ${v}`,mpOp:[{k:'voltas',l:'Duração',v:[['15','curta (15 rodadas)'],['30','média (30 rodadas)'],['0','até sobrar um']]}],mpInicio:(m,op,g)=>bcInicio(vlJogMp(g),op),desc:'compre lugares e cobre aluguel',
- aj:'Jogue os dois dados e ande pelo tabuleiro. Caiu num lugar sem dono, pode comprar. Caiu no lugar de alguém, paga aluguel. Com todos os lugares de uma mesma cor, dá para construir casas (e depois um hotel) e o aluguel sobe muito. Passou pelo Início, ganha B$ 200. Dados iguais: joga de novo. Toque num lugar do tabuleiro para ver o cartão dele.',q:[['Como acaba?','Quando só sobra uma pessoa sem falir ou quando acabam as rodadas escolhidas. Aí vence quem tiver mais dinheiro e lugares.'],['Como saio da detenção?','Tirando dados iguais, pagando B$ 50 ou usando a carta de sair. Na terceira tentativa, paga e sai.']]});
-Object.assign(VLJ.detetive,{cria:vlDetetive,max:6,mp:1,min:3,fmt:v=>`${v} mistério${v>1?'s':''} resolvido${v>1?'s':''}`,mpInicio:(m,op,g)=>dtInicio(vlJogMp(g),op),desc:'descubra quem, com o quê e onde',
- aj:'Alguém sumiu com a Lua Dourada! Na sua vez, jogue o dado e vá para uma sala (ou fique onde está). Na sala, dê um palpite: quem foi e com o quê. O próximo jogador que tiver uma dessas cartas mostra uma só para você. Cartas que alguém tem não são a resposta! Use as anotações e, quando tiver certeza, faça a acusação final. Errou, sai da investigação.',q:[['Como uso as anotações?','As suas cartas aparecem com ✋ e as que te mostraram com 👁️. Toque nas outras para marcar ✗ (não é) ou ❓ (suspeito).'],['O que é a passagem secreta?','As salas dos cantos têm uma passagem para o canto do outro lado: dá para ir mesmo com dado baixo.']]});
+Object.assign(VLJ.banco,{cria:vlBanco,max:6,mp:1,fmt:v=>`B$ ${v}`,mpOp:[{k:'voltas',l:'Duração',v:[['15','curta (15 rodadas)'],['30','média (30 rodadas)'],['0','até sobrar um']]}],mpInicio:(m,op,g)=>bcInicio(vlJogMp(g),op),desc:'uma corrida pela cidade com notas e cartões',
+ aj:'Na sua vez, clique várias vezes na mão (ou aperte <b>Espaço</b>) para chacoalhar os dados e ande pela pista. Caiu num lugar sem dono? Aparece o cartão dele: abra a <b>👛 carteira</b>, separe as notas e pague; se der mais, o banco devolve o troco. O cartão fica guardado na sua carteira. Caiu no lugar de alguém, paga aluguel do mesmo jeito. Com as duas casas da mesma cor, dá para construir casas e hotel. Passou pela largada, ganha B$ 200. Dados iguais: joga de novo.',q:[['Como acaba?','Quando só sobra uma pessoa sem falir ou quando acabam as rodadas escolhidas. Vence quem tiver mais dinheiro e lugares.'],['E se faltar dinheiro?','Dá para vender um cartão ao banco pela metade do preço. Sem cartões e sem dinheiro, a pessoa falida sai do jogo.'],['Como saio da detenção?','Tirando dados iguais, pagando B$ 50 ou usando a carta de sair. Na terceira tentativa, paga e sai.']]});
+Object.assign(VLJ.detetive,{cria:vlDetetive,max:6,mp:1,min:2,fmt:v=>`${v} mistério${v>1?'s':''} resolvido${v>1?'s':''}`,mpInicio:(m,op,g)=>dtInicio(vlJogMp(g),op),desc:'descubra quem, com o quê e onde',
+ aj:'Alguém sumiu com a Página Dourada do Diário! Na sua vez, aperte <b>Espaço</b> umas 10 vezes (ou clique na mão) para encher o campo de força e lançar o dado, e vá para um lugar brilhando no mapa (ou fique onde está). Lá, dê um palpite: quem foi e com o quê. Quem tiver uma dessas cartas mostra uma só para você, em segredo. Cartas que alguém tem não são a resposta! Use as anotações e, quando tiver certeza, faça a acusação final. Errou, sai da investigação.',q:[['Onde ficam as minhas cartas?','Embaixo do seu nome, do lado direito. Quando alguém der um palpite com uma carta sua, ela brilha para você escolher qual mostrar.'],['O que é a passagem secreta?','Os lugares dos cantos têm um alçapão que leva ao canto do outro lado: dá para ir mesmo com dado baixo.']]});
+Object.assign(VLJ.comecome,{cria:vlComeCome,fmt:v=>`${v.toLocaleString('pt-BR')} pontos`,desc:'coma as bolinhas e fuja dos fantasmas',aj:'Ande pelo labirinto com as setas ou W A S D (no celular, deslize o dedo ou use os botões). Cada bolinha vale 10. As bolonas ⚪ deixam os fantasmas azuis por alguns segundos: aí dá para comer eles (200, 400, 800, 1600!). Limpou o labirinto, vem uma fase mais rápida. Os túneis dos lados levam para o outro lado. P pausa.'});
+Object.assign(VLJ.aviao,{cria:vlPatrulha,fmt:v=>`${v.toLocaleString('pt-BR')} pontos`,desc:'voe pelo rio sem deixar a gasolina acabar',aj:'Seu avião voa sozinho rio acima: ◀ ▶ desviam, ▲ acelera e ▼ freia. Espaço atira (um tiro de cada vez). Não encoste nas margens nem nos barcos e helicópteros. A gasolina vai acabando: passe por cima dos postos GAS para encher. Derrube a ponte com um tiro para seguir para a próxima seção. P pausa.'});
+Object.assign(VLJ.gorila,{cria:vlGorilao,fmt:v=>`${v.toLocaleString('pt-BR')} pontos`,desc:'suba as vigas e salve a gatinha',aj:'O Gorilão prendeu a gatinha Pipoca lá no alto! Ande com ◀ ▶, suba e desça as escadas com ▲ ▼ e pule com Espaço. Os barris rolam pelas vigas e às vezes descem pelas escadas: pule por cima (cada pulo vale 100). Chegou no topo, vem um nível com mais barris. P pausa.'});
+Object.assign(VLJ.pinball,{cria:vlPinball,fmt:v=>`${v.toLocaleString('pt-BR')} pontos`,desc:'palhetas, estrelas e a lua cheia',aj:'Segure Espaço (ou o botão MOLA) para puxar a mola e solte para lançar a bolinha. As palhetas: ◀ ou Z na esquerda, ▶ ou M na direita (no celular, toque nos lados da tela). Os para-choques valem 100, a lua 🌕 vale 500 e as 3 estrelas ☆ da esquerda, quando acendem todas, multiplicam os pontos. São 3 bolinhas.'});
 const salaChips=(attr,marca)=>JOGOS_MP.map(([g,l])=>`<p class="muted" style="margin:8px 0 4px">${g}</p><div class="chips">${l.map(([id,n,ic])=>{const m=marca?marca(id):'';return`<button type="button" ${attr}="${id}" class="${m?'on':''}">${ic} ${esc(n)}${m?` <small>${esc(m)}</small>`:''}</button>`}).join('')}</div>`).join('');
 const salaDaDupla=(o,jogo)=>SALA.minhas.find(s=>(s.a===o||s.b===o)&&(!jogo||s.jogo===jogo)&&s.estado&&!s.fim);
 function salaOnde(sala,j){const Z=SALA;if(!Z)return;const k=sala+'|'+j;if(!Z.conectado){Z.onde=null;return}if(Z.onde===k)return;Z.onde=k;salaEnviar({t:'onde',sala,j},true)}
