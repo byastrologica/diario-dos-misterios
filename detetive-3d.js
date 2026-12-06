@@ -248,7 +248,11 @@ export function criarTabuleiroDetetive(T, host, config) {
   return {
     atualizar,
     narrar,
-    vistaSuperior(value) { topView = value; resize(); },
+    vistaSuperior(value) {
+      topView = value;
+      message.position.z = topView ? -1.75 : 0;
+      resize();
+    },
     destruir() {
       stopped = true;
       cancelAnimationFrame(frame);
