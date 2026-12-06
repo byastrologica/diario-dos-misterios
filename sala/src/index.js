@@ -1,22 +1,18 @@
-// Sala de Jogos do Bastiland: quem está online, convites, partidas de 2 jogadores e chat de cada partida.
-// Um único Durable Object ("casa") cuida de tudo; o site (Pages) encaminha a conexão já com o usuário do login.
 import { DurableObject } from 'cloudflare:workers';
-
 const MAX_CHAT = 200;
 const json = d => JSON.stringify(d);
-
 export class Sala extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
-    this.salas = null; // carregado sob demanda
+    this.salas = null;
   }
-
   async carregar() {
     if (this.salas) return;
     this.salas = (await this.ctx.storage.get('salas')) || {};
-    this.placar = (await this.ctx.storage.get('placar')) || {}; // {jogo: {"u1|u2": {w:{u:n}, e:n, ult:u}}}
+    this.placar = (await this.ctx.storage.get('placar')) || {};
     this.nomes = (await this.ctx.storage.get('nomes')) || {};
-    // uma partida por dupla e por jogo: junta repetidas (fica a mais recente) e apaga as paradas há mais de 30 dias
+    this.gv = (await this.ctx.storage.get('gv')) || {};
+    this.mural = (await this.ctx.storage.get('mural')) || [];
     const lim = Date.now() - 30 * 864e5, vistas = {};
     for (const s of Object.values(this.salas).sort((x, y) => (y.at || 0) - (x.at || 0))) {
       const k = s.jogo + ':' + this.par(s.a, s.b);
@@ -26,7 +22,6 @@ export class Sala extends DurableObject {
   async gravar() { await this.ctx.storage.put('salas', this.salas); }
   par(a, b) { return [a, b].sort().join('|'); }
   regPar(jogo, u1, u2) { const J = this.placar[jogo] = this.placar[jogo] || {}; const k = this.par(u1, u2); return J[k] = J[k] || { w: {}, e: 0 }; }
-  // guarda o resultado no placar da dupla e na série (melhor de 3) da partida
   async registrar(s, venc) {
     const r = this.regPar(s.jogo, s.a, s.b);
     if (venc === 'e') r.e++; else if (venc) r.w[venc] = (r.w[venc] || 0) + 1;
@@ -36,12 +31,10 @@ export class Sala extends DurableObject {
   }
   hist(s) { const r = (this.placar[s.jogo] || {})[this.par(s.a, s.b)]; return r ? { w: r.w, e: r.e } : null; }
   meusConvites(conv, u) { const agora = Date.now(); return Object.values(conv).filter(c => agora - c.at <= 10 * 60e3 && (c.de === u || c.para === u)); }
-
   quem(ws) { try { return ws.deserializeAttachment() || {}; } catch (e) { return {}; } }
   socketsDe(u) { return this.ctx.getWebSockets(u).filter(ws => ws.readyState === 1); }
   paraOutros(u, msg) { const m = json(msg); for (const ws of this.ctx.getWebSockets()) { if (ws.readyState !== 1) continue; if (this.quem(ws).u === u) continue; try { ws.send(m); } catch (e) {} } }
   enviar(u, msg) { const m = json(msg); for (const ws of this.socketsDe(u)) { try { ws.send(m); } catch (e) {} } }
-
   online() {
     const mapa = {};
     for (const ws of this.ctx.getWebSockets()) {
@@ -49,7 +42,7 @@ export class Sala extends DurableObject {
       const a = this.quem(ws);
       if (!a.u) continue;
       const j = a.j || (a.sala && this.salas && this.salas[a.sala] ? this.salas[a.sala].jogo : '');
-      mapa[a.u] = { u: a.u, n: a.n || '', f: a.f || '', sala: a.sala || '', j, c: a.c || '', p: a.p || null, av: a.av || null };
+      mapa[a.u] = { u: a.u, n: a.n || '', f: a.f || '', sala: a.sala || '', j, c: a.c || '', p: a.p || null, z: a.z || 's', av: a.av || null };
     }
     return Object.values(mapa);
   }
@@ -57,8 +50,7 @@ export class Sala extends DurableObject {
     const m = json({ t: 'online', lista: this.online() });
     for (const ws of this.ctx.getWebSockets()) { try { ws.send(m); } catch (e) {} }
   }
-  pub(s) { return { id: s.id, jogo: s.jogo, a: s.a, b: s.b, na: s.na, nb: s.nb, estado: s.estado, v: s.v, chat: s.chat.slice(-60), fim: s.fim || '', at: s.at, serie: s.serie || { n: 0, w: {} }, hist: this.hist(s) }; }
-
+  pub(s) { return { id: s.id, jogo: s.jogo, a: s.a, b: s.b, na: s.na, nb: s.nb, estado: s.estado, v: s.v, chat: s.chat.slice(-60), fim: s.fim || '', at: s.at, serie: s.serie || { n: 0, w: {} }, hist: this.hist(s), poi: s.poi ? (s.poi.res ? s.poi : { par: s.poi.par, impar: s.poi.impar, ja: Object.keys(s.poi.n || {}), k: s.poi.k }) : null }; }
   async fetch(req) {
     const u = (req.headers.get('X-User') || '').toLowerCase();
     if (!u) return new Response('sem usuário', { status: 401 });
@@ -68,32 +60,101 @@ export class Sala extends DurableObject {
     par[1].serializeAttachment({ u, n: '', f: '', at: Date.now() });
     return new Response(null, { status: 101, webSocket: par[0] });
   }
-
+  async carregaGrupos() {
+    if (!this.grupos) { this.grupos = (await this.ctx.storage.get('grupos')) || {}; }
+    const lim = Date.now() - 2 * 864e5;
+    for (const k of Object.keys(this.grupos)) if ((this.grupos[k].at || 0) < lim) delete this.grupos[k];
+    return this.grupos;
+  }
+  async gravaGrupos() { await this.ctx.storage.put('grupos', this.grupos); }
+  gpub(g) { return { id: g.id, jogo: g.jogo, dono: g.dono, membros: g.membros, conv: g.conv, nomes: g.nomes, max: g.max, op: g.op || null, estado: g.estado, v: g.v, fim: g.fim || '', chat: g.chat.slice(-40), at: g.at }; }
+  gAvisa(g, msg, todos = true) { const quem = new Set(g.membros.concat(todos ? g.conv : [])); for (const u of quem) this.enviar(u, msg); }
+  async grupoMsg(ws, eu, m) {
+    const G = await this.carregaGrupos();
+    if (m.t === 'g_criar') {
+      const jogo = String(m.jogo || '').slice(0, 24), max = Math.max(2, Math.min(6, +m.max || 2));
+      const para = [...new Set((Array.isArray(m.para) ? m.para : []).map(x => String(x).toLowerCase()))].filter(x => x && x !== eu.u && this.socketsDe(x).length).slice(0, max - 1);
+      if (!jogo || !para.length) { ws.send(json({ t: 'erro', x: 'Ninguém dessa lista está online agora.' })); return; }
+      for (const g of Object.values(G)) if (!g.estado && g.dono === eu.u) delete G[g.id];
+      const id = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const g = G[id] = { id, jogo, dono: eu.u, membros: [eu.u], conv: para, nomes: { [eu.u]: eu.n || eu.u }, max, op: m.op && typeof m.op === 'object' ? JSON.parse(JSON.stringify(m.op).slice(0, 2000)) : null, estado: null, v: 0, chat: [], at: Date.now() };
+      await this.gravaGrupos();
+      const p = this.gpub(g);
+      for (const u of para) this.enviar(u, { t: 'g_convite', g: p, de: eu.u, nde: eu.n || eu.u });
+      ws.send(json({ t: 'grupo', g: p })); return;
+    }
+    const g = G[m.id];
+    if (!g) { ws.send(json({ t: 'g_sumiu', id: m.id, x: 'Essa partida não existe mais.' })); return; }
+    const membro = g.membros.includes(eu.u);
+    if (m.t === 'g_resp') {
+      if (!g.conv.includes(eu.u)) return;
+      g.conv = g.conv.filter(x => x !== eu.u);
+      if (m.aceita && !g.estado && g.membros.length < g.max) { g.membros.push(eu.u); g.nomes[eu.u] = eu.n || eu.u; }
+      else if (m.aceita) ws.send(json({ t: 'erro', x: 'Essa partida já começou.' }));
+      g.at = Date.now(); await this.gravaGrupos();
+      const p = this.gpub(g); this.gAvisa(g, { t: 'grupo', g: p, resp: { u: eu.u, n: eu.n || eu.u, ok: !!m.aceita } }); this.enviar(eu.u, { t: 'grupo', g: p }); return;
+    }
+    if (!membro) return;
+    if (m.t === 'g_entrar') { ws.send(json({ t: 'grupo', g: this.gpub(g) })); return; }
+    if (m.t === 'g_iniciar') {
+      if (g.dono !== eu.u || g.membros.length < 2) return;
+      g.conv = []; g.estado = m.estado || {}; g.v = 1; g.fim = ''; g.at = Date.now(); await this.gravaGrupos();
+      this.gAvisa(g, { t: 'grupo', g: this.gpub(g), inicio: 1 }); return;
+    }
+    if (m.t === 'g_lance') {
+      if (!g.estado) return;
+      if (g.fim) { if (g.dono !== eu.u || m.fim || g.membros.length < 2) return; g.fim = ''; }
+      if ((+m.v || 0) !== g.v + 1) { ws.send(json({ t: 'grupo', g: this.gpub(g), x: 'atrasado' })); return; }
+      g.estado = m.estado; g.v++; g.at = Date.now(); if (m.fim) g.fim = String(m.fim).slice(0, 120);
+      await this.gravaGrupos();
+      this.gAvisa(g, { t: 'g_lance', id: g.id, estado: g.estado, v: g.v, por: eu.u, fim: g.fim || '' }, false); return;
+    }
+    if (m.t === 'g_venc') {
+      if (g.reg === g.v) return; const l = [...new Set(Array.isArray(m.venc) ? m.venc : [])].filter(u => g.nomes[u]).slice(0, 6); if (!l.length) return;
+      await this.carregar(); g.reg = g.v; for (const u of l) this.gv[u] = (this.gv[u] || 0) + 1;
+      await this.ctx.storage.put('gv', this.gv); await this.gravaGrupos(); return;
+    }
+    if (m.t === 'g_rt') { const d = m.d; for (const u of g.membros) if (u !== eu.u) this.enviar(u, { t: 'g_rt', id: g.id, de: eu.u, d }); return; }
+    if (m.t === 'g_chat') {
+      const x = String(m.x || '').replace(/\s+/g, ' ').trim().slice(0, 300); if (!x) return;
+      const c = { u: eu.u, x, t: Date.now() }; g.chat.push(c); if (g.chat.length > 100) g.chat = g.chat.slice(-100);
+      g.at = Date.now(); await this.gravaGrupos(); this.gAvisa(g, { t: 'g_chat', id: g.id, c }, false); return;
+    }
+    if (m.t === 'g_sair') {
+      g.membros = g.membros.filter(x => x !== eu.u);
+      if (!g.estado && g.dono === eu.u) { g.fim = 'cancelada'; }
+      else if (g.estado && !g.fim && g.membros.length < 2) g.fim = `${eu.n || eu.u} saiu da partida`;
+      g.at = Date.now(); await this.gravaGrupos();
+      const msg = { t: 'g_saiu', id: g.id, por: eu.u, nome: eu.n || eu.u, g: this.gpub(g) };
+      this.gAvisa(g, msg); this.enviar(eu.u, msg); return;
+    }
+  }
   async webSocketMessage(ws, raw) {
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
     const eu = this.quem(ws);
     if (!eu.u) return;
-    if (m.t === 'rt') { // tempo real (ping pong, pebolim): só repassa, não guarda
+    if (m.t === 'rt') {
       await this.carregar(); const s = this.salas[m.sala]; if (!s || s.fim) return;
       const outro = eu.u === s.a ? s.b : s.a; this.enviar(outro, { t: 'rt', sala: s.id, d: m.d }); return;
     }
-    if (m.t === 'pos') { // posição na sala 3D: guarda no próprio aparelho conectado e repassa aos outros
+    if (m.t === 'pos') {
       const p = Array.isArray(m.p) ? m.p.slice(0, 3).map(v => Math.round((+v || 0) * 100) / 100) : null; if (!p) return;
-      p[0] = Math.max(-12, Math.min(12, p[0])); p[1] = Math.max(-9, Math.min(9, p[1])); eu.p = p; ws.serializeAttachment(eu);
-      this.paraOutros(eu.u, { t: 'pos', u: eu.u, p }); return;
+      const z = m.z === 'v' ? 'v' : 's'; const L = z === 'v' ? [30, -34, 18] : [12, -9, 9]; p[0] = Math.max(-L[0], Math.min(L[0], p[0])); p[1] = Math.max(L[1], Math.min(L[2], p[1])); eu.p = p; eu.z = z; ws.serializeAttachment(eu);
+      this.paraOutros(eu.u, { t: 'pos', u: eu.u, p, z }); return;
     }
     if (m.t === 'emo') { const e = String(m.e || ''); if (['👋', '😂', '❤️', '👍', '🎉', '😮'].includes(e)) this.paraOutros(eu.u, { t: 'emo', u: eu.u, e }); return; }
     await this.carregar();
     if (m.t === 'ola') {
-      eu.n = String(m.n || '').slice(0, 30); eu.f = String(m.f || '').slice(0, 60); eu.sala = ''; eu.j = '';
+      eu.n = String(m.n || '').slice(0, 30); eu.f = String(m.f || '').slice(0, 60); eu.sala = ''; eu.j = ''; eu.z = 's'; eu.p = null;
       eu.c = /^#[0-9a-f]{3,8}$/i.test(String(m.c || '')) ? String(m.c) : '';
-      eu.av = null; // bonequinho: só números pequenos, cada um escolhe as peças no cartão do detetive
+      eu.av = null;
       if (m.av && typeof m.av === 'object') { const av = {}; for (const k of ['p', 'h', 'hc', 'r', 'rc', 'c', 's', 'a', 'o', 'b']) { const v = m.av[k]; if (Number.isInteger(v) && v >= -1 && v <= 40) av[k] = v; } eu.av = av; }
       ws.serializeAttachment(eu);
       if (eu.n && this.nomes[eu.u] !== eu.n) { this.nomes[eu.u] = eu.n; await this.ctx.storage.put('nomes', this.nomes); }
       const cv = this.meusConvites((await this.ctx.storage.get('convites')) || {}, eu.u);
       const minhas = Object.values(this.salas).filter(s => !s.fim && (s.a === eu.u || s.b === eu.u)).map(s => this.pub(s));
-      ws.send(json({ t: 'bemvindo', eu: eu.u, minhas, convites: cv.filter(c => c.para === eu.u).map(c => ({ id: c.id, de: c.de, nde: c.nde, jogo: c.jogo })), meu: (cv.find(c => c.de === eu.u) || null) }));
+      const grupos = Object.values(await this.carregaGrupos()).filter(g => !g.fim && (g.membros.includes(eu.u) || g.conv.includes(eu.u))).map(g => this.gpub(g));
+      ws.send(json({ t: 'bemvindo', eu: eu.u, minhas, grupos, convites: cv.filter(c => c.para === eu.u).map(c => ({ id: c.id, de: c.de, nde: c.nde, jogo: c.jogo })), meu: (cv.find(c => c.de === eu.u) || null) }));
       this.avisarOnline(); return;
     }
     if (m.t === 'onde') { eu.sala = String(m.sala || '').slice(0, 40); eu.j = String(m.j || '').slice(0, 12); ws.serializeAttachment(eu); this.avisarOnline(); return; }
@@ -117,21 +178,19 @@ export class Sala extends DurableObject {
       if (!m.aceita) { this.enviar(c.de, { t: 'recusado', por: eu.u, nome: eu.n, jogo: c.jogo }); return; }
       const id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
       const velha = Object.values(this.salas).find(x => x.jogo === c.jogo && this.par(x.a, x.b) === this.par(c.de, eu.u));
-      if (velha && velha.estado && !velha.fim) { // partida parada no meio: continua de onde parou
+      if (velha && velha.estado && !velha.fim) {
         if (velha.a === c.de) { velha.na = c.nde || c.de; velha.nb = eu.n || eu.u; } else { velha.nb = c.nde || c.de; velha.na = eu.n || eu.u; }
         velha.at = Date.now(); await this.gravar();
         const p = this.pub(velha); this.enviar(velha.a, { t: 'sala', sala: p }); this.enviar(velha.b, { t: 'sala', sala: p }); return;
       }
-      // quem começa (brancas, X, primeira jogada) alterna entre a mesma dupla em cada jogo
-      const r = this.regPar(c.jogo, c.de, eu.u), tempoReal = c.jogo === 'pingpong' || c.jogo === 'pebolim';
-      const euComeco = !tempoReal && r.ult === c.de;
-      const A = euComeco ? { u: eu.u, n: eu.n || eu.u } : { u: c.de, n: c.nde || c.de }, B = euComeco ? { u: c.de, n: c.nde || c.de } : { u: eu.u, n: eu.n || eu.u };
-      r.ult = A.u; await this.ctx.storage.put('placar', this.placar);
+      const tempoReal = c.jogo === 'pingpong' || c.jogo === 'pebolim';
+      const A = { u: c.de, n: c.nde || c.de }, B = { u: eu.u, n: eu.n || eu.u };
       let s;
-      if (velha) { // mesma dupla, mesmo jogo: nova partida na mesma sala, mantendo a série e o chat
+      if (velha) {
         s = velha; const se = s.serie || { n: 0, w: {} }; if (Math.max(0, ...Object.values(se.w)) >= 2) s.serie = { n: 0, w: {} };
         Object.assign(s, { a: A.u, b: B.u, na: A.n, nb: B.n, estado: null, v: 0, fim: '', at: Date.now() });
       } else { s = { id, jogo: c.jogo, a: A.u, b: B.u, na: A.n, nb: B.n, estado: null, v: 0, chat: [], at: Date.now(), serie: { n: 0, w: {} } }; this.salas[id] = s; }
+      s.poi = tempoReal ? null : { par: A.u, impar: B.u, n: {}, k: Date.now() };
       await this.gravar();
       const p = this.pub(s);
       this.enviar(s.a, { t: 'sala', sala: p }); this.enviar(s.b, { t: 'sala', sala: p }); return;
@@ -141,7 +200,7 @@ export class Sala extends DurableObject {
       if (c && c.de === eu.u) { delete conv[m.id]; await this.ctx.storage.put('convites', conv); this.enviar(c.para, { t: 'convite_cancelado', id: m.id }); }
       return;
     }
-    if (m.t === 'zerar') { // zera o placar de uma dupla (com = usuário ou 'cpu') ou todo o meu placar num jogo (com = '*')
+    if (m.t === 'zerar') {
       const jogo = String(m.jogo || '').slice(0, 20), com = String(m.com || '').toLowerCase(), J = this.placar[jogo] || {}, afetados = new Set([eu.u]);
       for (const k of Object.keys(J)) {
         const [u1, u2] = k.split('|'); if (u1 !== eu.u && u2 !== eu.u) continue; const o = u1 === eu.u ? u2 : u1;
@@ -159,18 +218,48 @@ export class Sala extends DurableObject {
       for (const u of afetados) if (u !== 'cpu') this.enviar(u, { t: 'placar', placar: this.placar, nomes: this.nomes, zerou: u === eu.u ? '' : (eu.n || eu.u), jogo });
       return;
     }
-    if (m.t === 'placar') { ws.send(json({ t: 'placar', placar: this.placar, nomes: this.nomes })); return; }
-    if (m.t === 'solo_res') { // partida contra o computador
+    if (m.t === 'placar') { ws.send(json({ t: 'placar', placar: this.placar, nomes: this.nomes, gv: this.gv })); return; }
+    if (m.t === 'mural') { ws.send(json({ t: 'mural', lista: this.mural })); return; }
+    if (m.t === 'mural_add') {
+      const x = String(m.x || '').replace(/\s+/g, ' ').trim().slice(0, 220); if (!x) return;
+      if (eu.mt && Date.now() - eu.mt < 4000) { ws.send(json({ t: 'erro', x: 'Calma! Espere uns segundinhos para pregar outro recado.' })); return; }
+      eu.mt = Date.now(); ws.serializeAttachment(eu);
+      const para = String(m.para || '').toLowerCase().slice(0, 40), cor = Math.max(0, Math.min(5, Math.round(+m.cor) || 0));
+      const b = { id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), u: eu.u, n: eu.n || eu.u, x, para: para && para !== eu.u ? para : '', cor, t: Date.now() };
+      this.mural.push(b); if (this.mural.length > 80) this.mural = this.mural.slice(-80);
+      await this.ctx.storage.put('mural', this.mural);
+      const msg = json({ t: 'mural', lista: this.mural, novo: b }); for (const w of this.ctx.getWebSockets()) { try { w.send(msg); } catch (e) {} }
+      return;
+    }
+    if (m.t === 'mural_del') {
+      const i = this.mural.findIndex(b => b.id === m.id && b.u === eu.u); if (i < 0) return;
+      this.mural.splice(i, 1); await this.ctx.storage.put('mural', this.mural);
+      const msg = json({ t: 'mural', lista: this.mural }); for (const w of this.ctx.getWebSockets()) { try { w.send(msg); } catch (e) {} }
+      return;
+    }
+    if (m.t === 'solo_res') {
       const jogo = String(m.jogo || '').slice(0, 20), res = m.res; if (!jogo || !['v', 'd', 'e'].includes(res)) return;
       const r = this.regPar(jogo, eu.u, 'cpu'); if (res === 'e') r.e++; else { const w = res === 'v' ? eu.u : 'cpu'; r.w[w] = (r.w[w] || 0) + 1; }
       r.at = Date.now(); await this.ctx.storage.put('placar', this.placar); return;
     }
+    if (m.t && m.t.startsWith('g_')) { await this.grupoMsg(ws, eu, m); return; }
     const s = this.salas[m.sala];
     if (!s || (s.a !== eu.u && s.b !== eu.u)) { if (m.sala) ws.send(json({ t: 'erro', x: 'Essa partida não existe mais.', sala: m.sala })); return; }
     const outro = eu.u === s.a ? s.b : s.a;
     if (m.t === 'entrar') { ws.send(json({ t: 'sala', sala: this.pub(s) })); return; }
+    if (m.t === 'poi') {
+      const P = s.poi; const n = Math.round(+m.n); if (!P || P.res || s.estado || !(n >= 0 && n <= 5)) return;
+      P.n[eu.u] = n;
+      if (P.n[P.par] != null && P.n[P.impar] != null) {
+        const soma = P.n[P.par] + P.n[P.impar], venc = soma % 2 === 0 ? P.par : P.impar;
+        if (s.a !== venc) { const t1 = s.a; s.a = s.b; s.b = t1; const t2 = s.na; s.na = s.nb; s.nb = t2; }
+        P.res = { soma, venc };
+      }
+      s.at = Date.now(); await this.gravar(); const p = this.pub(s); this.enviar(s.a, { t: 'sala', sala: p }); this.enviar(s.b, { t: 'sala', sala: p }); return;
+    }
     if (m.t === 'lance') {
       if (s.fim) return;
+      if (s.poi && !s.poi.res) s.poi = null;
       if ((+m.v || 0) !== s.v + 1) { ws.send(json({ t: 'sala', sala: this.pub(s), x: 'atrasado' })); return; }
       s.estado = m.estado; s.v = s.v + 1; s.at = Date.now(); if (m.fim) s.fim = String(m.fim).slice(0, 80);
       if (s.fim) await this.registrar(s, m.res === 'a' ? s.a : m.res === 'b' ? s.b : m.res === 'e' ? 'e' : '');
@@ -186,9 +275,9 @@ export class Sala extends DurableObject {
     }
     if (m.t === 'revanche') { this.enviar(outro, { t: 'revanche', sala: s.id, de: eu.u }); return; }
     if (m.t === 'revanche_ok') {
-      const se = s.serie || { n: 0, w: {} }; if (Math.max(0, ...Object.values(se.w)) >= 2) s.serie = { n: 0, w: {} }; // série decidida: começa outra
+      const se = s.serie || { n: 0, w: {} }; if (Math.max(0, ...Object.values(se.w)) >= 2) s.serie = { n: 0, w: {} };
       s.estado = null; s.v = 0; s.fim = ''; const tmp = s.a; s.a = s.b; s.b = tmp; const tn = s.na; s.na = s.nb; s.nb = tn; s.at = Date.now();
-      if (!['pingpong', 'pebolim'].includes(s.jogo)) { this.regPar(s.jogo, s.a, s.b).ult = s.a; await this.ctx.storage.put('placar', this.placar); }
+      s.poi = ['pingpong', 'pebolim'].includes(s.jogo) ? null : { par: s.a, impar: s.b, n: {}, k: Date.now() };
       await this.gravar(); const p = this.pub(s); this.enviar(s.a, { t: 'sala', sala: p }); this.enviar(s.b, { t: 'sala', sala: p }); return;
     }
     if (m.t === 'sair') {
@@ -198,11 +287,9 @@ export class Sala extends DurableObject {
       this.enviar(outro, msg); this.enviar(eu.u, msg); return;
     }
   }
-
   async webSocketClose(ws) { try { ws.close(); } catch (e) {} this.avisarOnline(); }
   async webSocketError(ws) { this.avisarOnline(); }
 }
-
 export default {
   async fetch() { return new Response('Sala de Jogos do Bastiland', { status: 200 }); }
 };
