@@ -167,10 +167,12 @@ const N_CRISTAIS = 40;
 
 export function abrirLua(ctx) {
   const { T, tone = () => {}, ehToque = false, onSair, usuario = 'eu' } = ctx;
+  const rede = ctx.rede || null, INT = ctx.int || null; /* rede: falar com o servidor do salão; INT: balões, chamar atenção e câmera */
+  document.body.classList.add('lua-on');
   if (!document.getElementById('luacss')) { const st = document.createElement('style'); st.id = 'luacss'; st.textContent = CSS; document.head.append(st); }
   const raiz = document.createElement('div'); raiz.className = 'lua'; raiz.setAttribute('role', 'dialog'); raiz.setAttribute('aria-label', 'Mooncraft: viagem à Lua');
   raiz.innerHTML = `<div class="lua-legenda"></div><div class="lua-mira" hidden></div><div class="lua-dica" hidden></div>
-   <div class="lua-topo" hidden><div class="lua-marca">🌙 Mooncraft <span class="lua-cri">💎 0</span><span class="lua-jato" title="Mochila a jato"><i></i></span></div>
+   <div class="lua-topo" hidden><div class="lua-marca">🌙 Mooncraft <span class="lua-cri">💎 0</span><span class="lua-cri lua-gente" hidden></span><span class="lua-jato" title="Mochila a jato"><i></i></span></div>
      <button class="lua-bt amarelo" data-l="ajuda">❓</button><span class="lua-esp"></span><button class="lua-bt" data-l="vista">👁 Câmera</button><button class="lua-bt" data-l="voltar">🌍 Voltar para a Terra</button>
      <div class="lua-info" hidden style="flex-basis:100%;max-width:400px"></div></div>
    <div class="lua-barra" hidden></div><div class="lua-painel" hidden></div><div class="lua-joy" hidden><i></i></div><div class="lua-log"></div>
@@ -343,10 +345,12 @@ export function abrirLua(ctx) {
   const chaveB = (x, y, z) => `${x},${y},${z}`, chaveC = (x, z) => `${x},${z}`;
   const LS = 'lua_base2_' + usuario;
   let luzesSujas = true;
-  function poeBloco(x, y, z, p, f, r, salvar = true) {
+  let compartilhada = false;
+  const online = () => !!(rede && rede.conectado() && compartilhada);
+  function poeBloco(x, y, z, p, f, r, salvar = true, dono = usuario) {
     const k = chaveB(x, y, z); if (blocos.has(k) || !geoB[f] || !matB[p]) return false;
     const m = new T.Mesh(geoB[f], matB[p]); m.position.set(x + .5, y + .5, z + .5); m.rotation.y = r * Math.PI / 2; m.castShadow = m.receiveShadow = true; m.userData.k = k;
-    grupoB.add(m); const b = { x, y, z, p, f, r, m }; blocos.set(k, b);
+    grupoB.add(m); const b = { x, y, z, p, f, r, m, u: dono }; blocos.set(k, b);
     const ck = chaveC(x, z); if (!colunas.has(ck)) colunas.set(ck, []); colunas.get(ck).push(b);
     if (PECAS[p].luz) luzesSujas = true; if (salvar) guarda(); return true;
   }
@@ -376,20 +380,37 @@ export function abrirLua(ctx) {
   const poeiras = [], geoPo = new T.SphereGeometry(.045, 6, 4);
   function poeira(x, y, z, n = 14, cor = '#e8e0f5', forca = 1.6) { for (let i = 0; i < n; i++) { const s = new T.Mesh(geoPo, new T.MeshBasicMaterial({ color: cor, transparent: true })); s.position.set(x, y, z); s.userData.v = new T.Vector3((Math.random() - .5) * forca, Math.random() * forca, (Math.random() - .5) * forca); s.userData.t = 0; lua.add(s); poeiras.push(s); } }
 
-  /* ---------- astronauta (aparece na câmera de fora) ---------- */
-  const corEu = new T.Color().setHSL((([...usuario].reduce((a, c) => a + c.charCodeAt(0), 0) * 47) % 360) / 360, .85, .55);
-  const astro = new T.Group(); const pernas = [], bracos = []; let chamas;
-  { const M = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: .5, ...o }); const branco = M('#ffffff'), cA = M(corEu), visor = M('#ffb21f', { metalness: .6, roughness: .15, emissive: '#8a4a00', emissiveIntensity: .45 });
-    const corpo = new T.Mesh(new T.CapsuleGeometry(.24, .36, 6, 14), branco); corpo.position.y = .88; astro.add(corpo);
-    const cinto = new T.Mesh(new T.CylinderGeometry(.252, .252, .08, 18), cA); cinto.position.y = .72; astro.add(cinto);
-    const cab = new T.Mesh(new T.SphereGeometry(.24, 22, 16), branco); cab.position.y = 1.34; astro.add(cab);
-    const vis = new T.Mesh(new T.SphereGeometry(.2, 22, 14, Math.PI * 1.15, Math.PI * .7, Math.PI * .28, Math.PI * .4), visor); vis.scale.setScalar(1.12); vis.position.y = 1.34; astro.add(vis);
-    const moch = new T.Mesh(new T.BoxGeometry(.38, .44, .2), cA); moch.position.set(0, .98, .28); astro.add(moch);
-    chamas = new T.Group(); for (const sx of [-.1, .1]) { const f = new T.Mesh(new T.ConeGeometry(.07, .4, 12, 1, true), new T.MeshBasicMaterial({ color: '#ffb347', transparent: true, opacity: .85, blending: T.AdditiveBlending, depthWrite: false })); f.rotation.x = Math.PI; f.position.set(sx, .58, .3); chamas.add(f); }
-    chamas.visible = false; astro.add(chamas);
-    for (const sx of [-1, 1]) { const piv = new T.Group(); piv.position.set(sx * .12, .55, 0); const p = new T.Mesh(new T.CapsuleGeometry(.09, .3, 4, 10), branco); p.position.y = -.25; piv.add(p); const bota = new T.Mesh(new T.BoxGeometry(.17, .1, .24), cA); bota.position.set(0, -.5, -.03); piv.add(bota); astro.add(piv); pernas.push(piv);
-      const pb = new T.Group(); pb.position.set(sx * .33, 1.08, 0); const br = new T.Mesh(new T.CapsuleGeometry(.075, .3, 4, 10), branco); br.position.y = -.2; pb.add(br); pb.rotation.z = sx * .18; astro.add(pb); bracos.push(pb); }
-    astro.traverse(o => { if (o.isMesh) o.castShadow = true; }); astro.visible = false; lua.add(astro); }
+  /* ---------- astronautas: o meu (câmera de fora) e o de cada amigo na Lua ---------- */
+  const corDe = u => new T.Color().setHSL((([...String(u)].reduce((a, c) => a + c.charCodeAt(0), 0) * 47) % 360) / 360, .85, .55);
+  function criaAstro(cor) {
+    const g = new T.Group(), pernas = [], bracos = [];
+    const M = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: .5, ...o }); const branco = M('#ffffff'), cA = M(cor), visor = M('#ffb21f', { metalness: .6, roughness: .15, emissive: '#8a4a00', emissiveIntensity: .45 });
+    const corpo = new T.Mesh(new T.CapsuleGeometry(.24, .36, 6, 14), branco); corpo.position.y = .88; g.add(corpo);
+    const cinto = new T.Mesh(new T.CylinderGeometry(.252, .252, .08, 18), cA); cinto.position.y = .72; g.add(cinto);
+    const cab = new T.Mesh(new T.SphereGeometry(.24, 22, 16), branco); cab.position.y = 1.34; g.add(cab);
+    const vis = new T.Mesh(new T.SphereGeometry(.2, 22, 14, Math.PI * 1.15, Math.PI * .7, Math.PI * .28, Math.PI * .4), visor); vis.scale.setScalar(1.12); vis.position.y = 1.34; g.add(vis);
+    const moch = new T.Mesh(new T.BoxGeometry(.38, .44, .2), cA); moch.position.set(0, .98, .28); g.add(moch);
+    const chamas = new T.Group(); for (const sx of [-.1, .1]) { const f = new T.Mesh(new T.ConeGeometry(.07, .4, 12, 1, true), new T.MeshBasicMaterial({ color: '#ffb347', transparent: true, opacity: .85, blending: T.AdditiveBlending, depthWrite: false })); f.rotation.x = Math.PI; f.position.set(sx, .58, .3); chamas.add(f); }
+    chamas.visible = false; g.add(chamas);
+    for (const sx of [-1, 1]) { const piv = new T.Group(); piv.position.set(sx * .12, .55, 0); const p = new T.Mesh(new T.CapsuleGeometry(.09, .3, 4, 10), branco); p.position.y = -.25; piv.add(p); const bota = new T.Mesh(new T.BoxGeometry(.17, .1, .24), cA); bota.position.set(0, -.5, -.03); piv.add(bota); g.add(piv); pernas.push(piv);
+      const pb = new T.Group(); pb.position.set(sx * .33, 1.08, 0); const br = new T.Mesh(new T.CapsuleGeometry(.075, .3, 4, 10), branco); br.position.y = -.2; pb.add(br); pb.rotation.z = sx * .18; g.add(pb); bracos.push(pb); }
+    g.traverse(o => { if (o.isMesh) o.castShadow = true; }); lua.add(g); return { g, pernas, bracos, chamas };
+  }
+  function animaAstro(A, movendo, fase, jato) { const ang = movendo ? Math.sin(fase) * .6 : 0; A.pernas[0].rotation.x = ang; A.pernas[1].rotation.x = -ang; A.bracos[0].rotation.x = -ang * .7; A.bracos[1].rotation.x = ang * .7; A.chamas.visible = !!jato; if (jato) A.chamas.scale.setScalar(.8 + Math.random() * .4); }
+  const EU = criaAstro(corDe(usuario)), astro = EU.g, pernas = EU.pernas, bracos = EU.bracos, chamas = EU.chamas; astro.visible = false;
+  function rotulo(txt) { const c = document.createElement('canvas'); c.width = 320; c.height = 72; const x = c.getContext('2d'); x.font = '800 34px system-ui,sans-serif'; const w = Math.min(300, x.measureText(txt).width + 36);
+    x.fillStyle = 'rgba(40,20,110,.85)'; x.beginPath(); x.roundRect ? x.roundRect((320 - w) / 2, 8, w, 56, 28) : x.rect((320 - w) / 2, 8, w, 56); x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, 160, 37);
+    const s = new T.Sprite(new T.SpriteMaterial({ map: canvasTex(T, c), transparent: true, depthWrite: false })); s.scale.set(1.4, .32, 1); return s; }
+  /* amigos na Lua */
+  const outros = {};
+  function atualizaOutros() {
+    if (!rede) return; const vivos = new Set();
+    for (const p of rede.online()) { if (p.u === rede.eu || p.z !== 'l') continue; vivos.add(p.u); let o = outros[p.u];
+      if (!o) { const A = criaAstro(corDe(p.u)), n = rede.nome(p.n, p.u), nm = rotulo(n); nm.position.y = 1.95; A.g.add(nm); o = outros[p.u] = { A, n, alvo: null, fase: 0 }; if (p.p) { A.g.position.set(p.p[0], p.q ? +p.q[0] || 0 : hTerreno(p.p[0], p.p[1]), p.p[1]); } log(`👩‍🚀 ${n} chegou na Lua!`); }
+      if (p.p && !o.alvo) o.alvo = { x: p.p[0], z: p.p[1], yaw: p.p[2], y: p.q ? +p.q[0] || 0 : hTerreno(p.p[0], p.p[1]), jato: p.q ? p.q[2] : 0 }; }
+    for (const u in outros) if (!vivos.has(u)) { const o = outros[u]; lua.remove(o.A.g); log(`🚀 ${o.n} voltou para a Terra`); delete outros[u]; }
+    const n = Object.keys(outros).length, el = $('.lua-gente'); el.hidden = !n; el.textContent = '👥 ' + (n + 1);
+  }
 
   /* ---------- jogador ---------- */
   const eu = { x: 0, z: 3, y: 0, vy: 0, yaw: 0, pitch: -.1, chao: true, passo: 0, lado: 1, tAr: 0, comb: 1, jato: false, anda: 0 };
@@ -440,7 +461,12 @@ export function abrirLua(ctx) {
   const ajuda = v => { const el = $('.lua-info'); el.hidden = !v; if (v) el.innerHTML = `🌙 <b>Você está na Lua!</b> A gravidade aqui é 6 vezes mais fraca: os pulos são altos e lentos. Junte 💎 cristais coloridos para liberar peças especiais.<br>${ehToque ? AJUDA_TOQUE : AJUDA_PC}`; };
   $('[data-l="ajuda"]').addEventListener('click', e => { e.stopPropagation(); ajuda($('.lua-info').hidden); });
   $('[data-l="vista"]').addEventListener('click', e => { e.stopPropagation(); trocaVista(); });
-  function trocaVista() { vista = vista === 1 ? 3 : 1; log(vista === 3 ? '👁 Câmera de fora: agora você vê seu astronauta' : '👁 Câmera nos olhos do astronauta'); }
+  const orbita = () => !!(INT && INT.CAM.on);
+  function trocaVista() {
+    if (orbita()) { INT.CAM.alterna(false); vista = 1; log('👁 Câmera nos olhos do astronauta'); }
+    else if (vista === 1) { vista = 3; log('👁 Câmera de trás: você vê seu astronauta'); }
+    else if (INT) { vista = 1; INT.CAM.alterna(true); log(ehToque ? '👁 Câmera em volta: as setinhas da tela giram para ver seu rosto' : '👁 Câmera em volta: Shift + setas giram para ver seu rosto'); }
+    else { vista = 1; log('👁 Câmera nos olhos do astronauta'); } }
 
   /* comandos */
   const cmdF = $('.lua-cmd'), cmdIn = cmdF.querySelector('input');
@@ -458,12 +484,13 @@ export function abrirLua(ctx) {
     else if (c === 'camera') trocaVista();
     else if (c === 'peca' || c === 'cor') { const nome = args.join(' ').normalize('NFD').replace(/[̀-ͯ]/g, ''); const i = PECAS.findIndex(p => p.n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').startsWith(nome));
       if (!nome || i < 0) log('Não achei essa peça. Ex.: /peca azul'); else if (!liberada(i)) log(`🔒 ${PECAS[i].n} precisa de ${PECAS[i].custo} cristais`); else { hot[slot] = i; modo = 'por'; montaBarra(); log('✔ ' + PECAS[i].n + ' na mão'); } }
-    else if (c === 'limpar') { if (args[0] !== 'sim') log('Isso apaga TODA a sua construção. Para confirmar: /limpar sim'); else { for (const k of [...blocos.keys()]) tiraBloco(k, false); desfazer.length = 0; guarda(); log('🧹 Tudo limpo!'); } }
+    else if (c === 'limpar') { if (args[0] !== 'sim') log(online() ? 'Isso tira todas as peças que VOCÊ colocou. Para confirmar: /limpar sim' : 'Isso apaga TODA a sua construção. Para confirmar: /limpar sim'); else if (online()) { rede.enviar({ t: 'lua_limpar' }); desfazer.length = 0; log('🧹 Tirando as peças que VOCÊ colocou (as dos amigos ficam).'); } else { for (const k of [...blocos.keys()]) tiraBloco(k, false); desfazer.length = 0; guarda(); log('🧹 Tudo limpo!'); } }
     else log('Não conheço esse comando. Digite /ajuda');
     tone(560, .05, 'triangle', .03);
   }
 
-  const kd = e => { if (estado !== 'lua' || e.target === cmdIn) return; const k = e.key.toLowerCase();
+  const kd = e => { if (estado !== 'lua' || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) return; const k = e.key.toLowerCase();
+    if (e.shiftKey && k.startsWith('arrow')) return; /* Shift + setas: câmera girando em volta (fica com o salão) */
     if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'shift', 'c'].includes(k)) { tec[k] = true; if (k !== 'shift') e.preventDefault(); }
     if (e.repeat) return;
     if (k === ' ') pula();
@@ -505,7 +532,7 @@ export function abrirLua(ctx) {
 
   const ray = new T.Raycaster();
   function mirando() {
-    ray.setFromCamera(new T.Vector2(0, 0), cam); ray.far = vista === 3 ? 10.5 : 7;
+    ray.setFromCamera(new T.Vector2(0, 0), cam); ray.far = vista === 3 || orbita() ? 10.5 : 7;
     const h = ray.intersectObjects([...grupoB.children, chao], false)[0]; if (!h) return null;
     if (h.object.userData.k) { const b = blocos.get(h.object.userData.k); const n = h.face.normal.clone().transformDirection(h.object.matrixWorld); const ax = Math.abs(n.x) > Math.abs(n.y) ? (Math.abs(n.x) > Math.abs(n.z) ? 'x' : 'z') : (Math.abs(n.y) > Math.abs(n.z) ? 'y' : 'z');
       const d = { x: 0, y: 0, z: 0 }; d[ax] = Math.sign(n[ax]); return { tirar: h.object.userData.k, pos: [b.x + d.x, b.y + d.y, b.z + d.z] }; }
@@ -514,15 +541,17 @@ export function abrirLua(ctx) {
   function acao(m) {
     if (estado !== 'lua') return;
     const a = mirando(); if (!a) { tone(180, .05, 'square', .02); return; }
-    if (m === 'tirar') { const b = a.tirar && tiraBloco(a.tirar); if (b) { desfazer.push({ op: 'tirou', d: [b.x, b.y, b.z, b.p, b.f, b.r] }); tone(260, .08, 'triangle', .04); poeira(b.x + .5, b.y + .5, b.z + .5, 12, PECAS[b.p].cor === '#ffffff' && PECAS[b.p].tex ? '#ffd21f' : PECAS[b.p].cor, 2.2); } else tone(180, .05, 'square', .02); return; }
+    if (m === 'tirar') { const b = a.tirar && tiraBloco(a.tirar); if (b) { if (online()) rede.enviar({ t: 'lua_tirar', k: a.tirar }); desfazer.push({ op: 'tirou', d: [b.x, b.y, b.z, b.p, b.f, b.r] }); tone(260, .08, 'triangle', .04); poeira(b.x + .5, b.y + .5, b.z + .5, 12, PECAS[b.p].cor === '#ffffff' && PECAS[b.p].tex ? '#ffd21f' : PECAS[b.p].cor, 2.2); } else tone(180, .05, 'square', .02); return; }
     const [x, y, z] = a.pos, p = hot[slot];
     /* não deixa colocar uma peça dentro da criança */
     const dentro = Math.floor(eu.x) === x && Math.floor(eu.z) === z && y + 1 > eu.y && y < eu.y + ALTURA;
     if (dentro || blocos.size >= 4000 || !liberada(p)) { tone(180, .05, 'square', .02); if (blocos.size >= 4000) log('A base está cheia! (4000 peças)'); return; }
-    if (poeBloco(x, y, z, p, FORMAS[forma][0], giro)) { desfazer.push({ op: 'pos', k: chaveB(x, y, z) }); if (desfazer.length > 300) desfazer.shift(); tone(520 + (p % 9) * 45, .06, 'triangle', .04); }
+    if (poeBloco(x, y, z, p, FORMAS[forma][0], giro)) { if (online()) rede.enviar({ t: 'lua_por', b: [x, y, z, PECAS[p].id, FORMAS[forma][0], giro] }); desfazer.push({ op: 'pos', k: chaveB(x, y, z) }); if (desfazer.length > 300) desfazer.shift(); tone(520 + (p % 9) * 45, .06, 'triangle', .04); }
   }
   function desfaz() { const u = desfazer.pop(); if (!u) { log('Nada para desfazer'); return; }
-    if (u.op === 'pos') tiraBloco(u.k); else poeBloco(...u.d); tone(440, .06, 'sine', .04); }
+    if (u.op === 'pos') { if (tiraBloco(u.k) && online()) rede.enviar({ t: 'lua_tirar', k: u.k }); }
+    else if (poeBloco(...u.d) && online()) { const [x, y, z, p, f, r] = u.d; rede.enviar({ t: 'lua_por', b: [x, y, z, PECAS[p].id, f, r] }); }
+    tone(440, .06, 'sine', .04); }
   function contaGotas() { const a = mirando(); if (!a || !a.tirar) return; const b = blocos.get(a.tirar); if (!liberada(b.p)) return;
     let i = hot.indexOf(b.p); if (i < 0) { hot[slot] = b.p; i = slot; ls.set('lua_hot_' + usuario, hot.map(i => PECAS[i].id)); }
     slot = i; forma = FORMAS.findIndex(f => f[0] === b.f); giro = b.r; modo = 'por'; montaBarra(); log('🎯 Copiou: ' + PECAS[b.p].n + ' · ' + FORMAS[forma][2]); tone(900, .05, 'triangle', .04); }
@@ -551,6 +580,8 @@ export function abrirLua(ctx) {
     setTimeout(() => legenda(''), 5200);
   }
   function comecaAndar() {
+    if (INT) INT.abre(intO);
+    if (rede && rede.conectado()) { rede.enviar({ t: 'lua_ini' }); atualizaOutros(); }
     estado = 'lua'; $('.lua-topo').hidden = false; barra.hidden = false; $('.lua-mira').hidden = false;
     if (ehToque) { ctl.hidden = false; joyEl.hidden = false; }
     ajuda(true); setTimeout(() => ajuda(false), 14000); montaBarra();
@@ -587,16 +618,28 @@ export function abrirLua(ctx) {
     $('.lua-jato i').style.width = Math.round(eu.comb * 100) + '%';
     /* câmera nos olhos ou de fora */
     const cabeca = new T.Vector3(eu.x, eu.y + ALTURA, eu.z);
-    astro.visible = vista === 3 && estado !== 'pouso';
+    const orb = orbita() && estado !== 'pouso';
+    astro.visible = (vista === 3 || orb) && estado !== 'pouso';
     if (astro.visible) {
       astro.position.set(eu.x, eu.y, eu.z); astro.rotation.y = eu.yaw; eu.anda += dt * (movendo && eu.chao ? 9 : 0);
-      const ang = movendo ? Math.sin(eu.anda) * .6 : 0; pernas[0].rotation.x = ang; pernas[1].rotation.x = -ang; bracos[0].rotation.x = -ang * .7; bracos[1].rotation.x = ang * .7;
-      chamas.visible = eu.jato || (voar && sobe); chamas.scale.setScalar(.8 + Math.random() * .4);
+      animaAstro(EU, movendo, eu.anda, eu.jato || (voar && sobe));
+    }
+    if (orb) INT.CAM.aplica(cam, new T.Vector3(eu.x, eu.y + 1.1, eu.z), eu.yaw, dt);
+    else if (astro.visible) {
       const f = new T.Vector3(-Math.sin(eu.yaw) * Math.cos(eu.pitch), Math.sin(eu.pitch), -Math.cos(eu.yaw) * Math.cos(eu.pitch));
       cam.position.copy(cabeca).addScaledVector(f, -3.6); cam.position.y += .35;
       cam.position.y = Math.max(cam.position.y, hTerreno(cam.position.x, cam.position.z) + .4);
-    } else cam.position.copy(cabeca);
-    cam.rotation.set(eu.pitch, eu.yaw, 0, 'YXZ');
+      cam.rotation.set(eu.pitch, eu.yaw, 0, 'YXZ');
+    } else { cam.position.copy(cabeca); cam.rotation.set(eu.pitch, eu.yaw, 0, 'YXZ'); }
+    /* amigos: andam até onde o servidor disse; e eu conto onde estou */
+    if (e1) {
+      for (const u in outros) { const o = outros[u], a = o.alvo; if (!a) continue; const g = o.A.g, k = 1 - Math.exp(-dt * 8), dx = a.x - g.position.x, dz = a.z - g.position.z;
+        g.position.x += dx * k; g.position.z += dz * k; g.position.y += (a.y - g.position.y) * k; let dr = ((a.yaw - g.rotation.y) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI; g.rotation.y += dr * Math.min(1, dt * 8);
+        const mv = Math.hypot(dx, dz) > .03; o.fase += dt * (mv ? 9 : 0); animaAstro(o.A, mv, o.fase, a.jato); }
+      if (rede && rede.conectado()) { const agora = performance.now(), p = [eu.x, eu.z, eu.yaw].map(v => +v.toFixed(2)), q = [+eu.y.toFixed(2), +eu.pitch.toFixed(2), (eu.jato || (voar && sobe)) ? 1 : 0], ch = p.concat(q).join(',');
+        if (ch !== eu.ultCh && agora - (eu.ultEnv || 0) > 120) { eu.ultCh = ch; eu.ultEnv = agora; rede.enviar({ t: 'pos', z: 'l', p, q }); } }
+      if (INT) { let pb = null, pd = 3; for (const u in outros) { const g = outros[u].A.g, d = Math.hypot(g.position.x - eu.x, g.position.z - eu.z); if (d < pd) { pd = d; pb = u; } } if ((pb || '') !== eu.pertoU) { eu.pertoU = pb || ''; INT.perto(pb ? { u: pb, n: outros[pb].n } : null); } }
+    }
     terraCeu.rotation.y += dt * .02; nuvCeu.rotation.y += dt * .03;
     sol.position.set(eu.x - 60, 45, eu.z + 30); sol.target.position.set(eu.x, 0, eu.z);
     /* cristais brilham e giram; pega quando chega perto */
@@ -626,12 +669,33 @@ export function abrirLua(ctx) {
     setTimeout(() => { destroi(); onSair && onSair(); }, 1000);
   }
   function destroi() {
-    vivo = false; cancelAnimationFrame(raf); removeEventListener('keydown', kd, true); removeEventListener('keyup', ku, true); removeEventListener('resize', tam);
+    vivo = false; document.body.classList.remove('lua-on'); if (INT) INT.fecha(intO); cancelAnimationFrame(raf); removeEventListener('keydown', kd, true); removeEventListener('keyup', ku, true); removeEventListener('resize', tam);
     document.removeEventListener('pointerlockchange', muda); document.removeEventListener('mousemove', mm);
     clearTimeout(guardaT); ls.set(LS, [...blocos.values()].map(b => [b.x, b.y, b.z, PECAS[b.p].id, b.f, b.r]));
     for (const c of [espaco, lua]) { c.background?.dispose?.(); c.traverse(o => { o.geometry?.dispose?.(); [].concat(o.material || []).forEach(m => { m.map?.dispose?.(); m.dispose?.(); }); }); }
     R.dispose(); R.forceContextLoss(); raiz.remove();
   }
-  return { destroi, volta, _dbg: { get estado() { return estado; }, eu, tec, get voar() { return voar; }, blocos, pula, acao, desfaz, comando, contaGotas, cristais, pegaCristal, get nCristais() { return nCristais; }, get hot() { return hot; },
+  const intO = { balao(u, n, x) { const o = outros[u]; if (!o) return false; INT.balao(T, o.A.g, n, x, 2.05); return true; }, meuBalao(x) { INT.balao(T, astro, 'Você', x, 2.05); }, podeT: () => estado === 'lua' && cmdF.hidden && painel.hidden };
+  function sincroniza(lista) {
+    const meus = [...blocos.values()].map(b => [b.x, b.y, b.z, PECAS[b.p].id, b.f, b.r]);
+    for (const k of [...blocos.keys()]) tiraBloco(k, false);
+    for (const v of lista) if (IDX[v[3]] != null) poeBloco(v[0], v[1], v[2], IDX[v[3]], v[4], v[5], false, v[6]);
+    compartilhada = true; desfazer.length = 0;
+    if (!lista.length && meus.length) { /* a primeira base da Lua de todo mundo é a que estava neste aparelho */
+      const fila = meus.slice(0, 1500); const vai = () => { if (!vivo) return; for (const v of fila.splice(0, 20)) { if (poeBloco(v[0], v[1], v[2], IDX[v[3]], v[4], v[5], false)) rede.enviar({ t: 'lua_por', b: v }); } guarda(); if (fila.length) setTimeout(vai, 1000); }; vai();
+      log('🌕 Sua base agora é de todo mundo que vier à Lua!'); }
+    else if (lista.length) log('👥 Esta é a base da Lua de todo mundo: construam juntos!');
+    guarda();
+  }
+  function recebe(m) {
+    if (!vivo) return;
+    if (m.t === 'online') { if (estado === 'lua') atualizaOutros(); return; }
+    if (m.t === 'pos') { const o = outros[m.u]; if (!o) { atualizaOutros(); return; } if (m.p) o.alvo = { x: m.p[0], z: m.p[1], yaw: m.p[2], y: m.q ? +m.q[0] || 0 : hTerreno(m.p[0], m.p[1]), jato: m.q ? m.q[2] : 0 }; return; }
+    if (m.t === 'lua_mundo') { sincroniza(Array.isArray(m.b) ? m.b : []); return; }
+    if (m.t === 'lua_por') { const v = m.b || []; if (IDX[v[3]] != null && poeBloco(v[0], v[1], v[2], IDX[v[3]], v[4], v[5], true, v[6])) tone(700, .03, 'triangle', .015); return; }
+    if (m.t === 'lua_tirar') { tiraBloco(m.k); return; }
+    if (m.t === 'lua_tirados') { for (const k of m.ks || []) tiraBloco(k, false); guarda(); return; }
+  }
+  return { destroi, volta, recebe, _dbg: { outros, get compartilhada() { return compartilhada; }, get estado() { return estado; }, eu, tec, get voar() { return voar; }, blocos, pula, acao, desfaz, comando, contaGotas, cristais, pegaCristal, get nCristais() { return nCristais; }, get hot() { return hot; },
     setSlot: s => { slot = s; montaBarra(); }, setForma: f => { forma = f; montaBarra(); }, abrePainel, trocaVista, pular: () => { viagem.t = DUR + 1; }, irPara: t => { viagem.t = t; } } };
 }
