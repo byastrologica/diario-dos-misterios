@@ -84,7 +84,9 @@ export function criaRegras(DT) {
     N.vez = i; N.fase = 'rolar'; N.dado = null; N.pal = null;
     N.orac = fala('vez', N.cid+i, {n:N.jog[i].nome}); return N;
   }
-  function faz(N, cmd, a) {
+  /* depois da jogada a vez passa sozinha; a acusação final fica no botão vermelho */
+  function faz(N, cmd, a) { const R = faz0(N, cmd, a); return R && !R.fim && R.fase==='acusar?' ? prox(R) : R; }
+  function faz0(N, cmd, a) {
     const k = N.vez, j = N.jog[k];
     N.seq = (N.seq||0) + 1;
     if (cmd==='rolar' && N.fase==='rolar') {
@@ -110,9 +112,9 @@ export function criaRegras(DT) {
     }
     if (cmd==='pular' && N.fase==='palpite') { N.fase = 'acusar?'; return N; }
     if (cmd==='palpite' && N.fase==='palpite' && j.sala!=null && a && a.s && a.o) {
-      N.pal = {s:a.s, o:a.o, r:'r'+j.sala, k}; N.sus[+a.s.slice(1)] = j.sala; N.obj = N.obj||{}; N.obj[+a.o.slice(1)] = j.sala; N.mostra = null;
+      N.pal = {s:a.s, o:a.o, r:'r'+j.sala, k}; if (!N.jog.some(x=>x.per===+a.s.slice(1))) N.sus[+a.s.slice(1)] = j.sala; N.obj = N.obj||{}; N.obj[+a.o.slice(1)] = j.sala; N.mostra = null;
       const pux = N.jog.findIndex((x,i)=>i!==k && x.per===+a.s.slice(1));
-      if (pux>=0 && N.jog[pux].sala!==j.sala) { const p=N.jog[pux], ini=p.sala!=null?'s'+p.sala:p.pos; p.sala=j.sala; p.pos=null; p.puxado=1; N.mov={id:N.seq, k:pux, cam:[ini,'s'+j.sala], voo:1}; N.log.push(`🌀 ${p.nome} foi chamado até ${DT.sal[j.sala][1]}!`); }
+      /* o palpite não arrasta mais ninguém: cada um só anda com o próprio dado */
       N.log.push(`🕵️ ${j.nome} desconfia: ${nomeI(a.s)}, com ${nomeI(a.o)}, em ${DT.sal[j.sala][1]}.`);
       N.orac = fala('palpite', N.seq, {n:j.nome, sus:nome(a.s), obj:nome(a.o), sal:DT.sal[j.sala][1]});
       for (let s=1; s<N.jog.length; s++) { const i=(k+s)%N.jog.length; if (N.jog[i].mao.some(c=>[N.pal.s,N.pal.o,N.pal.r].includes(c))) { N.fase='responder'; N.resp=i; return N; } N.log.push(`${N.jog[i].nome} não tinha nenhuma dessas cartas.`); }
@@ -233,6 +235,8 @@ const CSS = `
 .dt3-acao .chw small{color:#3a2050}.dt3-acao .chbar{margin:0 auto}
 .dt3-acao .dt3-amarelo{background:#ffe066;border-radius:6px;padding:0 4px;font-weight:900}.dt3-acao .dt3-verde{background:#9be58a;border-radius:6px;padding:0 4px;font-weight:900}
 .dt3-botoes{display:flex;gap:6px}.dt3-botoes .btn{flex:1}
+.dt3-acbt{position:absolute;right:calc(min(270px,40%) + 26px);bottom:16px;z-index:5;width:92px;height:92px;border-radius:50%;border:6px solid #2a2530;background:radial-gradient(circle at 34% 28%,#ff8a8a,#e3121c 55%,#8f0710);box-shadow:0 7px 0 #160f18,0 12px 26px rgba(0,0,0,.55),inset 0 -6px 10px rgba(0,0,0,.25);color:#fff;font:inherit;font-weight:900;font-size:11.5px;line-height:1.05;text-transform:uppercase;letter-spacing:.3px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-shadow:0 1px 2px rgba(0,0,0,.5);transition:transform .08s,box-shadow .08s}.dt3-acbt span{font-size:24px;margin-bottom:2px}.dt3-acbt:hover{filter:brightness(1.08)}.dt3-acbt:active{transform:translateY(5px);box-shadow:0 2px 0 #160f18,0 6px 14px rgba(0,0,0,.5)}.dt3-acbt[hidden]{display:none}
+.dt3-op{position:relative}.dt3-op em{position:absolute;right:3px;top:3px;font-style:normal;font-size:16px;font-weight:900;background:#fff;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.35)}.dt3-op.mk-x em{color:#c0262d}.dt3-op.mk-x img{filter:grayscale(.85) brightness(.7);opacity:.75}.dt3-op.mk-q{border-color:#f0c93a}
 .dt3-notas{position:absolute;top:10px;right:10px;bottom:10px;width:min(270px,40%);background:#fff8ec;color:#3a2050;border-radius:18px;padding:12px 12px 10px;box-shadow:0 10px 30px rgba(0,0,0,.45);overflow:auto;z-index:3}
 .dt3-notas[hidden]{display:none}
 .dt3-notas h4{margin:0 0 2px;font-size:17px}.dt3-notas .dt3-guia{font-size:11.5px;color:#7a6070;margin:0 0 8px;line-height:1.35}
@@ -273,7 +277,7 @@ const CSS = `
 .dt3-notas summary::before{content:'▸';display:inline-block;transition:transform .15s;color:#8e24aa}
 .dt3-notas details[open] summary::before{transform:rotate(90deg)}
 .dt3-notas summary small{margin-left:auto;font-weight:700;color:#7a6070;font-size:11.5px}
-@media (max-width:820px),(max-height:520px){.dt3-orac{width:min(260px,60%)}.dt3-orac span{font-size:13px}.dt3-acao{width:min(215px,calc(100% - 20px))!important}.dt3-ferr button span{display:none}.dt3-top{padding-bottom:4px;gap:5px}.dt3-acao .chmao{transform:scale(.55);margin:-18px 0 -14px}.dt3-acao .chw small{font-size:11px}.dt3-acao p{font-size:12.5px}.dt3-acao{width:min(250px,calc(100% - 20px));padding:8px 10px;font-size:13px;gap:5px;left:8px;bottom:8px}.dt3-acao .btn{min-height:34px}.dt3-notas{width:min(220px,42%)}.dt3-esc{grid-template-columns:repeat(4,1fr)}.dt3-esc.l11{grid-template-columns:repeat(6,1fr)}.dt3-ferr button{padding:4px 10px;font-size:12.5px}.dt3-jog,.dt3-eu{font-size:12.5px;padding:3px 9px}}
+@media (max-width:820px),(max-height:520px){.dt3-acbt{right:calc(min(220px,42%) + 14px);width:70px;height:70px;font-size:9.5px;bottom:10px;border-width:5px}.dt3-acbt span{font-size:18px}.dt3-orac{width:min(260px,60%)}.dt3-orac span{font-size:13px}.dt3-acao{width:min(215px,calc(100% - 20px))!important}.dt3-ferr button span{display:none}.dt3-top{padding-bottom:4px;gap:5px}.dt3-acao .chmao{transform:scale(.55);margin:-18px 0 -14px}.dt3-acao .chw small{font-size:11px}.dt3-acao p{font-size:12.5px}.dt3-acao{width:min(250px,calc(100% - 20px));padding:8px 10px;font-size:13px;gap:5px;left:8px;bottom:8px}.dt3-acao .btn{min-height:34px}.dt3-notas{width:min(220px,42%)}.dt3-esc{grid-template-columns:repeat(4,1fr)}.dt3-esc.l11{grid-template-columns:repeat(6,1fr)}.dt3-ferr button{padding:4px 10px;font-size:12.5px}.dt3-jog,.dt3-eu{font-size:12.5px;padding:3px 9px}}
 `;
 
 /* ---------------- o jogo (interface + regras + cena) ---------------- */
@@ -283,7 +287,7 @@ export function criarDetetive(ctx) {
   if (!document.getElementById('dt3css')) { const st=document.createElement('style'); st.id='dt3css'; st.textContent=CSS; document.head.append(st); }
   box.innerHTML = `<div class="dt3"><div class="dt3-top"><div class="dt3-eu" hidden></div><div class="dt3-jogs" style="display:flex;gap:6px;flex-wrap:wrap"></div><span class="dt3-esp"></span>
    <div class="dt3-ferr"><button data-f="notas" aria-pressed="true" aria-label="Anotações">📒<span> Anotações</span></button><button data-f="lupa" aria-pressed="false" aria-label="Lupa">🔍<span> Lupa</span></button><button data-f="cima" aria-pressed="false" aria-label="Ver de cima">🔭<span> Ver de cima</span></button><button data-f="hist" aria-pressed="false" aria-label="O que aconteceu">📜<span> O que aconteceu</span></button></div></div>
-   <div class="dt3-corpo"><div class="dt3-cena"></div><div class="dt3-dica" hidden></div><div class="dt3-hist" hidden></div><aside class="dt3-notas" aria-label="Minhas anotações"></aside><div class="dt3-acao" role="region" aria-label="Sua jogada"></div><div class="dt3-modal" hidden></div><div class="dt3-orac" aria-hidden="true"><b>🔮 O ORÁCULO DO VALE</b><span></span></div><div class="dt3-sr" aria-live="polite"></div></div></div>`;
+   <div class="dt3-corpo"><div class="dt3-cena"></div><div class="dt3-dica" hidden></div><div class="dt3-hist" hidden></div><aside class="dt3-notas" aria-label="Minhas anotações"></aside><div class="dt3-acao" role="region" aria-label="Sua jogada"></div><div class="dt3-modal" hidden></div><div class="dt3-orac" aria-hidden="true"><b>🔮 O ORÁCULO DO VALE</b><span></span></div><div class="dt3-sr" aria-live="polite"></div><button class="dt3-acbt" data-a="acusarabre" hidden aria-label="Acusação final"><span>⚖️</span>Acusação<br>final</button></div></div>`;
   const $ = s => box.querySelector(s);
   const elCena = $('.dt3-cena'), elAcao = $('.dt3-acao'), elNotas = $('.dt3-notas'), elHist = $('.dt3-hist'), elModal = $('.dt3-modal'), elDica = $('.dt3-dica'), elSr = $('.dt3-sr'), elOrac = $('.dt3-orac');
   let aberta = 's', E = null, ctl = null, cena = null, plano = null, lupa = false, limpaCh = null, escS = null, escO = null, escR = null, ultMostra = 0, nota = {}, vivo = true, ultOrac = '';
@@ -314,17 +318,19 @@ export function criarDetetive(ctx) {
     $('.dt3-jogs').innerHTML = E.jog.map((j,i)=>`<span class="dt3-jog ${i===E.vez&&!E.fim?'vez':''} ${j.fora?'fora':''}" style="--c:${j.cor}" title="${esc(ondeTxt(j))}">${i===k?'🙂 Você':esc(j.nome)} · ${DT.sus[j.per][0]} · 🃏${j.mao.length}</span>`).join('');
   }
   function notas() {
-    const grupos = [['Quem?','s',DT.sus],['Com o quê?','o',DT.obj],['Onde?','r',DT.sal]];
-    const sim = {x:'✗', mao:'✋', viu:'👁️', q:'❓'}, txt = {x:'não foi', mao:'está comigo', viu:'me mostraram', q:'dúvida'};
-    elNotas.innerHTML = `<h4>📒 Minhas anotações</h4><p class="dt3-guia">Toque para marcar: ✗ não foi · ✋ está comigo · 👁️ me mostraram · ❓ dúvida. Só você marca: o caderno é seu!</p>` +
-      grupos.map(([t,p,L])=>`<details data-g="${p}" ${aberta===p?'open':''}><summary>${t}<small>${L.filter((c,i)=>nota[p+i]).length} de ${L.length} marcados</small></summary>${L.map((c,i)=>{const k=p+i, st=nota[k]||''; return `<button class="dt3-n ${st}" data-nota="${k}" aria-label="${esc(c[1]+': '+(txt[st]||'sem marcação'))}"><span>${c[0]}</span><b>${esc(c[1])}</b><em>${sim[st]||''}</em></button>`;}).join('')}</details>`).join('');
+    const grupos = [['Suspeito','s',DT.sus],['Objeto','o',DT.obj],['Onde','r',DT.sal]];
+    const sim = {x:'✗', q:'❓'}, txt = {x:'não foi', q:'dúvida'};
+    elNotas.innerHTML = `<h4>📒 Minhas anotações</h4><p class="dt3-guia">Toque para marcar: ✗ não foi · ❓ dúvida. Só você marca: o caderno é seu!</p>` +
+      grupos.map(([t,p,L])=>`<details data-g="${p}" ${aberta===p?'open':''}><summary>${t}<small>${L.filter((c,i)=>nota[p+i]).length} de ${L.length} marcados</small></summary>${L.map((c,i)=>{const k=p+i, st=marca(k); return `<button class="dt3-n ${st}" data-nota="${k}" aria-label="${esc(c[1]+': '+(txt[st]||'sem marcação'))}"><span>${c[0]}</span><b>${esc(c[1])}</b><em>${sim[st]||''}</em></button>`;}).join('')}</details>`).join('');
   }
   function historia() { elHist.innerHTML = `<h4>📜 O que aconteceu</h4>` + E.log.slice(-40).reverse().map(l=>`<p>${esc(l)}</p>`).join(''); }
   function abreModal(h) { elModal.hidden = false; elModal.innerHTML = h; }
   function fechaModal() { elModal.hidden = true; elModal.innerHTML = ''; }
-  const grade = (tit, p, L, sel, bloq) => `<h5>${tit}</h5><div class="dt3-esc ${L.length>8?'l11':''}">${L.map((c,i)=>`<button class="dt3-op ${sel===p+i?'on':''}" data-esc="${p+i}" ${bloq&&bloq!==p+i?'disabled':''} aria-label="${esc(c[1])}"><img alt="" src="${img(p+i)}"></button>`).join('')}</div>`;
+  function marca(k) { const v = nota[k]||''; return v==='mao'||v==='viu' ? 'x' : v; }
+  const grade = (tit, p, L, sel, bloq) => `<h5>${tit}</h5><div class="dt3-esc ${L.length>8?'l11':''}">${L.map((c,i)=>{const m=marca(p+i);return `<button class="dt3-op ${sel===p+i?'on':''} ${m?'mk-'+m:''}" data-esc="${p+i}" ${bloq&&bloq!==p+i?'disabled':''} aria-label="${esc(c[1])}${m==='x'?' (marcado: não foi)':m==='q'?' (marcado: dúvida)':''}"><img alt="" src="${img(p+i)}">${m?`<em>${m==='x'?'✗':'❓'}</em>`:''}</button>`}).join('')}</div>`;
   function acao() {
     if (limpaCh) { limpaCh(); limpaCh = null; }
+    { const bt = $('.dt3-acbt'), me0 = E && E.jog[eu()]; bt.hidden = !(E && !E.fim && ctl.minha() && me0 && !me0.fora && ['rolar','mover','palpite'].includes(E.fase)); }
     const k = eu(), me = E.jog[k], j = E.jog[E.vez], minha = ctl.minha();
     const a = elAcao;
     if (E.fim) {
@@ -345,7 +351,7 @@ export function criarDetetive(ctx) {
     if (me.fora) { a.innerHTML = '<p>Você saiu da investigação, mas continua mostrando cartas.</p>'; return; }
     if (E.fase==='rolar') {
       const pas = me.sala!=null && PASSAGEM[me.sala]!=null, fica = me.sala!=null && me.puxado;
-      a.innerHTML = `<p><b>Sua vez!</b> Você está ${me.sala!=null?'em <b>'+esc(ondeTxt(me))+'</b>':'<b>no corredor</b>'}.</p><div class="dt3-ch"></div>${pas?`<button class="btn" data-a="passagem">🕳️ Passagem secreta até ${esc(DT.sal[PASSAGEM[me.sala]][1])}</button>`:''}${fica?'<button class="btn" data-a="ficar">🔎 Ficar aqui e investigar</button>':''}<button class="btn" data-a="acusarabre">⚖️ Acusar</button>`;
+      a.innerHTML = `<p><b>Sua vez!</b> Você está ${me.sala!=null?'em <b>'+esc(ondeTxt(me))+'</b>':'<b>no corredor</b>'}.</p><div class="dt3-ch"></div>${pas?`<button class="btn" data-a="passagem">🕳️ Passagem secreta até ${esc(DT.sal[PASSAGEM[me.sala]][1])}</button>`:''}${fica?'<button class="btn" data-a="ficar">🔎 Ficar aqui e investigar</button>':''}`;
       limpaCh = vlChacoalha(a.querySelector('.dt3-ch'), {n:1, rot:'CAMPO DE FORÇA', msg:'Segure <b>Espaço</b> (ou a mão) e solte para lançar o dado!', cb:()=>joga('rolar')});
       return;
     }
@@ -358,17 +364,17 @@ export function criarDetetive(ctx) {
       return;
     }
     if (E.fase==='acusar?') {
-      a.innerHTML = `<p>Você já sabe a resposta?</p><button class="btn" data-a="acusarabre">⚖️ Acusação final</button><button class="btn main" data-a="fimvez">Passar a vez ➜</button>`;
+      a.innerHTML = `<p>⏳ Passando a vez…</p>`;
       return;
     }
     if (E.fase==='acusar') { a.innerHTML = `<p>⚖️ Acusação final: escolha na janela.</p>`; janAcusa(); }
   }
   function janPalpite() {
     const me = E.jog[eu()];
-    abreModal(`<div class="dt3-jan"><h3>🕵️ Palpite em ${esc(ondeTxt(me))}: quem foi, e com o quê?</h3>${grade('Quem?','s',DT.sus,escS)}${grade('Com o quê?','o',DT.obj,escO)}<div class="dt3-jb"><button class="btn" data-a="fechajan">Voltar</button><button class="btn main" data-a="palpite" ${escS&&escO?'':'disabled'}>🕵️ Dar o palpite</button></div></div>`);
+    abreModal(`<div class="dt3-jan"><h3>🕵️ Palpite em ${esc(ondeTxt(me))}: quem foi, e com o quê?</h3>${grade('Suspeito','s',DT.sus,escS)}${grade('Objeto','o',DT.obj,escO)}<div class="dt3-jb"><button class="btn" data-a="fechajan">Voltar</button><button class="btn main" data-a="palpite" ${escS&&escO?'':'disabled'}>🕵️ Dar o palpite</button></div></div>`);
   }
   function janAcusa() {
-    abreModal(`<div class="dt3-jan"><h3>⚖️ Acusação final — se errar, você sai da investigação!</h3>${grade('Quem?','s',DT.sus,escS)}${grade('Com o quê?','o',DT.obj,escO)}${grade('Onde?','r',DT.sal,escR)}<div class="dt3-jb"><button class="btn" data-a="voltar">Ainda não</button><button class="btn main" data-a="acusar" ${escS&&escO&&escR?'':'disabled'}>⚖️ Acusar!</button></div></div>`);
+    abreModal(`<div class="dt3-jan"><h3>⚖️ Acusação final — se errar, você sai da investigação!</h3>${grade('Suspeito','s',DT.sus,escS)}${grade('Objeto','o',DT.obj,escO)}${grade('Onde','r',DT.sal,escR)}<div class="dt3-jb"><button class="btn" data-a="voltar">Ainda não</button><button class="btn main" data-a="acusar" ${escS&&escO&&escR?'':'disabled'}>⚖️ Acusar!</button></div></div>`);
   }
   function revela() {
     const m = E.mostra, k = eu();
@@ -424,7 +430,7 @@ export function criarDetetive(ctx) {
   }
   box.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || !E) return;
-    if (b.dataset.nota) { const k=b.dataset.nota, c=['','x','mao','viu','q']; nota[k]=c[(c.indexOf(nota[k]||'')+1)%c.length]; tone(520,.03,'triangle',.02); notas(); box.querySelector(`[data-nota="${k}"]`)?.focus({preventScroll:true}); return; }
+    if (b.dataset.nota) { const k=b.dataset.nota, c=['','x','q']; nota[k]=c[(c.indexOf(marca(k))+1)%c.length]; tone(520,.03,'triangle',.02); notas(); box.querySelector(`[data-nota="${k}"]`)?.focus({preventScroll:true}); return; }
     if (b.dataset.f==='notas') { elNotas.hidden=!elNotas.hidden; b.setAttribute('aria-pressed', String(!elNotas.hidden)); visual()?.margem?.(elNotas.hidden?0:elNotas.offsetWidth+16, elAcao.offsetWidth+20); return; }
     if (b.dataset.f==='lupa') { lupa=!lupa; b.setAttribute('aria-pressed', String(lupa)); visual()?.lupa(lupa); if (lupa) { elDica.hidden=false; elDica.innerHTML='🔍 Lupa ligada! Passe por cima do tabuleiro e das suas cartas para ver a <b>tinta secreta</b>. No lugar onde você está, ela esconde uma pista de verdade!'; setTimeout(()=>{ if (lupa) elDica.hidden=true; }, 5000); } else elDica.hidden=true; return; }
     if (b.dataset.f==='cima') { const v=b.getAttribute('aria-pressed')!=='true'; b.setAttribute('aria-pressed', String(v)); visual()?.deCima?.(v); return; }
