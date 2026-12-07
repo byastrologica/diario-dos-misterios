@@ -22,7 +22,15 @@ const CSS = `
 .lua-bt.amarelo{background:linear-gradient(135deg,#ffb21f,#ff5f8a);}
 .lua-mira{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;pointer-events:none}
 .lua-mira::before,.lua-mira::after{content:'';position:absolute;background:#fff;box-shadow:0 0 3px #000}
-.lua-mira::before{left:10px;top:2px;width:2px;height:18px}.lua-mira::after{top:10px;left:2px;height:2px;width:18px}
+.lua-mira::before{left:10px;top:2px;width:2px;height:18px}
+.lua-mira.arma{width:34px;height:34px;margin:-17px 0 0 -17px;border:3px solid #7fe9ff;border-radius:50%;box-shadow:0 0 8px #7fe9ff}.lua-mira.arma::before,.lua-mira.arma::after{display:none}
+.lua-av{position:absolute;left:12px;top:64px;display:flex;flex-direction:column;gap:6px;pointer-events:none;z-index:3;font:600 14px system-ui,sans-serif;color:#fff;text-shadow:0 1px 3px #000}
+.lua-vidas{font-size:22px;letter-spacing:2px}.lua-ataque{background:rgba(20,10,40,.6);padding:4px 10px;border-radius:12px;align-self:flex-start}
+.lua-chefe{background:rgba(40,10,60,.75);padding:6px 10px;border-radius:12px;width:220px}.lua-chefe div{height:10px;background:#3a2050;border-radius:6px;overflow:hidden;margin-top:4px}.lua-chefe i{display:block;height:100%;background:linear-gradient(90deg,#ff4fb8,#b06bff);transition:width .2s}
+.lua-missao{background:rgba(60,30,0,.7);border:2px solid #ffe14a;padding:6px 10px;border-radius:12px;display:flex;flex-direction:column;gap:3px;max-width:260px}
+.lua-bussola{display:flex;align-items:center;gap:6px}.lua-bussola i{display:inline-block;font-style:normal;font-size:22px;color:#ffe14a;transition:transform .15s}
+.lua-dano{position:fixed;inset:0;pointer-events:none;background:radial-gradient(transparent 40%,rgba(255,0,40,.6));opacity:0}.lua-dano.on{animation:luaDano .6s}@keyframes luaDano{0%{opacity:1}100%{opacity:0}}
+.lua-ctl .lua-bolha{background:#2ab7e0!important;font-size:26px}.lua-mira::after{top:10px;left:2px;height:2px;width:18px}
 .lua-barra{position:absolute;left:0;right:0;margin:0 auto;width:max-content;bottom:12px;display:flex;gap:5px;background:linear-gradient(135deg,rgba(90,40,190,.93),rgba(30,110,220,.93));border:2px solid rgba(255,255,255,.6);border-radius:20px;padding:6px;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 20px);box-shadow:0 6px 24px rgba(30,10,80,.5)}
 .lua-p{width:54px;height:54px;border-radius:13px;border:3px solid rgba(255,255,255,.25);background:rgba(255,255,255,.14);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;color:#fff;font-size:10px;font-weight:900;gap:2px;position:relative;padding:0}
 .lua-p i{width:28px;height:24px;border-radius:6px;display:block;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),0 0 0 2px rgba(255,255,255,.5)}
@@ -163,7 +171,7 @@ const PECAS = [
 const IDX = Object.fromEntries(PECAS.map((p, i) => [p.id, i]));
 const FORMAS = [['cubo', '⬛', 'Bloco'], ['meio', '▬', 'Meio'], ['rampa', '◢', 'Rampa'], ['escada', '▟', 'Escada'], ['pilar', '▮', 'Pilar'], ['cupula', '◓', 'Cúpula'], ['placa', '▯', 'Parede']];
 const HOT_PADRAO = ['vermelho', 'laranja', 'amarelo', 'verde', 'azul', 'roxo', 'rosa', 'branco', 'luz'];
-const N_CRISTAIS = 40;
+const N_CRISTAIS = 60;
 
 export function abrirLua(ctx) {
   const { T, tone = () => {}, ehToque = false, onSair, usuario = 'eu' } = ctx;
@@ -177,7 +185,7 @@ export function abrirLua(ctx) {
      <div class="lua-info" hidden style="flex-basis:100%;max-width:400px"></div></div>
    <div class="lua-barra" hidden></div><div class="lua-painel" hidden></div><div class="lua-joy" hidden><i></i></div><div class="lua-log"></div>
    <form class="lua-cmd" hidden><input autocomplete="off" spellcheck="false" placeholder="Comando… (/ajuda)"></form>
-   <div class="lua-ctl" hidden><div><button data-k="desfaz" aria-label="Desfazer">↶</button><button data-k="pulo" aria-label="Pular / mochila a jato">⤒</button></div><div><button data-k="desce" aria-label="Descer" hidden>⤓</button><button data-k="tirar" aria-label="Tirar peça">✖</button><button data-k="por" aria-label="Colocar peça">＋</button></div></div>
+   <div class="lua-ctl" hidden><div><button data-k="desfaz" aria-label="Desfazer">↶</button><button data-k="pulo" aria-label="Pular / mochila a jato">⤒</button></div><div><button data-k="desce" aria-label="Descer" hidden>⤓</button><button data-k="tirar" aria-label="Tirar peça">✖</button><button data-k="por" aria-label="Colocar peça">＋</button></div><div><button data-k="bolha" aria-label="Soltar bolha" class="lua-bolha">🫧</button></div></div>
    <div class="lua-flash" style="opacity:1"></div>`;
   document.body.append(raiz);
   const $ = s => raiz.querySelector(s);
@@ -259,62 +267,90 @@ export function abrirLua(ctx) {
 
   /* ================= superfície da Lua ================= */
   const lua = new T.Scene();
-  const ceuDia = texCeu(T, { seed: 3 }); let ceuNoite = null; lua.background = ceuDia;
-  lua.add(estrelas(1500, 900, 2));
-  const sol = new T.DirectionalLight('#fff4e0', 3); sol.position.set(-60, 45, 30); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048);
+  const ceuDia = texCeu(T, { seed: 3, todo: true }); let ceuNoite = null; lua.background = ceuDia;
+  lua.add(estrelas(2500, 1800, 2));
+  const sol = new T.DirectionalLight('#fff4e0', 3); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048);
   Object.assign(sol.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 300 }); sol.shadow.bias = -.0006; lua.add(sol, sol.target);
   const hemi = new T.HemisphereLight('#bcd3ff', '#f0c8ff', 1.25); lua.add(hemi);
   /* a Terra no céu da Lua */
-  const terraCeu = new T.Mesh(new T.SphereGeometry(28, 64, 48), new T.MeshStandardMaterial({ map: terra.material.map, emissiveMap: terra.material.map, emissive: '#ffffff', emissiveIntensity: .35, roughness: .9 }));
-  terraCeu.position.set(220, 260, -520); lua.add(terraCeu);
-  const nuvCeu = new T.Mesh(new T.SphereGeometry(28.4, 64, 48), new T.MeshStandardMaterial({ map: nuvens.material.map, transparent: true, depthWrite: false })); nuvCeu.position.copy(terraCeu.position); lua.add(nuvCeu);
-  const halo = new T.Sprite(new T.SpriteMaterial({ map: brilho, color: '#7fc8ff', blending: T.AdditiveBlending, transparent: true, depthWrite: false })); halo.scale.setScalar(95); halo.position.copy(terraCeu.position); lua.add(halo);
-  const solDisco = new T.Sprite(new T.SpriteMaterial({ map: brilho, color: '#fff2c0', blending: T.AdditiveBlending, transparent: true, depthWrite: false })); solDisco.scale.setScalar(120); solDisco.position.copy(sol.position).normalize().multiplyScalar(800); lua.add(solDisco);
-  /* chão com crateras */
-  const crateras = []; { const r = rng(3); for (let i = 0; i < 70; i++) crateras.push([(r() - .5) * 220, (r() - .5) * 220, 2 + Math.pow(r(), 2.2) * 16]); crateras.push([18, -14, 9]); }
+  const terraCeu = new T.Mesh(new T.SphereGeometry(60, 64, 48), new T.MeshStandardMaterial({ map: terra.material.map, emissiveMap: terra.material.map, emissive: '#ffffff', emissiveIntensity: .45, roughness: .9 }));
+  terraCeu.position.set(500, 700, -1300); lua.add(terraCeu);
+  const nuvCeu = new T.Mesh(new T.SphereGeometry(61, 64, 48), new T.MeshStandardMaterial({ map: nuvens.material.map, transparent: true, depthWrite: false })); nuvCeu.position.copy(terraCeu.position); lua.add(nuvCeu);
+  const halo = new T.Sprite(new T.SpriteMaterial({ map: brilho, color: '#7fc8ff', blending: T.AdditiveBlending, transparent: true, depthWrite: false })); halo.scale.setScalar(200); halo.position.copy(terraCeu.position); lua.add(halo);
+  /* ===== a Lua é uma esfera gigante; no alto fica o planalto plano da Base Lunar (onde se constrói) ===== */
+  const R_LUA = 320, PLAN = 70, CEN = new T.Vector3(0, -R_LUA, 0), EIXO_Y = new T.Vector3(0, 1, 0);
+  const TH_P = Math.atan(PLAN / R_LUA), BANDA = .075;
   const NL = ruido(77);
-  function hTerreno(x, z) {
-    let h = NL(x * .02, z * .02, 4) * 3.2 + NL(x * .15, z * .15, 2) * .25;
-    for (const [cx, cz, r] of crateras) { const d = Math.hypot(x - cx, z - cz) / r; if (d < 1.35) { h += d < 1 ? -(1 - d * d) * r * .22 : 0; h += Math.exp(-Math.pow((d - 1) / .16, 2)) * r * .09; } }
-    if (Math.hypot(x, z) < 6) h *= Math.hypot(x, z) / 6; /* lugar plano do pouso */
-    return h;
+  const N3 = (d, f, o) => (NL(d.x * f + 11, d.z * f - 7, o) + NL(d.y * f - 3, d.x * f + 5, o) + NL(d.z * f + 9, d.y * f + 2, o)) / 3;
+  const sstep = k => k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k);
+  /* castelo do Rei Alien: a 60° da base, na direção para onde a gente olha ao pousar */
+  const D_CAST = new T.Vector3(0, Math.cos(1.05), -Math.sin(1.05)).normalize();
+  const crateras = []; { const r = rng(3); for (let i = 0; i < 160; i++) { const d = new T.Vector3(r() * 2 - 1, r() * 2 - 1, r() * 2 - 1).normalize(); const rm = 4 + Math.pow(r(), 2) * 38, a = rm / R_LUA;
+      if (Math.acos(d.y) < TH_P + BANDA + a + .02 || d.angleTo(D_CAST) < .12 + a) continue; crateras.push({ d, a, rm, c: Math.cos(a * 1.35) }); } }
+  function raioBruto(d) {
+    let h = N3(d, 5, 4) * 10 + N3(d, 38, 2) * 1.1;
+    for (const c of crateras) { const cs = d.dot(c.d); if (cs < c.c) continue; const q = Math.acos(Math.min(1, cs)) / c.a; h += q < 1 ? -(1 - q * q) * c.rm * .22 : 0; h += Math.exp(-Math.pow((q - 1) / .16, 2)) * c.rm * .09; }
+    const ac = d.angleTo(D_CAST); if (ac < .12) { const k = sstep((ac - .08) / .04); h = 2 * (1 - k) + h * k; } /* praça plana do castelo */
+    return R_LUA + h;
   }
-  const geo = new T.PlaneGeometry(260, 260, 220, 220); geo.rotateX(-Math.PI / 2);
-  { const p = geo.attributes.position, cor = new Float32Array(p.count * 3), NC = ruido(55), base = new T.Color('#fbf3e8'), tmp = new T.Color();
+  function raioEm(d) { const th = Math.acos(Math.min(1, d.y)); if (th >= TH_P + BANDA) return raioBruto(d); const plano = R_LUA / Math.max(.2, d.y); if (th <= TH_P) return plano; const k = sstep((th - TH_P) / BANDA); return plano * (1 - k) + raioBruto(d) * k; }
+  const _d = new T.Vector3();
+  const dirDe = p => _d.copy(p).sub(CEN).normalize();
+  /* "para cima" em cada ponto: no planalto é o Y do mundo; fora dele, para longe do centro da Lua */
+  function upEm(p, alvo = new T.Vector3()) { const d = dirDe(p), th = Math.acos(Math.min(1, d.y)), k = sstep((th - TH_P + .01) / (BANDA + .01)); return alvo.copy(EIXO_Y).lerp(d, k).normalize(); }
+  const noPlanalto = p => Math.hypot(p.x, p.z) < PLAN - .5 && p.y > -3;
+  function chaoPonto(d, alvo = new T.Vector3()) { return alvo.copy(d).multiplyScalar(raioEm(d)).add(CEN); }
+  const hTerreno = () => 0; /* o planalto é plano em y = 0 */
+  const geo = new T.SphereGeometry(1, 420, 210); geo.rotateZ(Math.PI / 2);
+  { const p = geo.attributes.position, cor = new Float32Array(p.count * 3), NC = ruido(55), base = new T.Color('#fbf3e8'), tmp = new T.Color(), d = new T.Vector3(), lil = new T.Color('#b9a8e8'), plat = new T.Color('#f2ece4');
     const tintas = ['#d8c6ff', '#ffcfbd', '#bff0e2', '#fff0a8', '#c3d8ff'].map(c => new T.Color(c));
-    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = hTerreno(x, z); p.setY(i, y);
-      const m = NC(x * .012 + 3, z * .012 - 5, 2), n = NC(x * .05, z * .05, 3);
-      const k = Math.max(0, Math.min(1, .4 + n * 1.6)); tmp.copy(base).lerp(tintas[Math.min(4, Math.max(0, Math.floor((m + .5) * 5)))], k);
-      if (y < -.4) tmp.lerp(new T.Color('#b9a8e8'), Math.min(.45, -y * .08));
+    for (let i = 0; i < p.count; i++) { d.set(p.getX(i), p.getY(i), p.getZ(i)).normalize(); const rr = raioEm(d); p.setXYZ(i, CEN.x + d.x * rr, CEN.y + d.y * rr, CEN.z + d.z * rr);
+      const m = NC(d.x * 4 + 3, d.z * 4 - 5 + d.y * 3, 2), n = NC(d.x * 16 + d.y * 9, d.z * 16, 3);
+      tmp.copy(base).lerp(tintas[Math.min(4, Math.max(0, Math.floor((m + .5) * 5)))], Math.max(0, Math.min(1, .4 + n * 1.6)));
+      const fundo = rr - R_LUA; if (fundo < -1.5) tmp.lerp(lil, Math.min(.5, -fundo * .05));
+      if (Math.acos(Math.min(1, d.y)) < TH_P) tmp.lerp(plat, .35);
       cor[i * 3] = tmp.r; cor[i * 3 + 1] = tmp.g; cor[i * 3 + 2] = tmp.b; }
     geo.setAttribute('color', new T.BufferAttribute(cor, 3)); geo.computeVertexNormals(); }
-  const chao = new T.Mesh(geo, new T.MeshStandardMaterial({ map: texChao(T), vertexColors: true, roughness: .95 })); chao.receiveShadow = true; lua.add(chao);
-  /* pedrinhas coloridas */
-  { const pg = new T.DodecahedronGeometry(.3, 0), pm = new T.MeshStandardMaterial({ color: '#ffffff', roughness: .9, flatShading: true }); const n = 260, im = new T.InstancedMesh(pg, pm, n); const m = new T.Matrix4(), q = new T.Quaternion(), sc = new T.Vector3();
+  const texC = texChao(T); texC.repeat.set(260, 130);
+  const chao = new T.Mesh(geo, new T.MeshStandardMaterial({ map: texC, vertexColors: true, roughness: .95 })); chao.receiveShadow = true; lua.add(chao);
+  /* põe um objeto em pé no chão da esfera, numa direção, virado para "frente" */
+  const _m = new T.Matrix4(), _x = new T.Vector3(), _z = new T.Vector3();
+  function orienta(obj, up, frente) { _z.copy(frente).addScaledVector(up, -frente.dot(up)).normalize().negate(); if (_z.lengthSq() < .1) _z.set(0, 0, 1); _x.crossVectors(up, _z).normalize(); _z.crossVectors(_x, up); _m.makeBasis(_x, up, _z); obj.quaternion.setFromRotationMatrix(_m); }
+  function poeNoChao(obj, d, frente, alt = 0) { const up = upEm(chaoPonto(d)); obj.position.copy(chaoPonto(d)).addScaledVector(up, alt); orienta(obj, up, frente || new T.Vector3(1, 0, 0)); return obj; }
+  const dirAleatoria = (r, longe = true) => { for (;;) { const d = new T.Vector3(r() * 2 - 1, r() * 2 - 1, r() * 2 - 1); if (d.lengthSq() > 1) continue; d.normalize(); if (!longe || Math.acos(d.y) > TH_P + BANDA + .02) return d; } };
+  /* anel de luzes na borda do planalto */
+  { const Mp = new T.MeshStandardMaterial({ color: '#dbe4ee', metalness: .5, roughness: .3 }); for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2, x = Math.cos(a) * (PLAN - 1.5), z = Math.sin(a) * (PLAN - 1.5);
+      const poste = new T.Mesh(new T.CylinderGeometry(.06, .08, 1.6, 8), Mp); poste.position.set(x, .8, z); lua.add(poste);
+      const l = new T.Mesh(new T.SphereGeometry(.16, 12, 8), new T.MeshBasicMaterial({ color: ['#ff4fd8', '#3fe0ff', '#ffe14a'][i % 3] })); l.position.set(x, 1.7, z); lua.add(l); } }
+  /* pedras coloridas espalhadas pela esfera */
+  { const pg = new T.DodecahedronGeometry(.3, 0), pm = new T.MeshStandardMaterial({ color: '#ffffff', roughness: .9, flatShading: true }); const n = 1200, im = new T.InstancedMesh(pg, pm, n); const q = new T.Quaternion(), q2 = new T.Quaternion(), sc = new T.Vector3(), mm = new T.Matrix4(), r = rng(8);
     const tons = ['#e0d6ca', '#cbb8f2', '#f0c2b0', '#b8e2d6', '#f2e6b0', '#b8ccf5'].map(c => new T.Color(c));
-    for (let i = 0; i < n; i++) { const x = (Math.random() - .5) * 200, z = (Math.random() - .5) * 200; if (Math.hypot(x, z) < 5) { i--; continue; } const s = .3 + Math.pow(Math.random(), 3) * 3; sc.set(s, s * (.5 + Math.random() * .5), s); q.setFromEuler(new T.Euler(Math.random() * 3, Math.random() * 3, 0)); m.compose(new T.Vector3(x, hTerreno(x, z) + s * .05, z), q, sc); im.setMatrixAt(i, m); im.setColorAt(i, tons[i % tons.length]); }
+    for (let i = 0; i < n; i++) { const d = dirAleatoria(r); const s = .3 + Math.pow(r(), 3) * 3.2; sc.set(s, s * (.5 + r() * .5), s); q.setFromUnitVectors(EIXO_Y, d); q2.setFromAxisAngle(EIXO_Y, r() * 6); q.multiply(q2);
+      mm.compose(chaoPonto(d).addScaledVector(d, s * .05), q, sc); im.setMatrixAt(i, mm); im.setColorAt(i, tons[i % tons.length]); }
     im.castShadow = im.receiveShadow = true; lua.add(im); }
   /* o gira-gira pousado e uma bandeira */
   { const M = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: .5, ...o }); const giraLua = new T.Group();
     const d = new T.Mesh(new T.CylinderGeometry(1.08, 1.08, .13, 48), M('#2ec4b6')); d.position.y = .3; giraLua.add(d);
     const b = new T.Mesh(new T.CylinderGeometry(.49, .61, .3, 24), M('#ff3b5c')); b.position.y = .15; giraLua.add(b);
     const ei = new T.Mesh(new T.CylinderGeometry(.17, .19, .65, 16), M('#ffd23a')); ei.position.y = .6; giraLua.add(ei);
-    giraLua.traverse(o => { if (o.isMesh) o.castShadow = true; }); giraLua.position.set(2.5, hTerreno(2.5, 1), 1); lua.add(giraLua);
-    const mastro = new T.Mesh(new T.CylinderGeometry(.03, .03, 2.4, 8), M('#eee', { metalness: .6 })); mastro.position.set(-2, hTerreno(-2, -2) + 1.2, -2); lua.add(mastro);
+    giraLua.traverse(o => { if (o.isMesh) o.castShadow = true; }); giraLua.position.set(2.5, 0, 1); lua.add(giraLua);
+    const mastro = new T.Mesh(new T.CylinderGeometry(.03, .03, 2.4, 8), M('#eee', { metalness: .6 })); mastro.position.set(-2, 1.2, -2); lua.add(mastro);
     const bc = document.createElement('canvas'); bc.width = 256; bc.height = 160; const bx = bc.getContext('2d'); const bg = bx.createLinearGradient(0, 0, 256, 160); bg.addColorStop(0, '#ff4fa3'); bg.addColorStop(.5, '#8a4dff'); bg.addColorStop(1, '#2f9bff');
     bx.fillStyle = bg; bx.fillRect(0, 0, 256, 160); bx.font = '90px "Segoe UI Emoji",sans-serif'; bx.textAlign = 'center'; bx.textBaseline = 'middle'; bx.fillText('🔎', 128, 84);
-    const band = new T.Mesh(new T.PlaneGeometry(1.1, .7), new T.MeshStandardMaterial({ map: canvasTex(T, bc), side: T.DoubleSide })); band.position.set(-1.45, hTerreno(-2, -2) + 2.05, -2); lua.add(band); }
+    const band = new T.Mesh(new T.PlaneGeometry(1.1, .7), new T.MeshStandardMaterial({ map: canvasTex(T, bc), side: T.DoubleSide })); band.position.set(-1.45, 2.05, -2); lua.add(band); }
 
   /* ---------- cristais para coletar (liberam peças especiais) ---------- */
   const LSC = 'lua_cristais_' + usuario, LSCC = 'lua_cris_col_' + usuario;
   let nCristais = +ls.get(LSC, 0) || 0; let colhidos = new Set(ls.get(LSCC, [])); if (colhidos.size >= N_CRISTAIS) colhidos = new Set();
   const CRI_CORES = ['#ff4fd8', '#3fe0ff', '#ffe14a', '#7dff5a', '#a66bff', '#ff8a3d'];
   const cristais = []; { const r = rng(21), geoC = new T.OctahedronGeometry(.22, 0); geoC.scale(1, 2, 1);
-    for (let i = 0; i < N_CRISTAIS; i++) { const a = r() * Math.PI * 2, d = 9 + r() * 80, x = Math.cos(a) * d, z = Math.sin(a) * d, c = CRI_CORES[i % CRI_CORES.length];
+    for (let i = 0; i < N_CRISTAIS; i++) { const c = CRI_CORES[i % CRI_CORES.length];
+      /* metade perto da base (no planalto e logo depois), metade pela Lua toda */
+      let d; if (i < N_CRISTAIS / 2) { const a = r() * Math.PI * 2, th = (12 + r() * 120) / R_LUA; d = new T.Vector3(Math.sin(th) * Math.cos(a), Math.cos(th), Math.sin(th) * Math.sin(a)); } else d = dirAleatoria(r);
       const g = new T.Group(), mat = new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: .75, roughness: .15, metalness: .1, flatShading: true });
       for (let k = 0; k < 3; k++) { const m = new T.Mesh(geoC, mat); m.position.set((k - 1) * .2, .4 + (k === 1 ? .15 : 0), (k % 2) * .12); m.rotation.z = (k - 1) * .35; m.scale.setScalar(k === 1 ? 1.25 : .85); m.castShadow = true; g.add(m); }
       const sp = new T.Sprite(new T.SpriteMaterial({ map: brilho, color: c, blending: T.AdditiveBlending, transparent: true, depthWrite: false, opacity: .8 })); sp.scale.setScalar(2.2); sp.position.y = .55; g.add(sp);
-      g.position.set(x, hTerreno(x, z), z); g.visible = !colhidos.has(i); g.userData = { i, c, fase: r() * 6 }; lua.add(g); cristais.push(g); } }
+      poeNoChao(g, d); g.visible = !colhidos.has(i); g.userData = { i, c, fase: r() * 6 }; lua.add(g); cristais.push(g); } }
 
   /* ---------- blocos ---------- */
   const blocos = new Map(), colunas = new Map(), grupoB = new T.Group(); lua.add(grupoB);
@@ -376,9 +412,10 @@ export function abrirLua(ctx) {
 
   /* pegadas e poeira colorida */
   const pegadas = []; const geoPe = new T.PlaneGeometry(.16, .3); geoPe.rotateX(-Math.PI / 2); const matPe = new T.MeshStandardMaterial({ color: '#9b8fb8', roughness: 1, transparent: true, opacity: .7, depthWrite: false });
-  function pegada(x, z, yaw, lado) { const m = new T.Mesh(geoPe, matPe); m.position.set(x + Math.cos(yaw) * .12 * lado, hTerreno(x, z) + .02, z - Math.sin(yaw) * .12 * lado); m.rotation.y = yaw; lua.add(m); pegadas.push(m); if (pegadas.length > 400) lua.remove(pegadas.shift()); }
+  function pegada(pos, up, f, lado) { const m = new T.Mesh(geoPe, matPe); const lat = new T.Vector3().crossVectors(f, up).normalize(); m.position.copy(pos).addScaledVector(up, .02).addScaledVector(lat, .12 * lado); orienta(m, up, f); lua.add(m); pegadas.push(m); if (pegadas.length > 400) lua.remove(pegadas.shift()); }
   const poeiras = [], geoPo = new T.SphereGeometry(.045, 6, 4);
-  function poeira(x, y, z, n = 14, cor = '#e8e0f5', forca = 1.6) { for (let i = 0; i < n; i++) { const s = new T.Mesh(geoPo, new T.MeshBasicMaterial({ color: cor, transparent: true })); s.position.set(x, y, z); s.userData.v = new T.Vector3((Math.random() - .5) * forca, Math.random() * forca, (Math.random() - .5) * forca); s.userData.t = 0; lua.add(s); poeiras.push(s); } }
+  function poeira(x, y, z, n = 14, cor = '#e8e0f5', forca = 1.6) { const p0 = new T.Vector3(x, y, z), up = upEm(p0).clone(); for (let i = 0; i < n; i++) { const s = new T.Mesh(geoPo, new T.MeshBasicMaterial({ color: cor, transparent: true })); s.position.copy(p0);
+    s.userData.v = new T.Vector3((Math.random() - .5) * forca, (Math.random() - .5) * forca, (Math.random() - .5) * forca).addScaledVector(up, Math.random() * forca + forca * .2); s.userData.up = up; s.userData.t = 0; lua.add(s); poeiras.push(s); } }
 
   /* ---------- astronautas: o meu (câmera de fora) e o de cada amigo na Lua ---------- */
   const corDe = u => new T.Color().setHSL((([...String(u)].reduce((a, c) => a + c.charCodeAt(0), 0) * 47) % 360) / 360, .85, .55);
@@ -401,26 +438,29 @@ export function abrirLua(ctx) {
   function rotulo(txt) { const c = document.createElement('canvas'); c.width = 320; c.height = 72; const x = c.getContext('2d'); x.font = '800 34px system-ui,sans-serif'; const w = Math.min(300, x.measureText(txt).width + 36);
     x.fillStyle = 'rgba(40,20,110,.85)'; x.beginPath(); x.roundRect ? x.roundRect((320 - w) / 2, 8, w, 56, 28) : x.rect((320 - w) / 2, 8, w, 56); x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, 160, 37);
     const s = new T.Sprite(new T.SpriteMaterial({ map: canvasTex(T, c), transparent: true, depthWrite: false })); s.scale.set(1.4, .32, 1); return s; }
-  /* amigos na Lua */
+  /* amigos na Lua: posição (x, y, z) e para onde olham (f) */
   const outros = {};
+  const alvoDe = (p, q) => ({ pos: new T.Vector3(+p[0] || 0, q ? +q[0] || 0 : 0, +p[1] || 0), f: q && q.length >= 4 ? new T.Vector3(+q[1] || 0, +q[2] || 0, +q[3] || -1) : new T.Vector3(0, 0, -1), jato: q ? (q.length >= 5 ? q[4] : q[2]) : 0 });
   function atualizaOutros() {
     if (!rede) return; const vivos = new Set();
     for (const p of rede.online()) { if (p.u === rede.eu || p.z !== 'l') continue; vivos.add(p.u); let o = outros[p.u];
-      if (!o) { const A = criaAstro(corDe(p.u)), n = rede.nome(p.n, p.u), nm = rotulo(n); nm.position.y = 1.95; A.g.add(nm); o = outros[p.u] = { A, n, alvo: null, fase: 0 }; if (p.p) { A.g.position.set(p.p[0], p.q ? +p.q[0] || 0 : hTerreno(p.p[0], p.p[1]), p.p[1]); } log(`👩‍🚀 ${n} chegou na Lua!`); }
-      if (p.p && !o.alvo) o.alvo = { x: p.p[0], z: p.p[1], yaw: p.p[2], y: p.q ? +p.q[0] || 0 : hTerreno(p.p[0], p.p[1]), jato: p.q ? p.q[2] : 0 }; }
+      if (!o) { const A = criaAstro(corDe(p.u)), n = rede.nome(p.n, p.u), nm = rotulo(n); nm.position.y = 1.95; A.g.add(nm); o = outros[p.u] = { A, n, alvo: null, fase: 0 }; if (p.p) A.g.position.set(p.p[0], p.q ? +p.q[0] || 0 : 0, p.p[1]); log(`👩‍🚀 ${n} chegou na Lua!`); }
+      if (p.p && !o.alvo) o.alvo = alvoDe(p.p, p.q); }
     for (const u in outros) if (!vivos.has(u)) { const o = outros[u]; lua.remove(o.A.g); log(`🚀 ${o.n} voltou para a Terra`); delete outros[u]; }
     const n = Object.keys(outros).length, el = $('.lua-gente'); el.hidden = !n; el.textContent = '👥 ' + (n + 1);
   }
 
   /* ---------- jogador ---------- */
-  const eu = { x: 0, z: 3, y: 0, vy: 0, yaw: 0, pitch: -.1, chao: true, passo: 0, lado: 1, tAr: 0, comb: 1, jato: false, anda: 0 };
-  eu.y = hTerreno(eu.x, eu.z);
+  const eu = { x: 0, z: 3, y: 0, vy: 0, yaw: 0, yawAnt: 0, pitch: -.1, chao: true, passo: 0, lado: 1, tAr: 0, comb: 1, jato: false, anda: 0, f: new T.Vector3(0, 0, -1), up: new T.Vector3(0, 1, 0) };
   const ALTURA = 1.35, SUBIDA = .6;
   function chaoEm(x, z, pes) {
     let h = hTerreno(x, z); const col = colunas.get(chaveC(Math.floor(x), Math.floor(z))); if (!col) return h;
     for (const b of col) { const t = alturaEm(b, x, z); if (t < 0) continue; const topo = b.y + t; if (topo <= pes + SUBIDA && topo > h) h = topo; }
     return h;
   }
+  /* altura dos pés acima do chão (no planalto conta as peças construídas) */
+  const _g = new T.Vector3();
+  function chaoAlt(p, up) { if (noPlanalto(p)) return p.y - chaoEm(p.x, p.z, p.y); return _g.copy(p).sub(chaoPonto(dirDe(p).clone(), _g.clone())).dot(up); }
   const bateEm = (x, z, pes) => { const col = colunas.get(chaveC(Math.floor(x), Math.floor(z))); if (!col) return false;
     for (const b of col) { const t = alturaEm(b, x, z); if (t < 0) continue; if (b.y + t > pes + SUBIDA && b.y < pes + ALTURA) return true; } return false; };
 
@@ -435,7 +475,7 @@ export function abrirLua(ctx) {
     const F = FORMAS[forma];
     barra.innerHTML = hot.map((pi, i) => { const p = PECAS[pi]; return `<button class="lua-p ${i === slot && modo === 'por' ? 'on' : ''}" data-s="${i}" title="${p.n}"><kbd>${i + 1}</kbd><i style="${amostra(p)}"></i>${p.n.split(' ')[0]}</button>`; }).join('') +
       `<span class="lua-sep"></span><button class="lua-p" data-m="forma" title="Trocar forma (F)"><b>${F[1]}</b>${F[2]}</button><button class="lua-p" data-m="girar" title="Girar peça (R)"><b>↻</b>Girar</button>` +
-      `<button class="lua-p ${modo === 'tirar' ? 'on' : ''}" data-m="tirar" title="Tirar peça (Q)"><b>✖</b>Tirar</button><button class="lua-p" data-m="desfaz" title="Desfazer (Z)"><b>↶</b>Voltar</button><button class="lua-p" data-m="painel" title="Caixa de peças (E)"><b>🎨</b>Peças</button>`;
+      `<button class="lua-p ${modo === 'tirar' ? 'on' : ''}" data-m="tirar" title="Tirar peça (Q)"><b>✖</b>Tirar</button><button class="lua-p" data-m="desfaz" title="Desfazer (Z)"><b>↶</b>Voltar</button><button class="lua-p" data-m="painel" title="Caixa de peças (E)"><b>🎨</b>Peças</button><button class="lua-p ${arma ? 'on' : ''}" data-m="arma" title="Lança-bolhas (B)"><b>🫧</b>Bolhas</button>`;
     $('.lua-cri').textContent = '💎 ' + nCristais;
   }
   function montaPainel() {
@@ -455,6 +495,8 @@ export function abrirLua(ctx) {
     if (b.dataset.s) { slot = +b.dataset.s; modo = 'por'; } else if (b.dataset.m === 'forma') { forma = (forma + 1) % FORMAS.length; modo = 'por'; }
     else if (b.dataset.m === 'tirar') modo = modo === 'tirar' ? 'por' : 'tirar'; else if (b.dataset.m === 'girar') girar(); else if (b.dataset.m === 'desfaz') desfaz();
     else if (b.dataset.m === 'painel') { abrePainel(painel.hidden); }
+    else if (b.dataset.m === 'arma') { armar(!arma); return; }
+    if (b.dataset.s || b.dataset.m === 'forma') arma = false, $('.lua-mira').classList.remove('arma');
     tone(700, .04, 'triangle', .03); montaBarra(); });
   const AJUDA_PC = '<b>Andar:</b> W A S D · <b>olhar:</b> mouse (clique na tela) · <b>Espaço</b> pula — segure no ar para a <b>mochila a jato</b><br><b>Clique</b> coloca · <b>botão direito</b> tira · <b>rodinha</b> ou <b>1–9</b> trocam a peça · <b>E</b> caixa de peças · <b>F</b> forma · <b>R</b> gira · <b>G</b> copia a peça que você mira · <b>Z</b> desfaz · <b>V</b> câmera · <b>/</b> comandos';
   const AJUDA_TOQUE = '<b>Joystick</b> anda · <b>arraste</b> para olhar · <b>toque</b> coloca · <b>✖</b> tira · segure <b>⤒</b> no ar para a <b>mochila a jato</b> · <b>🎨</b> abre a caixa de peças · <b>↶</b> desfaz';
@@ -478,8 +520,8 @@ export function abrirLua(ctx) {
     if (c === 'ajuda' || c === 'help') log('Comandos: /voar /andar /base /dia /noite /camera /peca <nome> /limpar');
     else if (c === 'voar') { voar = true; eu.vy = 0; $('[data-k="desce"]').hidden = false; log('🕊️ Modo voo: Espaço sobe, Shift desce. /andar volta ao normal'); }
     else if (c === 'andar') { voar = false; $('[data-k="desce"]').hidden = true; log('🚶 Andando com a gravidade da Lua'); }
-    else if (c === 'base') { eu.x = 0; eu.z = 3; eu.y = chaoEm(0, 3, 99); eu.vy = 0; log('📍 De volta ao lugar do pouso'); }
-    else if (c === 'noite' || c === 'dia') { noite = c === 'noite'; if (noite && !ceuNoite) ceuNoite = texCeu(T, { seed: 3, noite: true }); lua.background = noite ? ceuNoite : ceuDia;
+    else if (c === 'base') { eu.x = 0; eu.z = 3; eu.y = chaoEm(0, 3, 99); eu.vy = 0; eu.f.set(0, 0, -1); eu.up.set(0, 1, 0); log('📍 De volta ao lugar do pouso'); }
+    else if (c === 'noite' || c === 'dia') { noite = c === 'noite'; if (noite && !ceuNoite) ceuNoite = texCeu(T, { seed: 3, noite: true, todo: true }); lua.background = noite ? ceuNoite : ceuDia;
       sol.intensity = noite ? .5 : 3; hemi.intensity = noite ? .4 : 1.25; luzesSujas = true; log(noite ? '🌌 Noite: as peças de luz brilham mais!' : '☀️ Dia de sol na Lua'); }
     else if (c === 'camera') trocaVista();
     else if (c === 'peca' || c === 'cor') { const nome = args.join(' ').normalize('NFD').replace(/[̀-ͯ]/g, ''); const i = PECAS.findIndex(p => p.n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').startsWith(nome));
@@ -494,7 +536,8 @@ export function abrirLua(ctx) {
     if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'shift', 'c'].includes(k)) { tec[k] = true; if (k !== 'shift') e.preventDefault(); }
     if (e.repeat) return;
     if (k === ' ') pula();
-    if (/^[1-9]$/.test(k)) { slot = +k - 1; modo = 'por'; montaBarra(); if (!painel.hidden) montaPainel(); }
+    if (k === 'b') armar(!arma);
+    if (/^[1-9]$/.test(k)) { slot = +k - 1; modo = 'por'; if (arma) armar(false); montaBarra(); if (!painel.hidden) montaPainel(); }
     if (k === 'r') girar();
     if (k === 'q') { modo = modo === 'tirar' ? 'por' : 'tirar'; montaBarra(); }
     if (k === 'f') { forma = (forma + 1) % FORMAS.length; montaBarra(); }
@@ -526,21 +569,28 @@ export function abrirLua(ctx) {
   function movJ(e) { const r = joyEl.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (e.clientY - r.top - r.height / 2) / (r.height / 2); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } joy = { x, y }; bola.style.transform = `translate(${x * 34}px,${y * 34}px)`; }
   const ctl = $('.lua-ctl');
   ctl.addEventListener('pointerdown', e => { const b = e.target.closest('[data-k]'); if (!b) return; e.preventDefault(); const k = b.dataset.k;
-    if (k === 'pulo') { pula(); jatoToque = true; } else if (k === 'desce') desceToque = true; else if (k === 'desfaz') desfaz(); else acao(k); });
+    if (k === 'pulo') { pula(); jatoToque = true; } else if (k === 'desce') desceToque = true; else if (k === 'desfaz') desfaz(); else if (k === 'bolha') { if (!arma) armar(true); atira(); } else acao(k); });
   const soltaCtl = () => { jatoToque = false; desceToque = false; }; ctl.addEventListener('pointerup', soltaCtl); ctl.addEventListener('pointercancel', soltaCtl); ctl.addEventListener('pointerleave', soltaCtl);
-  $('[data-l="voltar"]').addEventListener('click', () => volta());
+  $('[data-l="voltar"]').addEventListener('click', () => volta(resgateFeito ? { resgate: true } : null));
 
   const ray = new T.Raycaster();
+  const PLANO0 = new T.Plane(new T.Vector3(0, 1, 0), 0), _pt = new T.Vector3();
   function mirando() {
     ray.setFromCamera(new T.Vector2(0, 0), cam); ray.far = vista === 3 || orbita() ? 10.5 : 7;
-    const h = ray.intersectObjects([...grupoB.children, chao], false)[0]; if (!h) return null;
-    if (h.object.userData.k) { const b = blocos.get(h.object.userData.k); const n = h.face.normal.clone().transformDirection(h.object.matrixWorld); const ax = Math.abs(n.x) > Math.abs(n.y) ? (Math.abs(n.x) > Math.abs(n.z) ? 'x' : 'z') : (Math.abs(n.y) > Math.abs(n.z) ? 'y' : 'z');
+    const h = ray.intersectObjects(grupoB.children, false)[0];
+    const temPlano = ray.ray.intersectPlane(PLANO0, _pt) && _pt.distanceTo(ray.ray.origin) <= ray.far;
+    if (h && (!temPlano || h.distance <= _pt.distanceTo(ray.ray.origin) + .01)) { const b = blocos.get(h.object.userData.k); const n = h.face.normal.clone().transformDirection(h.object.matrixWorld); const ax = Math.abs(n.x) > Math.abs(n.y) ? (Math.abs(n.x) > Math.abs(n.z) ? 'x' : 'z') : (Math.abs(n.y) > Math.abs(n.z) ? 'y' : 'z');
       const d = { x: 0, y: 0, z: 0 }; d[ax] = Math.sign(n[ax]); return { tirar: h.object.userData.k, pos: [b.x + d.x, b.y + d.y, b.z + d.z] }; }
-    const p = h.point; return { pos: [Math.floor(p.x), Math.floor(p.y + .05), Math.floor(p.z)] };
+    if (!temPlano) return null;
+    if (Math.hypot(_pt.x, _pt.z) > PLAN - 2) return { fora: true };
+    return { pos: [Math.floor(_pt.x), 0, Math.floor(_pt.z)] };
   }
+
   function acao(m) {
     if (estado !== 'lua') return;
+    if (arma && m !== 'tirar') { atira(); return; }
     const a = mirando(); if (!a) { tone(180, .05, 'square', .02); return; }
+    if (a.fora) { tone(180, .05, 'square', .02); log('🏗️ Só dá para construir no planalto da Base Lunar (dentro do anel de luzes).'); return; }
     if (m === 'tirar') { const b = a.tirar && tiraBloco(a.tirar); if (b) { if (online()) rede.enviar({ t: 'lua_tirar', k: a.tirar }); desfazer.push({ op: 'tirou', d: [b.x, b.y, b.z, b.p, b.f, b.r] }); tone(260, .08, 'triangle', .04); poeira(b.x + .5, b.y + .5, b.z + .5, 12, PECAS[b.p].cor === '#ffffff' && PECAS[b.p].tex ? '#ffd21f' : PECAS[b.p].cor, 2.2); } else tone(180, .05, 'square', .02); return; }
     const [x, y, z] = a.pos, p = hot[slot];
     /* não deixa colocar uma peça dentro da criança */
@@ -567,6 +617,172 @@ export function abrirLua(ctx) {
     montaBarra();
   }
 
+  /* ================= aventura: ataques alienígenas, vidas, pistas e o castelo do Rei Alien ================= */
+  const hist = ctx.historia || { etapa: 0 }, salvaHist = ctx.salvaHist || (() => {});
+  const missao = () => hist.etapa === 2;
+  let vidas = 5, proxAtaque = 300, ataque = false, chefe = null, arma = false, resgateFeito = false, tempoLua = 0, invul = 0, ultTiro = 0;
+  const aliens = [], orbes = [], bolhasT = [];
+  const hudA = document.createElement('div'); hudA.className = 'lua-av'; hudA.hidden = true;
+  hudA.innerHTML = `<div class="lua-vidas" aria-label="Vidas"></div><div class="lua-ataque"></div>
+    <div class="lua-chefe" hidden><b>👑 Rei Alien</b><div><i></i></div></div>
+    <div class="lua-missao" hidden><b>🍦 Missão: salvar o sorveteiro</b><span class="lua-pistas"></span><div class="lua-bussola"><i>➤</i><span></span></div></div><div class="lua-dano"></div>`;
+  raiz.append(hudA);
+  function hudVidas() { hudA.querySelector('.lua-vidas').textContent = '❤️'.repeat(Math.max(0, vidas)) + '🤍'.repeat(Math.max(0, 5 - vidas)); }
+  hudVidas();
+  function armar(v) { arma = v; $('.lua-mira').classList.toggle('arma', v); montaBarra(); }
+  /* alienígena (o rei é maior, roxo e de coroa) */
+  function criaAlien(esc = 1, rei = false) {
+    const g = new T.Group(), M = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: .45, ...o });
+    const pele = M(rei ? '#b06bff' : '#5ef2b4', { emissive: rei ? '#3a1070' : '#0b5a3a', emissiveIntensity: .35 });
+    const corpo = new T.Mesh(new T.CapsuleGeometry(.28, .4, 6, 14), pele); corpo.position.y = .75; g.add(corpo);
+    const cab = new T.Mesh(new T.SphereGeometry(.38, 22, 16), pele); cab.position.y = 1.35; cab.scale.set(1.15, .95, 1); g.add(cab);
+    const preto = M('#101018', { roughness: .2 }), br = M('#ffffff', { emissive: '#ffffff', emissiveIntensity: .8 });
+    [-.15, 0, .15].forEach((x, i) => { const o = new T.Mesh(new T.SphereGeometry(i === 1 ? .1 : .08, 12, 10), preto); o.position.set(x, 1.4 + (i === 1 ? .08 : 0), -.32); o.scale.z = .6; g.add(o); const b = new T.Mesh(new T.SphereGeometry(.025, 8, 6), br); b.position.set(x + .025, 1.43 + (i === 1 ? .08 : 0), -.38); g.add(b); });
+    const ant = new T.Mesh(new T.CylinderGeometry(.015, .015, .35, 6), pele); ant.position.set(0, 1.85, 0); g.add(ant);
+    const bola = new T.Mesh(new T.SphereGeometry(.07, 10, 8), M('#ffef5a', { emissive: '#ffd400', emissiveIntensity: 1.2 })); bola.position.set(0, 2.05, 0); g.add(bola);
+    for (const sx of [-1, 1]) { const b = new T.Mesh(new T.CapsuleGeometry(.07, .3, 4, 8), pele); b.position.set(sx * .36, .85, 0); b.rotation.z = sx * .5; g.add(b); }
+    const disco = new T.Mesh(new T.CylinderGeometry(.55, .35, .12, 24), M('#c9d4e6', { metalness: .7, roughness: .25 })); disco.position.y = .25; g.add(disco);
+    const anel = new T.Mesh(new T.TorusGeometry(.5, .04, 6, 24), M('#77ffff', { emissive: '#33ffff', emissiveIntensity: 1.5 })); anel.rotation.x = Math.PI / 2; anel.position.y = .25; g.add(anel);
+    if (rei) { const ouro = M('#ffcc33', { metalness: .8, roughness: .25, emissive: '#6a4a00', emissiveIntensity: .4 });
+      const coroa = new T.Mesh(new T.CylinderGeometry(.3, .26, .18, 16, 1, true), ouro); coroa.position.y = 1.72; g.add(coroa);
+      for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2, c = new T.Mesh(new T.ConeGeometry(.06, .18, 6), ouro); c.position.set(Math.cos(a) * .28, 1.88, Math.sin(a) * .28); g.add(c); }
+      const capa = new T.Mesh(new T.CylinderGeometry(.3, .55, .9, 20, 1, true, -Math.PI * .4, Math.PI * .8), M('#ff3f8a', { side: T.DoubleSide })); capa.position.y = .8; g.add(capa); }
+    g.scale.setScalar(esc); g.traverse(o => { if (o.isMesh) o.castShadow = true; }); lua.add(g); g.userData.pele = pele; return g;
+  }
+  const descarta = o => { lua.remove(o); o.traverse(x => { if (x.isMesh && x.geometry !== geoBol && x.geometry !== geoOrb) { x.geometry.dispose(); } }); };
+  function sirene() { for (let k = 0; k < 6; k++) setTimeout(() => tone(k % 2 ? 520 : 780, .18, 'square', .035), k * 200); }
+  function comecaAtaque() {
+    ataque = true; const n = Math.min(7, 3 + Math.floor(tempoLua / 600));
+    legenda('👾 Ataque alienígena!', ehToque ? 'Toque no 🫧 para prender os alienígenas em bolhas!' : 'Clique para soltar bolhas e prender os alienígenas!'); setTimeout(() => legenda(''), 3800); sirene(); armar(true);
+    for (let i = 0; i < n; i++) criaInimigo(i / n * Math.PI * 2 + Math.random() * .4);
+  }
+  function criaInimigo(ang) { const g = criaAlien(1, false), up = eu.up.clone(), base = eu.f.clone(); g.position.copy(_P).addScaledVector(base.clone().applyAxisAngle(up, ang), 20 + Math.random() * 8).addScaledVector(up, 18);
+    aliens.push({ g, ang, base, dist: 6.5 + Math.random() * 3.5, cd: 3 + Math.random() * 2.5, fase: Math.random() * 6, preso: 0 }); }
+  const geoOrb = new T.SphereGeometry(.18, 12, 10), geoBol = new T.SphereGeometry(.28, 16, 12);
+  const matBol = (op = .45) => new T.MeshStandardMaterial({ color: '#bff4ff', transparent: true, opacity: op, roughness: .05, metalness: .2, emissive: '#7fdfff', emissiveIntensity: .3, depthWrite: false });
+  function atiraOrbe(de, vel, desvio = null) { const alvo = _P.clone().addScaledVector(eu.up, .9); if (desvio) alvo.add(desvio); const v = alvo.sub(de).normalize().multiplyScalar(vel);
+    const m = new T.Mesh(geoOrb, new T.MeshBasicMaterial({ color: '#ff3fd0' })); const gl = new T.Sprite(new T.SpriteMaterial({ map: brilho, color: '#ff3fd0', blending: T.AdditiveBlending, transparent: true, depthWrite: false })); gl.scale.setScalar(1.1); m.add(gl);
+    m.position.copy(de); lua.add(m); orbes.push({ m, v, t: 0 }); tone(520, .06, 'square', .02); }
+  function atira() { const agora = performance.now(); if (agora - ultTiro < 220 || estado !== 'lua') return; ultTiro = agora;
+    const dir = new T.Vector3(); cam.getWorldDirection(dir); const m = new T.Mesh(geoBol, matBol()); m.position.copy(cam.position).addScaledVector(dir, .8).addScaledVector(cam.up, -.25); lua.add(m);
+    bolhasT.push({ m, v: dir.multiplyScalar(17), t: 0 }); tone(900 + Math.random() * 250, .06, 'sine', .035); }
+  function prende(a) { a.preso = .001; a.bol = new T.Mesh(new T.SphereGeometry(1.25, 20, 14), matBol(.55)); a.bol.position.copy(a.g.position); lua.add(a.bol); tone(1250, .1, 'triangle', .05); setTimeout(() => tone(1600, .08, 'triangle', .04), 90); }
+  function leva() { if (invul > 0 || estado !== 'lua') return; invul = .9; vidas--; hudVidas(); const d = hudA.querySelector('.lua-dano'); d.classList.remove('on'); void d.offsetWidth; d.classList.add('on'); tone(140, .25, 'sawtooth', .06);
+    if (vidas <= 0) derrota(); else log(`💥 Um alienígena te acertou! Restam ${vidas} ❤️`); }
+  function derrota() { estado = 'derrota'; armar(false); legenda('💥 Os alienígenas te acertaram 5 vezes!', 'Voltando para a Terra para recuperar as forças…'); setTimeout(() => { estado = 'lua'; volta(resgateFeito ? { resgate: true } : null); }, 2600); }
+  function fimAtaque() { ataque = false; vidas = 5; hudVidas(); proxAtaque = 300; if (!chefe) armar(false); legenda('🎉 Você espantou os alienígenas!', '❤️ Vidas recuperadas. O próximo ataque vem em 5 minutos.'); setTimeout(() => legenda(''), 3500); tone(880, .2, 'triangle', .05); }
+  /* pistas do sorveteiro, no caminho da base até o castelo */
+  const ANG_C = Math.acos(D_CAST.y), eixoC = new T.Vector3().crossVectors(EIXO_Y, D_CAST).normalize();
+  const dirCaminho = (s, lado) => EIXO_Y.clone().applyAxisAngle(eixoC, ANG_C * s).addScaledVector(eixoC, lado).normalize();
+  const PISTAS = [[.3, .05, '🍦', 'Uma casquinha de sorvete caída no chão da Lua! Tem pegadas de três dedos indo para longe…'], [.45, -.05, '🧢', 'O boné do sorveteiro! Alguém derrubou com muita pressa.'],
+    [.6, .05, '👣', 'Pegadas de alienígena… e uma trilha de granulado colorido!'], [.75, -.04, '🪧', 'Uma placa em língua alien: “CASTELO DO REI ➜”. Dá para entender pelo desenho!'], [.88, .03, '🔔', 'O sininho do carrinho de sorvete! O castelo do Rei Alien está logo ali.']];
+  hist.pistas = Array.isArray(hist.pistas) ? hist.pistas : [];
+  const emojiTex = (e, cor = '#ffffff') => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = cor; x.beginPath(); x.arc(64, 64, 58, 0, 7); x.fill(); x.font = '78px "Segoe UI Emoji","Apple Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(e, 64, 70); return canvasTex(T, c); };
+  const pistas = PISTAS.map(([s, lado, e, txt], i) => { const d = dirCaminho(s, lado), g = new T.Group(); poeNoChao(g, d, eixoC);
+    const ped = new T.Mesh(new T.CylinderGeometry(.5, .6, .4, 16), new T.MeshStandardMaterial({ color: '#ffe14a', emissive: '#7a5a00', emissiveIntensity: .4 })); ped.position.y = .2; g.add(ped);
+    const sp = new T.Sprite(new T.SpriteMaterial({ map: emojiTex(e), transparent: true })); sp.scale.setScalar(1.3); sp.position.y = 1.3; g.add(sp);
+    const feixe = new T.Mesh(new T.CylinderGeometry(.45, .45, 70, 12, 1, true), new T.MeshBasicMaterial({ color: '#ffe14a', transparent: true, opacity: .32, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide })); feixe.position.y = 35; g.add(feixe);
+    lua.add(g); g.visible = false; return { g, sp, feixe, e, txt, i }; });
+  /* castelo do Rei Alien */
+  const castelo = (() => {
+    const g = new T.Group(), up = D_CAST.clone(), centro = chaoPonto(D_CAST.clone()), praBase = EIXO_Y.clone().addScaledVector(up, -EIXO_Y.dot(up)).normalize();
+    g.position.copy(centro); orienta(g, up, praBase); lua.add(g);
+    const M = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: .6, ...o });
+    const pedra = M('#5b3c8f'), escuro = M('#3d2766'), rosa = M('#ff4fb8', { roughness: .4 }), verde = M('#5ef2b4', { emissive: '#1fbf88', emissiveIntensity: 1.2 });
+    const add = (geo, mat, x, y, z, pai = g) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; pai.add(m); return m; };
+    add(new T.CylinderGeometry(23, 24, 1.2, 64), pedra, 0, .2, 0);
+    const GATE = Math.PI;
+    for (let k = 0; k < 24; k++) { const a = (k + .5) * Math.PI / 12; if (Math.abs(a - GATE) < .3) continue; const w = add(new T.BoxGeometry(5.3, 6, 1.3), escuro, Math.sin(a) * 20, 3.6, Math.cos(a) * 20); w.rotation.y = a;
+      const faixa = add(new T.BoxGeometry(5.3, .25, 1.35), verde, Math.sin(a) * 20, 5.4, Math.cos(a) * 20); faixa.rotation.y = a; }
+    for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + Math.PI / 6, x = Math.sin(a) * 20, z = Math.cos(a) * 20; add(new T.CylinderGeometry(2.2, 2.5, 12, 20), pedra, x, 6.6, z); add(new T.ConeGeometry(2.8, 5, 20), rosa, x, 15, z);
+      for (let j = 0; j < 3; j++) add(new T.BoxGeometry(.5, .9, .2), verde, x + Math.sin(a + j * 2.1) * 2.25, 4 + j * 2.6, z + Math.cos(a + j * 2.1) * 2.25).lookAt(g.localToWorld(new T.Vector3(x * 2, 4 + j * 2.6, z * 2))); }
+    for (const s of [-1, 1]) add(new T.CylinderGeometry(1.1, 1.3, 9, 16), pedra, Math.sin(GATE + s * .32) * 20, 5.1, Math.cos(GATE + s * .32) * 20);
+    const arco = add(new T.BoxGeometry(14, 1.6, 1.6), escuro, 0, 9.4, -20);
+    const grade = new T.Group(); g.add(grade); for (let k = 0; k < 9; k++) add(new T.CylinderGeometry(.12, .12, 8.2, 8), M('#8a8f96', { metalness: .8, roughness: .3 }), -4 + k, 4.6, -20, grade);
+    add(new T.CylinderGeometry(5, 5.5, 16, 28), pedra, 0, 8.6, 7); add(new T.ConeGeometry(6, 7, 28), rosa, 0, 20, 7);
+    const ponta = add(new T.OctahedronGeometry(1.5, 0), verde, 0, 25.5, 7); ponta.scale.y = 2;
+    const placaT = canvasTex(T, (() => { const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#2a1650'; x.fillRect(0, 0, 512, 128); x.fillStyle = '#5ef2b4'; x.font = 'bold 52px sans-serif'; x.textAlign = 'center'; x.fillText('👑 CASTELO DO REI ALIEN', 256, 82); return c; })());
+    const placa = add(new T.PlaneGeometry(9, 2.25), new T.MeshBasicMaterial({ map: placaT }), 0, 11.6, -20.85); placa.rotation.y = Math.PI;
+    const luz = new T.PointLight('#5ef2b4', 30, 40, 1.4); luz.position.set(0, 12, 0); g.add(luz);
+    /* jaula do sorveteiro */
+    const jaula = new T.Group(); jaula.position.set(0, .8, -6); g.add(jaula); const barras = new T.Group(); jaula.add(barras);
+    const mj = M('#77ffff', { emissive: '#33ffff', emissiveIntensity: 1.2, metalness: .5 }); for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; add(new T.CylinderGeometry(.05, .05, 2.6, 6), mj, Math.sin(a) * 1.2, 1.3, Math.cos(a) * 1.2, barras); }
+    add(new T.CylinderGeometry(1.35, 1.35, .15, 24), mj, 0, 2.65, 0, barras); add(new T.CylinderGeometry(1.4, 1.4, .2, 24), escuro, 0, 0, 0, jaula);
+    let vend = null; if (ctx.av && hist.etapa === 2) { try { vend = ctx.av.sorveteiro(); vend.g.position.set(0, .1, 0); vend.g.rotation.y = Math.PI; jaula.add(vend.g); } catch (e) { vend = null; } }
+    if (hist.etapa >= 3) barras.visible = false;
+    const _l = new T.Vector3(), cx = new T.Vector3(), cz = new T.Vector3(); g.updateMatrixWorld(); cx.set(1, 0, 0).transformDirection(g.matrixWorld); cz.set(0, 0, 1).transformDirection(g.matrixWorld);
+    const local = p => { _l.copy(p).sub(centro); return { x: _l.dot(cx), z: _l.dot(cz), y: _l.dot(up) }; };
+    return { g, up, centro, cx, cz, jaula, barras, grade, local, get vend() { return vend; },
+      paraMundo(x, y, z) { return centro.clone().addScaledVector(cx, x).addScaledVector(up, y).addScaledVector(cz, z); },
+      /* não atravessa as muralhas (a não ser voando bem alto) nem a torre do meio */
+      colide() { const L = local(_P); if (Math.abs(L.x) > 30 || Math.abs(L.z) > 30 || L.y > 7) return; const r = Math.hypot(L.x, L.z), a = Math.atan2(L.x, L.z);
+        let nx = L.x, nz = L.z; const portao = Math.abs(((a - GATE + Math.PI * 3) % (Math.PI * 2)) - Math.PI) < .33 && !(grade.visible);
+        if (r > 19.1 && r < 20.9 && !portao) { const alvoR = r < 20 ? 19.1 : 20.9; nx = L.x / r * alvoR; nz = L.z / r * alvoR; }
+        const dk = Math.hypot(L.x, L.z - 7); if (dk < 5.6) { nx = L.x / dk * 5.6; nz = 7 + (L.z - 7) / dk * 5.6; }
+        if (nx !== L.x || nz !== L.z) { const p = centro.clone().addScaledVector(cx, nx).addScaledVector(cz, nz).addScaledVector(up, L.y); eu.x = p.x; eu.y = p.y; eu.z = p.z; } } };
+  })();
+  castelo.grade.visible = !missao();
+  function comecaChefe() {
+    chefe = { g: criaAlien(3, true), vida: 12, cd: 2.5, cdM: 12, ang: 0, ferido: 0 }; chefe.g.position.copy(castelo.paraMundo(0, 14, 0));
+    hudA.querySelector('.lua-chefe').hidden = false; atualizaChefe(); armar(true); proxAtaque = 300;
+    legenda('👑 O Rei Alien apareceu!', 'Prenda ele em 12 bolhas para libertar o sorveteiro!'); setTimeout(() => legenda(''), 4200);
+    [392, 523, 659, 784].forEach((f, i) => setTimeout(() => tone(f, .2, 'sawtooth', .04), i * 160));
+  }
+  function atualizaChefe() { hudA.querySelector('.lua-chefe i').style.width = (chefe ? chefe.vida / 12 * 100 : 0) + '%'; }
+  function venceChefe() {
+    const c = chefe; chefe = null; hudA.querySelector('.lua-chefe').hidden = true; c.g.userData.pele.emissiveIntensity = .35;
+    const bol = new T.Mesh(new T.SphereGeometry(3.6, 24, 16), matBol(.5)); lua.add(bol); let t = 0;
+    const voa = () => { t += 1 / 60; const u = upEm(c.g.position); c.g.position.addScaledVector(u, .06); c.g.rotation.y += .05; bol.position.copy(c.g.position).addScaledVector(u, 3); bol.material.opacity = Math.max(0, .5 - t * .08); if (t < 6 && vivo) requestAnimationFrame(voa); else { descarta(c.g); lua.remove(bol); } }; voa();
+    for (const a of aliens) if (!a.preso) prende(a);
+    castelo.barras.visible = false; resgateFeito = true; hist.etapa = 3; salvaHist(); armar(false); ataque = false; proxAtaque = 300;
+    legenda('🎉 Você salvou o sorveteiro!', 'Agora é levar ele de volta para o parque!'); [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, .25, 'triangle', .05), i * 150));
+    const v = $('[data-l="voltar"]'); v.textContent = '🍦 Levar o sorveteiro para a Terra'; v.classList.add('amarelo');
+  }
+  function proximoAlvo() { const p = castelo.centro.distanceTo(_P) > 45 && pistas.find(x => !hist.pistas[x.i]); return p ? { pos: p.g.position, nome: `Pista ${p.i + 1} de 5` } : { pos: castelo.centro, nome: 'Castelo do Rei Alien' }; }
+  function aventura(dt, tS) {
+    const on = estado === 'lua'; hudA.hidden = !(on || estado === 'derrota');
+    if (!on) return;
+    tempoLua += dt; invul -= dt;
+    if (!ataque && !chefe) { proxAtaque -= dt; if (proxAtaque <= 0) comecaAtaque(); }
+    const at = hudA.querySelector('.lua-ataque'); at.textContent = chefe ? '👑 Batalha final!' : ataque ? '👾 Ataque alienígena!' : `👾 Próximo ataque em ${Math.floor(proxAtaque / 60)}:${String(Math.floor(proxAtaque % 60)).padStart(2, '0')}`;
+    /* missão: pistas e bússola */
+    const mis = missao() && !resgateFeito; hudA.querySelector('.lua-missao').hidden = !mis;
+    for (const p of pistas) { p.g.visible = mis || hist.etapa === 2; const achou = !!hist.pistas[p.i]; p.feixe.material.color.set(achou ? '#7dff9a' : '#ffe14a'); p.feixe.scale.y = achou ? .15 : 1; p.sp.position.y = 1.3 + Math.sin(tS * 2 + p.i) * .15;
+      if (mis && !achou && p.g.position.distanceTo(_P) < 2.6) { hist.pistas[p.i] = 1; salvaHist(); legenda(`${p.e} Pista ${p.i + 1} de 5`, p.txt); setTimeout(() => legenda(''), 5500); [660, 880, 1100].forEach((f, k) => setTimeout(() => tone(f, .1, 'triangle', .05), k * 90)); } }
+    if (mis) { const n = hist.pistas.filter(Boolean).length, alvo = proximoAlvo(); hudA.querySelector('.lua-pistas').textContent = `Pistas: ${n} de 5`;
+      const to = alvo.pos.clone().sub(_P), ang = Math.atan2(to.dot(_r), to.dot(eu.f)), dist = R_LUA * dirDe(_P).clone().angleTo(dirDe(alvo.pos).clone());
+      hudA.querySelector('.lua-bussola i').style.transform = `rotate(${ang * 180 / Math.PI - 90}deg)`; hudA.querySelector('.lua-bussola span').textContent = `${alvo.nome} · ${Math.round(dist)} m`; }
+    /* chegou no pátio do castelo com a missão: batalha final */
+    const L = castelo.local(_P);
+    if (mis && !chefe && Math.hypot(L.x, L.z) < 17 && L.y < 12) comecaChefe();
+    if (castelo.vend) castelo.vend.g.visible = true, ctx.av.anima(castelo.vend, tS, resgateFeito ? 'pular' : Math.sin(tS * .8) > .7 ? 'acenar' : 'parado');
+    /* alienígenas */
+    for (let i = aliens.length - 1; i >= 0; i--) { const a = aliens[i], g = a.g;
+      if (a.preso) { a.preso += dt; const u2 = upEm(g.position).clone(); g.position.addScaledVector(u2, dt * 2.2); g.rotateY(dt * 2); a.bol.position.copy(g.position).addScaledVector(u2, 1.1); a.bol.material.opacity = Math.max(0, .55 - a.preso * .13);
+        if (a.preso > 4) { descarta(g); lua.remove(a.bol); a.bol.material.dispose(); aliens.splice(i, 1); } continue; }
+      a.ang += dt * .35; a.fase += dt; const up = eu.up, base = a.base.addScaledVector(up, -a.base.dot(up)).normalize();
+      const w = _P.clone().addScaledVector(base.clone().applyAxisAngle(up, a.ang), a.dist), gp = chaoPonto(dirDe(w).clone()); const u2 = upEm(gp).clone(); gp.addScaledVector(u2, 1.2 + Math.sin(a.fase * 2) * .3);
+      if (noPlanalto(gp)) gp.y = Math.max(gp.y, chaoEm(gp.x, gp.z, 99) + 1.2);
+      g.position.lerp(gp, 1 - Math.exp(-dt * 1.3)); orienta(g, upEm(g.position).clone(), _t.copy(_P).sub(g.position));
+      a.cd -= dt; if (a.cd <= 0 && g.position.distanceTo(_P) < 30) { a.cd = 2.8 + Math.random() * 2.2; atiraOrbe(g.position.clone().addScaledVector(upEm(g.position), 1.4), 6.5); } }
+    if (ataque && !aliens.some(a => !a.preso)) fimAtaque();
+    /* o rei */
+    if (chefe) { const c = chefe; c.ang += dt * .45; c.g.position.lerp(castelo.paraMundo(Math.sin(c.ang) * 8, 4.5 + Math.sin(c.ang * 2.3), -1 + Math.cos(c.ang) * 2.5), 1 - Math.exp(-dt * 1.5));
+      orienta(c.g, castelo.up, _t.copy(_P).sub(c.g.position)); if (c.ferido > 0) { c.ferido -= dt; c.g.userData.pele.emissive.set(c.ferido > 0 ? '#ff2040' : '#3a1070'); }
+      c.cd -= dt; if (c.cd <= 0) { c.cd = Math.max(1.2, 2.4 - (12 - c.vida) * .08); const de = c.g.position.clone().addScaledVector(castelo.up, 4.2); for (const s of [-1, 0, 1]) atiraOrbe(de, 7.5, _r.clone().multiplyScalar(s * 1.4)); }
+      c.cdM -= dt; if (c.cdM <= 0) { c.cdM = 14; criaInimigo(Math.random() * 6); criaInimigo(Math.random() * 6); log('👾 O Rei Alien chamou reforços!'); } }
+    /* tiros dos alienígenas */
+    const peito = _P.clone().addScaledVector(eu.up, .9);
+    for (let i = orbes.length - 1; i >= 0; i--) { const o = orbes[i]; o.t += dt; o.m.position.addScaledVector(o.v, dt);
+      if (o.m.position.distanceTo(peito) < .75) { leva(); o.t = 99; }
+      if (o.t > 6) { lua.remove(o.m); o.m.material.dispose(); orbes.splice(i, 1); } }
+    /* minhas bolhas */
+    for (let i = bolhasT.length - 1; i >= 0; i--) { const b = bolhasT[i]; b.t += dt; b.m.position.addScaledVector(b.v, dt); b.m.rotation.y += dt * 3;
+      for (const a of aliens) { if (a.preso) continue; if (b.m.position.distanceTo(_t.copy(a.g.position).addScaledVector(upEm(a.g.position), 1)) < 1) { prende(a); b.t = 99; break; } }
+      if (chefe && b.t < 99 && b.m.position.distanceTo(_t.copy(chefe.g.position).addScaledVector(castelo.up, 3)) < 2.8) { b.t = 99; chefe.vida--; chefe.ferido = .25; atualizaChefe(); tone(300, .12, 'square', .05); if (chefe.vida <= 0) venceChefe(); }
+      if (b.t > 1.6) { lua.remove(b.m); b.m.material.dispose(); bolhasT.splice(i, 1); } }
+  }
+
   /* ================= estados ================= */
   let estado = 'viagem', raf = 0, ult = performance.now(), vivo = true, tLuz = 0;
   espaco.add(cam);
@@ -574,7 +790,7 @@ export function abrirLua(ctx) {
   function entraLua() {
     estado = 'pouso'; legenda('');
     espaco.remove(cam); lua.add(cam); nave.visible = false; cam.up.set(0, 1, 0);
-    eu.y = hTerreno(eu.x, eu.z) + 7; eu.vy = -1.2; eu.yaw = Math.PI * .1; eu.pitch = -.35;
+    eu.y = 7; eu.vy = -1.2; eu.yaw = eu.yawAnt = 0; eu.f.set(0, 0, -1); eu.pitch = -.35;
     setTimeout(() => flash(0, 1400), 120);
     setTimeout(() => { legenda('Bem-vindo ao Mooncraft! 🌙', 'Pule, pegue cristais 💎 e construa sua base'); tone(880, .2, 'triangle', .05); }, 900);
     setTimeout(() => legenda(''), 5200);
@@ -588,70 +804,78 @@ export function abrirLua(ctx) {
     const d = $('.lua-dica'); d.hidden = false; d.textContent = ehToque ? 'Arraste para olhar · toque no chão para construir' : 'Clique na tela para olhar com o mouse (Esc solta)';
     setTimeout(() => { d.style.opacity = 0; }, 7000);
   }
+  const _P = new T.Vector3(), _up = new T.Vector3(), _r = new T.Vector3(), _t = new T.Vector3(), camFalsa = new T.PerspectiveCamera();
   function quadroLua(dt, tSeg) {
     const e1 = estado === 'lua';
     let movendo = false;
+    _P.set(eu.x, eu.y, eu.z); upEm(_P, _up); eu.up.lerp(_up, 1 - Math.exp(-dt * 6)).normalize();
+    /* para onde olho: gira em volta do "para cima" do lugar onde estou na esfera */
+    const dYaw = eu.yaw - eu.yawAnt; eu.yawAnt = eu.yaw; if (dYaw) eu.f.applyAxisAngle(_up, dYaw);
+    eu.f.addScaledVector(_up, -eu.f.dot(_up)).normalize(); _r.crossVectors(eu.f, _up).normalize();
     if (e1) {
       const fw = (tec.w || tec.arrowup ? 1 : 0) - (tec.s || tec.arrowdown ? 1 : 0) - joy.y, lado = (tec.d ? 1 : 0) - (tec.a ? 1 : 0) + joy.x;
       if (!travado && !ehToque) eu.yaw += ((tec.arrowleft ? 1 : 0) - (tec.arrowright ? 1 : 0)) * 2 * dt;
-      const vel = voar ? 4.5 : eu.chao ? 2.6 : 2, sx = Math.sin(eu.yaw), cz = Math.cos(eu.yaw);
-      const dx = (-sx * fw + cz * lado) * vel * dt, dz = (-cz * fw - sx * lado) * vel * dt;
-      if (dx || dz) { movendo = true; const nx = eu.x + dx, nz = eu.z + dz; if (Math.hypot(nx, nz) < 120) { if (!bateEm(nx, eu.z, eu.y)) eu.x = nx; if (!bateEm(eu.x, nz, eu.y)) eu.z = nz; }
-        if (eu.chao && !voar) { eu.passo += dt * 2.2; if (eu.passo > .5) { eu.passo = 0; eu.lado = -eu.lado; if (eu.y - hTerreno(eu.x, eu.z) < .05) pegada(eu.x, eu.z, eu.yaw, eu.lado); eu.vy = 1.1; eu.chao = false; eu.tAr = -1; tone(150, .03, 'sine', .015); } } }
+      const plan = noPlanalto(_P), vel = voar ? 7 : eu.chao ? (plan ? 2.6 : 3.8) : 2.8;
+      if (Math.abs(fw) > .05 || Math.abs(lado) > .05) { movendo = true;
+        const nx = eu.x + (eu.f.x * fw + _r.x * lado) * vel * dt, ny = eu.y + (eu.f.y * fw + _r.y * lado) * vel * dt, nz = eu.z + (eu.f.z * fw + _r.z * lado) * vel * dt;
+        if (plan) { if (!bateEm(nx, eu.z, eu.y)) eu.x = nx; if (!bateEm(eu.x, nz, eu.y)) eu.z = nz; eu.y = ny; } else { eu.x = nx; eu.y = ny; eu.z = nz; }
+        if (eu.chao && !voar) { eu.passo += dt * 2.2; if (eu.passo > .5) { eu.passo = 0; eu.lado = -eu.lado; if (!plan || !colunas.size || chaoEm(eu.x, eu.z, eu.y) === 0) pegada(_P, _up, eu.f, eu.lado); eu.vy = 1.1; eu.chao = false; eu.tAr = -1; tone(150, .03, 'sine', .015); } } }
+      castelo.colide();
     }
-    /* gravidade da Lua, mochila a jato e voo */
+    /* gravidade da Lua (para o centro da esfera), mochila a jato e voo */
     eu.jato = false;
     const sobe = tec[' '] || jatoToque, desce = tec.shift || tec.c || desceToque;
-    if (voar && e1) { eu.vy = ((sobe ? 1 : 0) - (desce ? 1 : 0)) * 3.2; eu.y += eu.vy * dt; }
+    if (voar && e1) eu.vy = ((sobe ? 1 : 0) - (desce ? 1 : 0)) * 4;
     else {
       eu.tAr += dt;
-      if (e1 && sobe && !eu.chao && eu.tAr > .25 && eu.comb > 0) { eu.jato = true; eu.vy = Math.min(2.6, eu.vy + 5.5 * dt); eu.comb = Math.max(0, eu.comb - dt / 5);
-        if (Math.random() < .5) poeira(eu.x + (Math.random() - .5) * .2, eu.y + .5, eu.z + (Math.random() - .5) * .2, 1, Math.random() < .5 ? '#ffb347' : '#ffe14a', .6);
+      if (e1 && sobe && !eu.chao && eu.tAr > .25 && eu.comb > 0) { eu.jato = true; eu.vy = Math.min(2.8, eu.vy + 5.5 * dt); eu.comb = Math.max(0, eu.comb - dt / 5);
+        if (Math.random() < .5) poeira(eu.x, eu.y + .5, eu.z, 1, Math.random() < .5 ? '#ffb347' : '#ffe14a', .6);
         if (Math.floor(tSeg * 12) !== eu.somJ) { eu.somJ = Math.floor(tSeg * 12); tone(90 + Math.random() * 40, .06, 'sawtooth', .012); } }
-      eu.vy -= G_LUA * dt; eu.y += eu.vy * dt;
+      eu.vy -= G_LUA * dt;
     }
+    eu.x += _up.x * eu.vy * dt; eu.y += _up.y * eu.vy * dt; eu.z += _up.z * eu.vy * dt;
     if (eu.chao) eu.comb = Math.min(1, eu.comb + dt * .5);
-    const piso = chaoEm(eu.x, eu.z, eu.y);
-    if (eu.y <= piso) { if (!eu.chao && eu.vy < -1.6) poeira(eu.x, piso, eu.z, 8); eu.y = piso; eu.vy = Math.max(0, eu.vy); if (!voar) eu.vy = 0; eu.chao = true; if (estado === 'pouso') { poeira(eu.x, piso, eu.z, 30); comecaAndar(); } }
-    else if (eu.y - piso > .02) eu.chao = false;
-    if (eu.y > 200) { eu.y = 200; eu.vy = Math.min(0, eu.vy); }
+    _P.set(eu.x, eu.y, eu.z); upEm(_P, _up);
+    const alt = chaoAlt(_P, _up);
+    if (alt <= 0) { if (!eu.chao && eu.vy < -1.6) poeira(eu.x, eu.y, eu.z, 8); eu.x -= _up.x * alt; eu.y -= _up.y * alt; eu.z -= _up.z * alt; eu.vy = voar ? Math.max(0, eu.vy) : 0; eu.chao = true;
+      if (estado === 'pouso') { poeira(eu.x, eu.y, eu.z, 30); comecaAndar(); } }
+    else if (alt > .02) eu.chao = false;
+    _P.set(eu.x, eu.y, eu.z);
+    if (_P.distanceTo(CEN) > R_LUA + 260) { const d = dirDe(_P).clone(); _P.copy(CEN).addScaledVector(d, R_LUA + 260); eu.x = _P.x; eu.y = _P.y; eu.z = _P.z; eu.vy = Math.min(0, eu.vy); }
     $('.lua-jato i').style.width = Math.round(eu.comb * 100) + '%';
-    /* câmera nos olhos ou de fora */
-    const cabeca = new T.Vector3(eu.x, eu.y + ALTURA, eu.z);
+    /* câmera nos olhos, de trás ou girando em volta */
+    const U = eu.up, cabeca = _P.clone().addScaledVector(U, ALTURA), olhar = eu.f.clone().multiplyScalar(Math.cos(eu.pitch)).addScaledVector(U, Math.sin(eu.pitch));
     const orb = orbita() && estado !== 'pouso';
     astro.visible = (vista === 3 || orb) && estado !== 'pouso';
-    if (astro.visible) {
-      astro.position.set(eu.x, eu.y, eu.z); astro.rotation.y = eu.yaw; eu.anda += dt * (movendo && eu.chao ? 9 : 0);
-      animaAstro(EU, movendo, eu.anda, eu.jato || (voar && sobe));
-    }
-    if (orb) INT.CAM.aplica(cam, new T.Vector3(eu.x, eu.y + 1.1, eu.z), eu.yaw, dt);
-    else if (astro.visible) {
-      const f = new T.Vector3(-Math.sin(eu.yaw) * Math.cos(eu.pitch), Math.sin(eu.pitch), -Math.cos(eu.yaw) * Math.cos(eu.pitch));
-      cam.position.copy(cabeca).addScaledVector(f, -3.6); cam.position.y += .35;
-      cam.position.y = Math.max(cam.position.y, hTerreno(cam.position.x, cam.position.z) + .4);
-      cam.rotation.set(eu.pitch, eu.yaw, 0, 'YXZ');
-    } else { cam.position.copy(cabeca); cam.rotation.set(eu.pitch, eu.yaw, 0, 'YXZ'); }
+    if (astro.visible) { astro.position.copy(_P); orienta(astro, U, eu.f); eu.anda += dt * (movendo && eu.chao ? 9 : 0); animaAstro(EU, movendo, eu.anda, eu.jato || (voar && sobe)); }
+    cam.up.copy(U);
+    if (orb) { INT.CAM.aplica(camFalsa, _t.set(0, 0, 0), 0, dt); const alvo = _P.clone().addScaledVector(U, 1.1), tras = eu.f.clone().negate().applyAxisAngle(U, INT.CAM.oy);
+      cam.position.copy(alvo).addScaledVector(tras, Math.cos(INT.CAM.op) * INT.CAM.dist).addScaledVector(U, Math.sin(INT.CAM.op) * INT.CAM.dist); cam.lookAt(alvo); }
+    else if (astro.visible) { cam.position.copy(cabeca).addScaledVector(olhar, -3.6).addScaledVector(U, .35); const ac = chaoAlt(cam.position, U); if (ac < .4) cam.position.addScaledVector(U, .4 - ac); cam.lookAt(cabeca.clone().add(olhar)); }
+    else { cam.position.copy(cabeca); cam.lookAt(cabeca.clone().add(olhar)); }
     /* amigos: andam até onde o servidor disse; e eu conto onde estou */
     if (e1) {
-      for (const u in outros) { const o = outros[u], a = o.alvo; if (!a) continue; const g = o.A.g, k = 1 - Math.exp(-dt * 8), dx = a.x - g.position.x, dz = a.z - g.position.z;
-        g.position.x += dx * k; g.position.z += dz * k; g.position.y += (a.y - g.position.y) * k; let dr = ((a.yaw - g.rotation.y) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI; g.rotation.y += dr * Math.min(1, dt * 8);
-        const mv = Math.hypot(dx, dz) > .03; o.fase += dt * (mv ? 9 : 0); animaAstro(o.A, mv, o.fase, a.jato); }
-      if (rede && rede.conectado()) { const agora = performance.now(), p = [eu.x, eu.z, eu.yaw].map(v => +v.toFixed(2)), q = [+eu.y.toFixed(2), +eu.pitch.toFixed(2), (eu.jato || (voar && sobe)) ? 1 : 0], ch = p.concat(q).join(',');
+      for (const u in outros) { const o = outros[u], a = o.alvo; if (!a) continue; const g = o.A.g, k = 1 - Math.exp(-dt * 8), ant = g.position.clone();
+        g.position.lerp(a.pos, k); o.f = (o.f || a.f.clone()).lerp(a.f, k); orienta(g, upEm(g.position).clone(), o.f);
+        const mv = ant.distanceTo(g.position) > .02; o.fase += dt * (mv ? 9 : 0); animaAstro(o.A, mv, o.fase, a.jato); }
+      if (rede && rede.conectado()) { const agora = performance.now(), p = [+eu.x.toFixed(2), +eu.z.toFixed(2), 0], q = [+eu.y.toFixed(2), +eu.f.x.toFixed(3), +eu.f.y.toFixed(3), +eu.f.z.toFixed(3), (eu.jato || (voar && sobe)) ? 1 : 0], ch = p.concat(q).join(',');
         if (ch !== eu.ultCh && agora - (eu.ultEnv || 0) > 120) { eu.ultCh = ch; eu.ultEnv = agora; rede.enviar({ t: 'pos', z: 'l', p, q }); } }
-      if (INT) { let pb = null, pd = 3; for (const u in outros) { const g = outros[u].A.g, d = Math.hypot(g.position.x - eu.x, g.position.z - eu.z); if (d < pd) { pd = d; pb = u; } } if ((pb || '') !== eu.pertoU) { eu.pertoU = pb || ''; INT.perto(pb ? { u: pb, n: outros[pb].n } : null); } }
+      if (INT) { let pb = null, pd = 3; for (const u in outros) { const d = outros[u].A.g.position.distanceTo(_P); if (d < pd) { pd = d; pb = u; } } if ((pb || '') !== eu.pertoU) { eu.pertoU = pb || ''; INT.perto(pb ? { u: pb, n: outros[pb].n } : null); } }
     }
     terraCeu.rotation.y += dt * .02; nuvCeu.rotation.y += dt * .03;
-    sol.position.set(eu.x - 60, 45, eu.z + 30); sol.target.position.set(eu.x, 0, eu.z);
+    /* o sol acompanha a gente: é sempre dia onde a criança está (a não ser no /noite) */
+    sol.position.copy(_P).addScaledVector(U, 60).addScaledVector(eu.f, 18).addScaledVector(_r, 32); sol.target.position.copy(_P);
     /* cristais brilham e giram; pega quando chega perto */
-    for (const g of cristais) { if (!g.visible) continue; const u = g.userData; g.rotation.y += dt * .8; g.children[3].material.opacity = .55 + Math.sin(tSeg * 3 + u.fase) * .3;
-      if (e1 && Math.hypot(g.position.x - eu.x, g.position.z - eu.z) < 1.3 && Math.abs(g.position.y - eu.y) < 2.2) pegaCristal(g); }
-    for (let i = poeiras.length - 1; i >= 0; i--) { const p = poeiras[i]; p.userData.t += dt; p.userData.v.y -= G_LUA * dt; p.position.addScaledVector(p.userData.v, dt); p.material.opacity = Math.max(0, 1 - p.userData.t / 2.2);
-      if (p.userData.t > 2.2 || p.position.y < hTerreno(p.position.x, p.position.z) - .1) { lua.remove(p); p.material.dispose(); poeiras.splice(i, 1); } }
+    for (const g of cristais) { if (!g.visible) continue; const u = g.userData; g.children[3].material.opacity = .55 + Math.sin(tSeg * 3 + u.fase) * .3;
+      if (e1 && g.position.distanceTo(_P) < 1.9) pegaCristal(g); }
+    for (let i = poeiras.length - 1; i >= 0; i--) { const p = poeiras[i]; p.userData.t += dt; p.userData.v.addScaledVector(p.userData.up, -G_LUA * dt); p.position.addScaledVector(p.userData.v, dt); p.material.opacity = Math.max(0, 1 - p.userData.t / 2.2);
+      if (p.userData.t > 2.2) { lua.remove(p); p.material.dispose(); poeiras.splice(i, 1); } }
     tLuz += dt; if (luzesSujas || tLuz > .5) { tLuz = 0; luzesSujas = false; atualizaLuzes(); }
+    aventura(dt, tSeg);
     /* mostra onde a peça vai */
     fantasma.visible = contorno.visible = marcaTirar.visible = false;
-    if (e1) { const a = mirando();
-      if (a && modo === 'por') { fantasma.visible = contorno.visible = true; fantasma.geometry = geoB[FORMAS[forma][0]]; fantasma.rotation.y = giro * Math.PI / 2; fantasma.position.set(a.pos[0] + .5, a.pos[1] + .5, a.pos[2] + .5); contorno.position.copy(fantasma.position); fantasma.material.color.set(PECAS[hot[slot]].cor === '#ffffff' && PECAS[hot[slot]].tex ? '#ffe14a' : PECAS[hot[slot]].cor); }
+    if (e1 && !arma) { const a = mirando();
+      if (a && !a.fora && modo === 'por') { fantasma.visible = contorno.visible = true; fantasma.geometry = geoB[FORMAS[forma][0]]; fantasma.rotation.y = giro * Math.PI / 2; fantasma.position.set(a.pos[0] + .5, a.pos[1] + .5, a.pos[2] + .5); contorno.position.copy(fantasma.position); fantasma.material.color.set(PECAS[hot[slot]].cor === '#ffffff' && PECAS[hot[slot]].tex ? '#ffe14a' : PECAS[hot[slot]].cor); }
       else if (a && modo === 'tirar' && a.tirar) { marcaTirar.visible = true; marcaTirar.position.copy(blocos.get(a.tirar).m.position); } }
   }
   function laco(t) {
@@ -663,10 +887,10 @@ export function abrirLua(ctx) {
   raf = requestAnimationFrame(laco);
   tone(120, .6, 'sawtooth', .03);
 
-  function volta() {
+  function volta(res) {
     if (estado === 'saindo') return; estado = 'saindo'; if (document.pointerLockElement) document.exitPointerLock();
     legenda('Voltando para a Terra… 🌍'); flash(1, 900); tone(500, .3, 'triangle', .04);
-    setTimeout(() => { destroi(); onSair && onSair(); }, 1000);
+    setTimeout(() => { destroi(); onSair && onSair(res || null); }, 1000);
   }
   function destroi() {
     vivo = false; document.body.classList.remove('lua-on'); if (INT) INT.fecha(intO); cancelAnimationFrame(raf); removeEventListener('keydown', kd, true); removeEventListener('keyup', ku, true); removeEventListener('resize', tam);
@@ -690,12 +914,13 @@ export function abrirLua(ctx) {
   function recebe(m) {
     if (!vivo) return;
     if (m.t === 'online') { if (estado === 'lua') atualizaOutros(); return; }
-    if (m.t === 'pos') { const o = outros[m.u]; if (!o) { atualizaOutros(); return; } if (m.p) o.alvo = { x: m.p[0], z: m.p[1], yaw: m.p[2], y: m.q ? +m.q[0] || 0 : hTerreno(m.p[0], m.p[1]), jato: m.q ? m.q[2] : 0 }; return; }
+    if (m.t === 'pos') { const o = outros[m.u]; if (!o) { atualizaOutros(); return; } if (m.p) o.alvo = alvoDe(m.p, m.q); return; }
     if (m.t === 'lua_mundo') { sincroniza(Array.isArray(m.b) ? m.b : []); return; }
     if (m.t === 'lua_por') { const v = m.b || []; if (IDX[v[3]] != null && poeBloco(v[0], v[1], v[2], IDX[v[3]], v[4], v[5], true, v[6])) tone(700, .03, 'triangle', .015); return; }
     if (m.t === 'lua_tirar') { tiraBloco(m.k); return; }
     if (m.t === 'lua_tirados') { for (const k of m.ks || []) tiraBloco(k, false); guarda(); return; }
   }
-  return { destroi, volta, recebe, _dbg: { outros, get compartilhada() { return compartilhada; }, get estado() { return estado; }, eu, tec, get voar() { return voar; }, blocos, pula, acao, desfaz, comando, contaGotas, cristais, pegaCristal, get nCristais() { return nCristais; }, get hot() { return hot; },
+  return { destroi, volta, recebe, _dbg: { av: { comecaAtaque, aliens, atira, prende, leva, castelo, pistas, hist, get chefe() { return chefe; }, get vidas() { return vidas; }, get arma() { return arma; }, set prox(v) { proxAtaque = v; },
+    vaiPara(d, alt = 1) { const p = chaoPonto(d.clone().normalize()).addScaledVector(upEm(chaoPonto(d.clone().normalize())), alt); eu.x = p.x; eu.y = p.y; eu.z = p.z; eu.vy = 0; } }, outros, get compartilhada() { return compartilhada; }, get estado() { return estado; }, eu, tec, get voar() { return voar; }, blocos, pula, acao, desfaz, comando, contaGotas, cristais, pegaCristal, get nCristais() { return nCristais; }, get hot() { return hot; },
     setSlot: s => { slot = s; montaBarra(); }, setForma: f => { forma = f; montaBarra(); }, abrePainel, trocaVista, pular: () => { viagem.t = DUR + 1; }, irPara: t => { viagem.t = t; } } };
 }
