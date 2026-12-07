@@ -4822,7 +4822,10 @@ function salaMsg(m){const Z=SALA;
  if(m.t==='vl_assento'){VL?.assento(m);return}
  if(m.t==='vl_transporte'){(Z.transportes||={})[m.ride]=m.estado;Z.relogioVL=(m.agora||Date.now())-Date.now();VL?.transporte(m.ride,m.estado);return}
  if(m.t==='emo'){if(MUNDO&&Z.view==='mundo')MUNDO.emo(m.u,m.e);if(VL&&VL.emo)VL.emo(m.u,m.e);return}
- if(m.t==='mural'){Z.mural=m.lista||[];if(MUNDO&&MUNDO.quadros)MUNDO.quadros();if(m.novo&&m.novo.para===Z.eu&&m.novo.u!==Z.eu)toast(`📌 ${salaNome(m.novo.n,m.novo.u)} deixou um bilhetinho para você no mural!`);return}
+ if(m.t==='mural'){Z.mural=m.lista||[];if(MUNDO&&MUNDO.quadros)MUNDO.quadros();if(m.novo&&m.novo.para===Z.eu&&m.novo.u!==Z.eu)toast(`📌 ${salaNome(m.novo.n,m.novo.u)} deixou um bilhetinho para você no mural!`);
+  /* recados para mim que chegaram enquanto eu estava fora */
+  {const K='mural_visto_'+Z.eu;let v=0;try{v=+localStorage.getItem(K)||0}catch(e){}const meus=Z.mural.filter(b=>b.para===Z.eu&&b.u!==Z.eu&&(b.t||0)>v);if(meus.length&&!m.novo){const b=meus[meus.length-1];toast(meus.length>1?`📌 Você tem ${meus.length} bilhetinhos novos no mural do salão!`:`📌 ${salaNome(b.n,b.u)} deixou um bilhetinho para você no mural do salão!`)}if(meus.length){try{localStorage.setItem(K,String(Math.max(...meus.map(b=>b.t||0))))}catch(e){}}}
+  return}
  if(m.t==='placar'){Z.placar=m.placar||{};Z.nomes=m.nomes||{};Z.gv=m.gv||{};if(MUNDO&&MUNDO.quadros)MUNDO.quadros();if(m.zerou)toast(`${m.zerou} zerou o placar de vocês no ${MPJ[m.jogo]?.n||m.jogo}.`);if(Z.view==='placar')salaPlacar();return}
  if(m.t==='zerado'){const s=Z.cur;if(s&&s.id===m.sala){s.serie=m.serie;s.hist=m.hist;salaStatus()}Z.minhas.forEach(x=>{if(x.id===m.sala){x.serie=m.serie;x.hist=m.hist}});return}
  if(m.t==='convite'){Z.convites=Z.convites.filter(c=>c.id!==m.id);Z.convites.push(m);sfx.pick();if(Z.view==='lobby'||Z.view==='mundo')salaRefresh();else toast(`${salaNome(m.nde,m.de)} te convidou para ${MPJ[m.jogo]?.n||m.jogo}. Volte ao salão para responder.`);return}
