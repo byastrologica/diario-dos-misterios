@@ -301,6 +301,7 @@ export function criarDetetive(ctx) {
     carta: k => desenhaCarta(DT, arte, k), verso: () => desenhaVerso(), segredo: k => SEGREDOS[k] || '',
     avatar: ctx.avatar, animar: ctx.animar,
     clicaCasa: t => escolheDestino({t}), clicaSala: s => escolheDestino({s}), clicaCarta: k => clicaCarta(k),
+    podeAcusar: () => podeAcusar(), clicaAcusa: () => { if (podeAcusar()) { tone(220,.12,'square',.05); joga('acusarabre'); } else toast(E && E.fim ? 'A partida já acabou.' : 'A acusação final só pode ser feita na sua vez (antes de passar).'); },
     passaCarta: () => {}, dica: t => { elDica.hidden = !t; if (t) elDica.innerHTML = t; },
     lerPista: s => lerPista(s), oraculoEl: elOrac
   };
@@ -324,13 +325,17 @@ export function criarDetetive(ctx) {
       grupos.map(([t,p,L])=>`<details data-g="${p}" ${aberta===p?'open':''}><summary>${t}<small>${L.filter((c,i)=>nota[p+i]).length} de ${L.length} marcados</small></summary>${L.map((c,i)=>{const k=p+i, st=marca(k); return `<button class="dt3-n ${st}" data-nota="${k}" aria-label="${esc(c[1]+': '+(txt[st]||'sem marcação'))}"><span>${c[0]}</span><b>${esc(c[1])}</b><em>${sim[st]||''}</em></button>`;}).join('')}</details>`).join('');
   }
   function historia() { elHist.innerHTML = `<h4>📜 O que aconteceu</h4>` + E.log.slice(-40).reverse().map(l=>`<p>${esc(l)}</p>`).join(''); }
-  function abreModal(h) { elModal.hidden = false; elModal.innerHTML = h; }
-  function fechaModal() { elModal.hidden = true; elModal.innerHTML = ''; }
+  /* janela "fixa" (carta mostrada em segredo): só some quando a criança aperta "Anotei!" */
+  let modalFixo = false; const filaRev = [];
+  function abreModal(h, fixo = false) { if (modalFixo && !fixo) return; elModal.hidden = false; elModal.innerHTML = h; modalFixo = fixo; }
+  function fechaModal(forca = false) { if (modalFixo && !forca) return; modalFixo = false; elModal.hidden = true; elModal.innerHTML = '';
+    if (filaRev.length) { const h = filaRev.shift(); abreModal(h, true); } else if (forca && E && !E.fim && E.fase==='acusar' && ctl && ctl.minha()) janAcusa(); }
   function marca(k) { const v = nota[k]||''; return v==='mao'||v==='viu' ? 'x' : v; }
   const grade = (tit, p, L, sel, bloq) => `<h5>${tit}</h5><div class="dt3-esc ${L.length>8?'l11':''}">${L.map((c,i)=>{const m=marca(p+i);return `<button class="dt3-op ${sel===p+i?'on':''} ${m?'mk-'+m:''}" data-esc="${p+i}" ${bloq&&bloq!==p+i?'disabled':''} aria-label="${esc(c[1])}${m==='x'?' (marcado: não foi)':m==='q'?' (marcado: dúvida)':''}"><img alt="" src="${img(p+i)}">${m?`<em>${m==='x'?'✗':'❓'}</em>`:''}</button>`}).join('')}</div>`;
+  function podeAcusar() { const me0 = E && E.jog[eu()]; return !!(E && !E.fim && ctl.minha() && me0 && !me0.fora && ['rolar','mover','palpite'].includes(E.fase)); }
   function acao() {
     if (limpaCh) { limpaCh(); limpaCh = null; }
-    { const bt = $('.dt3-acbt'), me0 = E && E.jog[eu()]; bt.hidden = !(E && !E.fim && ctl.minha() && me0 && !me0.fora && ['rolar','mover','palpite'].includes(E.fase)); }
+    { const bt = $('.dt3-acbt'), me0 = E && E.jog[eu()]; bt.hidden = !!cena || !podeAcusar(); }
     const k = eu(), me = E.jog[k], j = E.jog[E.vez], minha = ctl.minha();
     const a = elAcao;
     if (E.fim) {
@@ -382,7 +387,8 @@ export function criarDetetive(ctx) {
     ultMostra = m.id;
     visual()?.voaCarta?.(m.de, m.para, m.para===k ? m.carta : null);
     if (m.para===k && m.carta) setTimeout(() => { if (!vivo) return;
-      abreModal(`<div class="dt3-rev"><p>🤫 <b>${esc(E.jog[m.de].nome)}</b> te mostrou em segredo:</p><img alt="${esc(RG.nomeI(m.carta))}" src="${img(m.carta)}"><p class="muted">Então <b>${esc(RG.nomeI(m.carta))}</b> NÃO é a resposta. Marque nas suas anotações!</p><button class="btn main" data-a="fechajan">Anotei! 📒</button></div>`);
+      const h = `<div class="dt3-rev"><p>🤫 <b>${esc(E.jog[m.de].nome)}</b> te mostrou em segredo:</p><img alt="${esc(RG.nomeI(m.carta))}" src="${img(m.carta)}"><p class="muted">Então <b>${esc(RG.nomeI(m.carta))}</b> NÃO é a resposta. Marque nas suas anotações!</p><button class="btn main" data-a="anotei">Anotei! 📒</button></div>`;
+      if (modalFixo) filaRev.push(h); else abreModal(h, true);
       tone(880,.1,'triangle',.05); }, cena ? 1100 : 50);
   }
   function lerPista(s) {
@@ -401,7 +407,7 @@ export function criarDetetive(ctx) {
       elAcao.innerHTML = '<p>Esperando quem convidou começar uma partida nova…</p>'; return;
     }
     E = n;
-    if (!ant || (n.cid===0 && ant.fim) || (ant && ant.sol && (ant.sol.s!==n.sol.s||ant.sol.o!==n.sol.o||ant.sol.r!==n.sol.r))) { nota = {}; ultMostra = 0; fechaModal(); }
+    if (!ant || (n.cid===0 && ant.fim) || (ant && ant.sol && (ant.sol.s!==n.sol.s||ant.sol.o!==n.sol.o||ant.sol.r!==n.sol.r))) { nota = {}; ultMostra = 0; filaRev.length = 0; fechaModal(true); }
     if (!ant || ant.fase!==n.fase || ant.vez!==n.vez) { escS = escO = escR = null; if (!(n.fase==='acusar' && ctl.minha())) fechaModal(); }
     const k = eu(), me = n.jog[k], minha = ctl.minha();
     const R = minha && n.fase==='mover' && me ? alcance(n, k, n.dado) : null;
@@ -438,6 +444,7 @@ export function criarDetetive(ctx) {
     if (b.dataset.esc) { const k=b.dataset.esc; if (k[0]==='s') escS=k; else if (k[0]==='o') escO=k; else escR=k; tone(600,.04,'triangle',.03); if (E.fase==='acusar') janAcusa(); else janPalpite(); return; }
     if (b.dataset.mostra) { joga('mostrar', b.dataset.mostra); return; }
     const a = b.dataset.a; if (!a) return;
+    if (a==='anotei') { fechaModal(true); tone(700,.05,'triangle',.04); return; }
     if (a==='fechajan') { fechaModal(); return; }
     if (a==='abrepalpite') { janPalpite(); return; }
     if (a==='palpite') { fechaModal(); joga('palpite', {s:escS, o:escO}); return; }
@@ -566,10 +573,14 @@ function criaCena3D(T, host, O) {
   add(new T.CylinderGeometry(.95, 1.15, .3, 12), ouro, pcx, .18, pcz).castShadow = true;
   add(new T.CylinderGeometry(.55, .75, .5, 12), M('#3a2246', { roughness:.4 }), pcx, .55, pcz);
   const anel = add(new T.TorusGeometry(.82, .05, 10, 48), ouro, pcx, .86, pcz); anel.rotation.x = Math.PI/2;
-  const cristal = add(new T.SphereGeometry(.78, 48, 32), new T.MeshPhysicalMaterial({ color:'#c9a2ff', emissive:'#7a3cff', emissiveIntensity:.7, roughness:.08, metalness:0, transmission:.35, transparent:true, opacity:.9, clearcoat:1 }), pcx, 1.62, pcz);
+  /* no centro: o grande botão vermelho da ACUSAÇÃO FINAL (no lugar da bola de cristal) */
+  const cristal = add(new T.SphereGeometry(.78, 48, 24, 0, Math.PI*2, 0, Math.PI/2), new T.MeshStandardMaterial({ color:'#e3121c', emissive:'#ff1a1a', emissiveIntensity:.35, roughness:.25, metalness:.05 }), pcx, .9, pcz);
+  cristal.scale.y = .62; cristal.castShadow = true;
+  const rotAcusa = rotulo('⚖️ ACUSAÇÃO FINAL', { fundo:'rgba(150,8,16,.95)', borda:'#ffd27a', tam:.5 }); rotAcusa.position.set(pcx, 1.75, pcz); rotAcusa.userData.oraculo = 1; scene.add(rotAcusa);
+  let apertaT = 0;
   const nevoa = (() => { const n = 220, g = new T.BufferGeometry(), p = new Float32Array(n*3); for (let i=0;i<n;i++) { const r = Math.cbrt(Math.random())*.66, a = Math.random()*7, b = Math.acos(2*Math.random()-1); p[i*3] = r*Math.sin(b)*Math.cos(a); p[i*3+1] = r*Math.cos(b); p[i*3+2] = r*Math.sin(b)*Math.sin(a); } g.setAttribute('position', new T.BufferAttribute(p,3)); const m = new T.Points(g, new T.PointsMaterial({ color:'#ffe9ff', size:.05, transparent:true, opacity:.85, depthWrite:false })); m.position.set(pcx, 1.62, pcz); scene.add(m); return m; })();
   const luzOraculo = new T.PointLight('#b06bff', 10, 6, 2); luzOraculo.position.set(pcx, 1.7, pcz); scene.add(luzOraculo);
-  cristal.userData.oraculo = 1;
+  cristal.userData.oraculo = 1; nevoa.visible = false;
 
   /* fichas dos suspeitos (em volta do oráculo até alguém chamá-las) e dos objetos */
   const ficha = (emoji, corF, tam=.7) => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
@@ -631,16 +642,16 @@ function criaCena3D(T, host, O) {
   }
   function posicionaMao() {
     const d = 3.2, vh = 2*d*Math.tan(T.MathUtils.degToRad(camera.fov/2)), vw = vh*camera.aspect;
-    const hC = Math.min(vh*.24, .9), wC = hC*.714, n = maoCartas.length;
+    const hC = Math.min(vh*.3, 1.15), wC = hC*.714, n = maoCartas.length;
     const W = Math.max(1, host.clientWidth), esq = Math.min(W*.45, margemEsq)/W*vw, dir = margemDir/W*vw;
     const larguraUtil = vw - esq - dir;
-    const passo = n>1 ? Math.min(wC*.8, (larguraUtil*.92 - wC)/(n-1)) : 0;
+    const passo = n>1 ? Math.min(wC*.92, (larguraUtil*.96 - wC)/(n-1)) : 0;
     const cxM = -vw/2 + esq + larguraUtil/2;
     maoCartas.forEach((m, i) => {
       const t = n>1 ? i/(n-1) - .5 : 0;
       m.scale.set(hC, hC, 1);
-      m.userData.base = new T.Vector3(cxM + (i-(n-1)/2)*passo, -vh/2 + hC*.32 - Math.abs(t)*hC*.12, -d + i*.001);
-      m.userData.rot = -t*.35;
+      m.userData.base = new T.Vector3(cxM + (i-(n-1)/2)*passo, -vh/2 + hC*.53 - Math.abs(t)*hC*.04, -d + i*.001);
+      m.userData.rot = -t*.12; m.userData.esc = hC;
       m.position.copy(m.userData.base); m.rotation.z = m.userData.rot;
     });
   }
@@ -719,7 +730,7 @@ function criaCena3D(T, host, O) {
     const r = cv.getBoundingClientRect(); ptr.set((ev.clientX-r.left)/r.width*2-1, 1-(ev.clientY-r.top)/r.height*2);
     ray.setFromCamera(ptr, camera); camera.updateMatrixWorld();
     const hm = ray.intersectObjects(maoCartas, false)[0]; if (hm) return { carta: hm.object.userData.carta, i: hm.object.userData.i };
-    const hits = ray.intersectObjects([casas, cristal, ...salas.flatMap(S=>[S.chao, S.brilho]), mesa, base], false);
+    const hits = ray.intersectObjects([casas, cristal, rotAcusa, ...salas.flatMap(S=>[S.chao, S.brilho]), mesa, base], false);
     for (const h of hits) {
       if (h.object === casas) return { t: casasIds[h.instanceId], ponto: h.point };
       if (h.object.userData.sala != null) return { s: h.object.userData.sala, ponto: h.point };
@@ -740,6 +751,7 @@ function criaCena3D(T, host, O) {
     const h = toca(ev); let cursor = '';
     maoHover = h && h.carta ? h.i : -1;
     if (h && h.carta) cursor = 'pointer';
+    if (h && h.oraculo) cursor = 'pointer';
     if (h && h.t != null && destinos.casas.has(h.t)) { cursor = 'pointer'; mostraCaminho(destinos.casas.get(h.t)); }
     else if (h && h.s != null && destinos.salas.has(h.s)) { cursor = 'pointer'; mostraCaminho(destinos.salas.get(h.s)); }
     else if (caminho.length) mostraCaminho(null);
@@ -754,6 +766,7 @@ function criaCena3D(T, host, O) {
     if (arrasta && arrasta.mov) return;
     const h = toca(ev); if (!h) return;
     if (h.carta) { O.clicaCarta(h.carta); return; }
+    if (h.oraculo) { apertaT = performance.now(); O.clicaAcusa && O.clicaAcusa(); return; }
     if (h.s != null && destinos.salas.has(h.s)) { O.clicaSala(h.s); return; }
     if (h.t != null && destinos.casas.has(h.t)) { O.clicaCasa(h.t); return; }
     if (h.s != null && destinos.salas.size) O.clicaSala(h.s); else if (h.t != null && destinos.casas.size) O.clicaCasa(h.t);
@@ -860,9 +873,9 @@ function criaCena3D(T, host, O) {
     if (Math.abs(alvoAzim - azim) > .001) { azim += (alvoAzim - azim)*.15; enquadra(); }
     const s = t/1000;
     /* oráculo */
-    cristal.rotation.y = s*.4; nevoa.rotation.y = -s*.7; nevoa.rotation.x = Math.sin(s*.3)*.3;
+    { const pode = !O.podeAcusar || O.podeAcusar(), ap = Math.max(0, 1 - (t - apertaT)/250); cristal.scale.y = .62 - ap*.3; cristal.material.color.set(pode ? '#e3121c' : '#8a5a60'); rotAcusa.material.opacity = pode ? 1 : .55; rotAcusa.position.y = 1.75 + (pode ? Math.sin(s*3)*.06 : 0); }
     const falando = textoN < textoAlvo.length;
-    cristal.material.emissiveIntensity = .6 + Math.sin(s*2)*.15 + (falando ? .5 + Math.sin(s*20)*.2 : 0); luzOraculo.intensity = 8 + (falando ? 8 : 0) + Math.sin(s*2)*2;
+    cristal.material.emissiveIntensity = (!O.podeAcusar || O.podeAcusar()) ? .35 + Math.max(0, Math.sin(s*3))*.45 : .05; luzOraculo.intensity = 8 + (falando ? 8 : 0) + Math.sin(s*2)*2;
     if (falando && t - textoT > 28) { textoT = t; textoN = Math.min(textoAlvo.length, textoN + 2); if (elOrT) elOrT.textContent = textoAlvo.slice(0, textoN); else pintaFala(textoAlvo.slice(0, textoN)); }
     if (elOr) elOr.style.opacity = textoAlvo ? 1 : 0;
     /* salas que dá para entrar */
@@ -898,7 +911,7 @@ function criaCena3D(T, host, O) {
       dado.rotation.set(dadoAnim.ri.x*(1-e) + dadoAnim.rf.x*e, dadoAnim.ri.y*(1-e) + dadoAnim.rf.y*e, dadoAnim.ri.z*(1-e) + dadoAnim.rf.z*e);
       if (k >= 1) { dado.rotation.copy(dadoAnim.rf); dadoAnim = null; tone(420, .06, 'triangle', .04); } }
     /* mão */
-    maoCartas.forEach((m, i) => { const b = m.userData.base; if (!b) return; const sobe = i === maoHover ? .22 : (m.userData.brilha ? .1 + Math.sin(s*4)*.03 : 0);
+    maoCartas.forEach((m, i) => { const b = m.userData.base; if (!b) return; const sobe = i === maoHover ? .75 : (m.userData.brilha ? .1 + Math.sin(s*4)*.03 : 0); const ea = (m.userData.esc||m.scale.x)*(i === maoHover ? 1.7 : 1); m.scale.x += (ea - m.scale.x)*.25; m.scale.y = m.scale.x; m.renderOrder = i === maoHover ? 60 : 30 + i;
       m.position.x = b.x; m.position.z = b.z + (i === maoHover ? .05 : 0); m.position.y += (b.y + sobe*m.scale.y - m.position.y)*.25; m.rotation.z += ((i === maoHover ? 0 : m.userData.rot) - m.rotation.z)*.25;
       if (m.userData.brilha) m.userData.brilha.material.opacity = .55 + Math.sin(s*5)*.25; });
     /* cartas voando */
