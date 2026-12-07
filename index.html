@@ -6365,7 +6365,7 @@ function vlCria(T,wrap){
     pecas.forEach((P,k)=>{P.forEach(([a,b])=>{const m=caixa(.14,.12,.14,M(LC[k],{roughness:.35}),-.3+k*.05+a*.145,.87+b*.125+k*.125*0,-.2+k*.2,g);cil(.035,.035,.04,M(LC[k],{roughness:.35}),-.3+k*.05+a*.145,.95+b*.125,-.2+k*.2,g,10)})})}
    else if(J.t==='botao'||J.t==='mesa'){const tt=add(new T.PlaneGeometry(1.2,.82),M('#fff',{map:tampoTex(id),roughness:.6}),0,.815,0,g);tt.rotation.x=-Math.PI/2;
     [-1,1].forEach(k=>{caixa(1.3,.05,.28,madeira,0,.45,k*.75,g);caixa(.05,.45,.05,madEsc,-.55,.22,k*.75,g);caixa(.05,.45,.05,madEsc,.55,.22,k*.75,g)})}}
-  const fx=px+(I.x-px)/rr*1.15,fz=pz+(I.z-pz)/rr*1.15;return{id,J,g,rot:null,x:px,z:pz,fx,fz}});
+  const fx=px+(I.x-px)/rr*1.15,fz=pz+(I.z-pz)/rr*1.15;const rot=mundoRotulo(T,`${J.ic} ${J.n}${vlPronto(id)?'':' 🚧'}`,vlPronto(id)?I.c:'#9a94a8');rot.position.set(0,alt+.15,0);g.add(rot);return{id,J,g,rot,x:px,z:pz,fx,fz}});
  /* andar: só na grama e nas pontes */
  const PR=.35;const pode=(x,z)=>{for(const I of terras){if(Math.hypot(x-I.x,z-I.z)<I.r-PR)return true}for(const p of pontes){const dx=x-p.cx,dz=z-p.cz,lon=dx*p.ux+dz*p.uz,lat=-dx*p.uz+dz*p.ux;if(Math.abs(lon)<p.L/2+.2&&Math.abs(lat)<p.w)return true}return false};
  const interacoes=est.concat(brinquedos,pipaAt,sorveteria,carrosselAt,barcos,balaoAt);
