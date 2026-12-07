@@ -6377,6 +6377,15 @@ function vlCria(T,wrap){
  /* controles (iguais aos do salão) */
  const eu={x:0,z:10.6,yaw:0,pitch:-.08};
  const tec={};let joy={x:0,y:0},olhar=null,perto=null,menu=null,dicaT=9,passoT=0,ativo=true,t0=performance.now(),tempo=0,yv=0;
+ /* gira-gira turbo: viagem até a Lua (lua.js) */
+ const OLHA_RIDES=new Set(['balanco','gangorra','carrossel','giragira']);let olharB={y:0,p:0,r:null},naLua=false,LUA=null;
+ function turbo(){const r=brincando;if(!r||r.b.ride!=='giragira'||r.turbo)return;r.turbo={t:0};for(const h of ['turbo','impulso'])$h(`[data-h="${h}"]`).disabled=true;$h('[data-h="descer"]').hidden=true;tone(220,.25,'sawtooth',.05)}
+ function vaiLua(){naLua=true;const fl=document.createElement('div');fl.style.cssText='position:fixed;inset:0;background:#fff;opacity:0;transition:opacity .6s;z-index:8999;pointer-events:none';document.body.append(fl);requestAnimationFrame(()=>{fl.style.opacity=1});
+  import('./lua.js').then(M=>setTimeout(()=>{fl.remove();if(!vivoVL)return;LUA=M.abrirLua({T,tone,ehToque,usuario:(SALA&&SALA.eu)||LOGIN_USER||'eu',onSair:voltaDaLua})},650))
+  .catch(e=>{console.error(e);fl.remove();toast('A viagem para a Lua não decolou agora. 😕');voltaDaLua()})}
+ function voltaDaLua(){LUA=null;naLua=false;gira.position.y=0;cena.fog.near=40;cena.fog.far=120;cena.userData.horizonte=false;cena.userData.vistaAerea=false;
+  if(brincando)desce(false);eu.x=-2;eu.z=3.95;eu.yaw=0;eu.pitch=-.1;t0=performance.now();tone(660,.15,'triangle',.05);toast('🌍 De volta ao parque!');sinc(true)}
+ let vivoVL=true;
  let brincando=null,pedidoAssento=null,seqAssento=0,pulo=0,velPulo=0,sorveteMao=null,tempoSorvete=0,saborAtual=-1;
  const viagens={};
  for(const p of SALA?.online||[])if(p.tr)viagens[p.tr.ride]=p.tr;
@@ -6390,10 +6399,12 @@ function vlCria(T,wrap){
  }
  const movimentoLeve=matchMedia('(prefers-reduced-motion: reduce)');
  const ehTexto=e=>/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||'');
- const kd=e=>{if(!ativo||ehTexto(e))return;const k=e.key.toLowerCase();
+ const kd=e=>{if(!ativo||naLua||ehTexto(e))return;const k=e.key.toLowerCase();
   if(brincando){
    if(k==='escape'||k==='e'){sairBrinquedo();e.preventDefault();e.stopPropagation()}
    else if(k===' '&&!e.target?.closest('button')){if(!e.repeat)impulsiona();tec[k]=true;e.preventDefault()}
+   else if(k==='t'&&brincando.b.ride==='giragira'){if(!e.repeat)turbo();e.preventDefault()}
+   else if(OLHA_RIDES.has(brincando.b.ride)&&k.startsWith('arrow')){tec[k]=true;e.preventDefault()}
    else if([bicicleta,pipaAt,balaoAt,subAt].includes(brincando.b)&&['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','pageup','pagedown'].includes(k)){tec[k]=true;e.preventDefault()}
    return
   }
@@ -6428,7 +6439,7 @@ function vlCria(T,wrap){
   <div class="mmira"></div><button class="mjogar" id="mjogar" hidden></button><div class="memo">${MUNDO_EMO.map(e=>`<button data-emo="${e}" aria-label="Mandar ${e}">${e}</button>`).join('')}</div>${ehToque?'<div class="mjoy" id="mjoy"><div class="mjoyb"></div></div>':''}<div class="mmenu" id="mmenu" hidden></div><div class="meuemo" id="meuemo"></div>`;
  somMostra();const $h=s=>hud.querySelector(s);
  hud.querySelector('.memo').insertAdjacentHTML('afterbegin','<button data-h="pular" aria-label="Pular" title="Pular · Espaço">⬆</button>');
- hud.insertAdjacentHTML('beforeend',`<div class="mbrinca" id="vlbrinca" hidden><strong id="vlbrincaNome"></strong><div class="mdirecao"><button class="mb" data-cicla="a" aria-label="Virar à esquerda" hidden>←</button><button class="mb" data-h="impulso"></button><button class="mb" data-cicla="d" aria-label="Virar à direita" hidden>→</button></div><button class="mb" data-h="frear" hidden>Recolher linha</button><button class="mb" data-h="descer">${ehToque?'Descer':'Descer · E'}</button></div>`);
+ hud.insertAdjacentHTML('beforeend',`<div class="mbrinca" id="vlbrinca" hidden><strong id="vlbrincaNome"></strong><div class="mdirecao"><button class="mb" data-cicla="a" aria-label="Virar à esquerda" hidden>←</button><button class="mb" data-h="impulso"></button><button class="mb" data-cicla="d" aria-label="Virar à direita" hidden>→</button></div><button class="mb" data-h="turbo" hidden>🚀 Modo turbo</button><button class="mb" data-h="frear" hidden>Recolher linha</button><button class="mb" data-h="descer">${ehToque?'Descer':'Descer · E'}</button></div>`);
  $h('#vlbrinca').insertAdjacentHTML('beforeend',`<div class="msubcontrole" hidden>
   <button class="mb" data-subkey="arrowleft" aria-label="Virar à esquerda">←</button>
   <button class="mb" data-subkey="arrowup" aria-label="Avançar">↑</button>
@@ -6458,6 +6469,7 @@ function vlCria(T,wrap){
   if(h==='leme'&&brincando?.b===subAt){pedeAssento(subAt,0);return}
   if(h==='olharsereia'&&brincando?.b===subAt){brincando.angulo=-Math.PI/2;brincando.inclinacao=.07;return}
   if(h==='impulso'){impulsiona();return}
+  if(h==='turbo'){turbo();return}
   if(h==='frear'&&brincando?.b===pipaAt){brincando.altura=Math.max(6,brincando.altura-1.4);return}
   if(h==='descer'){sairBrinquedo();return}if(h==='pular'){pula();return}
   if(b.dataset.sorvete){pegaSorvete(b.dataset.sorvete);return}
@@ -6580,6 +6592,8 @@ function vlCria(T,wrap){
   for(const item of hud.querySelectorAll('[data-cicla]'))item.hidden=b!==bicicleta&&b!==pipaAt;
   $h('[data-h="pular"]').hidden=true;
   $h('[data-h="frear"]').hidden=b!==pipaAt;
+  $h('[data-h="turbo"]').hidden=b.ride!=='giragira';$h('[data-h="turbo"]').disabled=false;
+  if(OLHA_RIDES.has(b.ride)&&!ehToque)$h('#vlbrincaNome').textContent=b.nome+' · setas: olhar';
   const sair=$h('[data-h="descer"]');sair.hidden=b.ride==='barco'||(b===balaoAt&&posViagem(viagens.balao)>.12);
   sair.textContent=(b===pipaAt?'Guardar pipa':b===balaoAt?'Desembarcar':'Descer')+(ehToque?'':' · E');
   if(joyEl)joyEl.hidden=true;
@@ -6638,9 +6652,9 @@ function vlCria(T,wrap){
    else subAcao('mergulhar')
   }
   else if(r.b===bicicleta){r.vel=Math.min(5,r.vel+1.55)}
-  else if(r.b.ride==='giragira'){r.vel=Math.min(1.85,r.vel+.63)}
+  else if(r.b.ride==='giragira'){if(!r.turbo)r.vel=Math.min(4.8,r.vel+1.05)}
   else if(r.b===pipaAt){r.altura=Math.min(19,r.altura+1.4)}
-  else r.forca=Math.min(.53,r.forca+.12);
+  else r.forca=r.b.ride==='balanco'?Math.min(1.2,r.forca+.22):Math.min(.53,r.forca+.12);
   tone(290,.065,'triangle',.021)
  }
  function animaBrinquedo(dt){
@@ -6723,8 +6737,24 @@ function vlCria(T,wrap){
    b.g.localToWorld(cam.position);cam.rotation.set(-.20,b.yaw,0);
    r.poseY=cam.position.y-.65;return
   }
+  if(b.ride==='giragira'&&r.turbo){
+   /* modo turbo: gira cada vez mais rápido, decola e sobe até a Lua */
+   const q=r.turbo;q.t+=dt;
+   if(q.t<3.4)r.vel=Math.min(34,r.vel+dt*(4+q.t*7));
+   disco.rotation.y+=dt*r.vel*(movimentoLeve.matches?.2:1);
+   const sobe=q.t<3.4?0:Math.pow(q.t-3.4,2.2)*6;gira.position.y=sobe;
+   if(sobe<=0){const a=r.lugar*Math.PI/2,tr=Math.min(1,q.t/3.4)*.06;
+    cam.position.set(.70*Math.cos(a),.99,-.70*Math.sin(a));disco.localToWorld(cam.position);cam.position.x+=(Math.random()-.5)*tr;cam.position.y+=(Math.random()-.5)*tr;
+    q.yaw=disco.rotation.y+a+Math.PI/2;cam.rotation.set(-.19,q.yaw,0,'YXZ');
+    if(!q.aviso&&q.t>1.6){q.aviso=1;toast('🚀 Segura firme! Vai decolar!')}}
+   else{const k=Math.min(1,sobe/30);cam.position.set(gira.position.x,sobe+1.3,gira.position.z+.01);cam.rotation.set(-.25-1.25*k,q.yaw,0,'YXZ');
+    cena.fog.near=40+sobe*4;cena.fog.far=120+sobe*9;cena.userData.horizonte=true;cena.userData.vistaAerea=sobe>12}
+   if(q.t>1&&Math.floor(q.t*6)!==q.som){q.som=Math.floor(q.t*6);tone(120+q.t*90,.08,'sawtooth',.02)}
+   if(sobe>140&&!q.foi){q.foi=1;vaiLua()}
+   r.poseG=0;return
+  }
   if(b.ride==='giragira'){
-   r.vel=Math.max(.21,r.vel-dt*.26);
+   r.vel=Math.max(.21,r.vel-dt*.2);
    if(!giroRemoto)disco.rotation.y+=dt*r.vel*(movimentoLeve.matches?.20:1);
    const a=r.lugar*Math.PI/2;
    cam.position.set(.70*Math.cos(a),.99,-.70*Math.sin(a));disco.localToWorld(cam.position);
@@ -6732,7 +6762,7 @@ function vlCria(T,wrap){
    r.poseG=Math.atan2(Math.sin(disco.rotation.y),Math.cos(disco.rotation.y))/Math.PI;return
   }
   r.ritmo+=dt*(b.ride==='balanco'?2.15:1.72);
-  r.forca=Math.max(.16,Math.min(.53,r.forca+dt*(tec[' ']?.24:-.052)));
+  const capF=b.ride==='balanco'?1.2:.53;r.forca=Math.max(.16,Math.min(capF,r.forca+dt*(tec[' ']?(b.ride==='balanco'?.4:.24):-.045)));
   if(b.ride==='balanco'){
    const pivo=assentos[r.lugar];r.poseG=Math.sin(r.ritmo)*r.forca*(movimentoLeve.matches?.23:1);
    pivo.rotation.x=r.poseG;
@@ -6770,7 +6800,7 @@ function vlCria(T,wrap){
  function fecha(){menu=null;$h('#mmenu').hidden=true}
  const tam=()=>{const w=wrap.clientWidth,h=wrap.clientHeight;R.setSize(w,h,false);cam.aspect=w/Math.max(1,h);cam.updateProjectionMatrix()};const ro=new ResizeObserver(tam);ro.observe(wrap);tam();
  let raf=0;
- function laco(tm){raf=requestAnimationFrame(laco);if(!ativo)return;const dt=Math.min(.1,(tm-t0)/1000);t0=tm;tempo+=dt;
+ function laco(tm){raf=requestAnimationFrame(laco);if(!ativo)return;const dt=Math.min(.1,(tm-t0)/1000);t0=tm;if(naLua)return;tempo+=dt;
   if(!menu&&!brincando){let fw=(tec.w||tec.arrowup?1:0)-(tec.s||tec.arrowdown?1:0)-joy.y,vira=(tec.a||tec.arrowleft?1:0)-(tec.d||tec.arrowright?1:0)-joy.x*.9;[fw,vira]=guia(dt,fw,vira);
    eu.yaw+=vira*2.1*dt;const v=Math.max(-1,Math.min(1,fw))*3.6;if(Math.abs(v)>.05){move(eu,eu.x-Math.sin(eu.yaw)*v*dt,eu.z-Math.cos(eu.yaw)*v*dt);passoT+=dt;if(passoT>.4){passoT=0;tone(120+Math.random()*30,.03,'sine',.018)}}if(Math.abs(v)>.05||vira)sinc()}
   if(pulo||velPulo){velPulo-=dt*9.8;pulo=Math.max(0,pulo+velPulo*dt);if(!pulo)velPulo=0}
@@ -6786,6 +6816,13 @@ function vlCria(T,wrap){
   for(const e of est)if(e.rot)e.rot.position.y+=Math.sin(tempo*2+e.x)*.0008;for(const f of anims)f(tempo,dt);
   preparaBrinquedos(dt);
   if(brincando)animaBrinquedo(dt);
+  /* nos brinquedos de sentar, as setas viram a cabeça para olhar em volta */
+  if(brincando!==olharB.r){olharB={y:0,p:0,r:brincando}}
+  else if(brincando&&OLHA_RIDES.has(brincando.b.ride)&&!brincando.turbo){
+   const h=Number(!!tec.arrowleft)-Number(!!tec.arrowright),v=Number(!!tec.arrowup)-Number(!!tec.arrowdown);
+   olharB.y=Math.max(-2.6,Math.min(2.6,olharB.y+h*dt*1.9));olharB.p=Math.max(-.95,Math.min(.85,olharB.p+v*dt*1.3));
+   if(olharB.y||olharB.p){const e=cam.rotation;cam.rotation.set(e.x+olharB.p,e.y+olharB.y,0,'YXZ')}
+  }
   animaBon(dt);sinc();
   if(dicaT>0){dicaT-=dt;if(dicaT<=0)$h('#mdica').classList.add('some')}
   R.render(brincando?.b===subAt?subMundo.cena:cena,cam)}
@@ -6910,7 +6947,7 @@ function vlCria(T,wrap){
  return{_eu:eu,atualizaOnline,assento,transporte,reconecta(){clearTimeout(pedidoAssento?.timer);pedidoAssento=null;if(brincando)desce(false);else sinc(true)},pos(u,p,q){const b=bon[u];if(b&&p)b.alvo={x:p[0],z:p[1],r:p[2],q}},
   emo(u,e){const b=bon[u];if(b&&MUNDO_EMO.includes(e)){bolhaB(b,e);b.acao=e==='👋'?'acenar':e==='🎉'||e==='😮'?'pular':'dancar';b.acaoT=2.2;tone(740,.06,'triangle',.03)}},
   pausa(p){ativo=!p;if(p){desce(false);limpaControles();wrap.style.visibility='hidden'}else{wrap.style.visibility='';t0=performance.now();somMostra()}},
-  destroi(){clearTimeout(pedidoAssento?.timer);cancelAnimationFrame(raf);ro.disconnect();document.removeEventListener('keydown',kd,true);document.removeEventListener('keyup',ku);
+  destroi(){vivoVL=false;try{LUA&&LUA.destroi()}catch(e){}clearTimeout(pedidoAssento?.timer);cancelAnimationFrame(raf);ro.disconnect();document.removeEventListener('keydown',kd,true);document.removeEventListener('keyup',ku);
    for(const mundo of [cena,subMundo?.cena])mundo?.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){[].concat(o.material).forEach(m=>{if(m.map)m.map.dispose();m.dispose()})}});
    R.dispose();try{R.forceContextLoss()}catch(e){}wrap.remove();document.body.classList.remove('vl-on')}}}
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#ajudaC'))return;const j=$('#vljo'),l=$('#vllista');if(!j&&!l)return;e.stopImmediatePropagation();e.preventDefault();if(j)vlJogoFecha();else l.querySelector('[data-v="x"]').click()},true);
