@@ -270,6 +270,8 @@ export class Sala extends DurableObject {
       const minhas = Object.values(this.salas).filter(s => !s.fim && (s.a === eu.u || s.b === eu.u)).map(s => this.pub(s));
       const grupos = Object.values(await this.carregaGrupos()).filter(g => !g.fim && (g.membros.includes(eu.u) || g.conv.includes(eu.u))).map(g => this.gpub(g));
       ws.send(json({ t: 'bemvindo', eu: eu.u, minhas, grupos, convites: cv.filter(c => c.para === eu.u).map(c => ({ id: c.id, de: c.de, nde: c.nde, jogo: c.jogo })), meu: (cv.find(c => c.de === eu.u) || null) }));
+      /* já manda o mural e o placar ao entrar: assim os recados aparecem na parede para todo mundo, mesmo para quem estava fora quando foram pregados */
+      ws.send(json({ t: 'mural', lista: this.mural })); ws.send(json({ t: 'placar', placar: this.placar, nomes: this.nomes, gv: this.gv }));
       this.avisarOnline(); return;
     }
     if (m.t === 'onde') { eu.sala = String(m.sala || '').slice(0, 40); eu.j = String(m.j || '').slice(0, 12); ws.serializeAttachment(eu); this.avisarOnline(); return; }
