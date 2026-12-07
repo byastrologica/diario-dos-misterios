@@ -263,7 +263,17 @@ const CSS = `
 .dt3-dica{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(20,10,40,.88);border-radius:14px;padding:8px 14px;font-size:13.5px;z-index:5;pointer-events:none;text-align:center;max-width:calc(100% - 24px)}
 .dt3-dica[hidden]{display:none}
 .dt3-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media (max-width:820px),(max-height:520px){.dt3-acao{width:min(215px,calc(100% - 20px))!important}.dt3-ferr button span{display:none}.dt3-top{padding-bottom:4px;gap:5px}.dt3-acao .chmao{transform:scale(.55);margin:-18px 0 -14px}.dt3-acao .chw small{font-size:11px}.dt3-acao p{font-size:12.5px}.dt3-acao{width:min(250px,calc(100% - 20px));padding:8px 10px;font-size:13px;gap:5px;left:8px;bottom:8px}.dt3-acao .btn{min-height:34px}.dt3-notas{width:min(220px,42%)}.dt3-esc{grid-template-columns:repeat(4,1fr)}.dt3-esc.l11{grid-template-columns:repeat(6,1fr)}.dt3-ferr button{padding:4px 10px;font-size:12.5px}.dt3-jog,.dt3-eu{font-size:12.5px;padding:3px 9px}}
+.dt3-orac{position:absolute;left:12px;top:12px;z-index:2;width:min(340px,34%);background:rgba(38,18,74,.96);border:2px solid #c59af9;border-radius:16px;padding:8px 12px 9px;box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 18px rgba(176,107,255,.35);pointer-events:none;transition:opacity .2s}
+.dt3-orac b{display:block;color:#ffd890;font-size:12px;letter-spacing:.6px;margin-bottom:2px}
+.dt3-orac span{display:block;color:#fff;font-size:15.5px;font-weight:800;line-height:1.3;min-height:1.3em}
+.dt3-orac::after{content:'🔮';position:absolute;right:-14px;bottom:-14px;font-size:26px;filter:drop-shadow(0 0 8px #b06bff)}
+.dt3-notas details{border-bottom:1px dashed #e3d2bc;padding:2px 0 4px}
+.dt3-notas summary{cursor:pointer;font-weight:900;font-size:14.5px;padding:6px 2px;list-style:none;display:flex;align-items:center;gap:6px}
+.dt3-notas summary::-webkit-details-marker{display:none}
+.dt3-notas summary::before{content:'▸';display:inline-block;transition:transform .15s;color:#8e24aa}
+.dt3-notas details[open] summary::before{transform:rotate(90deg)}
+.dt3-notas summary small{margin-left:auto;font-weight:700;color:#7a6070;font-size:11.5px}
+@media (max-width:820px),(max-height:520px){.dt3-orac{width:min(260px,60%)}.dt3-orac span{font-size:13px}.dt3-acao{width:min(215px,calc(100% - 20px))!important}.dt3-ferr button span{display:none}.dt3-top{padding-bottom:4px;gap:5px}.dt3-acao .chmao{transform:scale(.55);margin:-18px 0 -14px}.dt3-acao .chw small{font-size:11px}.dt3-acao p{font-size:12.5px}.dt3-acao{width:min(250px,calc(100% - 20px));padding:8px 10px;font-size:13px;gap:5px;left:8px;bottom:8px}.dt3-acao .btn{min-height:34px}.dt3-notas{width:min(220px,42%)}.dt3-esc{grid-template-columns:repeat(4,1fr)}.dt3-esc.l11{grid-template-columns:repeat(6,1fr)}.dt3-ferr button{padding:4px 10px;font-size:12.5px}.dt3-jog,.dt3-eu{font-size:12.5px;padding:3px 9px}}
 `;
 
 /* ---------------- o jogo (interface + regras + cena) ---------------- */
@@ -273,10 +283,10 @@ export function criarDetetive(ctx) {
   if (!document.getElementById('dt3css')) { const st=document.createElement('style'); st.id='dt3css'; st.textContent=CSS; document.head.append(st); }
   box.innerHTML = `<div class="dt3"><div class="dt3-top"><div class="dt3-eu" hidden></div><div class="dt3-jogs" style="display:flex;gap:6px;flex-wrap:wrap"></div><span class="dt3-esp"></span>
    <div class="dt3-ferr"><button data-f="notas" aria-pressed="true" aria-label="Anotações">📒<span> Anotações</span></button><button data-f="lupa" aria-pressed="false" aria-label="Lupa">🔍<span> Lupa</span></button><button data-f="cima" aria-pressed="false" aria-label="Ver de cima">🔭<span> Ver de cima</span></button><button data-f="hist" aria-pressed="false" aria-label="O que aconteceu">📜<span> O que aconteceu</span></button></div></div>
-   <div class="dt3-corpo"><div class="dt3-cena"></div><div class="dt3-dica" hidden></div><div class="dt3-hist" hidden></div><aside class="dt3-notas" aria-label="Minhas anotações"></aside><div class="dt3-acao" role="region" aria-label="Sua jogada"></div><div class="dt3-modal" hidden></div><div class="dt3-sr" aria-live="polite"></div></div></div>`;
+   <div class="dt3-corpo"><div class="dt3-cena"></div><div class="dt3-dica" hidden></div><div class="dt3-hist" hidden></div><aside class="dt3-notas" aria-label="Minhas anotações"></aside><div class="dt3-acao" role="region" aria-label="Sua jogada"></div><div class="dt3-modal" hidden></div><div class="dt3-orac" aria-hidden="true"><b>🔮 O ORÁCULO DO VALE</b><span></span></div><div class="dt3-sr" aria-live="polite"></div></div></div>`;
   const $ = s => box.querySelector(s);
-  const elCena = $('.dt3-cena'), elAcao = $('.dt3-acao'), elNotas = $('.dt3-notas'), elHist = $('.dt3-hist'), elModal = $('.dt3-modal'), elDica = $('.dt3-dica'), elSr = $('.dt3-sr');
-  let E = null, ctl = null, cena = null, plano = null, lupa = false, limpaCh = null, escS = null, escO = null, escR = null, ultMostra = 0, nota = {}, vivo = true, ultOrac = '';
+  const elCena = $('.dt3-cena'), elAcao = $('.dt3-acao'), elNotas = $('.dt3-notas'), elHist = $('.dt3-hist'), elModal = $('.dt3-modal'), elDica = $('.dt3-dica'), elSr = $('.dt3-sr'), elOrac = $('.dt3-orac');
+  let aberta = 's', E = null, ctl = null, cena = null, plano = null, lupa = false, limpaCh = null, escS = null, escO = null, escR = null, ultMostra = 0, nota = {}, vivo = true, ultOrac = '';
   const IMG = {}; const img = k => IMG[k] || (IMG[k] = desenhaCarta(DT, arte, k).toDataURL('image/png'));
   const eu = () => ctl ? ctl.meu() : -1;
   const ondeTxt = j => j.sala!=null ? `${DT.sal[j.sala][0]} ${DT.sal[j.sala][1]}` : 'no corredor';
@@ -288,7 +298,7 @@ export function criarDetetive(ctx) {
     avatar: ctx.avatar, animar: ctx.animar,
     clicaCasa: t => escolheDestino({t}), clicaSala: s => escolheDestino({s}), clicaCarta: k => clicaCarta(k),
     passaCarta: () => {}, dica: t => { elDica.hidden = !t; if (t) elDica.innerHTML = t; },
-    lerPista: s => lerPista(s)
+    lerPista: s => lerPista(s), oraculoEl: elOrac
   };
   function ligaCena() {
     if (ctx.T) { try { cena = criaCena3D(ctx.T, elCena, opcoesCena); } catch (e) { console.warn('Detetive 3D indisponível, usando o mapa 2D.', e); cena = null; } }
@@ -307,7 +317,7 @@ export function criarDetetive(ctx) {
     const grupos = [['Quem?','s',DT.sus],['Com o quê?','o',DT.obj],['Onde?','r',DT.sal]];
     const sim = {x:'✗', mao:'✋', viu:'👁️', q:'❓'}, txt = {x:'não foi', mao:'está comigo', viu:'me mostraram', q:'dúvida'};
     elNotas.innerHTML = `<h4>📒 Minhas anotações</h4><p class="dt3-guia">Toque para marcar: ✗ não foi · ✋ está comigo · 👁️ me mostraram · ❓ dúvida. Só você marca: o caderno é seu!</p>` +
-      grupos.map(([t,p,L])=>`<h5>${t}</h5>${L.map((c,i)=>{const k=p+i, st=nota[k]||''; return `<button class="dt3-n ${st}" data-nota="${k}" aria-label="${esc(c[1]+': '+(txt[st]||'sem marcação'))}"><span>${c[0]}</span><b>${esc(c[1])}</b><em>${sim[st]||''}</em></button>`;}).join('')}`).join('');
+      grupos.map(([t,p,L])=>`<details data-g="${p}" ${aberta===p?'open':''}><summary>${t}<small>${L.filter((c,i)=>nota[p+i]).length} de ${L.length} marcados</small></summary>${L.map((c,i)=>{const k=p+i, st=nota[k]||''; return `<button class="dt3-n ${st}" data-nota="${k}" aria-label="${esc(c[1]+': '+(txt[st]||'sem marcação'))}"><span>${c[0]}</span><b>${esc(c[1])}</b><em>${sim[st]||''}</em></button>`;}).join('')}</details>`).join('');
   }
   function historia() { elHist.innerHTML = `<h4>📜 O que aconteceu</h4>` + E.log.slice(-40).reverse().map(l=>`<p>${esc(l)}</p>`).join(''); }
   function abreModal(h) { elModal.hidden = false; elModal.innerHTML = h; }
@@ -430,6 +440,7 @@ export function criarDetetive(ctx) {
     if (a==='voltar') { fechaModal(); joga('voltar'); return; }
     joga(a);
   });
+  elNotas.addEventListener('toggle', e => { const d = e.target; if (!d.dataset || !d.dataset.g) return; if (d.open) { aberta = d.dataset.g; elNotas.querySelectorAll('details[data-g]').forEach(o => { if (o !== d) o.open = false; }); } else if (aberta === d.dataset.g) aberta = ''; }, true);
   elModal.addEventListener('click', e => { if (e.target===elModal && E && E.fase!=='acusar') fechaModal(); });
   const tecla = e => { if (e.key==='Escape' && !elModal.hidden && E && E.fase!=='acusar') fechaModal(); };
   document.addEventListener('keydown', tecla);
@@ -568,14 +579,15 @@ function criaCena3D(T, host, O) {
   /* placa do oráculo (fala com efeito de máquina de escrever) */
   const quadro = document.createElement('canvas'); quadro.width = 1024; quadro.height = 220;
   const qx = quadro.getContext('2d'), qtex = texDe(quadro);
-  const fala = new T.Sprite(new T.SpriteMaterial({ map:qtex, transparent:true, depthTest:false, toneMapped:false })); fala.renderOrder = 20; fala.scale.set(5.4, 1.16, 1); fala.position.set(pcx, 3.05, pcz+.4); scene.add(fala);
+  const fala = new T.Sprite(new T.SpriteMaterial({ map:qtex, transparent:true, depthTest:false, toneMapped:false })); fala.renderOrder = 20; fala.scale.set(5.4, 1.16, 1); fala.position.set(pcx, 3.05, pcz+.4); fala.visible = !O.oraculoEl; scene.add(fala);
+  const elOr = O.oraculoEl, elOrT = elOr && elOr.querySelector('span'), pOr = new T.Vector3();
   let textoAlvo = '', textoN = 0, textoT = 0;
   function pintaFala(t) {
     qx.clearRect(0,0,1024,220); rr(qx,6,6,1012,208,30); qx.fillStyle = 'rgba(40,20,80,.93)'; qx.fill(); qx.lineWidth = 5; qx.strokeStyle = '#c59af9'; qx.stroke();
     qx.fillStyle = '#ffd890'; qx.font = '900 28px Nunito, sans-serif'; qx.textAlign = 'left'; qx.textBaseline = 'middle'; qx.fillText('🔮 O ORÁCULO DO VALE', 34, 42);
     qx.fillStyle = '#fff8eb'; qx.font = '800 36px Nunito, sans-serif';
     quebra(qx, t, 950).slice(0,3).forEach((l,i)=>qx.fillText(l, 34, 92+i*44));
-    qtex.needsUpdate = true;
+    qtex.needsUpdate = true; if (elOrT) elOrT.textContent = t;
   }
   pintaFala('');
 
@@ -764,16 +776,18 @@ function criaCena3D(T, host, O) {
       const ang = outros.length === 1 ? 0 : (n/(outros.length-1) - .5) * 1.7;
       if (!a) {
         const g = new T.Group(); scene.add(g);
-        const fig = O.avatar(T, j); fig.g.scale.setScalar(2.5); g.add(fig.g);
-        const leque = new T.Group(); leque.position.set(0, 2.45, .95); g.add(leque);
-        const nome = rotulo(j.nome, { borda:j.cor, tam:.5 }); nome.position.set(0, 4.75, 0); g.add(nome);
-        const pensa = rotulo('• • •', { fundo:'rgba(255,255,255,.95)', cor:'#3a2050', borda:j.cor, tam:.5 }); pensa.position.set(1.5, 4.2, 0); pensa.visible = false; g.add(pensa);
+        const fig = O.avatar(T, j); fig.g.scale.setScalar(3.3); g.add(fig.g);
+        const luzR = new T.SpotLight('#fff4e6', 60, 16, .55, .6, 1.2); luzR.position.set(0, 7, 6); luzR.target.position.set(0, 3.2, 0); g.add(luzR, luzR.target);
+        const preench = new T.PointLight('#cfe6ff', 6, 7, 1.5); preench.position.set(0, 4, 3); g.add(preench);
+        const leque = new T.Group(); leque.position.set(0, 3.05, 1.35); g.add(leque);
+        const nome = rotulo(j.nome, { borda:j.cor, tam:.5 }); nome.position.set(-2.6, 4.9, 0); g.add(nome);
+        const pensa = rotulo('• • •', { fundo:'rgba(255,255,255,.95)', cor:'#3a2050', borda:j.cor, tam:.5 }); pensa.position.set(2.1, 5.2, 0); pensa.visible = false; g.add(pensa);
         const aura = new T.Mesh(new T.RingGeometry(1.3, 1.6, 48), new T.MeshBasicMaterial({ color:j.cor, transparent:true, opacity:0, side:T.DoubleSide })); aura.rotation.x = -Math.PI/2; aura.position.y = -.6; g.add(aura);
         a = { g, fig, leque, pensa, aura, n:-1 }; assentos.set(id, a);
       }
-      a.g.position.set(Math.sin(ang)*10.4, -1.35, -Math.cos(ang)*9.7); a.g.rotation.y = -ang;
+      a.g.position.set(Math.sin(ang)*10.2, -3.35, -Math.cos(ang)*8.9); a.g.rotation.y = -ang;
       const nCartas = j.mao.length;
-      if (a.n !== nCartas) { a.leque.clear(); for (let c=0; c<nCartas; c++) { const t = nCartas>1 ? c/(nCartas-1) - .5 : 0; const m = new T.Mesh(geoCarta, new T.MeshStandardMaterial({ map:texVerso, side:T.DoubleSide })); m.scale.setScalar(.75); m.position.set(t*1.5, -Math.abs(t)*.25, c*.004); m.rotation.z = -t*.7; a.leque.add(m); } a.n = nCartas; }
+      if (a.n !== nCartas) { a.leque.clear(); for (let c=0; c<nCartas; c++) { const t = nCartas>1 ? c/(nCartas-1) - .5 : 0; const m = new T.Mesh(geoCarta, new T.MeshStandardMaterial({ map:texVerso, side:T.DoubleSide })); m.scale.setScalar(.95); m.position.set(t*1.9, -Math.abs(t)*.3, c*.004); m.rotation.z = -t*.7; a.leque.add(m); } a.n = nCartas; }
       a.vez = !N.fim && ((N.fase === 'responder' ? N.resp : N.vez) === i);
       a.fora = j.fora;
     });
@@ -843,7 +857,8 @@ function criaCena3D(T, host, O) {
     cristal.rotation.y = s*.4; nevoa.rotation.y = -s*.7; nevoa.rotation.x = Math.sin(s*.3)*.3;
     const falando = textoN < textoAlvo.length;
     cristal.material.emissiveIntensity = .6 + Math.sin(s*2)*.15 + (falando ? .5 + Math.sin(s*20)*.2 : 0); luzOraculo.intensity = 8 + (falando ? 8 : 0) + Math.sin(s*2)*2;
-    if (falando && t - textoT > 28) { textoT = t; textoN = Math.min(textoAlvo.length, textoN + 2); pintaFala(textoAlvo.slice(0, textoN)); }
+    if (falando && t - textoT > 28) { textoT = t; textoN = Math.min(textoAlvo.length, textoN + 2); if (elOrT) elOrT.textContent = textoAlvo.slice(0, textoN); else pintaFala(textoAlvo.slice(0, textoN)); }
+    if (elOr) elOr.style.opacity = textoAlvo ? 1 : 0;
     /* salas que dá para entrar */
     salas.forEach(S => { const alvo = S.pode ? .42 + Math.sin(s*5)*.14 : 0; S.brilho.material.opacity += (alvo - S.brilho.material.opacity)*.2; });
     if (destinos.casas.size) { const pul = .5 + Math.sin(s*5)*.5; casasIds.forEach((id, n) => { if (destinos.casas.has(id)) casas.setColorAt(n, cor.set('#ffd84a').lerp(new T.Color('#fff3b0'), pul)); }); casas.instanceColor.needsUpdate = true; }
@@ -863,9 +878,9 @@ function criaCena3D(T, host, O) {
     /* adversários */
     for (const a of assentos.values()) {
       O.animar && O.animar(a.fig, s, 'parado');
-      a.pensa.visible = !!a.vez; if (a.vez) a.pensa.position.y = 4.2 + Math.sin(s*4)*.08;
+      a.pensa.visible = !!a.vez; if (a.vez) a.pensa.position.y = 5.2 + Math.sin(s*4)*.08;
       a.aura.material.opacity += ((a.vez ? .7 : 0) - a.aura.material.opacity)*.15;
-      a.leque.rotation.x = -.25 + Math.sin(s*1.3)*.04; a.leque.position.y = 2.45 + Math.sin(s*1.7)*.03;
+      a.leque.rotation.x = -.2 + Math.sin(s*1.3)*.04; a.leque.position.y = 3.05 + Math.sin(s*1.7)*.03;
       a.g.traverse(o => { if (o.isMesh && o.material && 'opacity' in o.material && a.fora) { o.material.transparent = true; o.material.opacity = .45; } });
     }
     /* fichas */
