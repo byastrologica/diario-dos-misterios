@@ -2723,7 +2723,6 @@ const AJ={
   ['Como eu ando?','Igual ao salão: setas ou W A S D (ou o joystick), e arraste a tela para olhar. Chegue perto de um brinquedo para jogar.'],
   ['Como uso os brinquedos do parquinho?','Chegue perto e aperte E ou toque no botão. Na gangorra cabem duas pessoas e no carrossel cabem quatro. Na bicicleta, segure ↑ para pedalar e ← ou → para virar, no teclado ou na tela. Aperte E ou toque em Descer para sair.'],
   ['Como chego ao balão?','Atravesse de barco até a ilhota ampliada e siga para o balão colorido, no lado oposto ao píer. Perto da ilha, use um único botão para subir, parar ou descer. Ao tocar o chão, desembarque. Cabem quatro pessoas.'],
-  ['Como piloto o Yellow Submarine?','Entre pelo píer do lado da gangorra e escolha um dos quatro assentos. Quem pega o leme controla o mergulho, avança e dá ré com ↑ e ↓, e vira com ← e →. Use os botões Subir e Mergulhar para mudar de profundidade. Arraste a tela para espiar pelas janelas.'],
   ['Posso pular, empinar pipa ou pegar um sorvete?','Espaço ou o botão ↑ dá um pulinho. A pipa fica perto do balanço. Solte linha com Espaço, guie com ←/→ e recolha com ↓. No carrinho de sorvete, escolha um sabor de graça.'],
   ['Como volto?','No <b>🚪 Voltar ao salão</b>, ou pela porta mágica que fica no meio da grama, atrás de você quando você chega.'],
   ['Tem versão sem 3D?','Tem: o <b>📋 Lista</b> mostra as ilhas em cartões.']]},
@@ -6215,11 +6214,7 @@ function vlCria(T,wrap){
  }
  const balaoAt={ride:'balao',nome:'Balão do Mirante',txt:'embarcar no balão',g:baseBalao,x:ilhota.x,z:ilhota.z,alcance:2.7};
  balaoAt.x=baseBalao.position.x;balaoAt.z=baseBalao.position.z;
- const subDoca=new T.Group();subDoca.position.set(6.8,0,4.2);subDoca.rotation.y=Math.PI/2;cena.add(subDoca);
- caixa(1.55,.16,2.45,madeiraBarco,0,-.02,.63,subDoca);
- for(const x of [-.67,.67])for(const z of [.12,1.65])cil(.079,.09,.65,madeiraBarco,x,.22,z,subDoca,10);
- const subExterno=vlSubModelo(T);subExterno.position.set(9.1,.29,4.2);subExterno.rotation.y=Math.PI/2;cena.add(subExterno);
- const subAt={ride:'submarino',nome:'Yellow Submarine',txt:'embarcar no Yellow Submarine',g:subDoca,x:subDoca.position.x,z:subDoca.position.z,alcance:1.83};
+ const subAt=null;
  const nomesSub=['Leme · piloto','Janela direita','Janela esquerda','Janela traseira'];
  const caboBalaoG=new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3()]);
  const caboBalao=new T.Line(caboBalaoG,new T.LineBasicMaterial({color:'#715747',transparent:true,opacity:.72}));caboBalao.frustumCulled=false;cena.add(caboBalao);
@@ -6381,7 +6376,7 @@ function vlCria(T,wrap){
   const fx=px+(I.x-px)/rr*1.15,fz=pz+(I.z-pz)/rr*1.15;return{id,J,g,rot:null,x:px,z:pz,fx,fz}});
  /* andar: só na grama e nas pontes */
  const PR=.35;const pode=(x,z)=>{for(const I of terras){if(Math.hypot(x-I.x,z-I.z)<I.r-PR)return true}for(const p of pontes){const dx=x-p.cx,dz=z-p.cz,lon=dx*p.ux+dz*p.uz,lat=-dx*p.uz+dz*p.ux;if(Math.abs(lon)<p.L/2+.2&&Math.abs(lat)<p.w)return true}return false};
- const interacoes=est.concat(brinquedos,pipaAt,sorveteria,carrosselAt,barcos,balaoAt,subAt);
+ const interacoes=est.concat(brinquedos,pipaAt,sorveteria,carrosselAt,barcos,balaoAt);
  for(const e of interacoes)e.g.traverse(o=>{if(o.isSprite)o.material.depthTest=true});
  const solidos=est.map(e=>({x:e.x,z:e.z,r:.75})).concat([{x:-3.8,z:5.7,r:.5},{x:-2.4,z:5.4,r:.45},{x:sorveteria.x,z:sorveteria.z,r:1.75},{x:-7,z:4.5,r:1.6},{x:-3.6,z:-3.4,r:1.2},{x:3.5,z:-3,r:1.4},{x:-2,z:1.55,r:1.08},{x:il.nerd.x,z:il.nerd.z,r:1.3},{x:il.fam.x,z:il.fam.z,r:2.8},{x:il.fli.x,z:il.fli.z,r:.8},{x:0,z:13.2,r:1.1},{x:-6.5,z:9,r:.5},{x:3,z:11.5,r:.5},{x:-8.4,z:1.5,r:.5},bicicleta]);
  const altura=(x,z)=>{for(const p of pontes){const dx=x-p.cx,dz=z-p.cz,lon=dx*p.ux+dz*p.uz,lat=-dx*p.uz+dz*p.ux;if(Math.abs(lon)<p.L/2&&Math.abs(lat)<p.w+.1)return Math.sin((lon/p.L+.5)*Math.PI)*.35+.06}return 0};
@@ -6422,8 +6417,8 @@ function vlCria(T,wrap){
   eu.yaw-=dx*.005;eu.pitch=Math.max(-.6,Math.min(.6,eu.pitch-dy*.004))});
  const ray=new T.Raycaster(),vec=new T.Vector2();
  cv.addEventListener('pointerup',e=>{if(!olhar)return;const clique=olhar.mov<8;olhar=null;if(!clique||menu||brincando)return;const r=cv.getBoundingClientRect();vec.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(vec,cam);
-  const hits=ray.intersectObjects(interacoes.map(x=>x.g).concat([portaV,subExterno],barcosModelo.map(x=>x.g)),true);if(!hits.length){irAte();return}let o=hits[0].object;while(o&&o!==portaV&&o!==subExterno&&!o.userData.barco&&!interacoes.some(x=>x.g===o))o=o.parent;
-  const brinquedo=o===subExterno?subAt:o?.userData.barco||interacoes.find(x=>x.g===o&&(x.ride||x.sorvete));if(brinquedo){if(Math.hypot(eu.x-brinquedo.x,eu.z-brinquedo.z)<brinquedo.alcance)abre(brinquedo);else toast('Chegue mais perto para interagir.');return}
+  const hits=ray.intersectObjects(interacoes.map(x=>x.g).concat([portaV],barcosModelo.map(x=>x.g)),true);if(!hits.length){irAte();return}let o=hits[0].object;while(o&&o!==portaV&&!o.userData.barco&&!interacoes.some(x=>x.g===o))o=o.parent;
+  const brinquedo=o?.userData.barco||interacoes.find(x=>x.g===o&&(x.ride||x.sorvete));if(brinquedo){if(Math.hypot(eu.x-brinquedo.x,eu.z-brinquedo.z)<brinquedo.alcance)abre(brinquedo);else toast('Chegue mais perto para interagir.');return}
   if(o===portaV){if(Math.hypot(eu.x,eu.z-13.2)<4)vlVoltaSalao();else toast('Chegue perto da porta para voltar ao salão.');return}const e2=est.find(x=>x.g===o);if(e2){if(Math.hypot(eu.x-e2.x,eu.z-e2.z)<3.4)abre(e2);else toast(`Chegue mais perto de ${e2.J.ic} ${e2.J.n}.`)}});
  cv.addEventListener('pointercancel',()=>{olhar=null});
  /* touchpad do notebook: deslizar dois dedos anda (para cima/baixo) e vira (para os lados); clicar no chão leva até lá */
@@ -6812,9 +6807,6 @@ function vlCria(T,wrap){
   let forca=brincando?.b.ride==='gangorra'?brincando.forca:0;
   const ciclista=remotos.find(a=>a.q?.[0]==='bicicleta');
   const piloto=remotos.find(a=>a.q?.[0]==='pipa');
-  const alturaSub=viagens.submarino?.p?.[1]||0;
-  subExterno.position.y+=(.29-alturaSub-subExterno.position.y)*Math.min(1,dt*5);
-  subExterno.visible=subExterno.position.y>-.96;
   const barco=viagens.barco,fracao=posViagem(barco);
   alturaBalao(posViagem(viagens.balao),tempo);
   cais.forEach((c,i)=>{
@@ -6897,8 +6889,6 @@ function vlCria(T,wrap){
    b.fase+=dt;
    if(b.bolha){b.bolhaT-=dt;b.bolha.position.y=2.25+Math.sin(tempo*3)*.03;if(b.bolhaT<=0){g.remove(b.bolha);b.bolha.material.map.dispose();b.bolha.material.dispose();b.bolha=null}}
    if(b.acaoT>0){b.acaoT-=dt;if(b.acaoT<=0)b.acao=''}
-   g.visible=a.q?.[0]!=='submarino';
-   if(!g.visible)continue;
    if(colocaSentado(b,a)){sorveteAvatar(b,a.q?.[5]??-1);continue}
    b.nome.position.y=1.9;g.position.x+=dx*k;g.position.z+=dz*k;g.position.y+=(altura(g.position.x,g.position.z)+(a.q?.[4]||0)-g.position.y)*Math.min(1,dt*12);
    const andando=dist>.04;let dr=((a.r+Math.PI)-g.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI;if(andando&&dist>.15)dr=((Math.atan2(dx,dz))-g.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI;g.rotation.y+=dr*Math.min(1,dt*8);
