@@ -2712,7 +2712,7 @@ const AJ={
   ['Por que alguns jogos têm 🚧?','Eles ainda estão sendo construídos e vão chegando aos poucos: primeiro o Fliperama e depois os jogos de plataforma e corrida.'],
   ['Como jogo com a família?','No brinquedo, toque em <b>👥 Jogar com alguém do salão</b> e escolha quem convidar (quem estiver no salão recebe o convite na tela). Na sala de espera, quem convidou aperta <b>Começar</b>. Dentro do jogo, o <b>💬</b> abre o chat.'],
   ['Como eu ando?','Igual ao salão: setas ou W A S D (ou o joystick), e arraste a tela para olhar. Chegue perto de um brinquedo para jogar.'],
-  ['Como brinco no balanço ou na gangorra?','Chegue perto do brinquedo e aperte E ou toque no botão que aparecer. Você vê o parque do assento. Toque em Impulsionar (ou use Espaço) e, quando quiser, toque em Descer ou aperte E.'],
+  ['Como uso os brinquedos do parquinho?','Chegue perto e aperte E ou toque no botão. Use Impulsionar no balanço e na gangorra, Girar no gira-gira e Escorregar no alto do escorregador. Na bicicleta, W ou ↑ pedala, S ou ↓ freia e A/D ou ←/→ viram. Também há botões na tela. Aperte E ou toque em Descer para sair.'],
   ['Como volto?','No <b>🚪 Voltar ao salão</b>, ou pela porta mágica que fica no meio da grama, atrás de você quando você chega.'],
   ['Tem versão sem 3D?','Tem: o <b>📋 Lista</b> mostra as ilhas em cartões.']]},
  placar:{t:'Placar dos jogos',i:'Escolha um jogo nos botões de cima para ver o placar dele.',q:[
@@ -5662,14 +5662,20 @@ function vlCria(T,wrap){
  anims.push(t=>{notas.forEach((s,k)=>{const f=(t*.4+k/3)%1;s.position.set(-2.4+Math.sin(t+k*2)*.3,.6+f*1.4,5.4);s.material.opacity=1-f})});
  /* bicicleta encostada */
  const bici=new T.Group();bici.position.set(4.6,0,7.6);bici.rotation.y=-.7;cena.add(bici);const aroB=M('#222'),quadro=M('#ff3f7f',{metalness:.3,roughness:.4});
- [-.55,.55].forEach(sx=>{const r=new T.Mesh(new T.TorusGeometry(.36,.04,8,24),aroB);r.position.set(sx,.37,0);bici.add(r)});
- [[0,.62,0,1.0,0],[-.28,.52,0,.6,1.0],[.3,.55,0,.6,-1.0]].forEach(([x,y,z,l,rz])=>{const c=new T.Mesh(new T.CylinderGeometry(.03,.03,l,6),quadro);c.position.set(x,y,z);c.rotation.z=rz||Math.PI/2;bici.add(c)});caixa(.24,.05,.1,M('#111'),-.3,.84,0,bici);caixa(.06,.06,.42,M('#c0c0c8',{metalness:.6}),.5,.92,0,bici);
+ const rodasBici=[-.55,.55].map(sx=>{const roda=new T.Group();roda.position.set(sx,.37,0);bici.add(roda);
+  roda.add(new T.Mesh(new T.TorusGeometry(.36,.04,8,24),aroB));
+  for(const a of [0,Math.PI/3,Math.PI*2/3]){const raio=cil(.012,.012,.68,aroB,0,0,0,roda,6);raio.rotation.z=a}return roda});
+ [[0,.62,0,1.0,0],[-.28,.52,0,.6,1.0],[.3,.55,0,.6,-1.0]].forEach(([x,y,z,l,rz])=>{const c=new T.Mesh(new T.CylinderGeometry(.03,.03,l,6),quadro);c.position.set(x,y,z);c.rotation.z=rz||Math.PI/2;bici.add(c)});
+ const metalB=M('#c0c0c8',{metalness:.6}),borrachaB=M('#171721');
+ caixa(.24,.05,.1,borrachaB,-.3,.84,0,bici);
+ cil(.025,.025,.38,metalB,.5,.88,0,bici);caixa(.05,.05,.55,metalB,.5,1.06,0,bici);
+ for(const z of [-.26,.26])caixa(.07,.07,.14,borrachaB,.5,1.06,z,bici);
  /* perua de passeio, estacionada perto da margem */
  const van=new T.Group();van.position.set(7.4,0,6.2);van.rotation.y=-.5;cena.add(van);const v1=M('#5fc9c0',{roughness:.5}),v2=M('#fff8ec',{roughness:.5}),pneu=M('#1b1b1b');
  caixa(3.8,.9,1.7,v1,0,.85,0,van);caixa(3.8,.8,1.7,v2,0,1.7,0,van);caixa(3.5,.5,1.66,new T.MeshStandardMaterial({color:'#9fd8ff',roughness:.1,metalness:.3}),0,1.75,0,van);caixa(3.82,.12,1.72,v2,0,2.13,0,van);
  caixa(.1,.5,1.3,new T.MeshStandardMaterial({color:'#9fd8ff',roughness:.1}),1.91,1.7,0,van);[[-1.2,.85],[1.2,.85],[-1.2,-.85],[1.2,-.85]].forEach(([x,z])=>{const p=cil(.36,.36,.25,pneu,x,.36,z,van,16);p.rotation.x=Math.PI/2;const c=cil(.18,.18,.27,M('#e8e8e8',{metalness:.5}),x,.36,z,van,12);c.rotation.x=Math.PI/2});
  const vfr=new T.Mesh(new T.CircleGeometry(.22,16),M('#e8e8e8',{metalness:.5}));vfr.position.set(1.91,1.05,0);vfr.rotation.y=Math.PI/2;van.add(vfr);sombra(7.4,0,6.2,4.6,2.6);
- /* parquinho: balanço, escorregador e gangorra */
+ /* parquinho: balanço, escorregador, gangorra e gira-gira */
  const ferro=M('#e84a5f',{metalness:.3,roughness:.5}),ferro2=M('#ffd23a',{metalness:.3,roughness:.5});
  const bal=new T.Group();bal.position.set(-7,0,4.5);bal.rotation.y=1.2;cena.add(bal);[-1.4,1.4].forEach(sx=>{[-.6,.6].forEach(sz=>{const p=cil(.06,.06,2.6,ferro,sx,1.25,sz*.55,bal,8);p.rotation.x=sz>0?-.22:.22})});const trave=cil(.07,.07,3,ferro2,0,2.5,0,bal,8);trave.rotation.z=Math.PI/2;
  const assentos=[-.6,.6].map((sx,k)=>{const piv=new T.Group();piv.position.set(sx,2.5,0);bal.add(piv);[-.22,.22].forEach(ox=>{const c=new T.Mesh(new T.CylinderGeometry(.012,.012,1.85,4),M('#bbb',{metalness:.6}));c.position.set(ox,-.93,0);piv.add(c)});const a=new T.Mesh(new T.BoxGeometry(.55,.05,.25),M(k?'#4fc3f7':'#7ee07e'));a.position.y=-1.85;piv.add(a);return piv});
@@ -5678,18 +5684,34 @@ function vlCria(T,wrap){
  caixa(.9,.06,.9,ferro,0,2,-1,escg);const rampa=caixa(.8,.06,2.7,M('#4fc3f7',{metalness:.3,roughness:.3}),0,1.05,.15,escg);rampa.rotation.x=.82;[-.42,.42].forEach(sx=>{const l=caixa(.05,.18,2.7,M('#2a9fd8'),sx,1.12,.15,escg);l.rotation.x=.82});
  const gang=new T.Group();gang.position.set(3.5,0,-3);gang.rotation.y=.9;cena.add(gang);caixa(.25,.45,.25,ferro2,0,.22,0,gang);const pr=new T.Group();pr.position.y=.48;gang.add(pr);caixa(3,.08,.28,M('#7a5cff'),0,0,0,pr);[-1.35,1.35].forEach(sx=>{caixa(.06,.3,.3,ferro,sx,.15,0,pr)});
  anims.push(t=>{pr.rotation.z=Math.sin(t*1.2)*.2});
+ const gira=new T.Group();gira.position.set(-2,0,1.55);cena.add(gira);
+ cil(.49,.61,.14,ferro,0,.07,0,gira);
+ const disco=new T.Group();disco.position.y=.23;gira.add(disco);
+ cil(1.08,1.08,.13,M('#3a9d98'),0,0,0,disco,36);cil(.17,.19,.65,ferro2,0,.28,0,disco);
+ for(let i=0;i<4;i++){
+  const assento=new T.Group();assento.rotation.y=i*Math.PI/2;disco.add(assento);
+  caixa(.39,.085,.26,ferro,.70,.20,0,assento);
+  caixa(.075,.32,.29,ferro,.91,.36,0,assento);
+  caixa(.45,.04,.04,ferro2,.43,.57,-.18,assento);caixa(.04,.40,.04,ferro2,.20,.38,-.18,assento)
+ }
  const brinquedos=[
   {ride:'balanco',nome:'Balanço',txt:'brincar no balanço',g:bal,x:-7,z:4.5,alcance:3.0,pivo:assentos[0],olho:new T.Vector3(0,-1.02,-.055),yaw:bal.rotation.y},
-  {ride:'gangorra',nome:'Gangorra',txt:'brincar na gangorra',g:gang,x:3.5,z:-3,alcance:2.7,pivo:pr,olho:new T.Vector3(-1.24,.87,0),yaw:gang.rotation.y-Math.PI/2}
+  {ride:'gangorra',nome:'Gangorra',txt:'brincar na gangorra',g:gang,x:3.5,z:-3,alcance:2.7,pivo:pr,olho:new T.Vector3(-1.24,.87,0),yaw:gang.rotation.y-Math.PI/2},
+  {ride:'escorregador',nome:'Escorregador',txt:'subir no escorregador',g:escg,x:-3.5,z:-3,alcance:2.65,pivo:escg,yaw:escg.rotation.y+Math.PI},
+  {ride:'bicicleta',nome:'Bicicleta',txt:'andar de bicicleta',g:bici,x:4.6,z:7.6,alcance:2.05,pivo:bici,yaw:-.7-Math.PI/2,r:.62},
+  {ride:'giragira',nome:'Gira-gira',txt:'brincar no gira-gira',g:gira,x:-2,z:1.55,alcance:2.55,pivo:disco,olho:new T.Vector3(.70,.99,0)}
  ];
+ const bicicleta=brinquedos.find(b=>b.ride==='bicicleta');
  const peM=M('#f7e8ca'), tenisM=M('#385987');
  for(const b of brinquedos){
-  const pernas=new T.Group();b.pivo.add(pernas);b.pernas=pernas;pernas.visible=false;
-  pernas.position.set(b.olho.x,b.ride==='balanco'?-1.79:.09,b.olho.z);
-  if(b.ride==='gangorra')pernas.rotation.y=-Math.PI/2;
-  for(const x of [-.105,.105]){
-   caixa(.13,.13,.31,tenisM,x,.015,-.21,pernas);
-   caixa(.135,.095,.18,peM,x,-.007,-.39,pernas);
+  if(b.olho){
+   const pernas=new T.Group();b.pivo.add(pernas);b.pernas=pernas;pernas.visible=false;
+   pernas.position.set(b.olho.x,b.ride==='balanco'?-1.79:b.ride==='giragira'?.28:.09,b.olho.z);
+   if(b.ride!=='balanco')pernas.rotation.y=b.ride==='giragira'?Math.PI/2:-Math.PI/2;
+   for(const x of [-.105,.105]){
+    caixa(.13,.13,.31,tenisM,x,.015,-.21,pernas);
+    caixa(.135,.095,.18,peM,x,-.007,-.39,pernas);
+   }
   }
   const placa=mundoRotulo(T,b.nome,'#ffd27a');placa.position.set(0,b.ride==='balanco'?2.93:1.51,0);b.g.add(placa);b.rot=placa;
  }
@@ -5780,9 +5802,9 @@ function vlCria(T,wrap){
   const fx=px+(I.x-px)/rr*1.15,fz=pz+(I.z-pz)/rr*1.15;return{id,J,g,rot,x:px,z:pz,fx,fz}});
  /* andar: só na grama e nas pontes */
  const PR=.35;const pode=(x,z)=>{for(const I of terras){if(Math.hypot(x-I.x,z-I.z)<I.r-PR)return true}for(const p of pontes){const dx=x-p.cx,dz=z-p.cz,lon=dx*p.ux+dz*p.uz,lat=-dx*p.uz+dz*p.ux;if(Math.abs(lon)<p.L/2+.2&&Math.abs(lat)<p.w)return true}return false};
- const solidos=est.map(e=>({x:e.x,z:e.z,r:.75})).concat([{x:-3.8,z:5.7,r:.5},{x:-2.4,z:5.4,r:.45},{x:7.4,z:6.2,r:2.1},{x:-7,z:4.5,r:1.6},{x:-3.6,z:-3.4,r:1.2},{x:3.5,z:-3,r:1.4},{x:il.nerd.x,z:il.nerd.z,r:1.3},{x:il.fam.x,z:il.fam.z,r:2.8},{x:il.fli.x,z:il.fli.z,r:.8},{x:0,z:13.2,r:1.1},{x:-6.5,z:9,r:.5},{x:3,z:11.5,r:.5},{x:-8.4,z:1.5,r:.5},{x:4.6,z:7.6,r:.6}]);
+ const solidos=est.map(e=>({x:e.x,z:e.z,r:.75})).concat([{x:-3.8,z:5.7,r:.5},{x:-2.4,z:5.4,r:.45},{x:7.4,z:6.2,r:2.1},{x:-7,z:4.5,r:1.6},{x:-3.6,z:-3.4,r:1.2},{x:3.5,z:-3,r:1.4},{x:-2,z:1.55,r:1.08},{x:il.nerd.x,z:il.nerd.z,r:1.3},{x:il.fam.x,z:il.fam.z,r:2.8},{x:il.fli.x,z:il.fli.z,r:.8},{x:0,z:13.2,r:1.1},{x:-6.5,z:9,r:.5},{x:3,z:11.5,r:.5},{x:-8.4,z:1.5,r:.5},bicicleta]);
  const altura=(x,z)=>{for(const p of pontes){const dx=x-p.cx,dz=z-p.cz,lon=dx*p.ux+dz*p.uz,lat=-dx*p.uz+dz*p.ux;if(Math.abs(lon)<p.L/2&&Math.abs(lat)<p.w+.1)return Math.sin((lon/p.L+.5)*Math.PI)*.35+.06}return 0};
- function move(p,nx,nz){const tenta=(x,z)=>{if(!pode(x,z))return false;for(const s of solidos){const d=Math.hypot(x-s.x,z-s.z);if(d<s.r+PR)return false}return true};if(tenta(nx,nz)){p.x=nx;p.z=nz}else if(tenta(nx,p.z))p.x=nx;else if(tenta(p.x,nz))p.z=nz}
+ function move(p,nx,nz,ignora){const tenta=(x,z)=>{if(!pode(x,z))return false;for(const s of solidos){const d=Math.hypot(x-s.x,z-s.z);if(s!==ignora&&d<s.r+PR&&(s!==bicicleta||d<=Math.hypot(p.x-s.x,p.z-s.z)))return false}return true};if(tenta(nx,nz)){p.x=nx;p.z=nz}else if(tenta(nx,p.z))p.x=nx;else if(tenta(p.x,nz))p.z=nz}
  /* controles (iguais aos do salão) */
  const eu={x:0,z:10.6,yaw:0,pitch:-.08};
  const tec={};let joy={x:0,y:0},olhar=null,perto=null,menu=null,dicaT=9,passoT=0,ativo=true,t0=performance.now(),tempo=0,yv=0;
@@ -5790,7 +5812,12 @@ function vlCria(T,wrap){
  const movimentoLeve=matchMedia('(prefers-reduced-motion: reduce)');
  const ehTexto=e=>/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||'');
  const kd=e=>{if(!ativo||ehTexto(e))return;const k=e.key.toLowerCase();
-  if(brincando){if(k==='escape'||k==='e'){desce();e.preventDefault();e.stopPropagation()}else if(k===' '&&!e.target?.closest('button')){if(!e.repeat)impulsiona();tec[k]=true;e.preventDefault()}return}
+  if(brincando){
+   if(k==='escape'||k==='e'){desce();e.preventDefault();e.stopPropagation()}
+   else if(k===' '&&!e.target?.closest('button')){if(!e.repeat)impulsiona();tec[k]=true;e.preventDefault()}
+   else if(brincando.b===bicicleta&&['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){tec[k]=true;e.preventDefault()}
+   return
+  }
   if((k==='enter'||k===' ')&&e.target?.closest('button'))return;
   if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d',' '].includes(k)){tec[k]=true;e.preventDefault()}
   if(!e.repeat&&(k==='e'||k==='enter'||k===' ')&&perto&&!menu){abre(perto);e.preventDefault()}
@@ -5818,10 +5845,17 @@ function vlCria(T,wrap){
   <div class="mdica" id="mdica">${ehToque?'Bem-vindo ao piquenique! Use o joystick para andar e atravesse as pontes até as ilhas.':'Bem-vindo ao piquenique! Ande com as setas, W A S D, dois dedos no touchpad ou clicando no chão, e atravesse as pontes até as ilhas.'}</div>
   <div class="mmira"></div><button class="mjogar" id="mjogar" hidden></button><div class="memo">${MUNDO_EMO.map(e=>`<button data-emo="${e}" aria-label="Mandar ${e}">${e}</button>`).join('')}</div>${ehToque?'<div class="mjoy" id="mjoy"><div class="mjoyb"></div></div>':''}<div class="mmenu" id="mmenu" hidden></div><div class="meuemo" id="meuemo"></div>`;
  somMostra();const $h=s=>hud.querySelector(s);
- hud.insertAdjacentHTML('beforeend',`<div class="mbrinca" id="vlbrinca" hidden><strong id="vlbrincaNome"></strong><button class="mb" data-h="impulso">${ehToque?'Impulsionar':'Impulsionar · Espaço'}</button><button class="mb" data-h="descer">${ehToque?'Descer':'Descer · E'}</button></div>`);
+ hud.insertAdjacentHTML('beforeend',`<div class="mbrinca" id="vlbrinca" hidden><strong id="vlbrincaNome"></strong><button class="mb" data-cicla="a" aria-label="Virar à esquerda" hidden>←</button><button class="mb" data-h="impulso"></button><button class="mb" data-cicla="d" aria-label="Virar à direita" hidden>→</button><button class="mb" data-h="frear" hidden>Frear</button><button class="mb" data-h="descer">${ehToque?'Descer':'Descer · E'}</button></div>`);
+ for(const b of hud.querySelectorAll('[data-cicla]')){
+  const k=b.dataset.cicla;
+  b.style.touchAction='none';
+  b.addEventListener('pointerdown',e=>{eu.yaw+=k==='a'?.12:-.12;tec[k]=true;b.setPointerCapture(e.pointerId)});
+  for(const evento of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(evento,()=>{tec[k]=false});
+  b.addEventListener('click',e=>{if(e.detail===0&&brincando?.b===bicicleta)eu.yaw+=k==='a'?.22:-.22})
+ }
  hud.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const h=b.dataset.h;
   if(b.dataset.emo){const em=b.dataset.emo;if(SALA&&SALA.conectado)salaEnviar({t:'emo',e:em},true);const d=$h('#meuemo');d.textContent=em;d.classList.remove('on');void d.offsetWidth;d.classList.add('on');tone(660,.06,'triangle',.04);return}
-  if(h==='impulso'){impulsiona();return}if(h==='descer'){desce();return}
+  if(h==='impulso'){impulsiona();return}if(h==='frear'&&brincando?.b===bicicleta){brincando.vel=0;return}if(h==='descer'){desce();return}
   if(h==='sair'){vlVoltaSalao();return}if(h==='lista'){vlLista();return}if(h==='ajuda'){ajudaAbre();return}if(h==='som'){somTroca();return}
   if(b.id==='mjogar'&&perto){abre(perto);return}const m=b.dataset.m;if(m==='fechar'){fecha();return}if(m==='jogar'){const id=menu.id;fecha();vlJogo(id);return}if(m==='mp'){const id=menu.id;fecha();vlConvida(id);return}});
  const joyEl=$h('#mjoy');if(joyEl){const base=joyEl.querySelector('.mjoyb');let jid=null,cx=0,cy=0;
@@ -5831,20 +5865,77 @@ function vlCria(T,wrap){
  const PORTA={porta:true,txt:'🚪 voltar ao Salão de Jogos'};
  function limpaControles(){for(const k in tec)tec[k]=false;joy={x:0,y:0};pad.f=pad.v=0;vaiPara=null;olhar=null}
  function sobe(b){
-  limpaControles();fecha();brincando={b,forca:.19,ritmo:0};
-  b.pernas.visible=true;$h('#vlbrincaNome').textContent=b.nome;$h('#vlbrinca').hidden=false;$h('#mjogar').hidden=true;
+  limpaControles();fecha();brincando={b,forca:.19,ritmo:0,vel:0,etapa:'subir',t:0};
+  if(b===bicicleta){eu.x=b.x;eu.z=b.z;eu.yaw=b.g.rotation.y-Math.PI/2;sinc(true)}
+  if(b.pernas)b.pernas.visible=true;
+  $h('#vlbrincaNome').textContent=b.nome;$h('#vlbrinca').hidden=false;$h('#mjogar').hidden=true;
+  const botao=$h('[data-h="impulso"]'), nomes={escorregador:'Escorregar',bicicleta:'Pedalar',giragira:'Girar'};
+  botao.textContent=(nomes[b.ride]||'Impulsionar')+(ehToque?'':' · Espaço');
+  botao.disabled=b.ride==='escorregador';
+  for(const item of hud.querySelectorAll('[data-cicla],[data-h="frear"]'))item.hidden=b!==bicicleta;
   if(joyEl)joyEl.hidden=true;
-  $h('[data-h="impulso"]').focus({preventScroll:true})
+  (botao.disabled?$h('[data-h="descer"]'):botao).focus({preventScroll:true})
  }
  function desce(focar=true){
   if(!brincando)return;
-  brincando.b.pernas.visible=false;brincando=null;limpaControles();perto=null;
+  const {b}=brincando;if(b.pernas)b.pernas.visible=false;
+  brincando=null;limpaControles();perto=null;
   $h('#vlbrinca').hidden=true;if(joyEl)joyEl.hidden=false;
   if(focar){cv.setAttribute('tabindex','-1');cv.focus({preventScroll:true})}
  }
- function impulsiona(){if(!brincando)return;brincando.forca=Math.min(.53,brincando.forca+.12);tone(290,.065,'triangle',.021)}
+ function impulsiona(){
+  if(!brincando)return;const r=brincando;
+  if(r.b.ride==='escorregador'){
+   if(r.etapa!=='pronto')return;
+   r.etapa='descida';r.t=0;$h('[data-h="impulso"]').disabled=true
+  }else if(r.b===bicicleta){r.vel=Math.min(5,r.vel+1.55)}
+  else if(r.b.ride==='giragira'){r.vel=Math.min(1.85,r.vel+.63)}
+  else r.forca=Math.min(.53,r.forca+.12);
+  tone(290,.065,'triangle',.021)
+ }
  function animaBrinquedo(dt){
   const r=brincando,b=r.b;
+  if(b===bicicleta){
+   const pedala=tec.w||tec.arrowup,freia=tec.s||tec.arrowdown;
+   const vira=Number(!!(tec.a||tec.arrowleft))-Number(!!(tec.d||tec.arrowright));
+   eu.yaw+=vira*dt*1.7;
+   r.vel=Math.max(0,Math.min(movimentoLeve.matches?3:5,r.vel+dt*(freia?-9:pedala?3.7:-.78)));
+   const x=eu.x,z=eu.z;
+   if(r.vel>.025)move(eu,x-Math.sin(eu.yaw)*r.vel*dt,z-Math.cos(eu.yaw)*r.vel*dt,bicicleta);
+   const distancia=Math.hypot(eu.x-x,eu.z-z);
+   if(r.vel>.05&&distancia<.002)r.vel=0;
+   b.x=eu.x;b.z=eu.z;b.g.position.set(eu.x,altura(eu.x,eu.z),eu.z);
+   b.g.rotation.y=eu.yaw+Math.PI/2;
+   for(const roda of rodasBici)roda.rotation.z-=distancia/.36;
+   cam.position.set(eu.x,1.47+b.g.position.y,eu.z);
+   cam.rotation.set(-.29,eu.yaw,0);
+   if(distancia>.001||vira)sinc();
+   return
+  }
+  if(b.ride==='escorregador'){
+   r.t+=dt;
+   if(r.etapa==='subir'&&r.t>=(movimentoLeve.matches?.12:1.05)){
+    r.etapa='pronto';$h('[data-h="impulso"]').disabled=false;
+    $h('[data-h="impulso"]').focus({preventScroll:true})
+   }
+   const p=Math.min(1,r.t/(movimentoLeve.matches?.55:1.9));
+   if(r.etapa==='subir')cam.position.set(0,.95+1.81*Math.min(1,r.t/1.05),-1.42);
+   else if(r.etapa==='descida'){
+    const q=p*p;
+    cam.position.set(0,2.78-1.86*q,-.94+2.72*q);
+    if(p>=1){
+     const saida=b.g.localToWorld(new T.Vector3(0,0,1.96));
+     move(eu,saida.x,saida.z);eu.yaw=b.yaw;eu.pitch=-.08;sinc(true);desce();return
+    }
+   }else cam.position.set(0,2.78,-.94);
+   b.g.localToWorld(cam.position);cam.rotation.set(-.20,b.yaw,0);return
+  }
+  if(b.ride==='giragira'){
+   r.vel=Math.max(.21,r.vel-dt*.26);
+   disco.rotation.y+=dt*r.vel*(movimentoLeve.matches?.20:1);
+   cam.position.copy(b.olho);disco.localToWorld(cam.position);
+   cam.rotation.set(-.19,disco.rotation.y+Math.PI/2,0);return
+  }
   r.ritmo+=dt*(b.ride==='balanco'?2.15:1.72);
   r.forca=Math.max(.16,Math.min(.53,r.forca+dt*(tec[' ']?.24:-.052)));
   const a=Math.sin(r.ritmo)*r.forca*(movimentoLeve.matches?.23:1);
