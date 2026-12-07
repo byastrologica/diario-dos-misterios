@@ -6094,6 +6094,10 @@ function vlCria(T,wrap){
  const sombraTex=mundoTex(T,128,128,(x,w)=>{const g=x.createRadialGradient(w/2,w/2,4,w/2,w/2,w/2);g.addColorStop(0,'rgba(0,0,0,.45)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,w,w)});
  const sombra=(x,y,z,sx,sz)=>{const m=new T.Mesh(new T.PlaneGeometry(sx,sz),new T.MeshBasicMaterial({map:sombraTex,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(x,y+.015,z);cena.add(m);return m};
  const anims=[];
+ /* a paisagem (céu, lago, serra, árvores de fora) fica num grupo girado em volta do centro da ilha (0,4):
+    assim a ilha do piquenique e as ilhas anexas ficam giradas em relação à paisagem, e a porta volta para o lugar de antes */
+ const GIRO_AMB=1.4,AMB=new T.Group();AMB.position.set(0,0,4);AMB.rotation.y=GIRO_AMB;const AMBi=new T.Group();AMBi.position.set(0,0,-4);AMB.add(AMBi);cena.add(AMB);
+ const paraAmb=ini=>{cena.children.slice(ini).filter(o=>o!==AMB).forEach(o=>AMBi.add(o))};let iAmb=cena.children.length;
  /* céu, sol, nuvens */
  const ceuT=mundoTex(T,64,512,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#2f86e0');g.addColorStop(.38,'#7cc4ff');g.addColorStop(.5,'#ffe2b8');g.addColorStop(.52,'#bfe3ff');g.addColorStop(1,'#bfe3ff');x.fillStyle=g;x.fillRect(0,0,w,h)});
  add(new T.SphereGeometry(200,32,16),new T.MeshBasicMaterial({map:ceuT,side:T.BackSide,fog:false,depthWrite:false}),0,0,0).renderOrder=-5;
@@ -6125,6 +6129,7 @@ function vlCria(T,wrap){
    const nevT=mundoTex(T,256,64,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(235,245,255,.75)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h)});
    const nev=new T.Mesh(new T.CylinderGeometry(104,104,9,64,1,true),new T.MeshBasicMaterial({map:nevT,transparent:true,depthWrite:false,fog:false,side:T.DoubleSide}));nev.position.set(0,3,-6);serra.add(nev);
    const nev2=nev.clone();nev2.scale.set(1.18,1.4,1.18);nev2.position.y=8;serra.add(nev2)}
+ paraAmb(iAmb);
  const ilhota={x:-8.35,z:-14.7,r:5.4};
  const terras=[{x:0,z:4,r:9.5}].concat(VL_ILHAS,ilhota);
  terras.forEach(I=>{cil(I.r,I.r+.25,.6,terra,I.x,-.3,I.z,cena,48);const tp=add(new T.CircleGeometry(I.r,48),grama,I.x,.005,I.z);tp.rotation.x=-Math.PI/2});
@@ -6142,10 +6147,10 @@ function vlCria(T,wrap){
  });
  /* árvores, flores e coisas do piquenique */
  const arvore=(x,z,s=1)=>{cil(.18*s,.24*s,1.6*s,M('#7a4f2a'),x,.8*s,z,cena,8);const c=['#3f9a3f','#4fae49','#2f8a3a','#5fbf55'][Math.floor(Math.abs(x*7+z))%4];[[0,2.1,0,1.1],[.5,1.8,.2,.8],[-.45,1.85,-.2,.85]].forEach(([a,b,cc,r])=>add(new T.SphereGeometry(r*s,12,10),M(c),x+a*s,b*s,z+cc*s));sombra(x,0,z,2.6*s,2.6*s)};
- for(let i=0;i<46;i++){const a=i/46*Math.PI*2+Math.random()*.08,r=48+Math.random()*30;arvore(Math.cos(a)*r,Math.sin(a)*r-6,1+Math.random()*.8)}
+ iAmb=cena.children.length;for(let i=0;i<46;i++){const a=i/46*Math.PI*2+Math.random()*.08,r=48+Math.random()*30;arvore(Math.cos(a)*r,Math.sin(a)*r-6,1+Math.random()*.8)}paraAmb(iAmb);
  [[-6.5,9],[3,11.5],[-8.4,1.5],[21.5,-5],[-21.5,-5]].forEach(([x,z])=>arvore(x,z,.9));
  arvore(ilhota.x+2.68,ilhota.z+.38,.55);
- vlHorizonte(T,cena,{M,add,caixa,cil,anims});
+ iAmb=cena.children.length;vlHorizonte(T,cena,{M,add,caixa,cil,anims});paraAmb(iAmb);
  const flor=new T.InstancedMesh(new T.SphereGeometry(.05,6,4).scale(1,.5,1),new T.MeshBasicMaterial({color:'#fff'}),220);const mx=new T.Matrix4(),corF=new T.Color();let fi=0;
  terras.forEach(I=>{for(let k=0;k<55&&fi<220;k++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*(I.r-.6);mx.makeTranslation(I.x+Math.cos(a)*r,.06,I.z+Math.sin(a)*r);flor.setMatrixAt(fi,mx);flor.setColorAt(fi,corF.set(['#ffffff','#ffe14a','#ff7ab0','#b38cff'][fi%4]));fi++}});cena.add(flor);
  /* toalha xadrez com cesta, garrafa térmica e rádio */
@@ -6175,7 +6180,7 @@ function vlCria(T,wrap){
  cil(.025,.025,.38,metalB,.5,.88,0,bici);caixa(.05,.05,.55,metalB,.5,1.06,0,bici);
  for(const z of [-.26,.26])caixa(.07,.07,.14,borrachaB,.5,1.06,z,bici);
  /* carrinho de sorvete */
- const van=new T.Group();van.position.set(7.1,0,6.65);van.rotation.y=Math.atan2(van.position.x,van.position.z-4);cena.add(van);const v1=M('#5fc9c0',{roughness:.5}),v2=M('#fff8ec',{roughness:.5}),pneu=M('#1b1b1b');
+ const van=new T.Group();{const ax=4.1,az=5.4;van.position.set(ax*Math.cos(GIRO_AMB)+az*Math.sin(GIRO_AMB),0,4-ax*Math.sin(GIRO_AMB)+az*Math.cos(GIRO_AMB))}van.rotation.y=Math.atan2(van.position.x,van.position.z-4);cena.add(van);const v1=M('#5fc9c0',{roughness:.5}),v2=M('#fff8ec',{roughness:.5}),pneu=M('#1b1b1b');
  caixa(3.8,.9,1.7,v1,0,.78,0,van);caixa(3.8,.91,.12,v2,0,1.67,.78,van);caixa(3.82,.12,1.72,v2,0,2.15,0,van);
  caixa(.13,.91,1.65,v2,-1.84,1.67,0,van);caixa(.08,.91,.10,v2,-1.79,1.67,-.82,van);caixa(.08,.91,.10,v2,1.79,1.67,-.82,van);
  caixa(.85,.67,1.52,M('#9fd8ff',{roughness:.2,metalness:.18}),1.45,1.6,0,van);
@@ -6343,7 +6348,7 @@ function vlCria(T,wrap){
  }
  /* bexigas presas no portal de entrada do piquenique */
  const pltF=txt=>mundoTex(T,512,128,(x,w,h)=>{x.fillStyle='#fff8ec';mundoRR(x,4,4,w-8,h-8,40);x.fill();x.strokeStyle='#ff5fa2';x.lineWidth=8;x.stroke();x.font='italic 900 54px Nunito,"Arial Black",sans-serif';x.textAlign='center';x.textBaseline='middle';const g=x.createLinearGradient(0,20,0,h-20);g.addColorStop(0,'#ff5fa2');g.addColorStop(1,'#7a5cff');x.fillStyle=g;x.fillText(txt,w/2,h/2+3,w-40)}),plt=pltF('VELHAS LEMBRANÇAS'),pltS=pltF('SALÃO DE JOGOS');
- /* a entrada e a porta do salão ficam no lado da ilha virado para o prédio do salão (visto do mirante) */const PA=Math.atan2(-19,7),PSX=Math.sin(PA),PCZ=Math.cos(PA),PORTA_X=PSX*9.2,PORTA_Z=4+PCZ*9.2;  const ent=new T.Group();ent.position.set(PSX*8.6,0,4+PCZ*8.6);ent.rotation.y=PA;cena.add(ent);[-1.8,1.8].forEach(sx=>cil(.12,.12,3,M('#fff8ec'),sx,1.5,0,ent,10));const pe=add(new T.PlaneGeometry(4.2,1),new T.MeshBasicMaterial({map:pltS,transparent:true}),0,3.2,0,ent);pe.rotation.y=Math.PI;const pe2=add(new T.PlaneGeometry(4.2,1),new T.MeshBasicMaterial({map:plt,transparent:true}),0,3.2,0,ent);
+ /* a entrada e a porta do salão voltaram para o lugar original (na borda da ilha, do lado da paisagem de antes) */const PA=GIRO_AMB,PSX=Math.sin(PA),PCZ=Math.cos(PA),PORTA_X=PSX*9.2,PORTA_Z=4+PCZ*9.2;  const ent=new T.Group();ent.position.set(PSX*8.6,0,4+PCZ*8.6);ent.rotation.y=PA;cena.add(ent);[-1.8,1.8].forEach(sx=>cil(.12,.12,3,M('#fff8ec'),sx,1.5,0,ent,10));const pe=add(new T.PlaneGeometry(4.2,1),new T.MeshBasicMaterial({map:pltS,transparent:true}),0,3.2,0,ent);pe.rotation.y=Math.PI;const pe2=add(new T.PlaneGeometry(4.2,1),new T.MeshBasicMaterial({map:plt,transparent:true}),0,3.2,0,ent);
  /* a porta mágica de volta ao salão, sozinha no meio da grama (virada para o parque) */
  const portaV=new T.Group();portaV.position.set(PORTA_X,0,PORTA_Z);portaV.rotation.y=PA+Math.PI;cena.add(portaV);
  const salaoT=mundoTex(T,256,384,(x,w,h)=>{x.fillStyle='#e9c9a0';x.fillRect(0,0,w,h);for(let i=0;i<8;i++){x.fillStyle=i%2?'rgba(255,255,255,.14)':'rgba(150,90,60,.1)';x.fillRect(i*32,0,32,h*.62)}
@@ -6489,11 +6494,29 @@ function vlCria(T,wrap){
    else if(J.t==='botao'||J.t==='mesa'){const tt=add(new T.PlaneGeometry(1.2,.82),M('#fff',{map:tampoTex(id),roughness:.6}),0,.815,0,g);tt.rotation.x=-Math.PI/2;
     [-1,1].forEach(k=>{caixa(1.3,.05,.28,madeira,0,.45,k*.75,g);caixa(.05,.45,.05,madEsc,-.55,.22,k*.75,g);caixa(.05,.45,.05,madEsc,.55,.22,k*.75,g)})}}
   const fx=px+(I.x-px)/rr*1.15,fz=pz+(I.z-pz)/rr*1.15;const rot=mundoRotulo(T,`${J.ic} ${J.n}${vlPronto(id)?'':' 🚧'}`,vlPronto(id)?I.c:'#9a94a8');rot.position.set(0,alt+.15,0);g.add(rot);return{id,J,g,rot,x:px,z:pz,fx,fz}});
+ /* píer do Yellow Submarine (no espaço que abriu ao girar as ilhas): por enquanto em manutenção */
+ const subPier=(()=>{const A=GIRO_AMB-1.75,ux=Math.sin(A),uz=Math.cos(A),g=new T.Group();g.position.set(0,0,4);g.rotation.y=A;cena.add(g);
+  const madeira=M('#9a6a3c',{roughness:.9}),poste=M('#6e4726',{roughness:.9}),r0=9.1,r1=17;
+  for(let r=r0;r<r1;r+=.36)caixa(2.3,.08,.3,madeira,0,.22,r,g);
+  for(let r=r0+.4;r<=r1;r+=1.6)for(const sx of [-1.1,1.1]){cil(.09,.11,1.3,poste,sx,-.2,r,g,8);caixa(.07,.6,.07,poste,sx,.55,r,g)}
+  for(const sx of [-1.1,1.1])caixa(.06,.06,r1-r0,poste,sx,.86,(r0+r1)/2,g);
+  /* o submarino amarelo boiando ao lado do píer */
+  const sub=vlSubModelo(T);sub.scale.setScalar(.8);sub.position.set(2.6,.05,r1-2.2);g.add(sub);
+  /* barreira listrada e placa "em manutenção" na entrada do píer */
+  const listra=mundoTex(T,256,64,(x,w,h)=>{for(let i=-2;i<12;i++){x.fillStyle=i%2?'#ffd21a':'#1b1b1b';x.beginPath();x.moveTo(i*32,0);x.lineTo(i*32+32,0);x.lineTo(i*32+8,h);x.lineTo(i*32-24,h);x.fill()}});
+  for(const sx of [-1.15,1.15])cil(.07,.08,1.1,M('#e8e8e8'),sx,.55,r0+.5,g,8);
+  caixa(2.5,.26,.08,M('#ffffff',{map:listra}),0,.85,r0+.5,g);caixa(2.5,.26,.08,M('#ffffff',{map:listra}),0,.45,r0+.5,g);
+  const placaT=mundoTex(T,512,256,(x,w,h)=>{x.fillStyle='#ffd21a';mundoRR(x,6,6,w-12,h-12,26);x.fill();x.lineWidth=10;x.strokeStyle='#1b1b1b';x.stroke();x.fillStyle='#1b1b1b';x.textAlign='center';x.textBaseline='middle';
+   x.font='900 46px Nunito,"Segoe UI Emoji",sans-serif';x.fillText('🔧 EM MANUTENÇÃO',w/2,92);x.font='800 34px Nunito,sans-serif';x.fillText('Píer do Yellow Submarine',w/2,160);x.font='700 26px Nunito,sans-serif';x.fillText('Em breve: mergulho no fundo do mar!',w/2,205)});
+  for(const px of [.75,2.35])cil(.05,.05,2.4,M('#8a8f96',{metalness:.6}),px,1.2,r0+.24,g,8);const pl=add(new T.PlaneGeometry(1.7,.85),new T.MeshBasicMaterial({map:placaT,side:T.DoubleSide}),1.55,2.05,r0+.2,g);pl.rotation.y=Math.PI;
+  anims.push(t=>{sub.position.y=.05+Math.sin(t*1.3)*.07;sub.rotation.z=Math.sin(t*.9)*.04});
+  const ex=ux*(r0-.8),ez=4+uz*(r0-.8);
+  return{g,manut:true,txt:'ver o píer do Yellow Submarine',x:ex,z:ez,alcance:2.4,bx:ux*(r0+.5),bz:4+uz*(r0+.5)}})();
  /* andar: só na grama e nas pontes */
  const PR=.35;const pode=(x,z)=>{for(const I of terras){if(Math.hypot(x-I.x,z-I.z)<I.r-PR)return true}for(const p of pontes){const dx=x-p.cx,dz=z-p.cz,lon=dx*p.ux+dz*p.uz,lat=-dx*p.uz+dz*p.ux;if(Math.abs(lon)<p.L/2+.2&&Math.abs(lat)<p.w)return true}return false};
- const interacoes=est.concat(brinquedos,pipaAt,sorveteria,carrosselAt,balaoAt,garrafaAt);
+ const interacoes=est.concat(brinquedos,pipaAt,sorveteria,carrosselAt,balaoAt,garrafaAt,subPier);
  for(const e of interacoes)e.g.traverse(o=>{if(o.isSprite)o.material.depthTest=true});
- const solidos=est.map(e=>({x:e.x,z:e.z,r:.75})).concat([{x:-3.8,z:5.7,r:.5},{x:-2.4,z:5.4,r:.45},{x:sorveteria.x,z:sorveteria.z,r:1.75},{x:-7,z:4.5,r:1.6},{x:-3.6,z:-3.4,r:1.2},{x:3.5,z:-3,r:1.4},{x:-2,z:1.55,r:1.08},{x:il.nerd.x,z:il.nerd.z,r:1.3},{x:il.fam.x,z:il.fam.z,r:2.8},{x:il.fli.x,z:il.fli.z,r:.8},{x:PORTA_X,z:PORTA_Z,r:1.1},{x:-6.5,z:9,r:.5},{x:3,z:11.5,r:.5},{x:-8.4,z:1.5,r:.5},bicicleta]);
+ const solidos=est.map(e=>({x:e.x,z:e.z,r:.75})).concat([{x:-3.8,z:5.7,r:.5},{x:-2.4,z:5.4,r:.45},{x:sorveteria.x,z:sorveteria.z,r:1.75},{x:-7,z:4.5,r:1.6},{x:-3.6,z:-3.4,r:1.2},{x:3.5,z:-3,r:1.4},{x:-2,z:1.55,r:1.08},{x:il.nerd.x,z:il.nerd.z,r:1.3},{x:il.fam.x,z:il.fam.z,r:2.8},{x:il.fli.x,z:il.fli.z,r:.8},{x:PORTA_X,z:PORTA_Z,r:1.1},{x:subPier.bx,z:subPier.bz,r:1.2},{x:-6.5,z:9,r:.5},{x:3,z:11.5,r:.5},{x:-8.4,z:1.5,r:.5},bicicleta]);
  const altura=(x,z)=>{for(const p of pontes){const dx=x-p.cx,dz=z-p.cz,lon=dx*p.ux+dz*p.uz,lat=-dx*p.uz+dz*p.ux;if(Math.abs(lon)<p.L/2&&Math.abs(lat)<p.w+.1)return Math.sin((lon/p.L+.5)*Math.PI)*.35+.06}return 0};
  function move(p,nx,nz,ignora){const tenta=(x,z)=>{if(!pode(x,z))return false;for(const s of solidos){const d=Math.hypot(x-s.x,z-s.z);if(s!==ignora&&d<s.r+PR&&(s!==bicicleta||d<=Math.hypot(p.x-s.x,p.z-s.z)))return false}return true};if(tenta(nx,nz)){p.x=nx;p.z=nz}else if(tenta(nx,p.z))p.x=nx;else if(tenta(p.x,nz))p.z=nz}
  /* controles (iguais aos do salão) */
@@ -6501,7 +6524,7 @@ function vlCria(T,wrap){
  const tec={};let joy={x:0,y:0},olhar=null,perto=null,menu=null,dicaT=9,passoT=0,ativo=true,t0=performance.now(),tempo=0,yv=0;
  /* gira-gira turbo: viagem até a Lua (lua.js) */
  const OLHA_RIDES=new Set(['balanco','gangorra','carrossel','giragira']);let olharB={y:0,p:0,r:null},naLua=false,LUA=null;
- function turbo(){const r=brincando;if(!r||r.b.ride!=='giragira'||r.turbo)return;r.turbo={t:0};for(const h of ['turbo','impulso'])$h(`[data-h="${h}"]`).disabled=true;$h('[data-h="descer"]').hidden=true;tone(220,.25,'sawtooth',.05)}
+ function turbo(){const r=brincando;if(!r||r.b.ride!=='giragira'||r.turbo)return;r.turbo={t:0};for(const h of ['turbo','impulso'])$h(`[data-h="${h}"]`).disabled=true;$h('[data-h="descer"]').hidden=true;tone(220,.25,'sawtooth',.05);sinc(true)}
  function vaiLua(){naLua=true;intO.oculto=true;intPainel();const fl=document.createElement('div');fl.style.cssText='position:fixed;inset:0;background:#fff;opacity:0;transition:opacity .6s;z-index:8999;pointer-events:none';document.body.append(fl);requestAnimationFrame(()=>{fl.style.opacity=1});
   import('./lua.js').then(M=>setTimeout(()=>{fl.remove();if(!vivoVL)return;LUA=M.abrirLua({T,tone,ehToque,usuario:(SALA&&SALA.eu)||LOGIN_USER||'eu',onSair:voltaDaLua,toast,historia:hist,salvaHist:histGrava,av:{sorveteiro:()=>avMontar(T,avLimpa({p:3,h:1,hc:0,rc:-1,r:0,a:0,o:2,b:0},'sorveteiro'),'#a84c78'),anima:avAnima},rede:{eu:(SALA&&SALA.eu)||LOGIN_USER||'eu',conectado:()=>!!(SALA&&SALA.conectado),enviar:m=>salaEnviar(m,true),online:()=>(SALA&&SALA.online)||[],nome:(n,u)=>salaNome(n,u),meuNome:salaNome(S.player?.name||'',(SALA&&SALA.eu)||'')},int:{abre:intAbre,fecha:intFecha,painel:intPainel,perto:intPerto,balao:intBalao,CAM:INT_CAM}});LUA_ATIVA=LUA},650))
   .catch(e=>{console.error(e);fl.remove();toast('A viagem para a Lua não decolou agora. 😕');voltaDaLua()})}
@@ -6581,7 +6604,7 @@ function vlCria(T,wrap){
  const ray=new T.Raycaster(),vec=new T.Vector2();
  cv.addEventListener('pointerup',e=>{if(!olhar)return;const clique=olhar.mov<8;olhar=null;if(!clique||menu||brincando)return;const r=cv.getBoundingClientRect();vec.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(vec,cam);
   const hits=ray.intersectObjects(interacoes.map(x=>x.g).concat([portaV]),true);if(!hits.length){irAte();return}let o=hits[0].object;while(o&&o!==portaV&&!o.userData.barco&&!interacoes.some(x=>x.g===o))o=o.parent;
-  const brinquedo=o?.userData.barco||interacoes.find(x=>x.g===o&&(x.ride||x.sorvete||x.garrafa));if(brinquedo){if(Math.hypot(eu.x-brinquedo.x,eu.z-brinquedo.z)<brinquedo.alcance)abre(brinquedo);else toast('Chegue mais perto para interagir.');return}
+  const brinquedo=o?.userData.barco||interacoes.find(x=>x.g===o&&(x.ride||x.sorvete||x.garrafa||x.manut));if(brinquedo){if(Math.hypot(eu.x-brinquedo.x,eu.z-brinquedo.z)<brinquedo.alcance)abre(brinquedo);else toast('Chegue mais perto para interagir.');return}
   if(o===portaV){if(Math.hypot(eu.x-PORTA_X,eu.z-PORTA_Z)<4)vlVoltaSalao();else toast('Chegue perto da porta para voltar ao salão.');return}const e2=est.find(x=>x.g===o);if(e2){if(Math.hypot(eu.x-e2.x,eu.z-e2.z)<3.4)abre(e2);else toast(`Chegue mais perto de ${e2.J.ic} ${e2.J.n}.`)}});
  cv.addEventListener('pointercancel',()=>{olhar=null});
  /* touchpad do notebook: deslizar dois dedos anda (para cima/baixo) e vira (para os lados); clicar no chão leva até lá */
@@ -6598,7 +6621,7 @@ function vlCria(T,wrap){
   <div class="mmira"></div><button class="mjogar" id="mjogar" hidden></button><div class="memo">${MUNDO_EMO.map(e=>`<button data-emo="${e}" aria-label="Mandar ${e}">${e}</button>`).join('')}</div>${ehToque?'<div class="mjoy" id="mjoy"><div class="mjoyb"></div></div>':''}<div class="mmenu" id="mmenu" hidden></div><div class="meuemo" id="meuemo"></div>`;
  somMostra();const $h=s=>hud.querySelector(s);
  hud.querySelector('.memo').insertAdjacentHTML('afterbegin','<button data-h="pular" aria-label="Pular" title="Pular · Espaço">⬆</button>');
- hud.insertAdjacentHTML('beforeend',`<div class="mbrinca" id="vlbrinca" hidden><strong id="vlbrincaNome"></strong><div class="mdirecao"><button class="mb" data-cicla="a" aria-label="Virar à esquerda" hidden>←</button><button class="mb" data-h="impulso"></button><button class="mb" data-cicla="d" aria-label="Virar à direita" hidden>→</button></div><button class="mb" data-h="turbo" hidden>🚀 Modo turbo</button><button class="mb" data-h="frear" hidden>Recolher linha</button><button class="mb" data-h="descer">${ehToque?'Descer':'Descer · E'}</button></div>`);
+ hud.insertAdjacentHTML('beforeend',`<div class="mbrinca" id="vlbrinca" hidden><strong id="vlbrincaNome"></strong><div class="mdirecao"><button class="mb" data-cicla="a" aria-label="Virar à esquerda" hidden>←</button><button class="mb" data-h="impulso"></button><button class="mb" data-cicla="d" aria-label="Virar à direita" hidden>→</button></div><button class="mb" data-h="turbo" hidden>🚀 Turbo</button><button class="mb" data-h="frear" hidden>Recolher linha</button><button class="mb" data-h="descer">${ehToque?'Descer':'Descer · E'}</button></div>`);
  $h('#vlbrinca').insertAdjacentHTML('beforeend',`<div class="msubcontrole" hidden>
   <button class="mb" data-subkey="arrowleft" aria-label="Virar à esquerda">←</button>
   <button class="mb" data-subkey="arrowup" aria-label="Avançar">↑</button>
@@ -6936,6 +6959,7 @@ function vlCria(T,wrap){
  }
  function abre(e){if(e.porta){vlVoltaSalao();return}
   if(e.garrafa){abreBunker();return}
+  if(e.manut){toast('🔧 O píer do Yellow Submarine está em manutenção. Em breve, mergulho no fundo do mar! 🐠');tone(520,.1,'triangle',.04);return}
   if(e.sorvete&&hist.etapa===2){menu=e;const m=$h('#mmenu');m.hidden=false;m.innerHTML=`<h3>🍦 Barraca fechada</h3><p>O sorveteiro foi <b>abduzido</b> por uma nave alienígena! As pistas do bunker diziam que tudo leva ao <b>gira-gira</b>…</p><p>Suba no gira-gira, aperte <b>🚀 Modo turbo</b> e vá até a Lua resgatá-lo!</p><button class="btn main" data-m="fechar">Bora salvar ele! 🚀</button>`;return}
   if(e===carrosselAt){
    menu=e;const m=$h('#mmenu'),veiculos=[['🐴','Cavalinho'],['🦄','Unicórnio'],['🏎️','Carro de corrida'],['🚀','Foguete espacial']];
@@ -7021,6 +7045,9 @@ function vlCria(T,wrap){
   });
   const lugar=brincando?.b.ride==='giragira'?brincando.lugar:Infinity;
   giroRemoto=remotos.filter(a=>a.q?.[0]==='giragira'&&a.q[1]<lugar).sort((a,b)=>a.q[1]-b.q[1])[0];
+  /* turbo é de todo mundo: se alguém no gira-gira ligou o turbo, quem está sentado junto decola também */
+  if(brincando?.b.ride==='giragira'&&!brincando.turbo&&remotos.some(a=>a.q?.[0]==='giragira'&&a.q[6]===1)){turbo();toast('🚀 Um amigo ligou o turbo! Todo mundo junto para a Lua!')}
+  if(brincando?.turbo)giroRemoto=null;
   for(const a of remotos){
    if(a.q?.[0]==='gangorra')forca=Math.max(forca,a.q[3]);
    if(a.q?.[0]==='balanco'&&assentos[a.q[1]])assentos[a.q[1]].rotation.x=a.q[3];
@@ -7106,7 +7133,7 @@ function vlCria(T,wrap){
   const r=brincando,noBrinquedo=r&&(r.b===pipaAt||r.b===balaoAt||r.b.ride==='escorregador'||r.b.ride==='barco');
   const pos=r?.b.ride==='barco'?barcosModelo[r.b.origem].g.position:noBrinquedo?cam.position:eu;
   const p=[pos.x,pos.z,noBrinquedo?cam.rotation.y:eu.yaw].map(v=>+v.toFixed(2));
-  const q=[r?.b.ride||'',r?.lugar??-1,+(r?.poseY||0).toFixed(2),+(r?.poseG||0).toFixed(2),+pulo.toFixed(2),saborAtual];
+  const q=[r?.b.ride||'',r?.lugar??-1,+(r?.poseY||0).toFixed(2),+(r?.poseG||0).toFixed(2),+pulo.toFixed(2),saborAtual,r?.turbo?1:0];
   const k=p.concat(q).join(','),now=performance.now();
   if(forca||(k!==ultPos&&now-ultEnvio>(pulo?65:110))){ultPos=k;ultEnvio=now;salaEnviar({t:'pos',z:'v',p,q},true)}
  }
