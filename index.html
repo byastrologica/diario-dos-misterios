@@ -7716,20 +7716,20 @@ function vlBanco(api){const box=api.box,mp=api.mp,N4=BC.length;
  if(!mp)comeca();
  return{destroi(){ctl.para();clearTimeout(animT);if(limpaCh)limpaCh();document.removeEventListener('keydown',kdB,true)}}}
 
-/* ---------- Detetive do Vale do Sussurro ---------- */
+/* ---------- Detetive do Vale do Sussurro (tabuleiro, regras e cena 3D ficam em detetive.js) ---------- */
 const DT={sus:[['🌑','Eclipso','#4a3a6a'],['🦉','Ônix','#6a4a2a'],['🎭','Pierrô','#c2185b'],['🏴‍☠️','Capitão Tormenta','#1a3a5a'],['👦','Menino Basti','#2e7d32'],['🐢','Ita','#2e8b57'],['👵','Faroleira Aurora','#c2571a'],['🦗','Maestro Grilo','#5a7a1a']],
  obj:[['🔍','Lupa de cristal'],['⏳','Ampulheta'],['🗝️','Chave do cofre'],['🔭','Luneta'],['🪶','Pena de coruja'],['🧭','Bússola'],['🏮','Lanterna mágica'],['🗺️','Mapa do Vale']],
  sal:[['🧿','Loja de Curiosidades'],['📚','Biblioteca Abandonada'],['🕰️','Torre do Relógio'],['🌲','Floresta dos Pinheiros'],['💎','Caverna dos Cristais'],['🪞','Lago Espelhado'],['🌌','Observatório da Colina'],['🔐','Cofre do Sétimo Símbolo'],['🎵','Coreto Musical'],['🗼','Farol da Aurora'],['🎋','Jardim da Calma']]};
-/* tabuleiro 4×3: cada lugar ocupa uma casa; a casa 5 é a Praça do Vale (só decoração) */
-const DT_COL=4,DT_POS=[0,1,2,3,4,6,7,8,9,10,11],DT_PRACA=5;
 const DT_MIST='Alguém sumiu com a Página Dourada do Diário! Descubra QUEM foi, COM o quê e ONDE.';
 const DT_CARTAS=[...DT.sus.map((c,i)=>'s'+i),...DT.obj.map((c,i)=>'o'+i),...DT.sal.map((c,i)=>'r'+i)];
-const dtC=k=>({s:DT.sus,o:DT.obj,r:DT.sal}[k[0]][+k.slice(1)]);
-const dtNome=k=>{const L=dtC(k);return L[0]+' '+L[1]};
-const DT_PASS={0:10,10:0,3:7,7:3};
-function dtInicio(jog,op){const emb=L=>{const cartas=L.slice();for(let i=cartas.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cartas[i],cartas[j]]=[cartas[j],cartas[i]]}return cartas};const sol={s:'s'+Math.floor(Math.random()*DT.sus.length),o:'o'+Math.floor(Math.random()*DT.obj.length),r:'r'+Math.floor(Math.random()*DT.sal.length)};
- const resto=emb(DT_CARTAS.filter(c=>c!==sol.s&&c!==sol.o&&c!==sol.r));jog=jog.map((j,i)=>Object.assign(j,{mao:[],sala:[1,4,5,2,6,8][i%6],fora:0,cor:VL_CORJ[i],viu:[]}));resto.forEach((c,i)=>jog[i%jog.length].mao.push(c));
- return{jog,sol,vez:0,fase:'rolar',dado:null,pal:null,mostra:null,log:[DT_MIST],op,sus:{},cid:0,revelacoes:0}}
+/* casas de saída em volta da praça do oráculo (coluna, linha num tabuleiro de 16 colunas) */
+const DT_INI=[[5,5],[10,7],[8,4],[7,8],[10,5],[5,7]];
+function dtInicio(jog,op){const emb=L=>{const c=L.slice();for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]]}return c};
+ const sol={s:'s'+Math.floor(Math.random()*DT.sus.length),o:'o'+Math.floor(Math.random()*DT.obj.length),r:'r'+Math.floor(Math.random()*DT.sal.length)};
+ const resto=emb(DT_CARTAS.filter(c=>c!==sol.s&&c!==sol.o&&c!==sol.r)),pers=emb(DT.sus.map((_,i)=>i));
+ jog=jog.map((j,i)=>Object.assign(j,{mao:[],sala:null,pos:DT_INI[i%6][1]*16+DT_INI[i%6][0],per:pers[i],fora:0,cor:VL_CORJ[i],viu:[],puxado:0}));resto.forEach((c,i)=>jog[i%jog.length].mao.push(c));
+ const inoc=emb(DT_CARTAS.filter(c=>c!==sol.s&&c!==sol.o&&c!==sol.r)),pista={};DT.sal.forEach((_,i)=>pista[i]=inoc[i]);
+ return{v:2,jog,sol,vez:0,fase:'rolar',dado:null,pal:null,mostra:null,log:[DT_MIST],op,sus:{},obj:{},cid:0,seq:0,revelacoes:0,pista,orac:DT_MIST}}
 /* a planta do vale: cada lugar é uma cena desenhada (também usada nas cartas de lugar) */
 function dtSalaArte(x,i,X,Y,w,h){
  const rr=(a,b,c,d,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+c,b,a+c,b+d,r);x.arcTo(a+c,b+d,a,b+d,r);x.arcTo(a,b+d,a,b,r);x.arcTo(a,b,a+c,b,r);x.closePath()};
@@ -7824,173 +7824,14 @@ function dtSalaArte(x,i,X,Y,w,h){
  x.restore()}
 const DT_IMG={};
 function dtImg(i){if(!DT_IMG[i]){const c=document.createElement('canvas');c.width=292;c.height=192;dtSalaArte(c.getContext('2d'),i,0,0,292,192);DT_IMG[i]=c.toDataURL('image/jpeg',.82)}return DT_IMG[i]}
-function dtPlanta(cv){const W=cv.width,H=cv.height,x=cv.getContext('2d'),cw=W/DT_COL,ch=H/3,pa=12;
- const rr=(X,Y,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()};
- const cel=c=>[(c%DT_COL)*cw,Math.floor(c/DT_COL)*ch];
- x.fillStyle='#2a1a12';x.fillRect(0,0,W,H);
- /* caminhos entre as casas vizinhas */
- x.fillStyle='#c8a070';for(let c=0;c<DT_COL*3;c++){const[X,Y]=cel(c);if(c%DT_COL<DT_COL-1)x.fillRect(X+cw-pa-2,Y+ch/2-16,2*pa+4,32);if(c<DT_COL*2)x.fillRect(X+cw/2-16,Y+ch-pa-2,32,2*pa+4)}
- for(let i=0;i<DT.sal.length;i++){const[X,Y]=cel(DT_POS[i]);
-  x.fillStyle='#4a3020';rr(X+3,Y+3,cw-6,ch-6,14);x.fill();
-  x.save();rr(X+pa,Y+pa,cw-2*pa,ch-2*pa,10);x.clip();dtSalaArte(x,i,X+pa,Y+pa,cw-2*pa,ch-2*pa);
-  const sh=x.createLinearGradient(X,Y+pa,X,Y+pa+24);sh.addColorStop(0,'rgba(0,0,0,.45)');sh.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=sh;x.fillRect(X+pa,Y+pa,cw-2*pa,24);x.restore();
-  x.strokeStyle='#c8a070';x.lineWidth=3;rr(X+pa-2,Y+pa-2,cw-2*pa+4,ch-2*pa+4,11);x.stroke();
-  if(DT_PASS[i]!=null){x.fillStyle='#3a2210';rr(X+cw-pa-34,Y+ch-pa-30,26,22,4);x.fill();x.strokeStyle='#d8b07a';x.lineWidth=2;x.stroke();x.fillStyle='#d8b07a';x.fillRect(X+cw-pa-32,Y+ch-pa-20,22,2)}}
- /* Praça do Vale: chafariz e bancos (é só um lugar de passagem) */
- const[PX,PY]=cel(DT_PRACA),pw=cw-2*pa,ph=ch-2*pa,cx=PX+cw/2,cy=PY+ch/2+6;x.save();rr(PX+pa,PY+pa,pw,ph,10);x.clip();
- x.fillStyle='#8fbf6a';x.fillRect(PX+pa,PY+pa,pw,ph);x.fillStyle='#d8c8a8';x.beginPath();x.arc(cx,cy,Math.min(pw,ph)*.42,0,7);x.fill();
- for(let k=0;k<40;k++){const a=k*2.4,r=Math.min(pw,ph)*.42*Math.sqrt((k+.5)/40);x.strokeStyle='rgba(140,110,70,.35)';x.strokeRect(cx+Math.cos(a)*r-4,cy+Math.sin(a)*r-3,8,6)}
- x.fillStyle='#9ab0c8';x.beginPath();x.arc(cx,cy,30,0,7);x.fill();x.fillStyle='#5fb6e8';x.beginPath();x.arc(cx,cy,24,0,7);x.fill();x.fillStyle='#e8eef6';x.beginPath();x.arc(cx,cy,7,0,7);x.fill();
- x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=2;for(let k=0;k<8;k++){const a=k*Math.PI/4;x.beginPath();x.moveTo(cx,cy);x.quadraticCurveTo(cx+Math.cos(a)*10,cy+Math.sin(a)*10-14,cx+Math.cos(a)*19,cy+Math.sin(a)*19);x.stroke()}
- x.fillStyle='#8a5a30';[[-1,0],[1,0]].forEach(([d])=>x.fillRect(cx+d*62-12,cy-4,24,8));
- x.fillStyle='rgba(20,10,30,.72)';rr(cx-60,PY+pa+6,120,24,12);x.fill();x.fillStyle='#fff';x.font='bold 13px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('⛲ Praça do Vale',cx,PY+pa+18);x.restore();
- x.strokeStyle='#c8a070';x.lineWidth=3;rr(PX+pa-2,PY+pa-2,pw+4,ph+4,11);x.stroke()}
-function vlDetetive(api){const box=api.box,mp=api.mp;
- box.innerHTML=`<div class="dtw2"><div class="dtmap2"><canvas id="dtcv" width="960" height="660"></canvas><div class="dtgrade" id="dtg"></div><div class="dtrev" id="dtr" hidden></div><div class="dtescolha" id="dte" hidden></div></div><div class="dtlado"><div class="dtlc1"><div id="dtj"></div><div class="dtac"><div id="dta"></div><details class="dthist" id="dth"><summary>📜 O que já aconteceu</summary><div id="dtl"></div></details></div></div><div class="dtlc2"><div class="dtnotas"><p class="dtntit">📒 Minhas anotações</p><div id="dtn"></div></div></div></div></div>`;
- const mapaEl=box.querySelector('.dtmap2'), acoesEl=box.querySelector('.dtac');
- mapaEl.insertAdjacentHTML('afterbegin','<div class="dtmundo" aria-hidden="true"></div><div class="dtinspecao" role="dialog" aria-modal="true" aria-label="Inspeção com a lupa" hidden></div>');
- acoesEl.insertAdjacentHTML('afterbegin','<div class="dtbarra"><button class="btn" data-dt="notas" aria-pressed="true">📒 Anotações</button><button class="btn" data-dt="lupa" aria-pressed="false">🔍 Lupa</button><button class="btn" data-dt="topo" aria-pressed="false" hidden>Ver de cima</button><button class="btn" data-dt="visual" hidden>Ver mapa 2D</button><select id="dtrota" aria-label="Escolher local do tabuleiro" hidden></select></div><div class="dtoracle" tabindex="-1"><strong>🔮 Oráculo do Vale</strong><span id="dtvoz" role="status"></span></div>');
- box.querySelector('.dtntit').insertAdjacentHTML('afterend','<p class="dtguianotas">Toque para marcar: ✗ não foi · ✋ está comigo · 👁 me mostraram · ❓ dúvida.</p>');
- const mesa=document.createElement('div');
- mesa.className='dtmesa-main';
- mapaEl.before(mesa);mesa.append(mapaEl);
- mesa.insertAdjacentHTML('beforeend','<div class="dtmano" aria-label="Minhas cartas"></div>');
- let ctl,E,cena=null,modo3d=false,lupa=false,limpaCh=null,escS=null,escO=null,escR=null,ultMostra=0,ultCid=-1;let nota={};
- const host=mapaEl.querySelector('.dtmundo'), rota=box.querySelector('#dtrota'), inspecao=mapaEl.querySelector('.dtinspecao');
- dtPlanta(box.querySelector('#dtcv'));
- const abreOraculo=()=>box.querySelector('.dtoracle').focus();
- function ativa3d(){
-  if(!temWebGL())return;
-  THREE_P=THREE_P||import(MUNDO_THREE).catch(error=>{THREE_P=null;throw error});
-  Promise.all([THREE_P,import('./detetive-3d.js')]).then(([T,M])=>{
-   if(!api.vivo)return;
-   cena=M.criarTabuleiroDetetive(T,host,{
-    lugares:DT.sal,passagens:DT_PASS,desenharLugar:dtSalaArte,rotulo:mundoRotulo,
-    avatar:(T,j)=>j.cpu?avRobo(T):avMontar(T,avLimpa(!mp||j.u===vlEu()?S.player?.av:SALA?.online.find(p=>p.u===j.u)?.av,j.u||j.nome),j.cor),animar:avAnima,
-    selecionar:selecionaSala,olharOraculo:abreOraculo
-   });
-   host.querySelector('canvas').addEventListener('webglcontextlost',()=>{if(!api.vivo)return;if(modo3d)mudaVisual();acoesEl.querySelector('[data-dt="visual"]').hidden=true});
-   mudaVisual();
-  }).catch(error=>console.warn('Detetive 3D indisponível, abrindo o mapa 2D.',error));
- }
- function mudaVisual(){
-  if(!cena)return;
-  modo3d=!modo3d;
-  mapaEl.classList.toggle('dtmodo3d',modo3d);
-  mesa.parentElement.classList.toggle('dtcom3d',modo3d);
-  const botao=acoesEl.querySelector('[data-dt="visual"]');
-  botao.hidden=false;botao.textContent=modo3d?'Ver mapa 2D':'Ver tabuleiro 3D';
-  acoesEl.querySelector('[data-dt="topo"]').hidden=!modo3d;
-  cena.narrar(box.querySelector('#dtvoz').textContent);
-  if(E)mapa();
- }
- function mostraInspecao(titulo,conteudo){
-  inspecao.innerHTML=`<div class="dtrevc"><p><b>${esc(titulo)}</b></p>${conteudo}<button class="btn main" data-dt="fecharlupa">Fechar</button></div>`;
-  inspecao.hidden=false;inspecao.querySelector('[data-dt="fecharlupa"]').focus();
- }
- function fechaInspecao(){
-  inspecao.hidden=true;inspecao.replaceChildren();
-  acoesEl.querySelector('[data-dt="lupa"]').focus();
- }
- function selecionaSala(i){
-  if(!E||!DT.sal[i])return;
-  if(lupa){
-   const segredo=DT_PASS[i]==null?`Inscrição ✦ ${String(i+1).padStart(2,'0')} gravada no mapa do Vale.`:`Passagem secreta para ${DT.sal[DT_PASS[i]][1]}.`;
-   mostraInspecao(DT.sal[i][1],`<figure><img class="dtlente" alt="" src="${dtImg(i)}"></figure><p>${esc(segredo)}</p>`);return;
-  }
-  if(ctl.minha()&&E.fase==='mover'&&alcance(E,ctl.meu()).includes(i))joga('mover',i);
- }
- rota.addEventListener('change',()=>{if(rota.value!=='')selecionaSala(+rota.value);rota.value=''});
- const dist=(a,b)=>{const p=DT_POS[a],q=DT_POS[b];return Math.abs(Math.floor(p/DT_COL)-Math.floor(q/DT_COL))+Math.abs(p%DT_COL-q%DT_COL)};
- const alcance=(N,k)=>{const j=N.jog[k],p=Math.ceil(N.dado/2);const L=DT.sal.map((_,i)=>i).filter(i=>i!==j.sala&&dist(i,j.sala)<=p);if(DT_PASS[j.sala]!=null&&!L.includes(DT_PASS[j.sala]))L.push(DT_PASS[j.sala]);return L};
- const carta=(k,attr,cls)=>{const c=dtC(k),tipo={s:'suspeito',o:'objeto',r:'lugar'}[k[0]];return`<button class="dtcarta t${k[0]} ${cls||''}" ${attr||''}><em>${tipo}</em>${k[0]==='r'?`<span class="dtfoto" style="background-image:url(${dtImg(+k.slice(1))})"></span>`:`<span>${c[0]}</span>`}<b>${esc(c[1])}</b></button>`};
- function mapa(){const eu=ctl.meu(),pode=ctl.minha()&&E.fase==='mover'?alcance(E,eu):[];
-  cena?.atualizar(E,lupa?[]:pode,lupa,eu);
-  rota.hidden=!modo3d||(!lupa&&!pode.length);
-  if(!rota.hidden){const destinos=lupa?DT.sal.map((_,i)=>i):pode;rota.innerHTML='<option value="">'+(lupa?'Inspecionar local':'Escolher destino')+'</option>'+destinos.map(i=>'<option value="'+i+'">'+esc(DT.sal[i][1])+'</option>').join('')}
-  box.querySelector('#dtg').innerHTML=DT.sal.map((s,i)=>`<button class="dtq ${pode.includes(i)&&!lupa?'pode':''} ${lupa?'dtinspecionavel':''} ${E.jog[eu]&&E.jog[eu].sala===i?'aqui':''}" style="grid-column:${DT_POS[i]%DT_COL+1};grid-row:${Math.floor(DT_POS[i]/DT_COL)+1}" data-sala="${i}" ${pode.includes(i)||lupa?'':'tabindex="-1"'}><b class="dtql">${s[0]} ${esc(s[1])}</b>${lupa&&DT_PASS[i]!=null?'<small class="dtpas">🕳️ passagem secreta</small>':''}
-  <span class="dtpes">${E.jog.map((j,k)=>j.sala===i?`<i style="--pc:${j.cor}" title="${esc(j.nome)}">${esc((j.nome.replace(/^\P{L}+/u,'')||'?')[0].toUpperCase())}</i>`:'').join('')}${Object.entries(E.sus).filter(([,v])=>v===i).map(([k])=>`<em title="${esc(DT.sus[k][1])}">${DT.sus[k][0]}</em>`).join('')}</span></button>`).join('')}
- function painel(){const eu=ctl.meu();box.querySelector('#dtj').innerHTML=E.jog.map((j,i)=>`<div class="dtjog ${i===E.vez?'vez':''} ${j.fora?'fora':''}" style="--pc:${j.cor}"><div class="dtjt"><i></i><b>${esc(j.nome)}</b><small>${j.fora?'errou a acusação':DT.sal[j.sala][0]+' '+esc(DT.sal[j.sala][1])}</small></div>
-  ${i===eu?'':`<div class="dtcostas">${j.mao.map(()=>'<span></span>').join('')}</div>`}</div>`).join('');
-   const mao=E.jog[eu]?.mao||[], respondendo=E.fase==='responder'&&E.resp===eu;
-   box.querySelector('.dtmano').innerHTML=mao.map(k=>{
-    const pode=respondendo&&[E.pal.s,E.pal.o,E.pal.r].includes(k);
-    return carta(k,pode&&!lupa?`data-mostra="${k}"`:`data-inspeciona="${k}"`,pode?'pode':respondendo?'apaga':'');
-   }).join('');
-  box.querySelector('#dtl').innerHTML=E.log.slice(-30).reverse().map(l=>`<p>${esc(l)}</p>`).join('');
-   const jogador=E.jog[E.vez], ultimo=E.log.at(-1);
-   const agora=E.fim?'':E.fase==='responder'
-    ? E.jog[E.resp].nome+' pode responder ao palpite.'
-    : 'Os ventos do Vale chamam por '+jogador.nome+'.';
-   const voz=box.querySelector('#dtvoz'), mensagem=[ultimo,agora].filter(Boolean).join(' ');
-   if(voz.textContent!==mensagem)voz.textContent=mensagem;
-   cena?.narrar(mensagem);
-  const me=E.jog[eu];if(!me)return;
-  box.querySelector('#dtn').innerHTML=[['Quem?','s',DT.sus],['Com o quê?','o',DT.obj],['Onde?','r',DT.sal]].map(([t,p,L])=>`<p class="dtnt">${t}</p><div class="dtng">${L.map((c,i)=>{const k=p+i,st=nota[k]||'';return`<button class="dtn ${st}" data-nota="${k}" aria-label="${esc(c[1]+': '+({x:'não foi',mao:'está comigo',viu:'me mostraram',q:'dúvida'}[st]||'sem marcação'))}">${c[0]} ${esc(c[1])}${st==='x'?' ✗':st==='mao'?' ✋':st==='viu'?' 👁️':st==='q'?' ❓':''}</button>`}).join('')}</div>`).join('')+'<p class="muted" style="font-size:11px;margin:4px 0 0">✋ está com você · 👁️ te mostraram · toque para marcar ✗ ou ❓</p>'}
- const escolhe=(tit,p,L,sel)=>`<p class="dtpt">${tit}</p><div class="dtesc">${L.map((c,i)=>`<button class="dtop ${sel===p+i?'on':''}" data-esc="${p+i}">${p==='r'?`<span class="dtfoto" style="background-image:url(${dtImg(i)})"></span>`:`<span>${c[0]}</span>`}<small>${esc(c[1])}</small></button>`).join('')}</div>`;
- function acao(){const a=box.querySelector('#dta'),eu=ctl.meu(),me=E.jog[eu],j=E.jog[E.vez];if(limpaCh){limpaCh();limpaCh=null}box.querySelector('#dte').hidden=true;
-  if(E.fim){a.innerHTML=`<p class="tbfim">🏆 ${esc(E.fim)}</p><div class="dtsol">${carta(E.sol.s)}${carta(E.sol.o)}${carta(E.sol.r)}</div><button class="btn main" data-dt="nova">Jogar de novo</button>`;return}
-  if(E.fase==='responder'&&E.resp===eu){a.innerHTML=`<p><b>${esc(j.nome)}</b> desconfia de <b>${dtNome(E.pal.s)}</b> com <b>${dtNome(E.pal.o)}</b> no(a) <b>${dtNome(E.pal.r)}</b>.</p><p class="dtpisca">👇 Escolha nas suas cartas (brilhando, embaixo do seu nome) uma para mostrar só para essa pessoa.</p>`;return}
-  if(!ctl.minha()){a.innerHTML=`<p class="bcvez">${E.fase==='responder'?`Esperando <b>${esc(E.jog[E.resp].nome)}</b> escolher uma carta…`:E.fase==='rolar'?`🫳 <b>${esc(j.nome)}</b> está carregando o dado…`:`Vez de <b style="color:${j.cor}">${esc(j.nome)}</b>…`}</p>${E.dado&&E.fase!=='rolar'?vlDadosHTML([E.dado],false):''}`;return}
-  if(E.fase==='rolar'){a.innerHTML=`<p><b>Sua vez!</b> Você está no(a) ${DT.sal[me.sala][0]} ${esc(DT.sal[me.sala][1])}.</p><div id="dtch"></div><button class="btn" data-dt="ficar">🔎 Ficar aqui e investigar</button>`;
-   limpaCh=vlChacoalha(a.querySelector('#dtch'),{n:1,rot:'CAMPO DE FORÇA',msg:'Segure <b>Espaço</b> (ou a mão) para carregar o campo de força e solte para lançar o dado, quando quiser!',cb:()=>joga('rolar')});return}
-  if(E.fase==='mover'){a.innerHTML=`${vlDadosHTML([E.dado],E.cid!==ultCid)}<p>Tirou <b>${E.dado}</b>! Toque num lugar que está brilhando no mapa para ir até lá.</p><button class="btn" data-dt="ficar">Ficar onde está</button>`;ultCid=E.cid;return}
-  if(E.fase==='palpite'){a.innerHTML=`<p>🕵️ Hora do palpite no(a) <b>${DT.sal[me.sala][0]} ${esc(DT.sal[me.sala][1])}</b>! Escolha na janela grande.</p>`;jan(`<p class="dtjt2">🕵️ Palpite no(a) ${DT.sal[me.sala][0]} ${esc(DT.sal[me.sala][1])}: quem foi e com o quê?</p>${escolhe('Quem?','s',DT.sus,escS)}${escolhe('Com o quê?','o',DT.obj,escO)}<div class="dtjb"><button class="btn" data-dt="pular">Não investigar agora</button><button class="btn main" data-dt="palpite" ${escS&&escO?'':'disabled'}>🕵️ Dar o palpite</button></div>`);return}
-  if(E.fase==='acusar?'){a.innerHTML=`<p>Você já sabe a resposta?</p><button class="btn" data-dt="acusarabre">⚖️ Fazer a acusação final</button><button class="btn main" data-dt="fimvez">Passar a vez ➜</button>`;return}
-  if(E.fase==='acusar'){a.innerHTML=`<p>⚖️ Acusação final: escolha na janela grande.</p>`;jan(`<p class="dtjt2">⚖️ Acusação final (se errar, sai da investigação!)</p>${escolhe('Quem?','s',DT.sus,escS)}${escolhe('Com o quê?','o',DT.obj,escO)}${escolhe('Onde?','r',DT.sal,escR)}<div class="dtjb"><button class="btn" data-dt="fimvez">Desistir e passar a vez</button><button class="btn main" data-dt="acusar" ${escS&&escO&&escR?'':'disabled'}>⚖️ Acusar!</button></div>`)}}
- function jan(h){const e=box.querySelector('#dte');e.hidden=false;e.innerHTML=`<div class="dtjan">${h}</div>`}
- function revela(){const r=box.querySelector('#dtr'),eu=ctl.meu();const m=E.mostra;if(m&&m.para===eu&&m.carta&&m.id!==ultMostra){ultMostra=m.id;r.hidden=false;r.innerHTML=`<div class="dtrevc"><p><b>${esc(E.jog[m.de].nome)}</b> te mostrou em segredo:</p>${carta(m.carta,'','grande')}<p class="muted">Então essa carta NÃO é a resposta!</p><button class="btn main" data-dt="okrev">Anotei! 📒</button></div>`;tone(880,.1,'triangle',.05)}}
- function mostra(n,ant){if(!n)return;E=n;if(!ant||n.cid===0&&ant.fim){nota={};ultCid=-1;ultMostra=0;inspecao.hidden=true}if(!ant||ant.fase!==n.fase||ant.vez!==n.vez){escS=escO=escR=null}mapa();painel();acao();revela();
-  if(n.fim&&(!ant||!ant.fim)){const eu=ctl.meu();if(n.venc===eu)api.festa();if(!mp&&n.venc===eu)api.rec((api.recDe()||0)+1)}}
- /* regras */
- const quem=N=>N.fase==='responder'?N.resp:N.vez;
- function prox(N){if(N.jog.every(x=>x.fora)){N.fim='Ninguém descobriu o mistério!';return N}let i=N.vez;do{i=(i+1)%N.jog.length}while(N.jog[i].fora);N.vez=i;N.fase='rolar';N.dado=null;return N}
- function faz(N,cmd,a){const k=N.vez,j=N.jog[k];
-  if(cmd==='rolar'&&N.fase==='rolar'){N.dado=1+Math.floor(Math.random()*6);N.cid=(N.cid||0)+1;N.fase='mover';N.log.push(`${j.nome} tirou ${N.dado} no dado.`);return N}
-  if(cmd==='mover'&&N.fase==='mover'){j.sala=a;N.fase='palpite';N.log.push(`${j.nome} foi para o(a) ${DT.sal[a][1]}.`);return N}
-  if(cmd==='ficar'&&(N.fase==='rolar'||N.fase==='mover')){N.fase='palpite';return N}
-  if(cmd==='pular'&&N.fase==='palpite'){N.fase='acusar?';return N}
-  if(cmd==='palpite'&&N.fase==='palpite'){N.pal={s:a.s,o:a.o,r:'r'+j.sala};N.sus[+a.s.slice(1)]=j.sala;N.mostra=null;N.log.push(`🕵️ ${j.nome} desconfia: ${dtNome(a.s)}, com ${dtNome(a.o)}, no(a) ${DT.sal[j.sala][1]}.`);
-   for(let s=1;s<N.jog.length;s++){const i=(k+s)%N.jog.length;if(N.jog[i].mao.some(c=>[N.pal.s,N.pal.o,N.pal.r].includes(c))){N.fase='responder';N.resp=i;return N}N.log.push(`${N.jog[i].nome} não tinha nenhuma dessas cartas.`)}
-   N.log.push('Ninguém tinha essas cartas! 🤔');N.fase='acusar?';return N}
-  if(cmd==='mostrar'&&N.fase==='responder'){const r=N.resp;N.revelacoes=(N.revelacoes||0)+1;N.mostra={de:r,para:k,carta:a,id:N.revelacoes};if(!N.jog[k].viu.includes(a))N.jog[k].viu.push(a);N.log.push(`${N.jog[r].nome} mostrou uma carta em segredo para ${j.nome}.`);N.fase='acusar?';N.resp=null;return N}
-  if(cmd==='acusarabre'&&N.fase==='acusar?'){N.fase='acusar';return N}
-  if(cmd==='fimvez'&&(N.fase==='acusar?'||N.fase==='acusar'))return prox(N);
-  if(cmd==='acusar'&&N.fase==='acusar'){const ok=a.s===N.sol.s&&a.o===N.sol.o&&a.r===N.sol.r;N.log.push(`⚖️ ${j.nome} acusou ${dtNome(a.s)}, com ${dtNome(a.o)}, no(a) ${dtNome(a.r)}…`);
-   if(ok){N.venc=k;N.fim=`${j.nome} resolveu o mistério!`;return N}j.fora=1;N.log.push(`❌ Errou! ${j.nome} sai da investigação (mas continua mostrando cartas).`);return prox(N)}
-  return null}
- function cpu(N,q){if(N.fase==='responder'){const j=N.jog[q],tem=j.mao.filter(c=>[N.pal.s,N.pal.o,N.pal.r].includes(c));return faz(N,'mostrar',tem[Math.floor(Math.random()*tem.length)])}
-  const k=N.vez,j=N.jog[k],sab=new Set(j.mao.concat(j.viu));const falta=p=>DT_CARTAS.filter(c=>c[0]===p&&!sab.has(c));const fs=falta('s'),fo=falta('o'),fr=falta('r');
-  if(fs.length===1&&fo.length===1&&fr.length===1&&(N.fase==='rolar'||N.fase==='acusar?')){if(N.fase==='rolar'){N.fase='acusar?'}N.fase='acusar';return faz(N,'acusar',{s:fs[0],o:fo[0],r:fr[0]})}
-  if(N.fase==='rolar')return faz(N,fr.includes('r'+j.sala)&&Math.random()<.4?'ficar':'rolar');
-  if(N.fase==='mover'){const L=alcance(N,k),boas=L.filter(i=>fr.includes('r'+i));return faz(N,'mover',(boas.length?boas:L)[Math.floor(Math.random()*(boas.length||L.length))])}
-  if(N.fase==='palpite')return faz(N,'palpite',{s:fs.length?fs[Math.floor(Math.random()*fs.length)]:'s0',o:fo.length?fo[Math.floor(Math.random()*fo.length)]:'o0'});
-  return faz(N,'fimvez')}
- function joga(cmd,a){const q=quem(E);if(q!==ctl.meu()||E.fim)return;const N=faz(vlC(E),cmd,a);if(N){sfx.ok();ctl.envia(N,N.fim)}}
- box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!E)return;
-  if(b.dataset.nota){const k=b.dataset.nota,c=['','x','mao','viu','q'];nota[k]=c[(c.indexOf(nota[k]||'')+1)%c.length];painel();[...box.querySelectorAll('[data-nota]')].find(el=>el.dataset.nota===k)?.focus({preventScroll:true});return}
-  if(b.dataset.dt==='visual'){mudaVisual();return}
-  if(b.dataset.dt==='notas'){const notas=box.querySelector('.dtlc2');notas.hidden=!notas.hidden;b.setAttribute('aria-pressed',String(!notas.hidden));return}
-  if(b.dataset.dt==='topo'){const cima=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(cima));b.textContent=cima?'Ver em perspectiva':'Ver de cima';cena?.vistaSuperior(cima);return}
-  if(b.dataset.dt==='lupa'){lupa=!lupa;host.dataset.lupa=lupa?'sim':'nao';b.setAttribute('aria-pressed',String(lupa));mapa();painel();return}
-  if(b.dataset.dt==='fecharlupa'){fechaInspecao();return}
-  if(b.dataset.inspeciona){
-   const k=b.dataset.inspeciona, tipo={s:'Suspeito',o:'Objeto',r:'Lugar'}[k[0]];
-   const selo=lupa?`<p>Uma marca brilhou na carta: ${tipo} ${String(+k.slice(1)+1).padStart(2,'0')} ✦</p>`:'';
-   mostraInspecao(dtC(k)[1],carta(k,'','grande')+selo);return
-  }
-  if(b.dataset.dt==='okrev'){box.querySelector('#dtr').hidden=true;return}
-  if(b.dataset.esc){const k=b.dataset.esc;if(k[0]==='s')escS=k;else if(k[0]==='o')escO=k;else escR=k;tone(600,.04,'triangle',.03);acao();return}
-  if(b.dataset.dt==='nova'){if(mp){if(mp.dono)ctl.envia(dtInicio(E.jog.map(j=>({u:j.u,cpu:j.cpu,nome:j.nome})),E.op),'');else toast('Peça para quem convidou começar outra.')}else comeca();return}
-  if(b.dataset.mostra){joga('mostrar',b.dataset.mostra);return}
-  if(b.dataset.sala!=null){selecionaSala(+b.dataset.sala);return}
-  if(b.dataset.dt==='palpite'){joga('palpite',{s:escS,o:escO});return}if(b.dataset.dt==='acusar'){joga('acusar',{s:escS,o:escO,r:escR});return}if(b.dataset.dt)joga(b.dataset.dt)});
- ctl=vlTurnos(api,{render:mostra,cpu,quem,atraso:1400});
- function comeca(){const t=box.querySelector('.dtw2');t.style.display='none';const s=document.createElement('div');s.className='vlsetupw';box.appendChild(s);ultMostra=0;
-  vlSetup(s,{t:'🔎 Detetive do Vale do Sussurro!',d:DT_MIST+' Ande pelo vale, dê palpites e veja as cartas que te mostram em segredo. As cartas que alguém tem NÃO são a resposta. Quando tiver certeza, faça a acusação final.',min:1,max:1,pad:1},n=>{s.remove();t.style.display='';ctl.inicia(dtInicio(vlJogSolo(n),{}))})}
- if(!mp)comeca();
- ativa3d();
- return{destroi(){ctl.para();cena?.destruir();if(limpaCh)limpaCh()}}}
+function vlDetetive(api){api.box.innerHTML='<div class="mcarrega">🔎 Abrindo o Vale do Sussurro…</div>';
+ let jogo=null,vivo=true;
+ const tP=temWebGL()?(THREE_P=THREE_P||import(MUNDO_THREE).catch(e=>{THREE_P=null;throw e})).catch(()=>null):Promise.resolve(null);
+ Promise.all([tP,import('./detetive.js')]).then(([T,M])=>{if(!vivo||!api.vivo)return;
+  jogo=M.criarDetetive({api,T,DT,MIST:DT_MIST,arte:dtSalaArte,esc,tone,sfx,toast,vlTurnos,vlC,vlChacoalha,vlSetup,vlJogSolo,inicio:dtInicio,animar:avAnima,
+   avatar:(T,j)=>j.cpu?avRobo(T):avMontar(T,avLimpa(!api.mp||j.u===api.mp.eu?S.player?.av:SALA?.online?.find(p=>p.u===j.u)?.av,j.u||j.nome),j.cor)})})
+ .catch(e=>{console.error(e);if(api.vivo)api.box.innerHTML='<p style="padding:20px;text-align:center">O Detetive não quis abrir agora. Feche e tente de novo. 😕</p>'});
+ return{destroi(){vivo=false;jogo?.destroi()}}}
 
 /* ========= Fliperama: base comum dos jogos de arcade (tela, teclas, toque, laço, placar) ========= */
 function vlArcade(api,G){const box=api.box;
