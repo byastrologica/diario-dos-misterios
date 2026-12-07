@@ -184,14 +184,14 @@ export class Sala extends DurableObject {
     if (m.t === 'pos') {
       const p = Array.isArray(m.p) ? m.p.slice(0, 3).map(v => Math.round((+v || 0) * 100) / 100) : null; if (!p) return;
       const z = m.z === 'v' ? 'v' : m.z === 'l' ? 'l' : 's', entrouParque = z === 'v' && eu.z !== 'v';
-      const L = z === 'v' ? [30, -34, 18] : z === 'l' ? [125, -125, 125] : [12, -9, 9]; p[0] = Math.max(-L[0], Math.min(L[0], p[0])); p[1] = Math.max(L[1], Math.min(L[2], p[1])); eu.p = p; eu.z = z;
+      const L = z === 'v' ? [30, -34, 18] : z === 'l' ? [700, -700, 700] : [12, -9, 9]; p[0] = Math.max(-L[0], Math.min(L[0], p[0])); p[1] = Math.max(L[1], Math.min(L[2], p[1])); eu.p = p; eu.z = z;
       const lim = (v, a, b) => Math.round(100 * Math.max(a, Math.min(b, Number(v) || 0))) / 100;
       const saiu = eu.ride?.[0];
       if (z !== 'v' || m.q?.[0] !== saiu) { eu.ride = null; eu.tr = null; }
       eu.q = z === 'v' && Array.isArray(m.q)
         ? [eu.ride?.[0] || '', eu.ride?.[1] ?? -1, lim(m.q[2], -1, 4), lim(m.q[3], -1, 1), lim(m.q[4], 0, .55), Number.isInteger(m.q[5]) && m.q[5] >= 0 && m.q[5] <= 2 ? m.q[5] : -1]
         : z !== 'v' && Array.isArray(m.q)
-          ? m.q.slice(0, 5).map(v => typeof v === 'string' ? v.slice(0, 12) : lim(v, -500, 500))
+          ? m.q.slice(0, 5).map(v => typeof v === 'string' ? v.slice(0, 12) : lim(v, -1200, 1200))
           : null;
       ws.serializeAttachment(eu);
       if (entrouParque) for (const ride of ['barco', 'balao']) {
