@@ -1,5 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 const MAX_CHAT = 200;
+const ASSENTOS = { balanco: 2, gangorra: 2, escorregador: 1, bicicleta: 1, giragira: 4, pipa: 1 };
 const json = d => JSON.stringify(d);
 export class Sala extends DurableObject {
   constructor(ctx, env) {
@@ -42,7 +43,7 @@ export class Sala extends DurableObject {
       const a = this.quem(ws);
       if (!a.u) continue;
       const j = a.j || (a.sala && this.salas && this.salas[a.sala] ? this.salas[a.sala].jogo : '');
-      mapa[a.u] = { u: a.u, n: a.n || '', f: a.f || '', sala: a.sala || '', j, c: a.c || '', p: a.p || null, z: a.z || 's', av: a.av || null };
+      mapa[a.u] = { u: a.u, n: a.n || '', f: a.f || '', sala: a.sala || '', j, c: a.c || '', p: a.p || null, z: a.z || 's', av: a.av || null, q: a.q || null };
     }
     return Object.values(mapa);
   }
@@ -139,13 +140,33 @@ export class Sala extends DurableObject {
     }
     if (m.t === 'pos') {
       const p = Array.isArray(m.p) ? m.p.slice(0, 3).map(v => Math.round((+v || 0) * 100) / 100) : null; if (!p) return;
-      const z = m.z === 'v' ? 'v' : 's'; const L = z === 'v' ? [30, -34, 18] : [12, -9, 9]; p[0] = Math.max(-L[0], Math.min(L[0], p[0])); p[1] = Math.max(L[1], Math.min(L[2], p[1])); eu.p = p; eu.z = z; ws.serializeAttachment(eu);
-      this.paraOutros(eu.u, { t: 'pos', u: eu.u, p, z }); return;
+      const z = m.z === 'v' ? 'v' : 's'; const L = z === 'v' ? [30, -34, 18] : [12, -9, 9]; p[0] = Math.max(-L[0], Math.min(L[0], p[0])); p[1] = Math.max(L[1], Math.min(L[2], p[1])); eu.p = p; eu.z = z;
+      const lim = (v, a, b) => Math.round(100 * Math.max(a, Math.min(b, Number(v) || 0))) / 100;
+      if (z !== 'v' || m.q?.[0] !== eu.ride?.[0]) eu.ride = null;
+      eu.q = z === 'v' && Array.isArray(m.q)
+        ? [eu.ride?.[0] || '', eu.ride?.[1] ?? -1, lim(m.q[2], -1, 4), lim(m.q[3], -1, 1), lim(m.q[4], 0, .55)]
+        : null;
+      ws.serializeAttachment(eu);
+      this.paraOutros(eu.u, { t: 'pos', u: eu.u, p, z, q: eu.q }); return;
+    }
+    if (m.t === 'vl_assento' && eu.z === 'v') {
+      const ride = m.ride, total = typeof ride === 'string' && Object.hasOwn(ASSENTOS, ride) ? ASSENTOS[ride] : 0;
+      if (!total) return;
+      const usados = new Set();
+      for (const outro of this.ctx.getWebSockets()) {
+        if (outro === ws || outro.readyState !== 1) continue;
+        const a = this.quem(outro);
+        if (a.z === 'v' && a.ride?.[0] === ride) usados.add(a.ride[1]);
+      }
+      let lugar = 0;
+      while (usados.has(lugar)) lugar++;
+      if (lugar < total) { eu.ride = [ride, lugar]; ws.serializeAttachment(eu); }
+      ws.send(json({ t: 'vl_assento', ride, lugar: lugar < total ? lugar : -1, pedido: Number(m.pedido) || 0 })); return;
     }
     if (m.t === 'emo') { const e = String(m.e || ''); if (['👋', '😂', '❤️', '👍', '🎉', '😮'].includes(e)) this.paraOutros(eu.u, { t: 'emo', u: eu.u, e }); return; }
     await this.carregar();
     if (m.t === 'ola') {
-      eu.n = String(m.n || '').slice(0, 30); eu.f = String(m.f || '').slice(0, 60); eu.sala = ''; eu.j = ''; eu.z = 's'; eu.p = null;
+      eu.n = String(m.n || '').slice(0, 30); eu.f = String(m.f || '').slice(0, 60); eu.sala = ''; eu.j = ''; eu.z = 's'; eu.p = null; eu.ride = null; eu.q = null;
       eu.c = /^#[0-9a-f]{3,8}$/i.test(String(m.c || '')) ? String(m.c) : '';
       eu.av = null;
       if (m.av && typeof m.av === 'object') { const av = {}; for (const k of ['p', 'h', 'hc', 'r', 'rc', 'c', 's', 'a', 'o', 'b']) { const v = m.av[k]; if (Number.isInteger(v) && v >= -1 && v <= 40) av[k] = v; } eu.av = av; }
