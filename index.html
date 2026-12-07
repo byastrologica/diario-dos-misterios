@@ -269,6 +269,7 @@ body.mundo-on .fab,body.mundo-on .fabsay{display:none!important}
 .mmenu .msubassentos button{min-height:60px;background:#fff4c6;color:#402c26;border:2px solid #e6bf65}
 .mmenu .msubassentos button:disabled{opacity:.55}.msubestado{font-size:13px;color:#ffe7a3}
 .msabores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mcarrosselescolha{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mmenu .mcarrosselescolha button{min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#fff4c6;color:#402c26;border:2px solid #e6bf65}.mmenu .mcarrosselescolha button:disabled{opacity:.5}
 .mmenu .msabor{display:grid;justify-items:center;gap:4px;min-height:88px;padding:6px 3px;background:#fff8eb;color:#47263b;border:2px solid #e4a4c2;font-weight:850;font-size:clamp(11px,3.1vw,15px)}
 .mmenu .msabor:hover,.mmenu .msabor:focus-visible{background:#ffe3ed;border-color:#b73778}.msabor svg{height:62px;width:48px}
 .mcabo{position:absolute;top:76px;left:50%;transform:translateX(-50%);display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:8px;width:max-content;max-width:92vw;padding:7px 10px;background:#1c1731ed;color:#fff1d0;border:1px solid #d6ac65;border-radius:16px;font-size:14px}
@@ -5025,10 +5026,6 @@ function mundoTeleferico(T,cena,{add,caixa,cil,D}){
  const brilho=color=>new T.MeshBasicMaterial({color,fog:false});
  const ferro=material('#29283a',{metalness:.42}), ouro=material('#b8763f',{metalness:.38});
  const tabua=material('#9b6654'), borda=material('#5d3b44'), pedra=material('#655779'), luz=brilho('#ffe2a4'), ar=brilho('#72efd9');
- const sinal=(nome,x,y,z,cor,larg,pai=cena)=>{
-  const rot=mundoRotulo(T,nome,cor);rot.material.fog=false;rot.material.depthTest=true;
-  rot.scale.set(larg,larg/4,1);rot.position.set(x,y,z);pai.add(rot);return rot;
- };
  function plataforma(w,z0,z1){
   const meio=(z0+z1)/2,d=z1-z0;
   caixa(w,.6,d,pedra,0,-.35,meio);caixa(w,.13,d,tabua,0,-.065,meio);
@@ -5050,8 +5047,6 @@ function mundoTeleferico(T,cena,{add,caixa,cil,D}){
  plataforma(6,frente,doca+.18);
  plataforma(largura*2,pisoIlhas,fundos);
  portico(4.8,doca-.58);portico(6,31.22);
- sinal('🚠 Embarque · Varanda do Salão',0,2.98,doca+1.12,'#ffd27a',3.7);
- sinal('Estação das Ilhas',0,3.13,31.03,'#88f1dc',4.5);
  for(const x of [-1.3,1.3]){
   caixa(.22,.028,.48,luz,x,.018,doca-.33);
   caixa(.22,.028,.62,ar,x,.018,pisoIlhas+.5);
@@ -5079,10 +5074,7 @@ function mundoTeleferico(T,cena,{add,caixa,cil,D}){
   caixa(2.9,.13,.36,cor,0,2.83,-.12,g);
   caixa(2.9,.07,.45,cor,0,.065,-.3,g);
   add(new T.SphereGeometry(.09,12,10),brilho(obra?'#ffb755':acesa?'#8df7d0':'#98a0b6'),-.97,1.22,-.27,g);
-  sinal(obra?'🚧 Módulo 4':I.ic+' '+I.n,0,2.24,-.31,I.c,2.59,g);
-  sinal(obra?'Em construção':acesa?'Entrada':'🔒 Trancado',0,1.56,-.31,I.c,2.23,g);
   if(obra){
-   sinal(M4_DATA,0,.97,-.31,'#ffd27a',2.47,g);
    for(const x of [-.79,.79])caixa(.12,.53,.23,ouro,x,.31,-.51,g);
    for(let i=0;i<9;i++)caixa(.22,.13,.15,i%2?ferro:luz,1-i*.25,.54,-.52,g);
   }
@@ -6460,6 +6452,7 @@ function vlCria(T,wrap){
  }
  hud.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const h=b.dataset.h;
   if(b.dataset.emo){const em=b.dataset.emo;if(SALA&&SALA.conectado)salaEnviar({t:'emo',e:em},true);const d=$h('#meuemo');d.textContent=em;d.classList.remove('on');void d.offsetWidth;d.classList.add('on');tone(660,.06,'triangle',.04);return}
+  if(b.dataset.carrossel!==undefined){pedeAssento(carrosselAt,Number(b.dataset.carrossel));return}
   if(b.dataset.subseat!==undefined){pedeAssento(subAt,Number(b.dataset.subseat));return}
   if(h==='leme'&&brincando?.b===subAt){pedeAssento(subAt,0);return}
   if(h==='olharsereia'&&brincando?.b===subAt){brincando.angulo=-Math.PI/2;brincando.inclinacao=.07;return}
@@ -6752,6 +6745,12 @@ function vlCria(T,wrap){
   }
  }
  function abre(e){if(e.porta){vlVoltaSalao();return}
+  if(e===carrosselAt){
+   menu=e;const m=$h('#mmenu'),veiculos=[['🐴','Cavalinho'],['🦄','Unicórnio'],['🏎️','Carro de corrida'],['🚀','Foguete espacial']];
+   const ocupados=new Set((SALA?.online||[]).filter(p=>p.z==='v'&&p.q?.[0]==='carrossel').map(p=>p.q[1]));
+   m.hidden=false;m.innerHTML=`<h3>🎠 Escolha seu carrinho</h3><p>Qual veículo você quer montar?</p><div class="mcarrosselescolha">${veiculos.map(([ic,n],i)=>`<button class="btn" data-carrossel="${i}" ${ocupados.has(i)?'disabled':''}><span style="font-size:30px">${ic}</span><b>${n}</b>${ocupados.has(i)?'<small>Ocupado</small>':''}</button>`).join('')}</div><button class="btn ghost" data-m="fechar">Voltar a andar</button>`;
+   m.querySelector('[data-carrossel]:not(:disabled),[data-m="fechar"]')?.focus();return
+  }
   if(e===subAt){
    if(viagens.submarino?.partida){toast('O submarino está em mergulho. Aguarde o retorno ao píer.');return}
    menu=e;const m=$h('#mmenu');m.hidden=false;

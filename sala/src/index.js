@@ -200,8 +200,8 @@ export class Sala extends DurableObject {
         const a = this.quem(outro);
         if (a.z === 'v' && a.ride?.[0] === ride) usados.add(a.ride[1]);
       }
-      let lugar = 0;
-      while (usados.has(lugar)) lugar++;
+      let lugar = ride === 'carrossel' && Number.isInteger(m.lugar) ? m.lugar : 0;
+      if (ride !== 'carrossel') while (usados.has(lugar)) lugar++;
       if (embarqueFechado) lugar = -2;
       else if (lugar < 0 || lugar >= total || usados.has(lugar)) lugar = -1;
       if (lugar >= 0) {
