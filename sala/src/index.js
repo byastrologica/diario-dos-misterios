@@ -189,7 +189,7 @@ export class Sala extends DurableObject {
       const saiu = eu.ride?.[0];
       if (z !== 'v' || m.q?.[0] !== saiu) { eu.ride = null; eu.tr = null; }
       eu.q = z === 'v' && Array.isArray(m.q)
-        ? [eu.ride?.[0] || '', eu.ride?.[1] ?? -1, lim(m.q[2], -1, 4), lim(m.q[3], -1, 1), lim(m.q[4], 0, .55), Number.isInteger(m.q[5]) && m.q[5] >= 0 && m.q[5] <= 2 ? m.q[5] : -1]
+        ? [eu.ride?.[0] || '', eu.ride?.[1] ?? -1, lim(m.q[2], -1, 4), lim(m.q[3], -1, 1), lim(m.q[4], 0, .55), Number.isInteger(m.q[5]) && m.q[5] >= 0 && m.q[5] <= 2 ? m.q[5] : -1, m.q[6] === 1 ? 1 : 0]
         : z !== 'v' && Array.isArray(m.q)
           ? m.q.slice(0, 5).map(v => typeof v === 'string' ? v.slice(0, 12) : lim(v, -1200, 1200))
           : null;
