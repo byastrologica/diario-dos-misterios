@@ -1,6 +1,11 @@
 import { DurableObject } from 'cloudflare:workers';
 const MAX_CHAT = 200;
-const ASSENTOS = { balanco: 2, gangorra: 2, escorregador: 1, bicicleta: 1, giragira: 4, pipa: 1, carrossel: 4, barco: 1, balao: 1 };
+const ASSENTOS = { balanco: 2, gangorra: 2, escorregador: 1, bicicleta: 1, giragira: 4, pipa: 1, carrossel: 4, barco: 4, balao: 4 };
+const transporte = ride => ride === 'barco' || ride === 'balao';
+const alturaViagem = (v, now) => {
+  const t = Math.max(0, (now - v.at) * (v.ride === 'barco' ? 1 / 6500 : .0038));
+  return v.from + Math.sign(v.to - v.from) * Math.min(t, Math.abs(v.to - v.from));
+};
 const json = d => JSON.stringify(d);
 export class Sala extends DurableObject {
   constructor(ctx, env) {
@@ -36,6 +41,15 @@ export class Sala extends DurableObject {
   socketsDe(u) { return this.ctx.getWebSockets(u).filter(ws => ws.readyState === 1); }
   paraOutros(u, msg) { const m = json(msg); for (const ws of this.ctx.getWebSockets()) { if (ws.readyState !== 1) continue; if (this.quem(ws).u === u) continue; try { ws.send(m); } catch (e) {} } }
   enviar(u, msg) { const m = json(msg); for (const ws of this.socketsDe(u)) { try { ws.send(m); } catch (e) {} } }
+  passageiros(ride) {
+    return this.ctx.getWebSockets().filter(ws => ws.readyState === 1 && this.quem(ws).ride?.[0] === ride);
+  }
+  avisarTransporte(ride, estado) {
+    const msg = json({ t: 'vl_transporte', ride, estado, agora: Date.now() });
+    for (const ws of this.ctx.getWebSockets()) if (ws.readyState === 1) {
+      if (this.quem(ws).z === 'v') { try { ws.send(msg); } catch (e) {} }
+    }
+  }
   online() {
     const mapa = {};
     for (const ws of this.ctx.getWebSockets()) {
@@ -43,7 +57,7 @@ export class Sala extends DurableObject {
       const a = this.quem(ws);
       if (!a.u) continue;
       const j = a.j || (a.sala && this.salas && this.salas[a.sala] ? this.salas[a.sala].jogo : '');
-      mapa[a.u] = { u: a.u, n: a.n || '', f: a.f || '', sala: a.sala || '', j, c: a.c || '', p: a.p || null, z: a.z || 's', av: a.av || null, q: a.q || null };
+      mapa[a.u] = { u: a.u, n: a.n || '', f: a.f || '', sala: a.sala || '', j, c: a.c || '', p: a.p || null, z: a.z || 's', av: a.av || null, q: a.q || null, tr: a.tr || null };
     }
     return Object.values(mapa);
   }
@@ -140,18 +154,46 @@ export class Sala extends DurableObject {
     }
     if (m.t === 'pos') {
       const p = Array.isArray(m.p) ? m.p.slice(0, 3).map(v => Math.round((+v || 0) * 100) / 100) : null; if (!p) return;
-      const z = m.z === 'v' ? 'v' : 's'; const L = z === 'v' ? [30, -34, 18] : [12, -9, 9]; p[0] = Math.max(-L[0], Math.min(L[0], p[0])); p[1] = Math.max(L[1], Math.min(L[2], p[1])); eu.p = p; eu.z = z;
+      const z = m.z === 'v' ? 'v' : 's', entrouParque = z === 'v' && eu.z !== 'v';
+      const L = z === 'v' ? [30, -34, 18] : [12, -9, 9]; p[0] = Math.max(-L[0], Math.min(L[0], p[0])); p[1] = Math.max(L[1], Math.min(L[2], p[1])); eu.p = p; eu.z = z;
       const lim = (v, a, b) => Math.round(100 * Math.max(a, Math.min(b, Number(v) || 0))) / 100;
-      if (z !== 'v' || m.q?.[0] !== eu.ride?.[0]) eu.ride = null;
+      const saiu = eu.ride?.[0];
+      if (z !== 'v' || m.q?.[0] !== saiu) { eu.ride = null; eu.tr = null; }
       eu.q = z === 'v' && Array.isArray(m.q)
-        ? [eu.ride?.[0] || '', eu.ride?.[1] ?? -1, lim(m.q[2], -1, eu.ride?.[0] === 'balao' ? 52 : 4), lim(m.q[3], -1, 1), lim(m.q[4], 0, .55)]
+        ? [eu.ride?.[0] || '', eu.ride?.[1] ?? -1, lim(m.q[2], -1, 4), lim(m.q[3], -1, 1), lim(m.q[4], 0, .55), Number.isInteger(m.q[5]) && m.q[5] >= 0 && m.q[5] <= 2 ? m.q[5] : -1]
         : null;
       ws.serializeAttachment(eu);
+      if (entrouParque) for (const ride of ['barco', 'balao']) {
+        const estado = this.passageiros(ride).map(s => this.quem(s).tr).find(Boolean) || null;
+        ws.send(json({ t: 'vl_transporte', ride, estado, agora: Date.now() }));
+      }
+      if (!eu.ride && transporte(saiu) && !this.passageiros(saiu).length) this.avisarTransporte(saiu, null);
       this.paraOutros(eu.u, { t: 'pos', u: eu.u, p, z, q: eu.q }); return;
+    }
+    if (m.t === 'vl_transporte') {
+      const ride = eu.ride?.[0], v = eu.tr;
+      if (!transporte(ride) || !v || eu.z !== 'v') return;
+      const at = Date.now(), from = alturaViagem(v, at);
+      let to;
+      if (ride === 'barco') {
+        if (m.acao !== 'navegar' || v.to !== 0) return;
+        to = 1;
+      } else {
+        if (!['subir', 'descer', 'parar'].includes(m.acao)) return;
+        to = m.acao === 'subir' ? 20 : m.acao === 'descer' ? 0 : from;
+      }
+      const estado = { ...v, at, from, to };
+      for (const passageiro of this.passageiros(ride)) {
+        const a = this.quem(passageiro); a.tr = estado; passageiro.serializeAttachment(a);
+      }
+      this.avisarTransporte(ride, estado); return;
     }
     if (m.t === 'vl_assento' && eu.z === 'v') {
       const ride = m.ride, total = typeof ride === 'string' && Object.hasOwn(ASSENTOS, ride) ? ASSENTOS[ride] : 0;
       if (!total) return;
+      const at = Date.now(), origem = m.origem === 1 ? 1 : 0;
+      const trip = transporte(ride) ? this.passageiros(ride).map(s => this.quem(s).tr).find(Boolean) : null;
+      const embarqueFechado = trip && (ride === 'barco' ? trip.origem !== origem || trip.to !== 0 : trip.to !== 0 || alturaViagem(trip, at) > .12);
       const usados = new Set();
       for (const outro of this.ctx.getWebSockets()) {
         if (outro === ws || outro.readyState !== 1) continue;
@@ -160,13 +202,19 @@ export class Sala extends DurableObject {
       }
       let lugar = 0;
       while (usados.has(lugar)) lugar++;
-      if (lugar < total) { eu.ride = [ride, lugar]; ws.serializeAttachment(eu); }
-      ws.send(json({ t: 'vl_assento', ride, lugar: lugar < total ? lugar : -1, pedido: Number(m.pedido) || 0 })); return;
+      if (embarqueFechado) lugar = -2;
+      else if (lugar >= total) lugar = -1;
+      if (lugar >= 0) {
+        eu.ride = [ride, lugar]; eu.tr = transporte(ride) ? trip || { ride, origem, at, from: 0, to: 0 } : null;
+        ws.serializeAttachment(eu);
+        if (eu.tr) this.avisarTransporte(ride, eu.tr);
+      }
+      ws.send(json({ t: 'vl_assento', ride, lugar, estado: eu.tr || null, agora: at, pedido: Number(m.pedido) || 0 })); return;
     }
     if (m.t === 'emo') { const e = String(m.e || ''); if (['👋', '😂', '❤️', '👍', '🎉', '😮'].includes(e)) this.paraOutros(eu.u, { t: 'emo', u: eu.u, e }); return; }
     await this.carregar();
     if (m.t === 'ola') {
-      eu.n = String(m.n || '').slice(0, 30); eu.f = String(m.f || '').slice(0, 60); eu.sala = ''; eu.j = ''; eu.z = 's'; eu.p = null; eu.ride = null; eu.q = null;
+      eu.n = String(m.n || '').slice(0, 30); eu.f = String(m.f || '').slice(0, 60); eu.sala = ''; eu.j = ''; eu.z = 's'; eu.p = null; eu.ride = null; eu.tr = null; eu.q = null;
       eu.c = /^#[0-9a-f]{3,8}$/i.test(String(m.c || '')) ? String(m.c) : '';
       eu.av = null;
       if (m.av && typeof m.av === 'object') { const av = {}; for (const k of ['p', 'h', 'hc', 'r', 'rc', 'c', 's', 'a', 'o', 'b']) { const v = m.av[k]; if (Number.isInteger(v) && v >= -1 && v <= 40) av[k] = v; } eu.av = av; }
@@ -308,7 +356,12 @@ export class Sala extends DurableObject {
       this.enviar(outro, msg); this.enviar(eu.u, msg); return;
     }
   }
-  async webSocketClose(ws) { try { ws.close(); } catch (e) {} this.avisarOnline(); }
+  async webSocketClose(ws) {
+    const ride = this.quem(ws).ride?.[0];
+    try { ws.close(); } catch (e) {}
+    if (transporte(ride) && !this.passageiros(ride).some(s => s !== ws)) this.avisarTransporte(ride, null);
+    this.avisarOnline();
+  }
   async webSocketError(ws) { this.avisarOnline(); }
 }
 export default {
