@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 const MAX_CHAT = 200;
-const ASSENTOS = { balanco: 2, gangorra: 2, escorregador: 1, bicicleta: 1, giragira: 4, pipa: 1 };
+const ASSENTOS = { balanco: 2, gangorra: 2, escorregador: 1, bicicleta: 1, giragira: 4, pipa: 1, carrossel: 4, barco: 1, balao: 1 };
 const json = d => JSON.stringify(d);
 export class Sala extends DurableObject {
   constructor(ctx, env) {
@@ -144,7 +144,7 @@ export class Sala extends DurableObject {
       const lim = (v, a, b) => Math.round(100 * Math.max(a, Math.min(b, Number(v) || 0))) / 100;
       if (z !== 'v' || m.q?.[0] !== eu.ride?.[0]) eu.ride = null;
       eu.q = z === 'v' && Array.isArray(m.q)
-        ? [eu.ride?.[0] || '', eu.ride?.[1] ?? -1, lim(m.q[2], -1, 4), lim(m.q[3], -1, 1), lim(m.q[4], 0, .55)]
+        ? [eu.ride?.[0] || '', eu.ride?.[1] ?? -1, lim(m.q[2], -1, eu.ride?.[0] === 'balao' ? 52 : 4), lim(m.q[3], -1, 1), lim(m.q[4], 0, .55)]
         : null;
       ws.serializeAttachment(eu);
       this.paraOutros(eu.u, { t: 'pos', u: eu.u, p, z, q: eu.q }); return;
