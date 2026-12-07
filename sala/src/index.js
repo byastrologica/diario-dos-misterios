@@ -144,6 +144,35 @@ export class Sala extends DurableObject {
       this.gAvisa(g, msg); this.enviar(eu.u, msg); return;
     }
   }
+  /* Mooncraft: a base na Lua é uma só para todo mundo (cada peça guardada numa chave) */
+  async luaCarrega() {
+    if (!this.luaB) { this.luaB = new Map(); const L = await this.ctx.storage.list({ prefix: 'lb:' }); for (const [k, v] of L) this.luaB.set(k.slice(3), v); }
+    return this.luaB;
+  }
+  paraLua(u, msg) { const m = json(msg); for (const w of this.ctx.getWebSockets()) { if (w.readyState !== 1) continue; const a = this.quem(w); if (a.u === u || a.z !== 'l') continue; try { w.send(m); } catch (e) {} } }
+  async luaMsg(ws, eu, m) {
+    const B = await this.luaCarrega();
+    if (m.t === 'lua_ini') { ws.send(json({ t: 'lua_mundo', b: [...B.values()] })); return; }
+    const agora = Date.now(); this.rl = this.rl || new WeakMap(); const lq = (this.rl.get(ws) || []).filter(t => agora - t < 1000); if (lq.length >= 25) return; lq.push(agora); this.rl.set(ws, lq);
+    const FORMAS = ['cubo', 'meio', 'rampa', 'escada', 'pilar', 'cupula', 'placa'];
+    if (m.t === 'lua_por') {
+      const b = Array.isArray(m.b) ? m.b : [], [x, y, z] = b.slice(0, 3).map(v => Math.round(+v)), id = String(b[3] || '').slice(0, 12), f = String(b[4] || ''), r = Math.round(+b[5]) & 3;
+      if (![x, y, z].every(Number.isFinite) || Math.abs(x) > 130 || Math.abs(z) > 130 || y < -30 || y > 220 || !/^[a-z]+$/.test(id) || !FORMAS.includes(f)) return;
+      const k = x + ',' + y + ',' + z; if (B.has(k) || B.size >= 8000) return;
+      const v = [x, y, z, id, f, r, eu.u]; B.set(k, v); await this.ctx.storage.put('lb:' + k, v);
+      this.paraLua(eu.u, { t: 'lua_por', b: v }); return;
+    }
+    if (m.t === 'lua_tirar') {
+      const k = String(m.k || '').slice(0, 30); if (!B.has(k)) return;
+      B.delete(k); await this.ctx.storage.delete('lb:' + k); this.paraLua(eu.u, { t: 'lua_tirar', k, u: eu.u }); return;
+    }
+    if (m.t === 'lua_limpar') {
+      const ks = [...B.entries()].filter(([, v]) => v[6] === eu.u).map(([k]) => k).slice(0, 2000); if (!ks.length) return;
+      for (const k of ks) B.delete(k);
+      for (let i = 0; i < ks.length; i += 128) await this.ctx.storage.delete(ks.slice(i, i + 128).map(k => 'lb:' + k));
+      const msg = { t: 'lua_tirados', ks, u: eu.u }; this.paraLua(eu.u, msg); ws.send(json(msg)); return;
+    }
+  }
   async webSocketMessage(ws, raw) {
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
     const eu = this.quem(ws);
@@ -154,14 +183,16 @@ export class Sala extends DurableObject {
     }
     if (m.t === 'pos') {
       const p = Array.isArray(m.p) ? m.p.slice(0, 3).map(v => Math.round((+v || 0) * 100) / 100) : null; if (!p) return;
-      const z = m.z === 'v' ? 'v' : 's', entrouParque = z === 'v' && eu.z !== 'v';
-      const L = z === 'v' ? [30, -34, 18] : [12, -9, 9]; p[0] = Math.max(-L[0], Math.min(L[0], p[0])); p[1] = Math.max(L[1], Math.min(L[2], p[1])); eu.p = p; eu.z = z;
+      const z = m.z === 'v' ? 'v' : m.z === 'l' ? 'l' : 's', entrouParque = z === 'v' && eu.z !== 'v';
+      const L = z === 'v' ? [30, -34, 18] : z === 'l' ? [125, -125, 125] : [12, -9, 9]; p[0] = Math.max(-L[0], Math.min(L[0], p[0])); p[1] = Math.max(L[1], Math.min(L[2], p[1])); eu.p = p; eu.z = z;
       const lim = (v, a, b) => Math.round(100 * Math.max(a, Math.min(b, Number(v) || 0))) / 100;
       const saiu = eu.ride?.[0];
       if (z !== 'v' || m.q?.[0] !== saiu) { eu.ride = null; eu.tr = null; }
       eu.q = z === 'v' && Array.isArray(m.q)
         ? [eu.ride?.[0] || '', eu.ride?.[1] ?? -1, lim(m.q[2], -1, 4), lim(m.q[3], -1, 1), lim(m.q[4], 0, .55), Number.isInteger(m.q[5]) && m.q[5] >= 0 && m.q[5] <= 2 ? m.q[5] : -1]
-        : null;
+        : z !== 'v' && Array.isArray(m.q)
+          ? m.q.slice(0, 5).map(v => typeof v === 'string' ? v.slice(0, 12) : lim(v, -500, 500))
+          : null;
       ws.serializeAttachment(eu);
       if (entrouParque) for (const ride of ['barco', 'balao']) {
         const estado = this.passageiros(ride).map(s => this.quem(s).tr).find(Boolean) || null;
@@ -211,6 +242,21 @@ export class Sala extends DurableObject {
       }
       ws.send(json({ t: 'vl_assento', ride, lugar, estado: eu.tr || null, agora: at, pedido: Number(m.pedido) || 0 })); return;
     }
+    if (m.t === 'bal') {
+      const x = String(m.x || '').replace(/\s+/g, ' ').trim().slice(0, 140); if (!x) return;
+      const agora = Date.now(); if (eu.bt && agora - eu.bt < 1200) return; eu.bt = agora; ws.serializeAttachment(eu);
+      const z = eu.z || 's', msg = json({ t: 'bal', u: eu.u, n: eu.n || eu.u, x });
+      for (const w of this.ctx.getWebSockets()) { if (w.readyState !== 1) continue; const a = this.quem(w); if (!a.u || a.u === eu.u || (a.z || 's') !== z) continue; try { w.send(msg); } catch (e) {} }
+      return;
+    }
+    if (m.t === 'buzz') {
+      const para = String(m.para || '').toLowerCase(); if (!para || para === eu.u || !this.socketsDe(para).length) return;
+      const agora = Date.now(), ESPERA = 8000;
+      if (eu.zt && agora - eu.zt < ESPERA) { ws.send(json({ t: 'buzz_espera', s: Math.ceil((ESPERA - (agora - eu.zt)) / 1000) })); return; }
+      eu.zt = agora; ws.serializeAttachment(eu);
+      this.enviar(para, { t: 'buzz', de: eu.u, n: eu.n || eu.u }); ws.send(json({ t: 'buzz_ok', para })); return;
+    }
+    if (m.t === 'lua_ini' || m.t === 'lua_por' || m.t === 'lua_tirar' || m.t === 'lua_limpar') { await this.luaMsg(ws, eu, m); return; }
     if (m.t === 'emo') { const e = String(m.e || ''); if (['👋', '😂', '❤️', '👍', '🎉', '😮'].includes(e)) this.paraOutros(eu.u, { t: 'emo', u: eu.u, e }); return; }
     await this.carregar();
     if (m.t === 'ola') {
