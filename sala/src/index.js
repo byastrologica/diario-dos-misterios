@@ -1,7 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 const MAX_CHAT = 200;
-const ASSENTOS = { balanco: 2, gangorra: 2, escorregador: 1, bicicleta: 1, giragira: 4, pipa: 1, carrossel: 4, barco: 4, balao: 4 };
-const transporte = ride => ride === 'barco' || ride === 'balao';
+const ASSENTOS = { balanco: 2, gangorra: 2, escorregador: 1, bicicleta: 1, giragira: 4, pipa: 1, carrossel: 4, barco: 4, balao: 4, submarino: 4 };
+const transporte = ride => ride === 'barco' || ride === 'balao' || ride === 'submarino';
 const alturaViagem = (v, now) => {
   const t = Math.max(0, (now - v.at) * (v.ride === 'barco' ? 1 / 6500 : .0038));
   return v.from + Math.sign(v.to - v.from) * Math.min(t, Math.abs(v.to - v.from));
@@ -163,16 +163,40 @@ export class Sala extends DurableObject {
         ? [eu.ride?.[0] || '', eu.ride?.[1] ?? -1, lim(m.q[2], -1, 4), lim(m.q[3], -1, 1), lim(m.q[4], 0, .55), Number.isInteger(m.q[5]) && m.q[5] >= 0 && m.q[5] <= 2 ? m.q[5] : -1]
         : null;
       ws.serializeAttachment(eu);
-      if (entrouParque) for (const ride of ['barco', 'balao']) {
+      if (entrouParque) for (const ride of ['barco', 'balao', 'submarino']) {
         const estado = this.passageiros(ride).map(s => this.quem(s).tr).find(Boolean) || null;
         ws.send(json({ t: 'vl_transporte', ride, estado, agora: Date.now() }));
       }
       if (!eu.ride && transporte(saiu) && !this.passageiros(saiu).length) this.avisarTransporte(saiu, null);
       this.paraOutros(eu.u, { t: 'pos', u: eu.u, p, z, q: eu.q }); return;
     }
+    if (m.t === 'vl_sub') {
+      if (eu.z !== 'v' || eu.ride?.[0] !== 'submarino' || eu.ride[1] !== 0 || !eu.tr) return;
+      const antes = eu.tr, at = Date.now();
+      let estado;
+      if (m.acao === 'mergulhar' && !antes.partida) {
+        estado = { ...antes, partida: at, at, p: [0, 0, 0, 0] };
+      } else if (m.acao === 'atracar' && antes.partida) {
+        estado = { ...antes, partida: 0, at, p: [0, 0, 0, 0] };
+      } else if (antes.partida && Array.isArray(m.p) && m.p.length === 4 && m.p.every(Number.isFinite) && at - antes.at >= 65) {
+        const [x, profundidade, z, yaw] = m.p, [px, py, pz] = antes.p;
+        const alcance = Math.min(5, .25 + (at - antes.at) * .008);
+        const limita = (v, a, b) => Math.max(a, Math.min(v, b));
+        estado = { ...antes, at, p: [
+          limita(x, Math.max(px - alcance, -45), Math.min(px + alcance, 45)),
+          limita(profundidade, Math.max(py - alcance, 0), Math.min(py + alcance, 21)),
+          limita(z, Math.max(pz - alcance, -45), Math.min(pz + alcance, 45)),
+          Math.atan2(Math.sin(yaw), Math.cos(yaw))
+        ] };
+      } else return;
+      for (const passageiro of this.passageiros('submarino')) {
+        const a = this.quem(passageiro); a.tr = estado; passageiro.serializeAttachment(a);
+      }
+      this.avisarTransporte('submarino', estado); return;
+    }
     if (m.t === 'vl_transporte') {
       const ride = eu.ride?.[0], v = eu.tr;
-      if (!transporte(ride) || !v || eu.z !== 'v') return;
+      if ((ride !== 'barco' && ride !== 'balao') || !v || eu.z !== 'v') return;
       const at = Date.now(), from = alturaViagem(v, at);
       let to;
       if (ride === 'barco') {
@@ -193,19 +217,21 @@ export class Sala extends DurableObject {
       if (!total) return;
       const at = Date.now(), origem = m.origem === 1 ? 1 : 0;
       const trip = transporte(ride) ? this.passageiros(ride).map(s => this.quem(s).tr).find(Boolean) : null;
-      const embarqueFechado = trip && (ride === 'barco' ? trip.origem !== origem || trip.to !== 0 : trip.to !== 0 || alturaViagem(trip, at) > .12);
+      const sub = ride === 'submarino';
+      const jaEmbarcado = sub && eu.ride?.[0] === ride;
+      const embarqueFechado = trip && (sub ? trip.partida && !jaEmbarcado : ride === 'barco' ? trip.origem !== origem || trip.to !== 0 : trip.to !== 0 || alturaViagem(trip, at) > .12);
       const usados = new Set();
       for (const outro of this.ctx.getWebSockets()) {
         if (outro === ws || outro.readyState !== 1) continue;
         const a = this.quem(outro);
         if (a.z === 'v' && a.ride?.[0] === ride) usados.add(a.ride[1]);
       }
-      let lugar = 0;
-      while (usados.has(lugar)) lugar++;
+      let lugar = sub && Number.isInteger(m.lugar) ? m.lugar : 0;
+      if (!sub) while (usados.has(lugar)) lugar++;
       if (embarqueFechado) lugar = -2;
-      else if (lugar >= total) lugar = -1;
+      else if (lugar < 0 || lugar >= total || usados.has(lugar)) lugar = -1;
       if (lugar >= 0) {
-        eu.ride = [ride, lugar]; eu.tr = transporte(ride) ? trip || { ride, origem, at, from: 0, to: 0 } : null;
+        eu.ride = [ride, lugar]; eu.tr = sub ? trip || { ride, at, partida: 0, p: [0, 0, 0, 0] } : transporte(ride) ? trip || { ride, origem, at, from: 0, to: 0 } : null;
         ws.serializeAttachment(eu);
         if (eu.tr) this.avisarTransporte(ride, eu.tr);
       }
