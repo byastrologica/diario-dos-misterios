@@ -154,7 +154,7 @@ export class Sala extends DurableObject {
     const B = await this.luaCarrega();
     if (m.t === 'lua_ini') { ws.send(json({ t: 'lua_mundo', b: [...B.values()] })); return; }
     const agora = Date.now(); this.rl = this.rl || new WeakMap(); const lq = (this.rl.get(ws) || []).filter(t => agora - t < 1000); if (lq.length >= 25) return; lq.push(agora); this.rl.set(ws, lq);
-    const FORMAS = ['cubo', 'meio', 'rampa', 'escada', 'pilar', 'cupula', 'placa'];
+    const FORMAS = ['cubo', 'meio', 'rampa', 'escada', 'pilar', 'cupula', 'placa', 'obj'];
     if (m.t === 'lua_por') {
       const b = Array.isArray(m.b) ? m.b : [], [x, y, z] = b.slice(0, 3).map(v => Math.round(+v)), id = String(b[3] || '').slice(0, 12), f = String(b[4] || ''), r = Math.round(+b[5]) & 3;
       if (![x, y, z].every(Number.isFinite) || Math.abs(x) > 130 || Math.abs(z) > 130 || y < -30 || y > 220 || !/^[a-z]+$/.test(id) || !FORMAS.includes(f)) return;
@@ -185,7 +185,7 @@ export class Sala extends DurableObject {
   async histMsg(ws, eu, m) {
     const h = await this.histCarrega(), agora = Date.now();
     if (m.t === 'hist') { ws.send(json({ t: 'hist', h })); return; }
-    if (m.t === 'hist_bunker') { if (h.etapa >= 2) { ws.send(json({ t: 'hist', h })); return; } h.etapa = 2; h.pistas = []; await this.histGrava(); this.paraTodos({ t: 'hist', h, abd: eu.u, n: eu.n || eu.u }); return; }
+    if (m.t === 'hist_bunker') { if (h.etapa === 2) { ws.send(json({ t: 'hist', h })); return; } h.etapa = 2; h.pistas = []; await this.histGrava(); this.paraTodos({ t: 'hist', h, abd: eu.u, n: eu.n || eu.u }); return; }
     if (m.t === 'hist_reinicia') { if (h.etapa < 3) return; h.etapa = 0; h.pistas = []; await this.histGrava(); this.paraTodos({ t: 'hist', h }); return; }
     if (m.t !== 'lua_av') return;
     const L = this.lavEstado(), ev = String(m.ev || '');
@@ -204,7 +204,7 @@ export class Sala extends DurableObject {
       return; }
     if (ev === 'pista') { const i = Math.round(+m.i); if (h.etapa !== 2 || !(i >= 0 && i < 5) || h.pistas[i]) return; h.pistas[i] = 1; await this.histGrava(); this.paraTodos({ t: 'hist', h, pista: i, u: eu.u, n: eu.n || eu.u }); return; }
     if (ev === 'chefe') { if (h.etapa !== 2 || L.chefe) return; L.chefe = { vida: 12, reforco: agora + 12000 }; this.paraLuaTodos({ t: 'lua_av', ev: 'chefe', vida: 12, u: eu.u, n: eu.n || eu.u, agora }, eu.u); return; }
-    if (ev === 'acerta') { if (!L.chefe) return; L.chefe.vida--; if (L.chefe.vida > 0) { this.paraLuaTodos({ t: 'lua_av', ev: 'vida', vida: L.chefe.vida, u: eu.u }, eu.u); return; }
+    if (ev === 'acerta') { if (!L.chefe) return; L.chefe.vida -= Math.max(1, Math.min(3, Math.round(+m.n) || 1)); if (L.chefe.vida > 0) { this.paraLuaTodos({ t: 'lua_av', ev: 'vida', vida: L.chefe.vida, u: eu.u }, eu.u); return; }
       L.chefe = null; L.ataque = null; L.prox = agora + 300000; h.etapa = 3; await this.histGrava();
       this.paraLuaTodos({ t: 'lua_av', ev: 'vitoria', u: eu.u, n: eu.n || eu.u, prox: L.prox, agora }, eu.u); this.paraTodos({ t: 'hist', h }); return; }
   }
@@ -219,14 +219,14 @@ export class Sala extends DurableObject {
     if (m.t === 'pos') {
       const p = Array.isArray(m.p) ? m.p.slice(0, 3).map(v => Math.round((+v || 0) * 100) / 100) : null; if (!p) return;
       const z = m.z === 'v' ? 'v' : m.z === 'l' ? 'l' : 's', entrouParque = z === 'v' && eu.z !== 'v';
-      const L = z === 'v' ? [30, -34, 18] : z === 'l' ? [700, -700, 700] : [12, -9, 9]; p[0] = Math.max(-L[0], Math.min(L[0], p[0])); p[1] = Math.max(L[1], Math.min(L[2], p[1])); eu.p = p; eu.z = z;
+      const L = z === 'v' ? [42, -42, 32] : z === 'l' ? [700, -700, 700] : [12, -9, 9]; p[0] = Math.max(-L[0], Math.min(L[0], p[0])); p[1] = Math.max(L[1], Math.min(L[2], p[1])); eu.p = p; eu.z = z;
       const lim = (v, a, b) => Math.round(100 * Math.max(a, Math.min(b, Number(v) || 0))) / 100;
       const saiu = eu.ride?.[0];
       if (z !== 'v' || m.q?.[0] !== saiu) { eu.ride = null; eu.tr = null; }
       eu.q = z === 'v' && Array.isArray(m.q)
         ? [eu.ride?.[0] || '', eu.ride?.[1] ?? -1, lim(m.q[2], -1, 4), lim(m.q[3], -1, 1), lim(m.q[4], 0, .55), Number.isInteger(m.q[5]) && m.q[5] >= 0 && m.q[5] <= 2 ? m.q[5] : -1, m.q[6] === 1 ? 1 : 0]
         : z !== 'v' && Array.isArray(m.q)
-          ? m.q.slice(0, 5).map(v => typeof v === 'string' ? v.slice(0, 12) : lim(v, -1200, 1200))
+          ? m.q.slice(0, 6).map(v => typeof v === 'string' ? v.slice(0, 12) : lim(v, -1200, 1200))
           : null;
       ws.serializeAttachment(eu);
       if (entrouParque) for (const ride of ['barco', 'balao']) {
