@@ -5753,8 +5753,8 @@ function vlJogoFecha(trocando){if(!VLJOGO)return;const G=VLJOGO;VLJOGO=null;if(G
 function vlConfete(o){const c=document.createElement('div');c.className='vlconf';const cs=['#ff5fa2','#ffd23a','#5ff0ff','#7ee07e','#b39bff','#ff8a3a'];
  c.innerHTML=Array.from({length:60},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cs[i%6]};animation-delay:${Math.random()*.6}s;animation-duration:${1.6+Math.random()*1.4}s;transform:rotate(${Math.random()*360}deg)"></i>`).join('');o.appendChild(c);setTimeout(()=>c.remove(),3400)}
 function vlHorizonte(T,cena,{M,add,caixa,cil,anims}){
- const conjunto=new T.Group();conjunto.position.set(-19,1.25,11);conjunto.rotation.y=-Math.PI/2;conjunto.scale.setScalar(.76);cena.add(conjunto);
- conjunto.visible=false;
+ /* o prédio do Salão de Jogos fica com a porta da frente virada para a porta da ilha do piquenique (as duas no mesmo eixo) */
+ const conjunto=new T.Group();conjunto.position.set(-19,1.25,11);conjunto.rotation.y=Math.atan2(-19,7);conjunto.scale.setScalar(.76);cena.add(conjunto);
  const A=(geo,mat,x,y,z,pai=conjunto)=>add(geo,mat,x,y,z,pai);
  const C=(w,h,d,mat,x,y,z,pai=conjunto)=>caixa(w,h,d,mat,x,y,z,pai);
  const L=(r1,r2,h,mat,x,y,z,pai=conjunto,seg=20)=>cil(r1,r2,h,mat,x,y,z,pai,seg);
@@ -5763,11 +5763,22 @@ function vlHorizonte(T,cena,{M,add,caixa,cil,anims}){
  C(24,.19,18,M('#c58f63'),0,-.10,0);
  for(const x of [-11.97,11.97])C(.18,4,18,tijolo,x,2,0);
  for(const z of [-8.97,8.97])for(const x of [-6.6,6.6])C(10.8,4,.18,tijolo,x,2,z);
+ C(2.4,4,.18,tijolo,0,2,8.97);/* a parede do fundo fica fechada: a saída para o teleférico agora é na lateral */
  const telhado=new T.Group();conjunto.add(telhado);
+ /* oitões (triângulos das pontas do telhado) */
+ {const sh=new T.Shape();sh.moveTo(-9.2,0);sh.lineTo(9.2,0);sh.lineTo(0,3.25);sh.closePath();const gg=new T.ExtrudeGeometry(sh,{depth:.2,bevelEnabled:false});
+  for(const x of [-11.97,11.97]){const m=new T.Mesh(gg,tijolo);m.rotation.y=Math.PI/2;m.position.set(x-.1,3.98,0);telhado.add(m)}}
  for(const z of [-4.7,4.7]){
   const roof=C(25,.27,10.14,telha,0,5.2,z,telhado);roof.rotation.x=z>0?.36:-.36
  }
  C(24.8,.23,.3,M('#d1a268'),0,7.01,0,telhado);
+ /* "Bastiland" bem bonito escrito no telhado, dos dois lados */
+ {const tx=mundoTex(T,1024,320,(x,w,h)=>{x.clearRect(0,0,w,h);mundoRR(x,14,14,w-28,h-28,90);const fg=x.createLinearGradient(0,0,w,0);fg.addColorStop(0,'#2b1650');fg.addColorStop(1,'#4a1f6e');x.fillStyle=fg;x.fill();x.lineWidth=12;x.strokeStyle='#ffd23a';x.stroke();
+   x.font='italic 900 178px Nunito,"Arial Black",sans-serif';x.textAlign='center';x.textBaseline='middle';const g=x.createLinearGradient(0,60,0,260);g.addColorStop(0,'#fff27a');g.addColorStop(.45,'#ff7ad1');g.addColorStop(1,'#6fe8ff');
+   x.lineJoin='round';x.lineWidth=22;x.strokeStyle='#1b0d33';x.strokeText('Bastiland',w/2,h/2+8);x.fillStyle=g;x.fillText('Bastiland',w/2,h/2+8);x.lineWidth=4;x.strokeStyle='rgba(255,255,255,.85)';x.strokeText('Bastiland',w/2,h/2+8);
+   x.fillStyle='#fff6a8';for(const [sx,sy,r] of [[90,70,16],[940,80,14],[120,250,11],[905,245,18],[60,160,9],[965,165,10]]){x.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rr=i%2?r*.42:r;x.lineTo(sx+Math.cos(a)*rr,sy+Math.sin(a)*rr)}x.closePath();x.fill()}});
+  for(const z of [-4.7,4.7]){const pl=new T.Mesh(new T.PlaneGeometry(21,6.6),new T.MeshBasicMaterial({map:tx,transparent:true,fog:false}));pl.position.set(0,5.2+.16,z);pl.rotation.set(z>0?.36:-.36,0,0,'XYZ');
+   const q=new T.Object3D();q.rotation.set(-Math.PI/2,0,z<0?Math.PI:0);pl.quaternion.multiply(q.quaternion);pl.position.y+=.02;telhado.add(pl)}}
  C(6.9,.025,4,M('#674385'),0,.02,1.4);
  const mesaFeltro=M('#2e8065'),mesaMadeira=M('#784d3c'),mesaAzul=M('#2e5d9d');
  for(const e of MUNDO_EST){
@@ -5780,17 +5791,19 @@ function vlHorizonte(T,cena,{M,add,caixa,cil,anims}){
  }
  for(const x of [-12.02,12.02])for(const z of [-5,0,5])C(.16,1.22,1.32,luz,x,2.55,z);
  C(2.35,2.72,.19,M('#834e75'),0,1.36,-9.04);
- C(2.35,2.72,.19,M('#83505a'),0,1.36,9.04);
+ C(2.35,2.72,.19,M('#83505a'),12.04,1.36,0).rotation.y=Math.PI/2;
  C(4.8,.13,3.8,pedra,0,-.04,-10.7);
- const cabo=mundoTeleferico(T,conjunto,{add:A,caixa:C,cil:L,D:18});
+ /* teleférico e cúpula na lateral do salão (o lado da frente fica livre, de frente para a ilha) */
+ const lado=new T.Group();lado.position.x=3;lado.rotation.y=Math.PI/2;conjunto.add(lado);
+ const A2=(geo,mat,x,y,z,pai=lado)=>add(geo,mat,x,y,z,pai),C2=(w,h,d,mat,x,y,z,pai=lado)=>caixa(w,h,d,mat,x,y,z,pai),L2=(r1,r2,h,mat,x,y,z,pai=lado,seg=20)=>cil(r1,r2,h,mat,x,y,z,pai,seg);
+ const cabo=mundoTeleferico(T,lado,{add:A2,caixa:C2,cil:L2,D:18});
  const movimentos=[];
- mundoIlhasFantasia(T,conjunto,{add:A,D:18,anims:movimentos,domo:true});
+ mundoIlhasFantasia(T,lado,{add:A2,D:18,anims:movimentos,domo:true});
  // A cúpula tem um fundo escuro, deixando à vista a estação e os modelos das ilhas.
- L(18.9,16.2,.55,M('#302454',{fog:false}),0,-1.45,30,conjunto,60);
+ L2(18.9,16.2,.55,M('#302454',{fog:false}),0,-1.45,30,lado,60);
  anims.push(t=>{
-  conjunto.visible=!!cena.userData.horizonte;
-  telhado.visible=!cena.userData.vistaAerea;
-  if(conjunto.visible){cabo.posicao((1-Math.cos(t*.29))*.5,t,true);for(const f of movimentos)f(t)}
+  /* o salão (com telhado) fica sempre à vista, e o teleférico anda o tempo todo: dá para ver do alto do balão */
+  cabo.posicao((1-Math.cos(t*.29))*.5,t,true);for(const f of movimentos)f(t)
  });
  function rotulo(nome,x,y,z,cor,w){
   const placa=mundoRotulo(T,nome,cor);placa.scale.set(w,w*.25,1);placa.position.set(x,y,z);placa.visible=false;
@@ -6133,7 +6146,10 @@ function vlCria(T,wrap){
    const nev=new T.Mesh(new T.CylinderGeometry(104,104,9,64,1,true),new T.MeshBasicMaterial({map:nevT,transparent:true,depthWrite:false,fog:false,side:T.DoubleSide}));nev.position.set(0,3,-6);serra.add(nev);
    const nev2=nev.clone();nev2.scale.set(1.18,1.4,1.18);nev2.position.y=8;serra.add(nev2)}
  paraAmb(iAmb);
- const ilhota={x:-8.35,z:-14.7,r:5.4};
+ /* coordenadas da paisagem -> coordenadas das ilhas (as ilhas ficam giradas em relação à paisagem) */
+ const amb=(ex,ez)=>{const c=Math.cos(GIRO_AMB),s=Math.sin(GIRO_AMB),z=ez-4;return[ex*c+z*s,4-ex*s+z*c]};
+ /* a ilha do balão fica separada e mais longe: só se chega de barquinho, e lá de cima dá para ver todas as ilhas e a rota do submarino */
+ const ilhota=(()=>{const [x,z]=amb(-7.25,-23.05);return{x,z,r:5.4}})();
  const terras=[{x:0,z:4,r:9.5}].concat(VL_ILHAS,ilhota);
  terras.forEach(I=>{cil(I.r,I.r+.25,.6,terra,I.x,-.3,I.z,cena,48);const tp=add(new T.CircleGeometry(I.r,48),grama,I.x,.005,I.z);tp.rotation.x=-Math.PI/2});
  /* pontes de madeira */
@@ -6151,8 +6167,8 @@ function vlCria(T,wrap){
  /* árvores, flores e coisas do piquenique */
  const arvore=(x,z,s=1)=>{cil(.18*s,.24*s,1.6*s,M('#7a4f2a'),x,.8*s,z,cena,8);const c=['#3f9a3f','#4fae49','#2f8a3a','#5fbf55'][Math.floor(Math.abs(x*7+z))%4];[[0,2.1,0,1.1],[.5,1.8,.2,.8],[-.45,1.85,-.2,.85]].forEach(([a,b,cc,r])=>add(new T.SphereGeometry(r*s,12,10),M(c),x+a*s,b*s,z+cc*s));sombra(x,0,z,2.6*s,2.6*s)};
  iAmb=cena.children.length;for(let i=0;i<46;i++){const a=i/46*Math.PI*2+Math.random()*.08,r=48+Math.random()*30;arvore(Math.cos(a)*r,Math.sin(a)*r-6,1+Math.random()*.8)}paraAmb(iAmb);
- [[-6.5,9],[3,11.5],[-8.4,1.5],[21.5,-5],[-21.5,-5]].forEach(([x,z])=>arvore(x,z,.9));
- arvore(ilhota.x+2.68,ilhota.z+.38,.55);
+ [[-6.5,9],[3,11.5],[-5.6,-.6],[21.5,-5],[-21.5,-5]].forEach(([x,z])=>arvore(x,z,.9));
+ arvore(ilhota.x+.4,ilhota.z+3.3,.55);
  iAmb=cena.children.length;vlHorizonte(T,cena,{M,add,caixa,cil,anims});paraAmb(iAmb);
  const flor=new T.InstancedMesh(new T.SphereGeometry(.05,6,4).scale(1,.5,1),new T.MeshBasicMaterial({color:'#fff'}),220);const mx=new T.Matrix4(),corF=new T.Color();let fi=0;
  terras.forEach(I=>{for(let k=0;k<55&&fi<220;k++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*(I.r-.6);mx.makeTranslation(I.x+Math.cos(a)*r,.06,I.z+Math.sin(a)*r);flor.setMatrixAt(fi,mx);flor.setColorAt(fi,corF.set(['#ffffff','#ffe14a','#ff7ab0','#b38cff'][fi%4]));fi++}});cena.add(flor);
@@ -6273,10 +6289,9 @@ function vlCria(T,wrap){
   p.setXYZ(0,pipaAt.x,.94,pipaAt.z);p.setXYZ(1,pipa.position.x,pipa.position.y-.8,pipa.position.z);p.needsUpdate=true
  }
  /* barquinho, dois píeres e balão cativo */
- const cais=[
-  {x:-5.42,z:-2.83,bx:-5.92,bz:-4.05},
-  {x:-7.4,z:-12.9,bx:-7.8,bz:-12.05}
- ];
+ const cais=(()=>{const a=-105*Math.PI/180,c0={x:Math.sin(a)*8,z:4+Math.cos(a)*8,bx:Math.sin(a)*10.6,bz:4+Math.cos(a)*10.6};
+  const dx=c0.bx-ilhota.x,dz=c0.bz-ilhota.z,d=Math.hypot(dx,dz),ux=dx/d,uz=dz/d;
+  return[c0,{x:ilhota.x+ux*3.6,z:ilhota.z+uz*3.6,bx:ilhota.x+ux*6.6,bz:ilhota.z+uz*6.6}]})();
  const lugaresVeiculo=[[-.36,.42],[.36,.42],[-.36,-.46],[.36,-.46]];
  const madeiraBarco=M('#a86740'),escuroBarco=M('#643e38'),verdeBarco=M('#4eabb0'),ouroBarco=M('#e8ba75');
  const barcos=cais.map((c,i)=>{
@@ -6284,7 +6299,7 @@ function vlCria(T,wrap){
   caixa(1.53,.14,2.09,madeiraBarco,0,-.047,.62,g);
   for(const x of [-.65,.65])for(const z of [.2,1.59])cil(.063,.075,.97,escuroBarco,x,.38,z,g,10);
   for(let k=0;k<6;k++)caixa(1.52,.014,.043,escuroBarco,0,.031,k*.34-.33,g);
-  return {ride:'barco',nome:'Barquinho',txt:i?'pegar o barco de volta':'pegar o barco para a ilhota',g,x:c.x,z:c.z,alcance:2.28,origem:i}
+  return {ride:'barco',nome:'Barquinho',txt:i?'pegar o barco de volta':'pegar o barco para a ilha do balão',g,x:c.x,z:c.z,alcance:2.28,origem:i}
  });
  function barcoModelo(){
   const g=new T.Group(),perfil=new T.Shape();
@@ -6299,7 +6314,7 @@ function vlCria(T,wrap){
   cena.add(g);return{g}
  }
  const barcosModelo=cais.map(()=>barcoModelo());
- barcosModelo.forEach((modelo,i)=>{modelo.g.userData.barco=barcos[i]});/* o barco da ilhota saiu: dá para ir pela ponte da Nerdolândia e do fliperama */barcos.forEach(b=>{b.g.visible=false});
+ barcosModelo.forEach((modelo,i)=>{modelo.g.userData.barco=barcos[i]});
  const baseBalao=new T.Group();baseBalao.position.set(ilhota.x-2.45,0,ilhota.z-2.05);cena.add(baseBalao);
  const aerostato=new T.Group();baseBalao.add(aerostato);
  {
@@ -6515,11 +6530,16 @@ function vlCria(T,wrap){
   anims.push(t=>{sub.position.y=.05+Math.sin(t*1.3)*.07;sub.rotation.z=Math.sin(t*.9)*.04});
   const ex=ux*(r0-.8),ez=4+uz*(r0-.8);
   return{g,manut:true,txt:'ver o píer do Yellow Submarine',x:ex,z:ez,alcance:2.4,bx:ux*(r0+.5),bz:4+uz*(r0+.5)}})();
+ /* boias amarelas marcando a rota do submarino (dá para ver do alto do balão) */
+ {const boiaM=M('#ffd21a',{emissive:'#7a5a00',emissiveIntensity:.25}),faixa=M('#ff3b4e'),boias=[];
+  for(let i=0;i<14;i++){const a=i/14*Math.PI*2,[x,z]=amb(-21+Math.cos(a)*8.5,-12+Math.sin(a)*8.5),g=new T.Group();g.position.set(x,-.2,z);cena.add(g);
+   cil(.32,.38,.42,boiaM,0,0,0,g,14);cil(.33,.33,.1,faixa,0,.12,0,g,14);cil(.04,.04,.6,M('#444'),0,.5,0,g,6);add(new T.SphereGeometry(.09,8,6),new T.MeshBasicMaterial({color:i%2?'#ff3b4e':'#3fe0ff'}),0,.82,0,g);boias.push(g)}
+  anims.push(t=>{boias.forEach((b,i)=>{b.position.y=-.2+Math.sin(t*1.4+i)*.06;b.rotation.z=Math.sin(t+i*.7)*.08})})}
  /* andar: só na grama e nas pontes */
  const PR=.35;const pode=(x,z)=>{for(const I of terras){if(Math.hypot(x-I.x,z-I.z)<I.r-PR)return true}for(const p of pontes){const dx=x-p.cx,dz=z-p.cz,lon=dx*p.ux+dz*p.uz,lat=-dx*p.uz+dz*p.ux;if(Math.abs(lon)<p.L/2+.2&&Math.abs(lat)<p.w)return true}return false};
- const interacoes=est.concat(brinquedos,pipaAt,sorveteria,carrosselAt,balaoAt,garrafaAt,subPier);
+ const interacoes=est.concat(brinquedos,pipaAt,sorveteria,carrosselAt,barcos,balaoAt,garrafaAt,subPier);
  for(const e of interacoes)e.g.traverse(o=>{if(o.isSprite)o.material.depthTest=true});
- const solidos=est.map(e=>({x:e.x,z:e.z,r:.75})).concat([{x:-3.8,z:5.7,r:.5},{x:-2.4,z:5.4,r:.45},{x:sorveteria.x,z:sorveteria.z,r:1.75},{x:-7,z:4.5,r:1.6},{x:-3.6,z:-3.4,r:1.2},{x:3.5,z:-3,r:1.4},{x:-2,z:1.55,r:1.08},{x:il.nerd.x,z:il.nerd.z,r:1.3},{x:il.fam.x,z:il.fam.z,r:2.8},{x:il.fli.x,z:il.fli.z,r:.8},{x:PORTA_X,z:PORTA_Z,r:1.1},{x:subPier.bx,z:subPier.bz,r:1.2},{x:-6.5,z:9,r:.5},{x:3,z:11.5,r:.5},{x:-8.4,z:1.5,r:.5},bicicleta]);
+ const solidos=est.map(e=>({x:e.x,z:e.z,r:.75})).concat([{x:-3.8,z:5.7,r:.5},{x:-2.4,z:5.4,r:.45},{x:sorveteria.x,z:sorveteria.z,r:1.75},{x:-7,z:4.5,r:1.6},{x:-3.6,z:-3.4,r:1.2},{x:3.5,z:-3,r:1.4},{x:-2,z:1.55,r:1.08},{x:il.nerd.x,z:il.nerd.z,r:1.3},{x:il.fam.x,z:il.fam.z,r:2.8},{x:il.fli.x,z:il.fli.z,r:.8},{x:PORTA_X,z:PORTA_Z,r:1.1},{x:subPier.bx,z:subPier.bz,r:1.2},{x:-6.5,z:9,r:.5},{x:3,z:11.5,r:.5},{x:-5.6,z:-.6,r:.5},bicicleta]);
  const altura=(x,z)=>{for(const p of pontes){const dx=x-p.cx,dz=z-p.cz,lon=dx*p.ux+dz*p.uz,lat=-dx*p.uz+dz*p.ux;if(Math.abs(lon)<p.L/2&&Math.abs(lat)<p.w+.1)return Math.sin((lon/p.L+.5)*Math.PI)*.35+.06}return 0};
  function move(p,nx,nz,ignora){const tenta=(x,z)=>{if(!pode(x,z))return false;for(const s of solidos){const d=Math.hypot(x-s.x,z-s.z);if(s!==ignora&&d<s.r+PR&&(s!==bicicleta||d<=Math.hypot(p.x-s.x,p.z-s.z)))return false}return true};if(tenta(nx,nz)){p.x=nx;p.z=nz}else if(tenta(nx,p.z))p.x=nx;else if(tenta(p.x,nz))p.z=nz}
  /* controles (iguais aos do salão) */
@@ -6540,7 +6560,7 @@ function vlCria(T,wrap){
  if(hist.etapa===2)vendedor.g.visible=false;
  /* com internet a história é uma só para todo mundo: quando alguém sai do bunker, todo mundo no parque vê a abdução */
  VL_HIST_RX=m=>{if(!vivoVL||!m.h)return;const ant=hist.etapa;Object.assign(hist,m.h,{pistas:(m.h.pistas||[]).slice()});histGrava();
-  if(m.abd&&ant<2){if(!naLua&&!bunkerAb){if(m.abd!==(SALA&&SALA.eu))toast(`🤫 ${salaNome(m.n,m.abd)} descobriu o bunker secreto… e olha o céu!`);setTimeout(abducao,m.abd===(SALA&&SALA.eu)?900:300)}else vendedor.g.visible=false;return}
+  if(m.abd&&ant!==2){if(!naLua&&!bunkerAb){if(m.abd!==(SALA&&SALA.eu))toast(`🤫 ${salaNome(m.n,m.abd)} descobriu o bunker secreto… e olha o céu!`);setTimeout(abducao,m.abd===(SALA&&SALA.eu)?900:300)}else vendedor.g.visible=false;return}
   if(hist.etapa===2&&!cenaAbd)vendedor.g.visible=false;
   if(hist.etapa!==2&&ant===2&&!cenaAbd){vendedor.g.visible=true;if(hist.etapa>=3&&!naLua)toast('🎉 O sorveteiro foi resgatado e voltou para o parque!')}};
  let bunkerAb=null,cenaAbd=null;
@@ -6548,10 +6568,10 @@ function vlCria(T,wrap){
   tampa.position.y=.5;setTimeout(()=>{tampa.position.y=.54},180);
   let t=0;const ani=()=>{t+=1/60;const k=Math.min(1,t/.8);toalha.position.x=toalhaX0-1.5*k;toalha.position.z=toalhaZ0+.3*k;toalha.scale.set(1-.55*k,1,1);if(k<1)requestAnimationFrame(ani)};ani();
   setTimeout(()=>{alcapao.visible=true;tone(300,.25,'sawtooth',.04);toast('🤫 Uma passagem secreta embaixo da toalha!')},700);
-  setTimeout(()=>{if(!vivoVL)return;import('./bunker.js').then(B=>{ativo=false;intO.oculto=true;intPainel();bunkerAb=B.abrirBunker({T,tone,ehToque,onSair:saiBunker})}).catch(e=>{console.error(e);toast('A passagem emperrou. Tente de novo! 😅');fechaAlcapao()})},1700)}
+  setTimeout(()=>{if(!vivoVL)return;import('./bunker.js').then(B=>{ativo=false;intO.oculto=true;intPainel();bunkerAb=B.abrirBunker({T,tone,ehToque,onSair:saiBunker,usuario:(SALA&&SALA.eu)||LOGIN_USER||'eu'})}).catch(e=>{console.error(e);toast('A passagem emperrou. Tente de novo! 😅');fechaAlcapao()})},1700)}
  function fechaAlcapao(){alcapao.visible=false;toalha.position.x=toalhaX0;toalha.position.z=toalhaZ0;toalha.scale.set(1,1,1)}
  function saiBunker(){bunkerAb=null;fechaAlcapao();ativo=true;t0=performance.now();intO.oculto=false;intAbre(intO);eu.x=-2.9;eu.z=9.4;eu.pitch=-.05;sinc(true);
-  if(hist.etapa<2){if(SALA&&SALA.conectado){salaEnviar({t:'hist_bunker'},true);return}hist.etapa=1;histGrava();setTimeout(abducao,900)}}
+  if(hist.etapa!==2){if(SALA&&SALA.conectado){salaEnviar({t:'hist_bunker'},true);return}hist.pistas=[];histGrava();setTimeout(abducao,900)}}
  /* o sorveteiro sai da barraca e é abduzido por uma nave */
  function abducao(){if(cenaAbd||!vivoVL||naLua)return;if(brincando)desce(false);const vp=new T.Vector3();van.getWorldPosition(vp);const dx=eu.x-vp.x,dz=eu.z-vp.z,dl=Math.hypot(dx,dz)||1;
   const pos=new T.Vector3(vp.x+dx/dl*2.3,0,vp.z+dz/dl*2.3);van.remove(vendedor.g);cena.add(vendedor.g);vendedor.g.position.copy(pos);vendedor.g.rotation.y=Math.atan2(dx,dz);vendedor.g.scale.setScalar(1);vendedor.g.visible=true;
@@ -6612,7 +6632,7 @@ function vlCria(T,wrap){
   eu.yaw-=dx*.005;eu.pitch=Math.max(-.6,Math.min(.6,eu.pitch-dy*.004))});
  const ray=new T.Raycaster(),vec=new T.Vector2();
  cv.addEventListener('pointerup',e=>{if(!olhar)return;const clique=olhar.mov<8;olhar=null;if(!clique||menu||brincando)return;const r=cv.getBoundingClientRect();vec.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(vec,cam);
-  const hits=ray.intersectObjects(interacoes.map(x=>x.g).concat([portaV]),true);if(!hits.length){irAte();return}let o=hits[0].object;while(o&&o!==portaV&&!o.userData.barco&&!interacoes.some(x=>x.g===o))o=o.parent;
+  const hits=ray.intersectObjects(interacoes.map(x=>x.g).concat([portaV],barcosModelo.map(x=>x.g)),true);if(!hits.length){irAte();return}let o=hits[0].object;while(o&&o!==portaV&&!o.userData.barco&&!interacoes.some(x=>x.g===o))o=o.parent;
   const brinquedo=o?.userData.barco||interacoes.find(x=>x.g===o&&(x.ride||x.sorvete||x.garrafa||x.manut));if(brinquedo){if(Math.hypot(eu.x-brinquedo.x,eu.z-brinquedo.z)<brinquedo.alcance)abre(brinquedo);else toast('Chegue mais perto para interagir.');return}
   if(o===portaV){if(Math.hypot(eu.x-PORTA_X,eu.z-PORTA_Z)<4)vlVoltaSalao();else toast('Chegue perto da porta para voltar ao salão.');return}const e2=est.find(x=>x.g===o);if(e2){if(Math.hypot(eu.x-e2.x,eu.z-e2.z)<3.4)abre(e2);else toast(`Chegue mais perto de ${e2.J.ic} ${e2.J.n}.`)}});
  cv.addEventListener('pointercancel',()=>{olhar=null});
@@ -7039,7 +7059,7 @@ function vlCria(T,wrap){
    if(b&&b.avK!==JSON.stringify(p.av||null)+(p.c||'')){const ant=b;cena.remove(ant.g);avDescarta(ant.B.g);b=bon[p.u]=vlBoneco(Object.assign({},p,{p:[ant.g.position.x,ant.g.position.z,ant.alvo.r]}));b.alvo=ant.alvo}
    if(!b)b=bon[p.u]=vlBoneco(p);const txt=salaNome(p.n,p.u);if(txt!==b.nomeTxt){b.nomeTxt=txt;mundoTrocaRotulo(T,b.nome,txt,'#7ef0ff')}}
   for(const u in bon)if(!vivos.has(u)){cena.remove(bon[u].g);avDescarta(bon[u].B.g);delete bon[u]}hudOn()}
- const assentoPos=new T.Vector3();let giroRemoto=null;
+ const assentoPos=new T.Vector3();let giroRemoto=null;const giraRem={t0:0,fim:0};
  function preparaBrinquedos(dt){
   const remotos=Object.values(bon).map(b=>b.alvo);
   let forca=brincando?.b.ride==='gangorra'?brincando.forca:0;
@@ -7050,13 +7070,19 @@ function vlCria(T,wrap){
   cais.forEach((c,i)=>{
    const d=cais[1-i],t=barco?.origem===i?fracao:0;
    const g=posicionaBarco(i,c.bx+(d.bx-c.bx)*t,c.bz+(d.bz-c.bz)*t,Math.atan2(c.bx-d.bx,c.bz-d.bz),tempo);
-   g.visible=false
+   g.visible=!barco||barco.origem===i||fracao<.80
   });
   const lugar=brincando?.b.ride==='giragira'?brincando.lugar:Infinity;
   giroRemoto=remotos.filter(a=>a.q?.[0]==='giragira'&&a.q[1]<lugar).sort((a,b)=>a.q[1]-b.q[1])[0];
   /* turbo é de todo mundo: se alguém no gira-gira ligou o turbo, quem está sentado junto decola também */
   if(brincando?.b.ride==='giragira'&&!brincando.turbo&&remotos.some(a=>a.q?.[0]==='giragira'&&a.q[6]===1)){turbo();toast('🚀 Um amigo ligou o turbo! Todo mundo junto para a Lua!')}
   if(brincando?.turbo)giroRemoto=null;
+  /* quem está no parque vê o gira-gira decolar quando os amigos ligam o turbo */
+  if(!brincando?.turbo){const rt=remotos.some(a=>a.q?.[0]==='giragira'&&a.q[6]===1),ag=performance.now();
+   if(rt&&!giraRem.t0){giraRem.t0=ag;giraRem.fim=0;toast('🚀 O gira-gira está decolando para a Lua!')}
+   if(giraRem.t0){giroRemoto=null;const t=(ag-giraRem.t0)/1000;disco.rotation.y+=dt*Math.min(34,4+t*9)*(movimentoLeve.matches?.2:1);gira.position.y=Math.min(420,t<3.4?0:Math.pow(t-3.4,2.2)*6);
+    if(rt)giraRem.fim=0;else if(!giraRem.fim)giraRem.fim=ag;
+    if(giraRem.fim&&ag-giraRem.fim>8000&&gira.position.y>150){giraRem.t0=0;giraRem.fim=0;gira.position.y=0;toast('🌀 Um gira-gira novinho apareceu no parque!')}}}
   for(const a of remotos){
    if(a.q?.[0]==='gangorra')forca=Math.max(forca,a.q[3]);
    if(a.q?.[0]==='balanco'&&assentos[a.q[1]])assentos[a.q[1]].rotation.x=a.q[3];
