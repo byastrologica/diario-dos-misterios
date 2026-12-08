@@ -121,7 +121,8 @@ export function abrirBunker({ T, tone = () => {}, ehToque = false, onSair, usuar
   /* ===== loja self-service de classes (paga com os diamantes da Lua) ===== */
   const CLS = [{ id: 'alien', n: 'Alien', ic: '👽', preco: 50, arma: 'Arma alienígena de luz e som', cor: '#5ef2b4' },
     { id: 'ciborgue', n: 'Ciborgue', ic: '🤖', preco: 100, arma: 'Canhão de bolhas nos dois braços', cor: '#7fd8ff' },
-    { id: 'feiticeiro', n: 'Feiticeiro', ic: '🧙', preco: 150, arma: 'Cajado com feitiços de luz', cor: '#c39bff' }];
+    { id: 'feiticeiro', n: 'Feiticeiro', ic: '🧙', preco: 150, arma: 'Cajado com feitiços de luz', cor: '#c39bff' },
+    { id: 'anjo', n: 'Anjo', ic: '😇', preco: 200, arma: 'Arco de flechas de luz e asas para voar sem cansar', cor: '#ffe9a0' }];
   const lsg = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, lss = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const KT = 'lua_cristais_' + usuario, KG = 'lua_gastos_' + usuario, KC = 'lua_classes_' + usuario;
   const saldo = () => Math.max(0, (+lsg(KT, 0) || 0) - (+lsg(KG, 0) || 0));
