@@ -173,6 +173,41 @@ export class Sala extends DurableObject {
       const msg = { t: 'lua_tirados', ks, u: eu.u }; this.paraLua(eu.u, msg); ws.send(json(msg)); return;
     }
   }
+  /* ===== história compartilhada (bunker → abdução → resgate na Lua) e aventura na Lua: a mesma cena para todo mundo ===== */
+  async histCarrega() { if (!this.hist) this.hist = (await this.ctx.storage.get('hist')) || { etapa: 0, pistas: [], v: 0 }; return this.hist; }
+  async histGrava() { this.hist.v = (this.hist.v || 0) + 1; await this.ctx.storage.put('hist', this.hist); }
+  paraTodos(msg) { const s = json(msg); for (const w of this.ctx.getWebSockets()) { if (w.readyState !== 1) continue; try { w.send(s); } catch (e) {} } }
+  paraLuaTodos(msg, mais) { const s = json(msg); for (const w of this.ctx.getWebSockets()) { if (w.readyState !== 1) continue; const a = this.quem(w); if (a.z !== 'l' && a.u !== mais) continue; try { w.send(s); } catch (e) {} } }
+  naLua(mais) { const s = new Set(); for (const w of this.ctx.getWebSockets()) { const a = this.quem(w); if (a.u && (a.z === 'l' || a.u === mais)) s.add(a.u); } return [...s]; }
+  lavEstado() { const L = this.lav || (this.lav = { prox: Date.now() + 300000, ataque: null, chefe: null, nid: 1 }); return L; }
+  lavPub(L) { return { prox: L.prox, ataque: L.ataque, chefe: L.chefe ? { vida: L.chefe.vida } : null, agora: Date.now() }; }
+  novosAliens(L, n, alvos) { const a = []; for (let i = 0; i < n; i++) a.push({ id: L.nid++, alvo: alvos[i % alvos.length] || '', ang: Math.round(Math.random() * 628) / 100, dist: 6.5 + Math.round(Math.random() * 35) / 10 }); return a; }
+  async histMsg(ws, eu, m) {
+    const h = await this.histCarrega(), agora = Date.now();
+    if (m.t === 'hist') { ws.send(json({ t: 'hist', h })); return; }
+    if (m.t === 'hist_bunker') { if (h.etapa >= 2) { ws.send(json({ t: 'hist', h })); return; } h.etapa = 2; h.pistas = []; await this.histGrava(); this.paraTodos({ t: 'hist', h, abd: eu.u, n: eu.n || eu.u }); return; }
+    if (m.t === 'hist_reinicia') { if (h.etapa < 3) return; h.etapa = 0; h.pistas = []; await this.histGrava(); this.paraTodos({ t: 'hist', h }); return; }
+    if (m.t !== 'lua_av') return;
+    const L = this.lavEstado(), ev = String(m.ev || '');
+    if (ev === 'estado') { ws.send(json({ t: 'lua_av', ev: 'estado', h, ...this.lavPub(L) })); return; }
+    if (ev === 'tick') {
+      if (L.ataque && agora - L.ataque.t0 > 150000 && !L.chefe) { L.ataque = null; L.prox = agora + 300000; this.paraLuaTodos({ t: 'lua_av', ev: 'fim', prox: L.prox, agora }, eu.u); return; }
+      if (!L.ataque && !L.chefe && agora >= L.prox) { const alvos = this.naLua(eu.u), n = Math.min(8, 2 + alvos.length * 2);
+        L.ataque = { id: L.nid++, t0: agora, aliens: this.novosAliens(L, n, alvos), presos: [] }; this.paraLuaTodos({ t: 'lua_av', ev: 'ataque', ataque: L.ataque, agora }, eu.u); return; }
+      if (L.chefe && agora >= L.chefe.reforco) { L.chefe.reforco = agora + 14000; const alvos = this.naLua(eu.u), novos = this.novosAliens(L, 2, alvos.sort(() => Math.random() - .5));
+        if (!L.ataque) L.ataque = { id: L.nid++, t0: agora, aliens: [], presos: [] }; L.ataque.aliens.push(...novos); this.paraLuaTodos({ t: 'lua_av', ev: 'reforco', aliens: novos, agora }, eu.u); }
+      return;
+    }
+    if (ev === 'prende') { const id = +m.id, A = L.ataque; if (!A || !A.aliens.some(a => a.id === id) || A.presos.includes(id)) return; A.presos.push(id);
+      this.paraLuaTodos({ t: 'lua_av', ev: 'prende', id, u: eu.u }, eu.u);
+      if (A.presos.length >= A.aliens.length && !L.chefe) { L.ataque = null; L.prox = agora + 300000; this.paraLuaTodos({ t: 'lua_av', ev: 'fim', prox: L.prox, agora, u: eu.u, n: eu.n || eu.u }, eu.u); }
+      return; }
+    if (ev === 'pista') { const i = Math.round(+m.i); if (h.etapa !== 2 || !(i >= 0 && i < 5) || h.pistas[i]) return; h.pistas[i] = 1; await this.histGrava(); this.paraTodos({ t: 'hist', h, pista: i, u: eu.u, n: eu.n || eu.u }); return; }
+    if (ev === 'chefe') { if (h.etapa !== 2 || L.chefe) return; L.chefe = { vida: 12, reforco: agora + 12000 }; this.paraLuaTodos({ t: 'lua_av', ev: 'chefe', vida: 12, u: eu.u, n: eu.n || eu.u, agora }, eu.u); return; }
+    if (ev === 'acerta') { if (!L.chefe) return; L.chefe.vida--; if (L.chefe.vida > 0) { this.paraLuaTodos({ t: 'lua_av', ev: 'vida', vida: L.chefe.vida, u: eu.u }, eu.u); return; }
+      L.chefe = null; L.ataque = null; L.prox = agora + 300000; h.etapa = 3; await this.histGrava();
+      this.paraLuaTodos({ t: 'lua_av', ev: 'vitoria', u: eu.u, n: eu.n || eu.u, prox: L.prox, agora }, eu.u); this.paraTodos({ t: 'hist', h }); return; }
+  }
   async webSocketMessage(ws, raw) {
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
     const eu = this.quem(ws);
@@ -257,6 +292,7 @@ export class Sala extends DurableObject {
       this.enviar(para, { t: 'buzz', de: eu.u, n: eu.n || eu.u }); ws.send(json({ t: 'buzz_ok', para })); return;
     }
     if (m.t === 'lua_ini' || m.t === 'lua_por' || m.t === 'lua_tirar' || m.t === 'lua_limpar') { await this.luaMsg(ws, eu, m); return; }
+    if (m.t === 'hist' || m.t === 'hist_bunker' || m.t === 'hist_reinicia' || m.t === 'lua_av') { const agora = Date.now(); this.rlh = this.rlh || new WeakMap(); const lq = (this.rlh.get(ws) || []).filter(t => agora - t < 1000); if (lq.length >= 20) return; lq.push(agora); this.rlh.set(ws, lq); await this.histMsg(ws, eu, m); return; }
     if (m.t === 'emo') { const e = String(m.e || ''); if (['👋', '😂', '❤️', '👍', '🎉', '😮'].includes(e)) this.paraOutros(eu.u, { t: 'emo', u: eu.u, e }); return; }
     await this.carregar();
     if (m.t === 'ola') {
@@ -271,6 +307,7 @@ export class Sala extends DurableObject {
       const grupos = Object.values(await this.carregaGrupos()).filter(g => !g.fim && (g.membros.includes(eu.u) || g.conv.includes(eu.u))).map(g => this.gpub(g));
       ws.send(json({ t: 'bemvindo', eu: eu.u, minhas, grupos, convites: cv.filter(c => c.para === eu.u).map(c => ({ id: c.id, de: c.de, nde: c.nde, jogo: c.jogo })), meu: (cv.find(c => c.de === eu.u) || null) }));
       /* já manda o mural e o placar ao entrar: assim os recados aparecem na parede para todo mundo, mesmo para quem estava fora quando foram pregados */
+      ws.send(json({ t: 'hist', h: await this.histCarrega() }));
       ws.send(json({ t: 'mural', lista: this.mural })); ws.send(json({ t: 'placar', placar: this.placar, nomes: this.nomes, gv: this.gv }));
       this.avisarOnline(); return;
     }
