@@ -185,7 +185,7 @@ export class Sala extends DurableObject {
   async histMsg(ws, eu, m) {
     const h = await this.histCarrega(), agora = Date.now();
     if (m.t === 'hist') { ws.send(json({ t: 'hist', h })); return; }
-    if (m.t === 'hist_bunker') { if (h.etapa === 2) { ws.send(json({ t: 'hist', h })); return; } h.etapa = 2; h.pistas = []; await this.histGrava(); this.paraTodos({ t: 'hist', h, abd: eu.u, n: eu.n || eu.u }); return; }
+    if (m.t === 'hist_bunker') { if (h.etapa === 2) { this.paraTodos({ t: 'hist', h, abd: eu.u, n: eu.n || eu.u }); return; } h.etapa = 2; h.pistas = []; await this.histGrava(); this.paraTodos({ t: 'hist', h, abd: eu.u, n: eu.n || eu.u }); return; }
     if (m.t === 'hist_reinicia') { if (h.etapa < 3) return; h.etapa = 0; h.pistas = []; await this.histGrava(); this.paraTodos({ t: 'hist', h }); return; }
     if (m.t !== 'lua_av') return;
     const L = this.lavEstado(), ev = String(m.ev || '');
@@ -224,7 +224,7 @@ export class Sala extends DurableObject {
       const saiu = eu.ride?.[0];
       if (z !== 'v' || m.q?.[0] !== saiu) { eu.ride = null; eu.tr = null; }
       eu.q = z === 'v' && Array.isArray(m.q)
-        ? [eu.ride?.[0] || '', eu.ride?.[1] ?? -1, lim(m.q[2], -1, 4), lim(m.q[3], -1, 1), lim(m.q[4], 0, .55), Number.isInteger(m.q[5]) && m.q[5] >= 0 && m.q[5] <= 2 ? m.q[5] : -1, m.q[6] === 1 ? 1 : 0]
+        ? [eu.ride?.[0] || '', eu.ride?.[1] ?? -1, lim(m.q[2], -1, 4), lim(m.q[3], -1, 1), lim(m.q[4], 0, .55), Number.isInteger(m.q[5]) && m.q[5] >= 0 && m.q[5] <= 2 ? m.q[5] : -1, m.q[6] === 1 ? 1 : m.q[6] === 2 ? 2 : 0]
         : z !== 'v' && Array.isArray(m.q)
           ? m.q.slice(0, 6).map(v => typeof v === 'string' ? v.slice(0, 12) : lim(v, -1200, 1200))
           : null;
