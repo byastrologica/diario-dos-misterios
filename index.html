@@ -282,6 +282,43 @@ body.mundo-on .fab,body.mundo-on .fabsay{display:none!important}
 .mjoy{position:absolute;left:24px;bottom:max(24px,env(safe-area-inset-bottom));width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.3);touch-action:none;display:grid;place-items:center}.mjoyb{width:58px;height:58px;border-radius:50%;background:rgba(255,210,122,.85);box-shadow:0 4px 12px rgba(0,0,0,.4);pointer-events:none}
 .mmenu{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(255,248,230,.97);color:#2b1a10;border-radius:22px;padding:18px 20px;width:min(380px,90vw);max-height:80vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:8px}.mhud [hidden]{display:none!important}.mmenu h3{margin:0 0 4px;font-size:22px}.vlpoi{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(20,10,30,.55);padding:12px}.vlpoi .poi{max-width:440px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.4)}.poi{text-align:center;padding:16px 8px;background:linear-gradient(160deg,#fff6e0,#ffe2ef);border-radius:18px;color:#2b1a10}.poi h3{margin:0 0 2px;font-size:24px}.poi .muted{color:#7a6050}.poiw{display:flex;justify-content:center;align-items:center;gap:18px;margin:10px 0}.poij{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:110px}.poitag{font:900 14px Nunito,sans-serif;padding:3px 10px;border-radius:999px;background:#ddd;color:#333}.poitag.par{background:#4fc3f7;color:#073042}.poitag.imp{background:#ffb74d;color:#4a2400}.poimao{font-size:64px;line-height:1.1;min-height:72px}.poimao.bate{animation:poib .31s ease-in-out infinite}@keyframes poib{50%{transform:translateY(-14px) rotate(-8deg)}}.poivs{font-size:28px;font-weight:900;color:#a07050}.poibts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px 0}.poib{display:flex;flex-direction:column;align-items:center;border:2px solid #e0b070;background:#fff;border-radius:14px;padding:6px 10px;cursor:pointer;font-size:30px;line-height:1}.poib small{font:800 14px Nunito,sans-serif;color:#6a4a30}.poib:hover{transform:translateY(-2px);background:#fff3d6}.poimsg{min-height:24px;font-size:18px;margin:6px 0 0}.mrform{display:flex;flex-direction:column;gap:6px}.mrform textarea{width:100%;box-sizing:border-box;border-radius:12px;border:2px solid #d9b98a;padding:8px 10px;font:16px Nunito,sans-serif;resize:vertical;background:#fffdf6;color:#2b1a10}.mrform select{font:14px Nunito,sans-serif;border-radius:8px;padding:2px 4px;background:#fffdf6;color:#2b1a10;border:2px solid #d9b98a;min-height:0;width:auto}.mrcores{display:inline-flex;gap:4px}.mrcor{width:24px;height:24px;border-radius:6px;border:2px solid rgba(0,0,0,.15);padding:0;cursor:pointer}.mrcor.on{border-color:#2b1a10;transform:scale(1.15)}.mrlista{display:flex;flex-direction:column;gap:8px;margin-top:6px}.mrb{position:relative;padding:10px 30px 8px 12px;border-radius:4px;box-shadow:0 3px 8px rgba(0,0,0,.18);font-size:16px;line-height:1.35;color:#2b1a10;word-break:break-word}.mrb small{display:block;margin-top:4px;color:#6a4a30;font-style:italic}.mrdel{position:absolute;top:4px;right:4px;border:0;background:none;cursor:pointer;font-size:14px;color:#8a5a3a}.rkl{display:flex;flex-direction:column;gap:6px}.rki{display:flex;gap:12px;align-items:center;background:rgba(0,0,0,.05);border-radius:12px;padding:8px 12px;font-size:18px}.rki b{min-width:40px;font-size:22px}.rki.eu{background:rgba(255,190,80,.3)}.mmenu .muted{color:#7a6050}.mmenu .btn{width:100%}.mlist{display:flex;flex-direction:column;gap:6px}
 @media (max-width:640px){.mb{padding:6px 10px;font-size:13px}.memo button{width:40px;height:40px;font-size:20px}.mjogar{bottom:170px;font-size:16px}}
+/* ===== Celular deitado: telas 3D (salão, parque) com menos coisa na frente e controles grandes nos cantos ===== */
+.memotg{display:none}
+@media (pointer:coarse) and (max-height:520px){
+ .mtopo{top:max(6px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));gap:6px;flex-wrap:nowrap}
+ .mtopo .mb{min-width:46px;height:44px;padding:0 10px;font-size:20px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center}
+ .mtopo .mtx{display:none}
+ .mon{font-size:11px;padding:4px 8px;max-width:28vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .mdica{top:58px;font-size:13px;padding:6px 12px;max-width:min(420px,54vw)}
+ .mjogar{bottom:max(16px,env(safe-area-inset-bottom));padding:13px 22px;font-size:17px;max-width:48vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .mjoy{left:max(14px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));width:128px;height:128px}
+ .memo{right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));max-width:none;flex-wrap:nowrap;align-items:flex-end;gap:8px}
+ .memo button{width:48px;height:48px;font-size:22px}
+ .memo:not(.aberto) [data-emo]{display:none}
+ .memo.aberto{flex-wrap:wrap;max-width:60vw}
+ .memotg{display:block}
+ .memo [data-h="pular"]{width:68px;height:68px;font-size:30px}
+ .intpainel{top:60px;transform:none;right:max(8px,env(safe-area-inset-right));gap:6px}
+ .intb{width:52px;height:48px;font-size:19px;border-radius:14px}.intb span{font-size:9px}
+ .mcabo{top:58px}
+ /* nos brinquedos: painel pequeno no alto, ← → embaixo à esquerda, ação grande embaixo à direita */
+ .mbrinca{top:58px;bottom:auto;left:0;right:0;margin:0 auto;transform:none;padding:6px;gap:6px}
+ .mbrinca #vlbrincaNome{display:none}
+ .mbrinca .mb{min-height:44px;font-size:15px}
+ .mbrinca .mdirecao{display:contents}
+ .mbrinca [data-cicla],.mbrinca [data-h="impulso"]{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));width:80px;height:80px;border-radius:24px;font-size:32px;padding:0;z-index:2}
+ .mbrinca [data-cicla="a"]{left:max(16px,env(safe-area-inset-left))}
+ .mbrinca [data-cicla="d"]{left:calc(max(16px,env(safe-area-inset-left)) + 92px)}
+ .mbrinca [data-h="impulso"]{right:max(16px,env(safe-area-inset-right));width:auto;min-width:100px;padding:0 18px;font-size:20px;background:linear-gradient(#ffd27a,#ffb347);color:#3a2000;border-color:#fff3}
+ .mbrinca [data-h="impulso"]:disabled{opacity:.6}
+ .mbrinca [data-cicla="s"]{right:calc(max(16px,env(safe-area-inset-right)) + 114px)}
+ .mhud:has(#vlbrinca:not([hidden])) .memo,.mhud:has(#vlbrinca:not([hidden])) .mdica{display:none}
+ .mmenu{top:calc(50% + 26px);max-height:calc(100svh - 70px);width:min(560px,92vw);padding:12px 14px;border-radius:18px;gap:6px}
+ .mmenu h3{font-size:18px}.mmenu p{margin:0;font-size:14px}
+ .mmenu .mlist{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ .mmenu .msubassentos button{min-height:50px}
+ .mmenu .msabores{grid-template-columns:repeat(6,minmax(0,1fr))}.mmenu .msabor{min-height:76px}.msabor svg{height:48px}
+}
 .ssin{width:100%;max-width:calc(66vh * 1.85);margin:0 auto;height:auto;display:block;border-radius:18px;touch-action:none;cursor:crosshair}
 .sbola{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;font-size:9px;font-weight:900;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000;margin:0 1px;vertical-align:middle;box-shadow:inset -2px -3px 4px rgba(0,0,0,.35)}.sbola.fora{opacity:.28}
 .pelbox{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:12px;align-items:start}.spel{width:100%;height:auto;display:block;border-radius:18px;max-height:78vh;object-fit:contain}
@@ -493,6 +530,7 @@ details summary{cursor:pointer;margin:.3em 0}
  .fab{width:50px;height:50px;right:max(env(safe-area-inset-right),8px);bottom:8px;border-width:2px}
  .fab svg{width:40px!important;height:40px!important}
  .fabsay{bottom:64px;right:max(env(safe-area-inset-right),8px)}
+ .fsbar{padding-right:max(76px,calc(env(safe-area-inset-right) + 66px));padding-bottom:14px}
  .toast{bottom:8px;padding:8px 14px;font-size:14px;max-width:70vw}
  .cipher{font-size:20px;padding:10px}
  .big{font-size:34px}
@@ -523,6 +561,7 @@ details summary{cursor:pointer;margin:.3em 0}
  .compose .btn{min-height:40px}
  .mthread{max-height:calc(100svh - 190px)}
 }
+
 /* Celular em pé: convite para deitar o aparelho */
 .rotme{display:none}
 @media (orientation:portrait) and (max-width:600px){
@@ -5009,6 +5048,12 @@ const INT_CAM={on:false,oy:Math.PI*.82,op:.3,dist:3.3,k:{},
 function intAbre(o){INT_ATUAL=o;intPainel()}
 function intFecha(o){if(INT_ATUAL===o){INT_ATUAL=null;INT_CAM.on=false;INT_CAM.k={};const f=$('#intfala');if(f)f.remove();intPainel()}}
 /* botões flutuantes: falar, chamar atenção e as setinhas da câmera (para o celular) */
+/* resolução que se ajusta sozinha: no celular começa mais leve e baixa se o aparelho não der conta (jogo sempre fluido) */
+function prAuto(R,max){const toque=matchMedia('(pointer:coarse)').matches,teto=Math.min(devicePixelRatio||1,toque?Math.min(max,1.3):max),piso=toque?.7:1;let pr=teto,n=0,acc=0;R.setPixelRatio(pr);
+ return dt=>{if(!(dt>0)||dt>.25||document.hidden)return;acc+=dt;n++;if(acc<2)return;const fps=n/acc;n=0;acc=0;if(fps<45&&pr>piso){pr=Math.max(piso,+(pr-.15).toFixed(2));R.setPixelRatio(pr)}}}
+globalThis.prAuto=prAuto;
+/* celular: os emojis ficam guardados num botão 😊 */
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.memotg');if(t){e.stopPropagation();const m=t.parentElement,ab=m.classList.toggle('aberto');t.textContent=ab?'✕':'😊';return}const em=e.target.closest&&e.target.closest('.memo [data-emo]');if(em)setTimeout(()=>{const m=em.parentElement;m.classList.remove('aberto');const tg=m.querySelector('.memotg');if(tg)tg.textContent='😊'},60)},true);
 function intPainel(){let d=$('#intpainel');if(!INT_ATUAL||INT_ATUAL.oculto){if(d)d.remove();return}
  if(!d){d=document.createElement('div');d.id='intpainel';d.className='intpainel';d.innerHTML=`<button class="intb" data-i="fala" aria-label="Falar com quem está perto">💬<span>Falar</span></button><button class="intb" data-i="cam" aria-label="Câmera de fora">👁<span>Câmera</span></button><button class="intb intbuzz" data-i="buzz" hidden>📳<span>Chamar</span></button>
   <div class="intpad" hidden><button data-o="arrowup" aria-label="Câmera para cima">▲</button><div><button data-o="arrowleft" aria-label="Girar câmera">◀</button><button data-o="arrowright" aria-label="Girar câmera">▶</button></div><button data-o="arrowdown" aria-label="Câmera para baixo">▼</button></div>`;document.body.appendChild(d);
@@ -5520,7 +5565,7 @@ function mundoBase(T,cena,opt={}){
   const[hx,hz]=MUNDO_PE[e.t];return Object.assign({},e,{g,rot,hx,hz,perto:false})});
  return{M,add,caixa,cil,sombra,est,W,D,noite,portas,QUADROS,desenhaQuadros,assentos}}
 function mundoCria(T,Z,wrap){
- const R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});R.setPixelRatio(Math.min(devicePixelRatio||1,1.6));R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
+ const R=new T.WebGLRenderer({antialias:!matchMedia('(pointer:coarse)').matches||devicePixelRatio<2,powerPreference:'high-performance'});const prQ=prAuto(R,1.6);R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
  wrap.innerHTML='';wrap.appendChild(R.domElement);R.domElement.className='mcanvas';
  const hud=document.createElement('div');hud.className='mhud';wrap.appendChild(hud);
  const cena=new T.Scene();cena.background=new T.Color('#1a1024');cena.fog=new T.Fog('#2a1a30',16,34);
@@ -5640,11 +5685,11 @@ function mundoCria(T,Z,wrap){
   return[fw,vira]};
  /* HUD */
  const ehToque=matchMedia('(pointer:coarse)').matches;
- hud.innerHTML=`<div class="mtopo"><button class="mb" data-h="sair">🚪 Sair</button><button class="mb" data-h="lista">📋 Lista</button><button class="mb" data-h="placar">🏆 Placar</button><button class="mb" data-h="varanda">🚠 Teleférico</button><button class="mb" data-h="ajuda">❓ Ajuda</button><button class="mb somb" data-h="som"></button><span class="mon" id="mon"></span></div>
+ hud.innerHTML=`<div class="mtopo"><button class="mb" data-h="sair" aria-label="Sair">🚪<span class="mtx"> Sair</span></button><button class="mb" data-h="lista" aria-label="Lista">📋<span class="mtx"> Lista</span></button><button class="mb" data-h="placar" aria-label="Placar">🏆<span class="mtx"> Placar</span></button><button class="mb" data-h="varanda" aria-label="Teleférico">🚠<span class="mtx"> Teleférico</span></button><button class="mb" data-h="ajuda" aria-label="Ajuda">❓<span class="mtx"> Ajuda</span></button><button class="mb somb" data-h="som"></button><span class="mon" id="mon"></span></div>
   <div class="mcabo" id="mcabo" hidden><output id="mstatuscabo"></output><progress id="mprogcabo" max="1" value="0" aria-label="Progresso da viagem" hidden></progress><button class="mb" data-h="acabo" hidden></button><button class="mb" data-h="bcabo" hidden></button></div>
   <div class="mdir" id="mdir"></div><div class="mdica" id="mdica">${ehToque?'Use o joystick para andar e arraste a tela para olhar. Chegue perto de uma mesa para jogar!':'Ande com as setas ou W A S D, deslizando dois dedos no touchpad, ou clicando no chão. Arraste para olhar. Perto de uma mesa, aperte E para jogar!'}</div>
   <div class="mmira"></div><button class="mjogar" id="mjogar" hidden></button>
-  <div class="memo">${MUNDO_EMO.map(e=>`<button data-emo="${e}" aria-label="Mandar ${e}">${e}</button>`).join('')}</div>
+  <div class="memo">${MUNDO_EMO.map(e=>`<button data-emo="${e}" aria-label="Mandar ${e}">${e}</button>`).join('')}<button class="memotg" aria-label="Mostrar os emojis">😊</button></div>
   ${ehToque?'<div class="mjoy" id="mjoy"><div class="mjoyb"></div></div>':''}<div class="mmenu" id="mmenu" hidden></div><div class="meuemo" id="meuemo"></div>`;
  const $h=s=>hud.querySelector(s);somMostra();
  hud.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const h=b.dataset.h;
@@ -5804,7 +5849,7 @@ function mundoCria(T,Z,wrap){
    b.fase+=dt;if(b.acaoT>0){b.acaoT-=dt;if(b.acaoT<=0)b.acao=''}if(naCab)avSentado(b.B,b.fase,b.acao);else avAnima(b.B,b.fase,andando?'andar':b.acao||'parado');
    if(b.bolha){b.bolhaT-=dt;b.bolha.position.y=2.25+Math.sin(tempo*3)*.03;if(b.bolhaT<=0){g.remove(b.bolha);b.bolha=null}}}
   if(dicaT>0){dicaT-=dt;if(dicaT<=0)$h('#mdica').classList.add('some')}
-  portas.anima(tempo,dt,eu);atualizaEspelho(!!(tec.w||tec.s||tec.arrowup||tec.arrowdown||Math.abs(joy.y)>.08));R.render(cena,cam)}
+  portas.anima(tempo,dt,eu);atualizaEspelho(!!(tec.w||tec.s||tec.arrowup||tec.arrowdown||Math.abs(joy.y)>.08));prQ(dt);R.render(cena,cam)}
  const intO={balao(u,n,x){const b=bonecos[u];if(!b)return false;intBalao(T,b.g,n,x);return true},meuBalao(x){intBalao(T,meuB.g,'Você',x)},podeT:()=>!menu};intAbre(intO);
  raf=requestAnimationFrame(laco);
  cam.position.set(eu.x,1.5,eu.z);cam.rotation.set(eu.pitch,eu.yaw,0);
@@ -6229,7 +6274,7 @@ function vlSubMundo(T){
 }
 /* o parque em 3D */
 function vlCria(T,wrap){
- const R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});R.setPixelRatio(Math.min(devicePixelRatio||1,1.6));R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.1;
+ const R=new T.WebGLRenderer({antialias:!matchMedia('(pointer:coarse)').matches||devicePixelRatio<2,powerPreference:'high-performance'});const prQ=prAuto(R,1.6);R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.1;
  wrap.innerHTML='';wrap.appendChild(R.domElement);R.domElement.className='mcanvas';document.body.classList.add('mundo-on','vl-on');
  const hud=document.createElement('div');hud.className='mhud';wrap.appendChild(hud);
  const cena=new T.Scene();cena.fog=new T.Fog('#bfe3ff',40,120);
@@ -6857,9 +6902,9 @@ function vlCria(T,wrap){
    if(vaiPara.lx!=null&&Math.hypot(eu.x-vaiPara.lx,eu.z-vaiPara.lz)<.002&&fw)vaiPara.preso=(vaiPara.preso||0)+dt;if(vaiPara.preso>.5)vaiPara=null;else{vaiPara.lx=eu.x;vaiPara.lz=eu.z}}}}
   return[fw,vira]};
  const ehToque=matchMedia('(pointer:coarse)').matches;
- hud.innerHTML=`<div class="mtopo"><button class="mb" data-h="sair">🚪 Voltar ao salão</button><button class="mb" data-h="lista">📋 Lista</button><button class="mb" data-h="ajuda">❓ Ajuda</button><button class="mb somb" data-h="som"></button><span class="mon" id="vlon"></span></div>
+ hud.innerHTML=`<div class="mtopo"><button class="mb" data-h="sair" aria-label="Voltar ao salão">🚪<span class="mtx"> Voltar ao salão</span></button><button class="mb" data-h="lista" aria-label="Lista">📋<span class="mtx"> Lista</span></button><button class="mb" data-h="ajuda" aria-label="Ajuda">❓<span class="mtx"> Ajuda</span></button><button class="mb somb" data-h="som"></button><span class="mon" id="vlon"></span></div>
   <div class="mdica" id="mdica">${ehToque?'Bem-vindo ao piquenique! Use o joystick para andar e atravesse as pontes até as ilhas.':'Bem-vindo ao piquenique! Ande com as setas, W A S D, dois dedos no touchpad ou clicando no chão, e atravesse as pontes até as ilhas.'}</div>
-  <div class="mmira"></div><button class="mjogar" id="mjogar" hidden></button><div class="memo">${MUNDO_EMO.map(e=>`<button data-emo="${e}" aria-label="Mandar ${e}">${e}</button>`).join('')}</div>${ehToque?'<div class="mjoy" id="mjoy"><div class="mjoyb"></div></div>':''}<div class="mmenu" id="mmenu" hidden></div><div class="meuemo" id="meuemo"></div>`;
+  <div class="mmira"></div><button class="mjogar" id="mjogar" hidden></button><div class="memo">${MUNDO_EMO.map(e=>`<button data-emo="${e}" aria-label="Mandar ${e}">${e}</button>`).join('')}<button class="memotg" aria-label="Mostrar os emojis">😊</button></div>${ehToque?'<div class="mjoy" id="mjoy"><div class="mjoyb"></div></div>':''}<div class="mmenu" id="mmenu" hidden></div><div class="meuemo" id="meuemo"></div>`;
  somMostra();const $h=s=>hud.querySelector(s);
  hud.querySelector('.memo').insertAdjacentHTML('afterbegin','<button data-h="pular" aria-label="Pular" title="Pular · Espaço">⬆</button>');
  hud.insertAdjacentHTML('beforeend',`<div class="mbrinca" id="vlbrinca" hidden><strong id="vlbrincaNome"></strong><div class="mdirecao"><button class="mb" data-cicla="a" aria-label="Virar à esquerda" hidden>←</button><button class="mb" data-h="impulso"></button><button class="mb" data-cicla="s" aria-label="Dar ré" hidden>↓</button><button class="mb" data-cicla="d" aria-label="Virar à direita" hidden>→</button></div><button class="mb" data-h="turbo" hidden>🚀 Turbo</button><button class="mb" data-h="frear" hidden>Recolher linha</button><button class="mb" data-h="descer">${ehToque?'Descer':'Descer · E'}</button></div>`);
@@ -7313,7 +7358,7 @@ function vlCria(T,wrap){
   {let pb=null,pd=2.8;const ox=brincando?cam.position.x:eu.x,oz=brincando?cam.position.z:eu.z;for(const u in bon){const g=bon[u].g,d=Math.hypot(g.position.x-ox,g.position.z-oz);if(d<pd){pd=d;pb=u}}if((pb||'')!==pertoIntV){pertoIntV=pb||'';intPerto(pb?{u:pb,n:bon[pb].nomeTxt}:null)}}
   animaBon(dt);sinc();
   if(dicaT>0){dicaT-=dt;if(dicaT<=0)$h('#mdica').classList.add('some')}
-  R.render(brincando?.b===subAt?subMundo.cena:cena,cam)}
+  prQ(dt);R.render(brincando?.b===subAt?subMundo.cena:cena,cam)}
  /* outras pessoas passeando no parque: mesma ideia do salão */
  const bon={};let ultPos='',ultEnvio=0;
  function vlBoneco(p){const g=new T.Group();const B=avMontar(T,avLimpa(p.av,p.u),p.c||'#7c6cff');g.add(B.g);const nome=mundoRotulo(T,salaNome(p.n,p.u),'#7ef0ff');nome.material.depthTest=true;nome.scale.set(1.3,.32,1);nome.position.set(0,1.9,0);g.add(nome);cena.add(g);
