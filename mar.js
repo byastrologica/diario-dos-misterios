@@ -103,7 +103,7 @@ export function abrirMar(ctx) {
   document.body.append(raiz);
   const $ = s => raiz.querySelector(s);
   const R = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.6)); R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.1;
+  const prQ = globalThis.prAuto ? globalThis.prAuto(R, 1.6) : (R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.6)), () => {}); R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.1;
   R.domElement.className = 'mar-cv'; raiz.prepend(R.domElement); const cv = R.domElement;
   const cam = new T.PerspectiveCamera(60, 1, .1, 900);
   const tam = () => { const w = raiz.clientWidth, h = raiz.clientHeight; R.setSize(w, h, false); cam.aspect = w / Math.max(1, h); cam.updateProjectionMatrix(); };
@@ -647,7 +647,7 @@ export function abrirMar(ctx) {
     for (const r of raios) { r.position.set(Math.floor(cam.position.x / 160) * 160 + r.userData.ox, SUP - 45, Math.floor(cam.position.z / 160) * 160 + r.userData.oz); r.material.opacity = .05 + Math.sin(t * .5 + r.userData.f) * .025; }
     const cp = [cam.position.x, cam.position.y, cam.position.z]; for (let i = 0; i < PN; i++) { const j = i * 3; for (let a = 0; a < 3; a++) { const c = cp[a], d = pP[j + a] - c; if (d > 45) pP[j + a] -= 90; else if (d < -45) pP[j + a] += 90; } }
     pG.attributes.position.needsUpdate = true;
-    R.render(cena, cam); }
+    prQ(dt); R.render(cena, cam); }
   raf = requestAnimationFrame(laco);
 
   function volta() { if (estado === 'saindo') return; estado = 'saindo'; calaVoz(); legenda('Subindo para o parque… 🏝️', '', false); flash(1, 900); tone(500, .3, 'triangle', .04);
