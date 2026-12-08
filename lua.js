@@ -247,7 +247,7 @@ for (const m of MOVEIS) PECAS.push({ id: m.id, n: m.n, cor: '#ffffff', ic: m.ic,
 const IDX = Object.fromEntries(PECAS.map((p, i) => [p.id, i]));
 const FORMAS = [['cubo', '⬛', 'Bloco'], ['meio', '▬', 'Meio'], ['rampa', '◢', 'Rampa'], ['escada', '▟', 'Escada'], ['pilar', '▮', 'Pilar'], ['cupula', '◓', 'Cúpula'], ['placa', '▯', 'Parede']];
 const HOT_PADRAO = ['vermelho', 'laranja', 'amarelo', 'verde', 'azul', 'roxo', 'rosa', 'branco', 'luz'];
-const N_CRISTAIS = 360;
+const N_CRISTAIS = 1000;
 
 export function abrirLua(ctx) {
   const { T, tone = () => {}, ehToque = false, onSair, usuario = 'eu' } = ctx;
@@ -419,11 +419,13 @@ export function abrirLua(ctx) {
 
   /* ---------- diamantes para coletar: 360 espalhados pela Lua + 5 em cada base alienígena (liberam peças e compram classes na loja do bunker) ---------- */
   const LSC = 'lua_cristais_' + usuario, LSCC = 'lua_cris_col_' + usuario, LSG = 'lua_gastos_' + usuario, LSB = 'lua_bases_' + usuario;
-  let nCristais = +ls.get(LSC, 0) || 0; let colhidos = new Set(ls.get(LSCC, []));
+  let nCristais = +ls.get(LSC, 0) || 0;
+  /* cada diamante pego volta a brotar no mesmo lugar depois de 3 minutos: a Lua sempre tem uns 1000 diamantes */
+  const LSCT = 'lua_cris_t_' + usuario, RESP = 180000; let colT = ls.get(LSCT, null); if (!colT || typeof colT !== 'object') { colT = {}; for (const i of ls.get(LSCC, []) || []) colT[i] = Date.now(); ls.set(LSCT, colT); }
   const saldo = () => Math.max(0, nCristais - (+ls.get(LSG, 0) || 0));
   const CRI_CORES = ['#ff4fd8', '#3fe0ff', '#ffe14a', '#7dff5a', '#a66bff', '#ff8a3d'];
   const cristais = []; /* { i, pos, c, fase, vis, base } */
-  const novoDiamante = (pos, c, base = -1) => { const i = cristais.length; cristais.push({ i, pos, c, fase: Math.random() * 6, vis: !colhidos.has(i), base }); return i; };
+  const novoDiamante = (pos, c, base = -1) => { const i = cristais.length; cristais.push({ i, pos, c, fase: Math.random() * 6, vis: !(i in colT) || (base < 0 && Date.now() - colT[i] > RESP), base }); return i; };
   { const r = rng(21);
     for (let i = 0; i < N_CRISTAIS; i++) {
       let d; if (i < 90) { const a = r() * Math.PI * 2, th = (12 + r() * 120) / R_LUA; d = new T.Vector3(Math.sin(th) * Math.cos(a), Math.cos(th), Math.sin(th) * Math.sin(a)); } else d = dirAleatoria(r);
@@ -453,11 +455,12 @@ export function abrirLua(ctx) {
   cristais.forEach(c => { const k = new T.Color(c.c); glowCor.set([k.r, k.g, k.b], c.i * 3); });
   const geoG = new T.BufferGeometry(); geoG.setAttribute('position', new T.BufferAttribute(glowPos, 3)); geoG.setAttribute('color', new T.BufferAttribute(glowCor, 3));
   const glow = new T.Points(geoG, new T.PointsMaterial({ map: brilho, size: 2.2, sizeAttenuation: true, vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false })); glow.frustumCulled = false; lua.add(glow);
-  const _mD = new T.Matrix4(), _qD = new T.Quaternion(), _sD = new T.Vector3(), _uD = new T.Vector3(), _pD = new T.Vector3();
+  const _mD = new T.Matrix4(), _qD = new T.Quaternion(), _qD2 = new T.Quaternion(), _sD = new T.Vector3(), _uD = new T.Vector3(), _pD = new T.Vector3(); let tBrota = 0;
   function desenhaDiamantes(tS) {
+    if (tS - tBrota > 2) { tBrota = tS; const ag = Date.now(); let mudou = false; for (const c of cristais) if (!c.vis && c.base < 0 && ag - (colT[c.i] || 0) > RESP) { c.vis = true; delete colT[c.i]; mudou = true; } if (mudou) ls.set(LSCT, colT); }
     for (const c of cristais) { const trancado = c.base >= 0 && !bases[c.base].aberta;
       if (!c.vis) { _sD.set(0, 0, 0); _mD.compose(c.pos, _qD.identity(), _sD); imD.setMatrixAt(c.i, _mD); glowPos[c.i * 3 + 1] = -1e5; continue; }
-      upEm(c.pos, _uD); _qD.setFromUnitVectors(EIXO_Y, _uD); _qD.multiply(new T.Quaternion().setFromAxisAngle(EIXO_Y, tS * 1.6 + c.fase));
+      upEm(c.pos, _uD); _qD.setFromUnitVectors(EIXO_Y, _uD); _qD.multiply(_qD2.setFromAxisAngle(EIXO_Y, tS * 1.6 + c.fase));
       _pD.copy(c.pos).addScaledVector(_uD, Math.sin(tS * 2 + c.fase) * .08); _sD.setScalar(trancado ? .8 : 1); _mD.compose(_pD, _qD, _sD); imD.setMatrixAt(c.i, _mD);
       glowPos[c.i * 3] = _pD.x; glowPos[c.i * 3 + 1] = _pD.y; glowPos[c.i * 3 + 2] = _pD.z; }
     imD.instanceMatrix.needsUpdate = true; geoG.attributes.position.needsUpdate = true;
@@ -638,7 +641,7 @@ export function abrirLua(ctx) {
   function comando(t) {
     const [c0, ...args] = t.replace(/^\//, '').toLowerCase().split(/\s+/); const c = c0.normalize('NFD').replace(/[̀-ͯ]/g, '');
     if (c === 'ajuda' || c === 'help') log('Comandos: /voar /andar /base /dia /noite /camera /peca <nome> /classe <nome> /limpar');
-    else if (c === 'classe') { const q = (args[0] || '').toLowerCase(), k = Object.keys(CLASSES).find(x => x.startsWith(q.slice(0, 3))); if (!q || q === 'nenhuma') trocaClasse(''); else if (k) trocaClasse(k); else log('Classes: alien, ciborgue, feiticeiro (compre na loja do bunker)'); }
+    else if (c === 'classe') { const q = (args[0] || '').toLowerCase(), k = Object.keys(CLASSES).find(x => x.startsWith(q.slice(0, 3))); if (!q || q === 'nenhuma') trocaClasse(''); else if (k) trocaClasse(k); else log('Classes: alien, ciborgue, feiticeiro, anjo (compre na loja do bunker)'); }
     else if (c === 'voar') { voar = true; eu.vy = 0; $('[data-k="desce"]').hidden = false; log('🕊️ Modo voo: Espaço sobe, Shift desce. /andar volta ao normal'); }
     else if (c === 'andar') { voar = false; $('[data-k="desce"]').hidden = true; log('🚶 Andando com a gravidade da Lua'); }
     else if (c === 'base') { eu.x = 0; eu.z = 3; eu.y = chaoEm(0, 3, 99); eu.vy = 0; eu.f.set(0, 0, -1); eu.up.set(0, 1, 0); log('📍 De volta ao lugar do pouso'); }
@@ -730,13 +733,13 @@ export function abrirLua(ctx) {
     slot = i; forma = Math.max(0, FORMAS.findIndex(f => f[0] === b.f)); giro = b.r; modo = 'por'; montaBarra(); log('🎯 Copiou: ' + PECAS[b.p].n + ' · ' + FORMAS[forma][2]); tone(900, .05, 'triangle', .04); }
   function pula() { if (estado !== 'lua' || voar || !eu.chao) return; eu.vy = 3.1; eu.chao = false; eu.tAr = 0; tone(330, .12, 'sine', .04); poeira(eu.x, eu.y, eu.z, 10); }
   function pegaCristal(c) {
-    c.vis = false; colhidos.add(c.i); nCristais++; ls.set(LSC, nCristais); ls.set(LSCC, [...colhidos]); const g = { position: c.pos, userData: { c: c.c } };
+    c.vis = false; colT[c.i] = Date.now(); nCristais++; ls.set(LSC, nCristais); ls.set(LSCT, colT); const g = { position: c.pos, userData: { c: c.c } };
     [880, 1109, 1319, 1760].forEach((f, i) => setTimeout(() => tone(f, .09, 'triangle', .05), i * 70));
     poeira(g.position.x, g.position.y + .5, g.position.z, 24, g.userData.c, 2.6);
     const nova = PECAS.find(p => p.custo === nCristais);
     if (nova) { legenda(`Peça nova liberada: ${nova.n}! ✨`, 'Abra a caixa de peças 🎨 para usar'); setTimeout(() => legenda(''), 3500); }
     else log(`💎 Diamante! Você tem ${saldo()}`);
-    if (colhidos.size >= cristais.length) { colhidos = new Set(); ls.set(LSCC, []); basesAbertas.clear(); ls.set(LSB, []); setTimeout(() => { cristais.forEach(c => { c.vis = true; }); for (const B of bases) { B.aberta = false; B.vida = 6; B.campo.visible = true; B.nucleo.material.emissiveIntensity = 1.4; B.nucleo.material.color.set('#ff3fd0'); } log('✨ Novos diamantes brotaram pela Lua!'); }, 4000); }
+    if (bases.every(B => B.aberta && B.dia.every(i => !cristais[i].vis))) { for (const B of bases) for (const i of B.dia) delete colT[i]; ls.set(LSCT, colT); basesAbertas.clear(); ls.set(LSB, []); setTimeout(() => { for (const B of bases) for (const i of B.dia) cristais[i].vis = true; for (const B of bases) { B.aberta = false; B.vida = 6; B.campo.visible = true; B.nucleo.material.emissiveIntensity = 1.4; B.nucleo.material.color.set('#ff3fd0'); } log('✨ As bases alienígenas foram reconstruídas, com diamantes novos!'); }, 4000); }
     montaBarra();
   }
 
@@ -749,6 +752,11 @@ export function abrirLua(ctx) {
   const pede = (ev, extra = {}) => rede.enviar({ t: 'lua_av', ev, ...extra });
   const nomeDe = (n, u) => { try { return rede ? rede.nome(n, u) : (n || u); } catch (e) { return n || u || 'Alguém'; } };
   const aliens = [], orbes = [], bolhasT = [];
+  /* um ponto está dentro de alguma peça construída? (tiros e alienígenas não atravessam paredes) */
+  const _np = new T.Vector3();
+  function dentroBloco(p) { if (!noPlanalto(p)) return false; const col = colunas.get(chaveC(Math.floor(p.x), Math.floor(p.z))); if (!col) return false; for (const b of col) { const t = alturaEm(b, p.x, p.z); if (t >= 0 && p.y >= b.y && p.y <= b.y + t) return true; } return false; }
+  const bloqueado = p => { if (dentroBloco(p)) return true; const u = upEm(p); return dentroBloco(_hp2.copy(p).addScaledVector(u, .9)) || dentroBloco(_hp2.copy(p).addScaledVector(u, 1.6)); };
+  const _hp2 = new T.Vector3();
   const hudA = document.createElement('div'); hudA.className = 'lua-av'; hudA.hidden = true;
   hudA.innerHTML = `<div class="lua-vidas" aria-label="Vidas"></div><div class="lua-ataque"></div>
     <div class="lua-chefe" hidden><b>👑 Rei Alien</b><div><i></i></div></div>
@@ -798,8 +806,8 @@ export function abrirLua(ctx) {
     m.position.copy(de); lua.add(m); orbes.push({ m, v, t: 0, meu: P0 === _P }); if (P0 === _P) tone(520, .06, 'square', .02); }
   /* (o tiro de cada classe fica mais abaixo, em atira) */
   /* ===== classes (compradas na loja do bunker): cada uma tem a sua arma ===== */
-  const CLASSES = { alien: { n: 'Alien', ic: '👽', num: 1 }, ciborgue: { n: 'Ciborgue', ic: '🤖', num: 2 }, feiticeiro: { n: 'Feiticeiro', ic: '🧙', num: 3 } };
-  const CLASSE_NUM = ['', 'alien', 'ciborgue', 'feiticeiro'];
+  const CLASSES = { alien: { n: 'Alien', ic: '👽', num: 1 }, ciborgue: { n: 'Ciborgue', ic: '🤖', num: 2 }, feiticeiro: { n: 'Feiticeiro', ic: '🧙', num: 3 }, anjo: { n: 'Anjo', ic: '😇', num: 4 } };
+  const CLASSE_NUM = ['', 'alien', 'ciborgue', 'feiticeiro', 'anjo'];
   const LSK = 'lua_classes_' + usuario; const minhas = ls.get(LSK, { tem: [], usa: '' }) || { tem: [], usa: '' };
   let classe = CLASSES[minhas.usa] && (minhas.tem || []).includes(minhas.usa) ? minhas.usa : '';
   let ultEspecial = -1e9;
@@ -812,6 +820,8 @@ export function abrirLua(ctx) {
       const sp = new T.Sprite(new T.SpriteMaterial({ map: brilho, color: '#fff1a0', blending: T.AdditiveBlending, transparent: true, depthWrite: false })); sp.scale.setScalar(.35); sp.position.set(0, .12, -.36); armaG.add(sp); }
     else if (classe === 'alien') { const c = add(new T.CylinderGeometry(.05, .09, .34, 16), M('#5ef2b4', { metalness: .4, emissive: '#1fbf88', emissiveIntensity: .5 }), 0, 0, -.05); c.rotation.x = Math.PI / 2;
       for (let k = 0; k < 3; k++) add(new T.TorusGeometry(.07 + k * .015, .012, 6, 18), M('#b06bff', { emissive: '#b06bff', emissiveIntensity: 1.4 }), 0, 0, -.12 - k * .06); add(new T.SphereGeometry(.06, 12, 10), M('#ffffff', { emissive: '#a7fff0', emissiveIntensity: 2 }), 0, 0, -.25); }
+    else if (classe === 'anjo') { const ouro = M('#ffd96a', { metalness: .6, roughness: .25, emissive: '#ffb800', emissiveIntensity: .6 }); const arco = add(new T.TorusGeometry(.26, .018, 8, 30, Math.PI), ouro, 0, 0, -.2); arco.rotation.z = Math.PI / 2;
+      const corda = add(new T.CylinderGeometry(.004, .004, .52, 4), M('#ffffff', { emissive: '#ffffff', emissiveIntensity: 1 }), -.02, 0, -.2); const fl = add(new T.CylinderGeometry(.01, .01, .45, 6), M('#fff6d0', { emissive: '#ffe9a0', emissiveIntensity: 1.2 }), .1, 0, -.25); fl.rotation.x = Math.PI / 2; add(new T.ConeGeometry(.03, .08, 8), ouro, .1, 0, -.5).rotation.x = -Math.PI / 2; }
     else { const c = add(new T.CylinderGeometry(.05, .07, .3, 14), M('#ffcf28'), 0, 0, -.04); c.rotation.x = Math.PI / 2; add(new T.SphereGeometry(.08, 14, 10), M('#bff4ff', { transparent: true, opacity: .7 }), 0, 0, -.22); }
   }
   montaArma();
@@ -826,6 +836,9 @@ export function abrirLua(ctx) {
     if (c === 'feiticeiro') { add(new T.ConeGeometry(.28, .55, 18), M('#5a2a9a'), 0, 1.72, 0); add(new T.CylinderGeometry(.34, .34, .03, 20), M('#5a2a9a'), 0, 1.47, 0);
       for (let k = 0; k < 3; k++) add(new T.OctahedronGeometry(.04, 0), M('#ffe14a', { emissive: '#ffd400', emissiveIntensity: 1.2 }), Math.cos(k * 2) * .18, 1.6 + k * .1, Math.sin(k * 2) * .18);
       const b = A.bracos[1] || A.bracos[0]; add(new T.CylinderGeometry(.015, .02, .9, 8), M('#7a4f2a'), 0, -.3, 0, b); add(new T.OctahedronGeometry(.06, 0), M('#fff6a8', { emissive: '#ffe14a', emissiveIntensity: 2 }), 0, .17, 0, b); }
+    if (c === 'anjo') { const aur = add(new T.TorusGeometry(.2, .03, 8, 28), M('#ffe27a', { emissive: '#ffd000', emissiveIntensity: 1.6 }), 0, 1.86, 0); aur.rotation.x = Math.PI / 2;
+      const asaM = M('#ffffff', { emissive: '#fff4d8', emissiveIntensity: .5, side: T.DoubleSide }); for (const sx of [-1, 1]) { const asa = new T.Group(); asa.position.set(sx * .12, 1.15, .22); asa.rotation.y = sx * .5; x.add(asa); A.asas = (A.asas || []).concat(asa);
+        for (let k = 0; k < 3; k++) { const p = new T.Mesh(new T.SphereGeometry(.28 - k * .05, 12, 8), asaM); p.scale.set(1.5, .55, .12); p.position.set(sx * (.3 + k * .18), .05 - k * .13, 0); p.rotation.z = sx * (.3 + k * .2); asa.add(p); } } }
   }
   vesteClasse(EU, classe);
   function trocaClasse(c) { if (c && !(minhas.tem || []).includes(c)) { log(`🔒 Compre a classe ${CLASSES[c].n} na loja do bunker (embaixo da toalha do piquenique).`); return; }
@@ -842,6 +855,7 @@ export function abrirLua(ctx) {
   function disparo(origem, dir, tipo) {
     let m, vel = 17, raio = 1, dano = 1;
     if (tipo === 'luz') { m = new T.Mesh(new T.OctahedronGeometry(.16, 0), matLuz()); const sp = new T.Sprite(new T.SpriteMaterial({ map: brilho, color: '#fff1a0', blending: T.AdditiveBlending, transparent: true, depthWrite: false })); sp.scale.setScalar(1.2); m.add(sp); vel = 22; raio = 1.6; dano = 2; }
+    else if (tipo === 'flecha') { m = new T.Group(); const c = new T.Mesh(new T.CylinderGeometry(.025, .025, .7, 6), matLuz()); c.rotation.x = Math.PI / 2; m.add(c); const p = new T.Mesh(new T.ConeGeometry(.07, .18, 8), new T.MeshBasicMaterial({ color: '#ffd96a' })); p.rotation.x = -Math.PI / 2; p.position.z = -.42; m.add(p); const sp = new T.Sprite(new T.SpriteMaterial({ map: brilho, color: '#fff1c0', blending: T.AdditiveBlending, transparent: true, depthWrite: false })); sp.scale.setScalar(.8); m.add(sp); m.quaternion.setFromUnitVectors(new T.Vector3(0, 0, -1), dir); m.material = { dispose() {} }; vel = 26; raio = 1.4; dano = 2; }
     else { m = new T.Mesh(geoBol, matBol()); if (tipo === 'ciborgue') raio = 1.2; }
     m.position.copy(origem); lua.add(m); bolhasT.push({ m, v: dir.clone().multiplyScalar(vel), t: 0, raio, dano, tipo });
   }
@@ -864,13 +878,14 @@ export function abrirLua(ctx) {
     [784, 988, 1175, 1568].forEach((f, i) => setTimeout(() => tone(f, .18, 'triangle', .05), i * 60)); log(n ? `✨ Explosão de luz! ${n} alienígena(s) presos` : '✨ Explosão de luz!');
   }
   function atira() {
-    const agora = performance.now(), cd = classe === 'ciborgue' ? 170 : classe === 'alien' ? 380 : classe === 'feiticeiro' ? 300 : 220;
+    const agora = performance.now(), cd = classe === 'ciborgue' ? 170 : classe === 'alien' ? 380 : classe === 'feiticeiro' ? 300 : classe === 'anjo' ? 420 : 220;
     if (agora - ultTiro < cd || estado !== 'lua') return; ultTiro = agora;
     const dir = new T.Vector3(); cam.getWorldDirection(dir); const rt = new T.Vector3().crossVectors(dir, cam.up).normalize();
     const base = cam.position.clone().addScaledVector(dir, .8).addScaledVector(cam.up, -.25);
     if (classe === 'ciborgue') { for (const s of [-1, 1]) disparo(base.clone().addScaledVector(rt, s * .45), dir, 'ciborgue'); [700, 900].forEach((f, i) => setTimeout(() => tone(f, .05, 'square', .03), i * 40)); }
     else if (classe === 'feiticeiro') { disparo(base, dir, 'luz'); tone(1175, .12, 'triangle', .04); setTimeout(() => tone(1568, .1, 'triangle', .03), 60); }
     else if (classe === 'alien') raioAlien(base, dir);
+    else if (classe === 'anjo') { for (const s of [-.06, 0, .06]) disparo(base.clone(), dir.clone().addScaledVector(rt, s).normalize(), 'flecha'); [1319, 1568, 2093].forEach((f, i) => setTimeout(() => tone(f, .08, 'sine', .03), i * 40)); }
     else { disparo(base, dir, 'bolha'); tone(900 + Math.random() * 250, .06, 'sine', .035); }
     armaG.position.z = -.55; setTimeout(() => { armaG.position.z = -.6; }, 80);
   }
@@ -976,7 +991,9 @@ export function abrirLua(ctx) {
       a.ang += dt * .35; a.fase += dt; const PA = posDe(a.alvo), up = upEm(PA).clone(), base = a.base.addScaledVector(up, -a.base.dot(up)).normalize();
       const w = PA.clone().addScaledVector(base.clone().applyAxisAngle(up, a.ang), a.dist), gp = chaoPonto(dirDe(w).clone()); const u2 = upEm(gp).clone(); gp.addScaledVector(u2, 1.2 + Math.sin(a.fase * 2) * .3);
       if (noPlanalto(gp)) gp.y = Math.max(gp.y, chaoEm(gp.x, gp.z, 99) + 1.2);
-      g.position.lerp(gp, 1 - Math.exp(-dt * 1.3)); orienta(g, upEm(g.position).clone(), _t.copy(PA).sub(g.position));
+      /* não atravessa paredes: se o próximo passo cai dentro de uma construção, sobe por cima dela */
+      _np.copy(g.position).lerp(gp, 1 - Math.exp(-dt * 1.3)); if (bloqueado(_np)) { _np.copy(g.position).addScaledVector(upEm(g.position), dt * 3.5); }
+      g.position.copy(_np); orienta(g, upEm(g.position).clone(), _t.copy(PA).sub(g.position));
       a.cd -= dt; if (a.cd <= 0 && g.position.distanceTo(PA) < 30) { a.cd = 2.8 + Math.random() * 2.2; atiraOrbe(g.position.clone().addScaledVector(upEm(g.position), 1.4), 6.5, null, PA); } }
     if (ataque && !avOn() && !aliens.some(a => !a.preso)) fimAtaque();
     /* o rei */
@@ -988,13 +1005,15 @@ export function abrirLua(ctx) {
     /* tiros dos alienígenas */
     const peito = _P.clone().addScaledVector(eu.up, .9);
     for (let i = orbes.length - 1; i >= 0; i--) { const o = orbes[i]; o.t += dt; o.m.position.addScaledVector(o.v, dt);
+      if (o.t < 99 && dentroBloco(o.m.position)) { poeira(o.m.position.x, o.m.position.y, o.m.position.z, 8, '#ff3fd0', 1.2); o.t = 99; }
       if (o.meu && o.m.position.distanceTo(peito) < .75) { leva(); o.t = 99; }
       if (o.t > 6) { lua.remove(o.m); o.m.material.dispose(); orbes.splice(i, 1); } }
     /* meus tiros (bolhas, luz) */
     for (let i = bolhasT.length - 1; i >= 0; i--) { const b = bolhasT[i]; b.t += dt; b.m.position.addScaledVector(b.v, dt); b.m.rotation.y += dt * 3;
-      if (b.tipo === 'luz') { let alvo = null, dm = 10; for (const a of aliens) { if (a.preso) continue; const d = a.g.position.distanceTo(b.m.position); if (d < dm) { dm = d; alvo = a; } } if (alvo) b.v.lerp(_t.copy(alvo.g.position).addScaledVector(upEm(alvo.g.position), 1).sub(b.m.position).normalize().multiplyScalar(22), Math.min(1, dt * 3)); }
+      if (b.tipo === 'luz' || b.tipo === 'flecha') { let alvo = null, dm = 10; for (const a of aliens) { if (a.preso) continue; const d = a.g.position.distanceTo(b.m.position); if (d < dm) { dm = d; alvo = a; } } if (alvo) b.v.lerp(_t.copy(alvo.g.position).addScaledVector(upEm(alvo.g.position), 1).sub(b.m.position).normalize().multiplyScalar(22), Math.min(1, dt * 3)); }
       if (b.t < 99 && acertaEm(b.m.position, b.raio || 1, b.dano || 1)) b.t = 99;
-      if (b.t > 1.6) { lua.remove(b.m); b.m.material.dispose(); if (b.tipo === 'luz') b.m.geometry.dispose(); bolhasT.splice(i, 1); } }
+      if (b.t < 99 && dentroBloco(b.m.position)) b.t = 99;
+      if (b.t > 1.6) { lua.remove(b.m); b.m.material.dispose(); if (b.tipo === 'luz') b.m.geometry.dispose(); if (b.tipo === 'flecha') b.m.traverse(o => { o.geometry?.dispose?.(); }); bolhasT.splice(i, 1); } }
     /* bases: a torre atira em quem chega perto */
     for (const B of bases) { if (B.aberta) continue; B.nucleo.rotation.y += dt * 1.5; const np = B.nucleo.getWorldPosition(_hp), d = np.distanceTo(_P);
       if (d < 18) { B.cd -= dt; if (B.cd <= 0) { B.cd = 2.4 + Math.random(); atiraOrbe(B.torre.getWorldPosition(new T.Vector3()), 6.5); } } }
@@ -1045,6 +1064,7 @@ export function abrirLua(ctx) {
     if (voar && e1) eu.vy = ((sobe ? 1 : 0) - (desce ? 1 : 0)) * 4;
     else {
       eu.tAr += dt;
+      if (classe === 'anjo') eu.comb = 1;
       if (e1 && sobe && !eu.chao && eu.tAr > .25 && eu.comb > 0) { eu.jato = true; eu.vy = Math.min(2.8, eu.vy + 5.5 * dt); eu.comb = Math.max(0, eu.comb - dt / 5);
         if (Math.random() < .5) poeira(eu.x, eu.y + .5, eu.z, 1, Math.random() < .5 ? '#ffb347' : '#ffe14a', .6);
         if (Math.floor(tSeg * 12) !== eu.somJ) { eu.somJ = Math.floor(tSeg * 12); tone(90 + Math.random() * 40, .06, 'sawtooth', .012); } }
