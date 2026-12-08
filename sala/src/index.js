@@ -219,7 +219,7 @@ export class Sala extends DurableObject {
     if (m.t === 'pos') {
       const p = Array.isArray(m.p) ? m.p.slice(0, 3).map(v => Math.round((+v || 0) * 100) / 100) : null; if (!p) return;
       const z = m.z === 'v' ? 'v' : m.z === 'l' ? 'l' : 's', entrouParque = z === 'v' && eu.z !== 'v';
-      const L = z === 'v' ? [42, -42, 32] : z === 'l' ? [700, -700, 700] : [12, -9, 9]; p[0] = Math.max(-L[0], Math.min(L[0], p[0])); p[1] = Math.max(L[1], Math.min(L[2], p[1])); eu.p = p; eu.z = z;
+      const L = z === 'v' ? [42, -42, 32] : z === 'l' ? [700, -700, 700] : [14, -10, 46]; p[0] = Math.max(-L[0], Math.min(L[0], p[0])); p[1] = Math.max(L[1], Math.min(L[2], p[1])); eu.p = p; eu.z = z;
       const lim = (v, a, b) => Math.round(100 * Math.max(a, Math.min(b, Number(v) || 0))) / 100;
       const saiu = eu.ride?.[0];
       if (z !== 'v' || m.q?.[0] !== saiu) { eu.ride = null; eu.tr = null; }
