@@ -4818,7 +4818,7 @@ function salaMsg(m){const Z=SALA;
  if(m.t==='bemvindo'&&VL)VL.reconecta();
  if(m.t==='bemvindo'){Z.eu=m.eu;Z.minhas=m.minhas||[];if(m.grupos){const eu=m.eu;m.grupos.forEach(g=>{if(g.conv.includes(eu)&&!VLMP.conv.find(c=>c.g.id===g.id))VLMP.conv.push({g,de:g.dono,nde:vlNome(g,g.dono)});else if(g.membros.includes(eu)&&VLMP.G&&VLMP.G.id===g.id)vlMpMsg({t:'grupo',g})});vlConvMostra()}if(m.convites)Z.convites=m.convites;Z.esperando=m.meu?{id:m.meu.id,para:m.meu.para,jogo:m.meu.jogo}:null;salaEnviar({t:'placar'},true);salaEnviar({t:'mural'},true);if(Z.cur&&!Z.cur.local){salaEnviar({t:'entrar',sala:Z.cur.id})}else{if(Z.cur&&Z.cur.local)salaOnde('',Z.cur.jogo);else if(Z.view==='mundo'){if(MUNDO)MUNDO.presencaCabo();else salaOnde('','')}salaRefresh()}return}
  if(m.t==='online'){Z.online=m.lista||[];if(VL&&VL.atualizaOnline)VL.atualizaOnline();if(LUA_ATIVA)LUA_ATIVA.recebe({t:'online'});if(Z.view==='jogo')salaStatus();else salaRefresh();return}
- if(m.t==='bal'){intRecebeBal(m);return}  if(m.t==='buzz'){intBuzzRecebe(m);return}  if(m.t==='buzz_ok'){toast(`📳 Você chamou ${INT_CAM.ultChamado||'a pessoa'}!`);return}  if(m.t==='buzz_espera'){toast(`Espere ${m.s}s para chamar de novo.`);return}  if(m.t&&m.t.startsWith('lua_')){if(LUA_ATIVA)LUA_ATIVA.recebe(m);return}  if(m.t==='pos'&&m.z==='l'){const o=Z.online.find(x=>x.u===m.u),mudou=o&&o.z!=='l';if(o){o.p=m.p;o.z='l';o.q=m.q}if(mudou){if(MUNDO)MUNDO.atualizaOnline();if(VL&&VL.atualizaOnline)VL.atualizaOnline()}if(LUA_ATIVA)LUA_ATIVA.recebe(m);return}  if(m.t==='pos'){const z=m.z==='v'?'v':'s',o=Z.online.find(x=>x.u===m.u),mudou=o&&(o.z||'s')!==z;if(o){o.p=m.p;o.z=z;o.q=m.q}if(mudou){if(MUNDO)MUNDO.atualizaOnline();if(VL&&VL.atualizaOnline)VL.atualizaOnline()}if(z==='s'){if(MUNDO)MUNDO.pos(m.u,m.p,m.q)}else if(VL&&VL.pos)VL.pos(m.u,m.p,m.q);return}
+ if(m.t==='bal'){intRecebeBal(m);return}  if(m.t==='buzz'){intBuzzRecebe(m);return}  if(m.t==='buzz_ok'){toast(`📳 Você chamou ${INT_CAM.ultChamado||'a pessoa'}!`);return}  if(m.t==='buzz_espera'){toast(`Espere ${m.s}s para chamar de novo.`);return}  if(m.t==='hist'){if(m.h)HIST_GLOBAL=m.h;if(VL_HIST_RX)VL_HIST_RX(m);if(LUA_ATIVA)LUA_ATIVA.recebe(m);return}  if(m.t&&m.t.startsWith('lua_')){if(LUA_ATIVA)LUA_ATIVA.recebe(m);return}  if(m.t==='pos'&&m.z==='l'){const o=Z.online.find(x=>x.u===m.u),mudou=o&&o.z!=='l';if(o){o.p=m.p;o.z='l';o.q=m.q}if(mudou){if(MUNDO)MUNDO.atualizaOnline();if(VL&&VL.atualizaOnline)VL.atualizaOnline()}if(LUA_ATIVA)LUA_ATIVA.recebe(m);return}  if(m.t==='pos'){const z=m.z==='v'?'v':'s',o=Z.online.find(x=>x.u===m.u),mudou=o&&(o.z||'s')!==z;if(o){o.p=m.p;o.z=z;o.q=m.q}if(mudou){if(MUNDO)MUNDO.atualizaOnline();if(VL&&VL.atualizaOnline)VL.atualizaOnline()}if(z==='s'){if(MUNDO)MUNDO.pos(m.u,m.p,m.q)}else if(VL&&VL.pos)VL.pos(m.u,m.p,m.q);return}
  if(m.t==='vl_assento'){VL?.assento(m);return}
  if(m.t==='vl_transporte'){(Z.transportes||={})[m.ride]=m.estado;Z.relogioVL=(m.agora||Date.now())-Date.now();VL?.transporte(m.ride,m.estado);return}
  if(m.t==='emo'){if(MUNDO&&Z.view==='mundo')MUNDO.emo(m.u,m.e);if(VL&&VL.emo)VL.emo(m.u,m.e);return}
@@ -4950,7 +4950,7 @@ function avSentado(B,t,acao){avAnima(B,t,acao||'parado');B.raiz.position.y=-.5;B
 /* ===== Interação nos lugares 3D (salão, parque e Lua): balão de conversa, chamar atenção e câmera de fora =====
    INT_ATUAL é o lugar aberto agora. Ele pode ter: balao(u,n,x) para pôr o balão em quem falou, meuBalao(x) para o meu
    bonequinho, perto() que diz quem está pertinho (para chamar atenção) e podeT() para liberar a tecla T. */
-let INT_ATUAL=null;let LUA_ATIVA=null;
+let INT_ATUAL=null;let LUA_ATIVA=null;let HIST_GLOBAL=null,VL_HIST_RX=null;
 const INT_CAM={on:false,oy:Math.PI*.82,op:.3,dist:3.3,k:{},
  alterna(v){INT_CAM.on=v==null?!INT_CAM.on:!!v;if(!INT_CAM.on)INT_CAM.k={};intPainel();tone(INT_CAM.on?760:520,.05,'triangle',.03);if(INT_CAM.on&&!INT_CAM.dica){INT_CAM.dica=1;toast(matchMedia('(pointer:coarse)').matches?'👁 Câmera de fora: use as setinhas da tela para girar e ver seu rosto.':'👁 Câmera de fora: Shift + setas giram a câmera em volta de você.')}},
  /* coloca a câmera girando em volta do ponto (cabeça do meu bonequinho) */
@@ -4970,8 +4970,11 @@ function intPainel(){let d=$('#intpainel');if(!INT_ATUAL||INT_ATUAL.oculto){if(d
 function intPerto(alvo){const b=$('#intpainel [data-i="buzz"]');if(!b)return;if(!alvo){b.hidden=true;return}b.hidden=false;b.dataset.u=alvo.u;b.dataset.n=alvo.n;b.querySelector('span').textContent='Chamar '+String(alvo.n).split(' ')[0]}
 function intChama(u,n){if(!SALA||!SALA.conectado){toast('Sem conexão agora.');return}salaEnviar({t:'buzz',para:u},true);INT_CAM.ultChamado=n}
 /* balão escrito em cima do bonequinho */
-function intBalaoTex(T,nome,texto){const c=document.createElement('canvas'),W=520;let x=c.getContext('2d');x.font='700 30px system-ui,sans-serif';
- const linhas=[];let l='';for(const p of String(texto).split(' ')){const t=l?l+' '+p:p;if(x.measureText(t).width>W-70&&l){linhas.push(l);l=p}else l=t}if(l)linhas.push(l);const L=linhas.slice(0,4);if(linhas.length>4)L[3]+='…';
+function intBalaoTex(T,nome,texto){const c=document.createElement('canvas'),txt=String(texto),W=txt.length>60?640:520;let x=c.getContext('2d');x.font='700 30px system-ui,sans-serif';
+ /* quebra o texto em linhas (e palavras muito compridas em pedaços) e o balão cresce para caber tudo */
+ const max=W-70,linhas=[];let l='';const cabe=t=>x.measureText(t).width<=max;
+ for(let p of txt.split(/\s+/).filter(Boolean)){while(!cabe(p)){let k=p.length-1;while(k>1&&!cabe(p.slice(0,k)))k--;if(l){linhas.push(l);l=''}linhas.push(p.slice(0,k));p=p.slice(k)}const t=l?l+' '+p:p;if(!cabe(t)&&l){linhas.push(l);l=p}else l=t}
+ if(l)linhas.push(l);const L=linhas.slice(0,10);if(linhas.length>10)L[9]+='…';
  const H=64+L.length*38+34;c.width=W;c.height=H;x=c.getContext('2d');
  x.fillStyle='#ffffff';x.strokeStyle='#8a4dff';x.lineWidth=6;mundoRR(x,6,6,W-12,H-42,30);x.fill();x.stroke();
  x.beginPath();x.moveTo(W/2-22,H-39);x.lineTo(W/2,H-6);x.lineTo(W/2+22,H-39);x.closePath();x.fill();x.beginPath();x.moveTo(W/2-22,H-36);x.lineTo(W/2,H-6);x.lineTo(W/2+22,H-36);x.stroke();
@@ -4980,8 +4983,8 @@ function intBalaoTex(T,nome,texto){const c=document.createElement('canvas'),W=52
  x.fillStyle='#2a1a40';x.font='700 30px system-ui,sans-serif';L.forEach((t,i)=>x.fillText(t,W/2,82+i*38));
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return{t,asp:W/H}}
 function intBalao(T,g,nome,texto,alt=2.25){const u=g.userData;if(u.intBal){g.remove(u.intBal.s);u.intBal.s.material.map.dispose();u.intBal.s.material.dispose();clearTimeout(u.intBal.tm)}
- const {t,asp}=intBalaoTex(T,nome,texto),s=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.renderOrder=14;const w=1.8;s.scale.set(w,w/asp,1);s.position.set(0,alt+w/asp/2,0);g.add(s);
- const tm=setTimeout(()=>{g.remove(s);t.dispose();s.material.dispose();if(u.intBal&&u.intBal.s===s)u.intBal=null},9000);u.intBal={s,tm}}
+ const {t,asp}=intBalaoTex(T,nome,texto),s=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.renderOrder=14;const w=String(texto).length>60?2.2:1.8;s.scale.set(w,w/asp,1);s.position.set(0,alt+w/asp/2,0);g.add(s);
+ const tm=setTimeout(()=>{g.remove(s);t.dispose();s.material.dispose();if(u.intBal&&u.intBal.s===s)u.intBal=null},Math.min(20000,7000+String(texto).length*90));u.intBal={s,tm}}
 /* caixinha em forma de balão para escrever */
 function intFalaAbre(){if(!INT_ATUAL)return;let f=$('#intfala');if(f){f.querySelector('input').focus();return}
  f=document.createElement('form');f.id='intfala';f.className='intfala';f.innerHTML=`<input maxlength="140" placeholder="Escreva e aperte Enter…" aria-label="Mensagem para quem está perto" autocomplete="off" enterkeyhint="send"><button class="btn main" aria-label="Enviar">➤</button><button type="button" class="btn" data-x aria-label="Fechar">✕</button>`;
@@ -6096,7 +6099,7 @@ function vlCria(T,wrap){
  const anims=[];
  /* a paisagem (céu, lago, serra, árvores de fora) fica num grupo girado em volta do centro da ilha (0,4):
     assim a ilha do piquenique e as ilhas anexas ficam giradas em relação à paisagem, e a porta volta para o lugar de antes */
- const GIRO_AMB=1.4,AMB=new T.Group();AMB.position.set(0,0,4);AMB.rotation.y=GIRO_AMB;const AMBi=new T.Group();AMBi.position.set(0,0,-4);AMB.add(AMBi);cena.add(AMB);
+ const GIRO_AMB=-Math.atan2(-19,7),AMB=new T.Group();AMB.position.set(0,0,4);AMB.rotation.y=GIRO_AMB;const AMBi=new T.Group();AMBi.position.set(0,0,-4);AMB.add(AMBi);cena.add(AMB);
  const paraAmb=ini=>{cena.children.slice(ini).filter(o=>o!==AMB).forEach(o=>AMBi.add(o))};let iAmb=cena.children.length;
  /* céu, sol, nuvens */
  const ceuT=mundoTex(T,64,512,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#2f86e0');g.addColorStop(.38,'#7cc4ff');g.addColorStop(.5,'#ffe2b8');g.addColorStop(.52,'#bfe3ff');g.addColorStop(1,'#bfe3ff');x.fillStyle=g;x.fillRect(0,0,w,h)});
@@ -6348,7 +6351,7 @@ function vlCria(T,wrap){
  }
  /* bexigas presas no portal de entrada do piquenique */
  const pltF=txt=>mundoTex(T,512,128,(x,w,h)=>{x.fillStyle='#fff8ec';mundoRR(x,4,4,w-8,h-8,40);x.fill();x.strokeStyle='#ff5fa2';x.lineWidth=8;x.stroke();x.font='italic 900 54px Nunito,"Arial Black",sans-serif';x.textAlign='center';x.textBaseline='middle';const g=x.createLinearGradient(0,20,0,h-20);g.addColorStop(0,'#ff5fa2');g.addColorStop(1,'#7a5cff');x.fillStyle=g;x.fillText(txt,w/2,h/2+3,w-40)}),plt=pltF('VELHAS LEMBRANÇAS'),pltS=pltF('SALÃO DE JOGOS');
- /* a entrada e a porta do salão voltaram para o lugar original (na borda da ilha, do lado da paisagem de antes) */const PA=GIRO_AMB,PSX=Math.sin(PA),PCZ=Math.cos(PA),PORTA_X=PSX*9.2,PORTA_Z=4+PCZ*9.2;  const ent=new T.Group();ent.position.set(PSX*8.6,0,4+PCZ*8.6);ent.rotation.y=PA;cena.add(ent);[-1.8,1.8].forEach(sx=>cil(.12,.12,3,M('#fff8ec'),sx,1.5,0,ent,10));const pe=add(new T.PlaneGeometry(4.2,1),new T.MeshBasicMaterial({map:pltS,transparent:true}),0,3.2,0,ent);pe.rotation.y=Math.PI;const pe2=add(new T.PlaneGeometry(4.2,1),new T.MeshBasicMaterial({map:plt,transparent:true}),0,3.2,0,ent);
+ /* a entrada e a porta ficam no lugar original da ilha; a ilha inteira gira para a porta encaixar de frente para o prédio do Salão de Jogos */const PA=0,PSX=Math.sin(PA),PCZ=Math.cos(PA),PORTA_X=PSX*9.2,PORTA_Z=4+PCZ*9.2;  const ent=new T.Group();ent.position.set(PSX*8.6,0,4+PCZ*8.6);ent.rotation.y=PA;cena.add(ent);[-1.8,1.8].forEach(sx=>cil(.12,.12,3,M('#fff8ec'),sx,1.5,0,ent,10));const pe=add(new T.PlaneGeometry(4.2,1),new T.MeshBasicMaterial({map:pltS,transparent:true}),0,3.2,0,ent);pe.rotation.y=Math.PI;const pe2=add(new T.PlaneGeometry(4.2,1),new T.MeshBasicMaterial({map:plt,transparent:true}),0,3.2,0,ent);
  /* a porta mágica de volta ao salão, sozinha no meio da grama (virada para o parque) */
  const portaV=new T.Group();portaV.position.set(PORTA_X,0,PORTA_Z);portaV.rotation.y=PA+Math.PI;cena.add(portaV);
  const salaoT=mundoTex(T,256,384,(x,w,h)=>{x.fillStyle='#e9c9a0';x.fillRect(0,0,w,h);for(let i=0;i<8;i++){x.fillStyle=i%2?'rgba(255,255,255,.14)':'rgba(150,90,60,.1)';x.fillRect(i*32,0,32,h*.62)}
@@ -6495,7 +6498,7 @@ function vlCria(T,wrap){
     [-1,1].forEach(k=>{caixa(1.3,.05,.28,madeira,0,.45,k*.75,g);caixa(.05,.45,.05,madEsc,-.55,.22,k*.75,g);caixa(.05,.45,.05,madEsc,.55,.22,k*.75,g)})}}
   const fx=px+(I.x-px)/rr*1.15,fz=pz+(I.z-pz)/rr*1.15;const rot=mundoRotulo(T,`${J.ic} ${J.n}${vlPronto(id)?'':' 🚧'}`,vlPronto(id)?I.c:'#9a94a8');rot.position.set(0,alt+.15,0);g.add(rot);return{id,J,g,rot,x:px,z:pz,fx,fz}});
  /* píer do Yellow Submarine (no espaço que abriu ao girar as ilhas): por enquanto em manutenção */
- const subPier=(()=>{const A=GIRO_AMB-1.75,ux=Math.sin(A),uz=Math.cos(A),g=new T.Group();g.position.set(0,0,4);g.rotation.y=A;cena.add(g);
+ const subPier=(()=>{const A=GIRO_AMB-2.443,ux=Math.sin(A),uz=Math.cos(A),g=new T.Group();g.position.set(0,0,4);g.rotation.y=A;cena.add(g);
   const madeira=M('#9a6a3c',{roughness:.9}),poste=M('#6e4726',{roughness:.9}),r0=9.1,r1=17;
   for(let r=r0;r<r1;r+=.36)caixa(2.3,.08,.3,madeira,0,.22,r,g);
   for(let r=r0+.4;r<=r1;r+=1.6)for(const sx of [-1.1,1.1]){cil(.09,.11,1.3,poste,sx,-.2,r,g,8);caixa(.07,.6,.07,poste,sx,.55,r,g)}
@@ -6533,7 +6536,13 @@ function vlCria(T,wrap){
  /* ===== história: bunker secreto, abdução do sorveteiro e resgate na Lua ===== */
  const HK='vl_hist_'+((SALA&&SALA.eu)||LOGIN_USER||'eu');let hist={etapa:0};try{hist=Object.assign(hist,JSON.parse(localStorage.getItem(HK)||'{}'))}catch(e){}
  const histGrava=()=>{try{localStorage.setItem(HK,JSON.stringify(hist))}catch(e){}};
+ if(HIST_GLOBAL)Object.assign(hist,HIST_GLOBAL,{pistas:(HIST_GLOBAL.pistas||[]).slice()});
  if(hist.etapa===2)vendedor.g.visible=false;
+ /* com internet a história é uma só para todo mundo: quando alguém sai do bunker, todo mundo no parque vê a abdução */
+ VL_HIST_RX=m=>{if(!vivoVL||!m.h)return;const ant=hist.etapa;Object.assign(hist,m.h,{pistas:(m.h.pistas||[]).slice()});histGrava();
+  if(m.abd&&ant<2){if(!naLua&&!bunkerAb){if(m.abd!==(SALA&&SALA.eu))toast(`🤫 ${salaNome(m.n,m.abd)} descobriu o bunker secreto… e olha o céu!`);setTimeout(abducao,m.abd===(SALA&&SALA.eu)?900:300)}else vendedor.g.visible=false;return}
+  if(hist.etapa===2&&!cenaAbd)vendedor.g.visible=false;
+  if(hist.etapa!==2&&ant===2&&!cenaAbd){vendedor.g.visible=true;if(hist.etapa>=3&&!naLua)toast('🎉 O sorveteiro foi resgatado e voltou para o parque!')}};
  let bunkerAb=null,cenaAbd=null;
  function abreBunker(){if(bunkerAb||naLua||cenaAbd)return;fecha();if(brincando)desce(false);limpaControles();tone(950,.05,'square',.05);
   tampa.position.y=.5;setTimeout(()=>{tampa.position.y=.54},180);
@@ -6542,9 +6551,9 @@ function vlCria(T,wrap){
   setTimeout(()=>{if(!vivoVL)return;import('./bunker.js').then(B=>{ativo=false;intO.oculto=true;intPainel();bunkerAb=B.abrirBunker({T,tone,ehToque,onSair:saiBunker})}).catch(e=>{console.error(e);toast('A passagem emperrou. Tente de novo! 😅');fechaAlcapao()})},1700)}
  function fechaAlcapao(){alcapao.visible=false;toalha.position.x=toalhaX0;toalha.position.z=toalhaZ0;toalha.scale.set(1,1,1)}
  function saiBunker(){bunkerAb=null;fechaAlcapao();ativo=true;t0=performance.now();intO.oculto=false;intAbre(intO);eu.x=-2.9;eu.z=9.4;eu.pitch=-.05;sinc(true);
-  if(hist.etapa<2){hist.etapa=1;histGrava();setTimeout(abducao,900)}}
+  if(hist.etapa<2){if(SALA&&SALA.conectado){salaEnviar({t:'hist_bunker'},true);return}hist.etapa=1;histGrava();setTimeout(abducao,900)}}
  /* o sorveteiro sai da barraca e é abduzido por uma nave */
- function abducao(){if(cenaAbd||!vivoVL)return;const vp=new T.Vector3();van.getWorldPosition(vp);const dx=eu.x-vp.x,dz=eu.z-vp.z,dl=Math.hypot(dx,dz)||1;
+ function abducao(){if(cenaAbd||!vivoVL||naLua)return;if(brincando)desce(false);const vp=new T.Vector3();van.getWorldPosition(vp);const dx=eu.x-vp.x,dz=eu.z-vp.z,dl=Math.hypot(dx,dz)||1;
   const pos=new T.Vector3(vp.x+dx/dl*2.3,0,vp.z+dz/dl*2.3);van.remove(vendedor.g);cena.add(vendedor.g);vendedor.g.position.copy(pos);vendedor.g.rotation.y=Math.atan2(dx,dz);vendedor.g.scale.setScalar(1);vendedor.g.visible=true;
   eu.yaw=Math.atan2(-(pos.x-eu.x),-(pos.z-eu.z));eu.pitch=.12;limpaControles();
   const nave=new T.Group();cena.add(nave);const Mn=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.3,metalness:.6,...o});
@@ -6921,7 +6930,7 @@ function vlCria(T,wrap){
   }
   if(b.ride==='giragira'&&r.turbo){
    /* modo turbo: gira cada vez mais rápido, decola e sobe até a Lua */
-   const q=r.turbo;q.t+=dt;
+   const q=r.turbo;if(!q.t0)q.t0=performance.now()-q.t*1000;q.t=(performance.now()-q.t0)/1000;
    if(q.t<3.4)r.vel=Math.min(34,r.vel+dt*(4+q.t*7));
    disco.rotation.y+=dt*r.vel*(movimentoLeve.matches?.2:1);
    const sobe=q.t<3.4?0:Math.pow(q.t-3.4,2.2)*6;gira.position.y=sobe;
@@ -7144,7 +7153,7 @@ function vlCria(T,wrap){
  return{_eu:eu,atualizaOnline,assento,transporte,reconecta(){clearTimeout(pedidoAssento?.timer);pedidoAssento=null;if(brincando)desce(false);else sinc(true)},pos(u,p,q){const b=bon[u];if(b&&p)b.alvo={x:p[0],z:p[1],r:p[2],q}},
   emo(u,e){const b=bon[u];if(b&&MUNDO_EMO.includes(e)){bolhaB(b,e);b.acao=e==='👋'?'acenar':e==='🎉'||e==='😮'?'pular':'dancar';b.acaoT=2.2;tone(740,.06,'triangle',.03)}},
   pausa(p){ativo=!p;intO.oculto=!!p;intPainel();if(p){desce(false);limpaControles();wrap.style.visibility='hidden'}else{wrap.style.visibility='';t0=performance.now();somMostra()}},
-  destroi(){vivoVL=false;intFecha(intO);try{LUA&&LUA.destroi()}catch(e){}clearTimeout(pedidoAssento?.timer);cancelAnimationFrame(raf);ro.disconnect();document.removeEventListener('keydown',kd,true);document.removeEventListener('keyup',ku);
+  destroi(){vivoVL=false;VL_HIST_RX=null;intFecha(intO);try{LUA&&LUA.destroi()}catch(e){}clearTimeout(pedidoAssento?.timer);cancelAnimationFrame(raf);ro.disconnect();document.removeEventListener('keydown',kd,true);document.removeEventListener('keyup',ku);
    for(const mundo of [cena,subMundo?.cena])mundo?.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){[].concat(o.material).forEach(m=>{if(m.map)m.map.dispose();m.dispose()})}});
    R.dispose();try{R.forceContextLoss()}catch(e){}wrap.remove();document.body.classList.remove('vl-on')}}}
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#ajudaC'))return;const j=$('#vljo'),l=$('#vllista');if(!j&&!l)return;e.stopImmediatePropagation();e.preventDefault();/* Esc não fecha jogo aberto (só a lista) */if(!j)l.querySelector('[data-v="x"]').click()},true);
