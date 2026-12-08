@@ -55,6 +55,23 @@ const CSS = `
 .lua-log div{background:rgba(30,15,90,.85);border-left:4px solid #ffe14a;border-radius:8px;padding:5px 10px;font-size:13.5px;font-weight:700;transition:opacity .6s}
 .lua-cmd{position:absolute;left:12px;bottom:96px;width:min(420px,80vw)}
 .lua-cmd input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;font-weight:700;padding:10px 14px;border-radius:14px;border:3px solid #ffe14a;background:rgba(20,10,60,.92);color:#fff;outline:none}
+@media (pointer:coarse) and (max-height:520px){
+ .lua-topo{top:max(6px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));gap:6px}
+ .lua-marca{font-size:13px;padding:4px 9px;gap:6px}.lua-marca .lua-cri{font-size:12px;padding:1px 7px}.lua-jato{width:44px}
+ .lua-bt{font-size:16px;padding:7px 12px;min-height:42px}.lua-btx{display:none}
+ .lua-info{max-height:calc(100svh - 70px);overflow:auto;font-size:13px}
+ .lua-av{top:56px;left:max(8px,env(safe-area-inset-left));font-size:12px;gap:4px}.lua-vidas{font-size:17px}
+ .lua-missao{max-width:210px;font-size:12px;padding:4px 8px}.lua-chefe{width:170px}
+ .lua-dica{top:56px;font-size:12px;padding:5px 10px;max-width:46vw}
+ .lua-legenda{top:20%;font-size:20px}
+ .lua-joy{left:max(12px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));width:116px;height:116px}
+ .lua-ctl{right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));gap:6px}
+ .lua-ctl div{gap:6px}.lua-ctl button{width:52px;height:52px;font-size:20px;border-radius:16px}
+ .lua-barra{bottom:max(8px,env(safe-area-inset-bottom));flex-wrap:nowrap;overflow-x:auto;max-width:calc(100% - 330px);justify-content:flex-start;padding:4px;gap:4px;border-radius:16px;scrollbar-width:none}
+ .lua-barra::-webkit-scrollbar{display:none}.lua-barra .lua-p{flex:none}.lua-sep{flex:none}
+ .lua-log{bottom:136px;left:max(8px,env(safe-area-inset-left));max-width:40vw}.lua-log div{font-size:12px;padding:3px 8px}
+ .lua-painel{max-height:calc(100svh - 20px);padding:10px 12px}
+}
 `;
 
 /* ---------- texturas desenhadas na hora ---------- */
@@ -257,7 +274,7 @@ export function abrirLua(ctx) {
   const raiz = document.createElement('div'); raiz.className = 'lua'; raiz.setAttribute('role', 'dialog'); raiz.setAttribute('aria-label', 'Mooncraft: viagem à Lua');
   raiz.innerHTML = `<div class="lua-legenda"></div><div class="lua-mira" hidden></div><div class="lua-dica" hidden></div>
    <div class="lua-topo" hidden><div class="lua-marca">🌙 Mooncraft <span class="lua-cri">💎 0</span><span class="lua-cri lua-gente" hidden></span><span class="lua-jato" title="Mochila a jato"><i></i></span></div>
-     <button class="lua-bt amarelo" data-l="ajuda">❓</button><span class="lua-esp"></span><button class="lua-bt" data-l="vista">👁 Câmera</button><button class="lua-bt" data-l="voltar">🌍 Voltar para a Terra</button>
+     <button class="lua-bt amarelo" data-l="ajuda">❓</button><span class="lua-esp"></span><button class="lua-bt" data-l="vista" aria-label="Câmera">👁<span class="lua-btx"> Câmera</span></button><button class="lua-bt" data-l="voltar" aria-label="Voltar para a Terra">🌍<span class="lua-btx"> Voltar para a Terra</span></button>
      <div class="lua-info" hidden style="flex-basis:100%;max-width:400px"></div></div>
    <div class="lua-barra" hidden></div><div class="lua-painel" hidden></div><div class="lua-joy" hidden><i></i></div><div class="lua-log"></div>
    <form class="lua-cmd" hidden><input autocomplete="off" spellcheck="false" placeholder="Comando… (/ajuda)"></form>
@@ -266,8 +283,8 @@ export function abrirLua(ctx) {
   document.body.append(raiz);
   const $ = s => raiz.querySelector(s);
   const R = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.15;
-  R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+  const prQ = globalThis.prAuto ? globalThis.prAuto(R, 1.75) : (R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)), () => {}); R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.15;
+  R.shadowMap.enabled = true; R.shadowMap.type = matchMedia('(pointer:coarse)').matches ? T.PCFShadowMap : T.PCFSoftShadowMap;
   raiz.prepend(R.domElement); const cv = R.domElement;
   const cam = new T.PerspectiveCamera(62, 1, .05, 30000);
   const tam = () => { const w = raiz.clientWidth, h = raiz.clientHeight; R.setSize(w, h, false); cam.aspect = w / Math.max(1, h); cam.updateProjectionMatrix(); };
@@ -1036,7 +1053,7 @@ export function abrirLua(ctx) {
     if (rede && rede.conectado()) { rede.enviar({ t: 'lua_ini' }); pede('estado'); atualizaOutros(); }
     estado = 'lua'; $('.lua-topo').hidden = false; barra.hidden = false; $('.lua-mira').hidden = false;
     if (ehToque) { ctl.hidden = false; joyEl.hidden = false; }
-    ajuda(true); setTimeout(() => ajuda(false), 14000); montaBarra();
+    if (!ehToque) { ajuda(true); setTimeout(() => ajuda(false), 14000); } montaBarra();
     const d = $('.lua-dica'); d.hidden = false; d.textContent = ehToque ? 'Arraste para olhar · toque no chão para construir' : 'Clique na tela para olhar com o mouse (Esc solta)';
     setTimeout(() => { d.style.opacity = 0; }, 7000);
   }
@@ -1121,6 +1138,7 @@ export function abrirLua(ctx) {
   function laco(t) {
     if (!vivo) return; raf = requestAnimationFrame(laco);
     const dt = Math.min(.05, (t - ult) / 1000); ult = t;
+    prQ(dt);
     if (estado === 'viagem') { quadroViagem(dt); R.render(espaco, cam); }
     else { quadroLua(dt, t / 1000); R.render(lua, cam); }
   }
