@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 const MAX_CHAT = 200;
-const ASSENTOS = { balanco: 2, gangorra: 2, escorregador: 1, bicicleta: 1, giragira: 4, pipa: 1, carrossel: 4, barco: 4, balao: 4 };
+const ASSENTOS = { balanco: 2, gangorra: 2, escorregador: 1, bicicleta: 1, giragira: 4, pipa: 1, carrossel: 4, barco: 4, balao: 4, lancha: 4 };
 const transporte = ride => ride === 'barco' || ride === 'balao';
 const alturaViagem = (v, now) => {
   const t = Math.max(0, (now - v.at) * (v.ride === 'barco' ? 1 / 6500 : .0038));
@@ -203,7 +203,9 @@ export class Sala extends DurableObject {
       if (A.presos.length >= A.aliens.length && !L.chefe) { L.ataque = null; L.prox = agora + 300000; this.paraLuaTodos({ t: 'lua_av', ev: 'fim', prox: L.prox, agora, u: eu.u, n: eu.n || eu.u }, eu.u); }
       return; }
     if (ev === 'pista') { const i = Math.round(+m.i); if (h.etapa !== 2 || !(i >= 0 && i < 5) || h.pistas[i]) return; h.pistas[i] = 1; await this.histGrava(); this.paraTodos({ t: 'hist', h, pista: i, u: eu.u, n: eu.n || eu.u }); return; }
-    if (ev === 'chefe') { if (h.etapa !== 2 || L.chefe) return; L.chefe = { vida: 12, reforco: agora + 12000 }; this.paraLuaTodos({ t: 'lua_av', ev: 'chefe', vida: 12, u: eu.u, n: eu.n || eu.u, agora }, eu.u); return; }
+    if (ev === 'chefe') { if (h.etapa !== 2) { ws.send(json({ t: 'hist', h })); return; }
+      /* o rei já apareceu antes (alguém saiu da Lua no meio da batalha): mostra de novo para quem chegou no castelo */
+      if (L.chefe) { ws.send(json({ t: 'lua_av', ev: 'chefe', vida: L.chefe.vida, u: eu.u, n: eu.n || eu.u, agora })); return; } L.chefe = { vida: 12, reforco: agora + 12000 }; this.paraLuaTodos({ t: 'lua_av', ev: 'chefe', vida: 12, u: eu.u, n: eu.n || eu.u, agora }, eu.u); return; }
     if (ev === 'acerta') { if (!L.chefe) return; L.chefe.vida -= Math.max(1, Math.min(3, Math.round(+m.n) || 1)); if (L.chefe.vida > 0) { this.paraLuaTodos({ t: 'lua_av', ev: 'vida', vida: L.chefe.vida, u: eu.u }, eu.u); return; }
       L.chefe = null; L.ataque = null; L.prox = agora + 300000; h.etapa = 3; await this.histGrava();
       this.paraLuaTodos({ t: 'lua_av', ev: 'vitoria', u: eu.u, n: eu.n || eu.u, prox: L.prox, agora }, eu.u); this.paraTodos({ t: 'hist', h }); return; }
@@ -219,7 +221,7 @@ export class Sala extends DurableObject {
     if (m.t === 'pos') {
       const p = Array.isArray(m.p) ? m.p.slice(0, 3).map(v => Math.round((+v || 0) * 100) / 100) : null; if (!p) return;
       const z = m.z === 'v' ? 'v' : m.z === 'l' ? 'l' : m.z === 'm' ? 'm' : 's', entrouParque = z === 'v' && eu.z !== 'v';
-      const L = z === 'v' ? [42, -42, 32] : z === 'l' ? [700, -700, 700] : z === 'm' ? [240, -240, 240] : [14, -10, 46]; p[0] = Math.max(-L[0], Math.min(L[0], p[0])); p[1] = Math.max(L[1], Math.min(L[2], p[1])); eu.p = p; eu.z = z;
+      const L = z === 'v' ? [200, -200, 200] : z === 'l' ? [700, -700, 700] : z === 'm' ? [240, -240, 240] : [14, -10, 46]; p[0] = Math.max(-L[0], Math.min(L[0], p[0])); p[1] = Math.max(L[1], Math.min(L[2], p[1])); eu.p = p; eu.z = z;
       const lim = (v, a, b) => Math.round(100 * Math.max(a, Math.min(b, Number(v) || 0))) / 100;
       const saiu = eu.ride?.[0];
       if (z !== 'v' || m.q?.[0] !== saiu) { eu.ride = null; eu.tr = null; }
@@ -266,8 +268,9 @@ export class Sala extends DurableObject {
         const a = this.quem(outro);
         if (a.z === 'v' && a.ride?.[0] === ride) usados.add(a.ride[1]);
       }
-      let lugar = ride === 'carrossel' && Number.isInteger(m.lugar) ? m.lugar : 0;
-      if (ride !== 'carrossel') while (usados.has(lugar)) lugar++;
+      const escolhe = ride === 'carrossel' || ride === 'lancha';
+      let lugar = escolhe && Number.isInteger(m.lugar) ? m.lugar : 0;
+      if (!escolhe) while (usados.has(lugar)) lugar++;
       if (embarqueFechado) lugar = -2;
       else if (lugar < 0 || lugar >= total || usados.has(lugar)) lugar = -1;
       if (lugar >= 0) {
