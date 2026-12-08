@@ -5466,7 +5466,7 @@ function mundoCria(T,Z,wrap){
   cena.add(g);const sp=p.p||[(Math.random()<.5?-1:1)*(1.6+Math.random()*2.2),6.4+Math.random(),Math.random()*6];g.position.set(sp[0],0,sp[1]);
   return{g,B,nome,u:p.u,alvo:{x:sp[0],z:sp[1],r:sp[2]},r:sp[2],fase:Math.random()*6,bolha:null,bolhaT:0,j:'',nomeTxt:salaNome(p.n,p.u),avK:JSON.stringify(p.av||null)+(p.c||''),acao:'',acaoT:0}}
  const bonecos={};
- function atualizaOnline(){const vivos=new Set();for(const p of Z.online){if(p.u===Z.eu||(p.z||'s')!=='s'||p.j==='teleferico')continue;vivos.add(p.u);let b=bonecos[p.u];
+ function atualizaOnline(){const vivos=new Set();for(const p of Z.online){if(p.u===Z.eu||(p.z||'s')!=='s')continue;vivos.add(p.u);let b=bonecos[p.u];
    if(b&&b.avK!==JSON.stringify(p.av||null)+(p.c||'')){const ant=b;cena.remove(ant.g);avDescarta(ant.B.g);b=bonecos[p.u]=boneco(Object.assign({},p,{p:[ant.g.position.x,ant.g.position.z,ant.alvo.r]}));b.alvo=ant.alvo;b.j=ant.j;b.recebeu=ant.recebeu}
    if(!b)b=bonecos[p.u]=boneco(p);
    const txt=salaNome(p.n,p.u);if(txt!==b.nomeTxt){b.nomeTxt=txt;mundoTrocaRotulo(T,b.nome,txt,'#7ef0ff')}
@@ -5542,7 +5542,7 @@ function mundoCria(T,Z,wrap){
   const mv=e=>{if(e.pointerId!==jid)return;let dx=(e.clientX-cx)/50,dy=(e.clientY-cy)/50;const L=Math.hypot(dx,dy);if(L>1){dx/=L;dy/=L}joy={x:dx,y:dy};base.style.transform=`translate(${dx*34}px,${dy*34}px)`};
   joyEl.addEventListener('pointermove',mv);const fim=()=>{jid=null;joy={x:0,y:0};base.style.transform=''};joyEl.addEventListener('pointerup',fim);joyEl.addEventListener('pointercancel',fim)}
  function guardaPos(e){if(!e)return;const f=frente(e);Z.mPos={x:f.x,z:f.z,yaw:f.yaw,pitch:-.12}}
- function hudOnline(){const n=Z.online.filter(p=>p.u!==Z.eu&&(p.z||'s')==='s'&&p.j!=='teleferico').length,nv=Z.online.filter(p=>p.u!==Z.eu&&p.z==='v').length;$h('#mon').textContent=Z.offline?'sem conexão: só contra o computador':!Z.conectado?'conectando…':(n?`👥 ${n} ${n>1?'pessoas':'pessoa'} no salão`:'👥 só você no salão agora')+(nv?` · 🧺 ${nv} em Velhas Lembranças`:'');if(menu&&!menu.transporte)abreMenu(menu)}
+ function hudOnline(){const n=Z.online.filter(p=>p.u!==Z.eu&&(p.z||'s')==='s').length,nv=Z.online.filter(p=>p.u!==Z.eu&&p.z==='v').length;$h('#mon').textContent=Z.offline?'sem conexão: só contra o computador':!Z.conectado?'conectando…':(n?`👥 ${n} ${n>1?'pessoas':'pessoa'} no salão`:'👥 só você no salão agora')+(nv?` · 🧺 ${nv} em Velhas Lembranças`:'');if(menu&&!menu.transporte)abreMenu(menu)}
  function hudConvites(){$h('#mdir').innerHTML=Z.convites.map(c=>`<div class="mconv"><b>${esc(salaNome(c.nde,c.de))}</b> te chamou para <b>${esc(MPJ[c.jogo]?.ic||'')} ${esc(MPJ[c.jogo]?.n||c.jogo)}</b>!<div class="row" style="margin-top:6px;gap:6px"><button class="btn main" data-aceita="${esc(c.id)}">Aceitar</button><button class="btn" data-recusa="${esc(c.id)}">Agora não</button></div></div>`).join('')
   +(Z.esperando?`<div class="mconv">Esperando <b>${esc(Z.esperando.para.toUpperCase())}</b> responder (${esc(MPJ[Z.esperando.jogo]?.n||'')})… ${Z.esperando.id?'<button class="btn" data-h="cancela">Cancelar</button>':''}</div>`:'')}
  const controle=(porta,txt,lv)=>({porta,txt,lv,rot:{visible:true},transporte:true});
@@ -5578,7 +5578,7 @@ function mundoCria(T,Z,wrap){
   const prog=$h('#mprogcabo');prog.hidden=fase!=='viagem';if(fase==='viagem')prog.value=0;
   $h('#mstatuscabo').textContent=fase==='viagem'?(viagem.volta?'A caminho do salão':'A caminho das ilhas'):fase==='ilhas'?'Estação das Ilhas · Desembarque':'Varanda do Salão · Embarque';
  }
- function presencaCabo(){salaOnde('',eu.z>=cabo.frente?'teleferico':'')}
+ function presencaCabo(){salaOnde('','')}/* na varanda e no teleférico todo mundo continua se vendo */
  function embarca(volta){
   if(viagem||(volta?eu.z<cabo.pisoIlhas:eu.z<cabo.frente||eu.z>=cabo.pisoIlhas))return;
   fechaMenu();paraMovimento();viagem={volta,inicio:performance.now()};
@@ -5592,7 +5592,7 @@ function mundoCria(T,Z,wrap){
  }
  function fazViagem(){
   const t=Math.min(1,(performance.now()-viagem.inicio)/6500), p=t*t*(3-2*t);
-  const q=cabo.posicao(viagem.volta?1-p:p,tempo,true);
+  const q=cabo.posicao(viagem.volta?1-p:p,tempo,true);cabPos.x=q.x;cabPos.y=q.y;cabPos.z=q.z;sinc();
   cam.position.set(q.x,q.y+1.52,q.z);
   const yaw=viagem.volta?0:Math.PI;
   cam.rotation.set(-.075,yaw+Math.sin(t*Math.PI)*.23,Math.sin(t*Math.PI*2)*.014);
@@ -5631,7 +5631,9 @@ function mundoCria(T,Z,wrap){
   cam.fov=vertical;cam.updateProjectionMatrix()
  }
  const tam=()=>{const w=wrap.clientWidth,h=wrap.clientHeight;R.setSize(w,h,false);cam.aspect=w/Math.max(1,h);ajustaCampoVisao()};const ro=new ResizeObserver(tam);ro.observe(wrap);tam();
- const sinc=forca=>{if(eu.z>=cabo.frente)return;const yaw=sentado?sentado.yaw:eu.yaw,k=[eu.x.toFixed(2),eu.z.toFixed(2),yaw.toFixed(2),sentado?'s'+sentado.i:''].join(',');const now=performance.now();if(forca||(k!==ultPos&&now-ultEnvio>160)){ultPos=k;ultEnvio=now;salaEnviar({t:'pos',z:'s',p:[+eu.x.toFixed(2),+eu.z.toFixed(2),+yaw.toFixed(2)],q:sentado?['s',sentado.i]:null},true)}};
+ /* posição para os amigos (também na varanda e dentro da cabine do teleférico, que vai pelo alto) */
+ const cabPos={x:0,y:0,z:0};
+ const sinc=forca=>{const nc=!!viagem,px=nc?cabPos.x:eu.x,pz=nc?cabPos.z:eu.z,yaw=nc?(viagem.volta?0:Math.PI):sentado?sentado.yaw:eu.yaw,k=[px.toFixed(2),pz.toFixed(2),yaw.toFixed(2),sentado?'s'+sentado.i:'',nc?cabPos.y.toFixed(1):''].join(',');const now=performance.now();if(forca||(k!==ultPos&&now-ultEnvio>160)){ultPos=k;ultEnvio=now;salaEnviar({t:'pos',z:'s',p:[+px.toFixed(2),+pz.toFixed(2),+yaw.toFixed(2)],q:nc?['c',+cabPos.y.toFixed(2)]:sentado?['s',sentado.i]:null},true)}};
  let raf=0;function laco(tm){raf=requestAnimationFrame(laco);if(!ativo)return;const dt=Math.min(.1,(tm-t0)/1000);t0=tm;tempo+=dt;
   if(viagem)fazViagem();
   else if(sentado){const a=sentado,h=Number(!!(tec.arrowleft||tec.a))-Number(!!(tec.arrowright||tec.d)),v=Number(!!(tec.arrowup||tec.w))-Number(!!(tec.arrowdown||tec.s));
@@ -5668,19 +5670,23 @@ function mundoCria(T,Z,wrap){
   /* bonecos */
   for(const u in bonecos){const b=bonecos[u];
    if(b.sent!=null&&assentos[b.sent]){const a=assentos[b.sent],g=b.g;g.position.set(a.x,a.y,a.z);g.rotation.y=a.yaw+Math.PI;b.fase+=dt;if(b.acaoT>0){b.acaoT-=dt;if(b.acaoT<=0)b.acao=''}avSentado(b.B,b.fase,b.acao);if(b.bolha){b.bolhaT-=dt;b.bolha.position.y=2.25+Math.sin(tempo*3)*.03;if(b.bolhaT<=0){g.remove(b.bolha);b.bolha=null}}continue}
-   if(b.g.position.y)b.g.position.y=0;
-   const a=b.alvo,g=b.g,dx=a.x-g.position.x,dz=a.z-g.position.z,dist=Math.hypot(dx,dz),k=1-Math.exp(-dt*6);g.position.x+=dx*k;g.position.z+=dz*k;
+   const a=b.alvo,g=b.g,dx=a.x-g.position.x,dz=a.z-g.position.z,dist=Math.hypot(dx,dz),k=1-Math.exp(-dt*6);g.position.x+=dx*k;g.position.z+=dz*k;g.position.y+=((a.y||0)-g.position.y)*k;
+   /* amigo dentro de uma cabine do teleférico */
+   const naCab=(a.y||0)>.5;if(naCab&&!b.cab){b.cab=cabineAmigo();g.add(b.cab)}if(b.cab)b.cab.visible=naCab;
    const andando=dist>.04;let dr=((a.r+Math.PI)-g.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI;if(andando&&dist>.15)dr=((Math.atan2(dx,dz))-g.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI;g.rotation.y+=dr*Math.min(1,dt*8);
    b.fase+=dt;if(b.acaoT>0){b.acaoT-=dt;if(b.acaoT<=0)b.acao=''}avAnima(b.B,b.fase,andando?'andar':b.acao||'parado');
    if(b.bolha){b.bolhaT-=dt;b.bolha.position.y=2.25+Math.sin(tempo*3)*.03;if(b.bolhaT<=0){g.remove(b.bolha);b.bolha=null}}}
   if(dicaT>0){dicaT-=dt;if(dicaT<=0)$h('#mdica').classList.add('some')}
   portas.anima(tempo,dt,eu);atualizaEspelho(!!(tec.w||tec.s||tec.arrowup||tec.arrowdown||Math.abs(joy.y)>.08));R.render(cena,cam)}
- const intO={balao(u,n,x){const b=bonecos[u];if(!b)return false;intBalao(T,b.g,n,x);return true},meuBalao(x){intBalao(T,meuB.g,'Você',x)},podeT:()=>!menu&&!viagem};intAbre(intO);
+ const intO={balao(u,n,x){const b=bonecos[u];if(!b)return false;intBalao(T,b.g,n,x);return true},meuBalao(x){intBalao(T,meuB.g,'Você',x)},podeT:()=>!menu};intAbre(intO);
+ function cabineAmigo(){const c=new T.Group(),vid=new T.MeshStandardMaterial({color:'#bfe9ff',transparent:true,opacity:.28,roughness:.1,side:T.DoubleSide}),mol=M('#ff6fa8');
+  caixa(1.5,.12,1.5,mol,0,0,0,c);caixa(1.5,.12,1.5,mol,0,2.3,0,c);for(const [x,z] of [[-.7,-.7],[.7,-.7],[-.7,.7],[.7,.7]])caixa(.08,2.3,.08,mol,x,1.15,z,c);
+  for(const [w,d,x,z] of [[1.4,.02,0,-.72],[1.4,.02,0,.72],[.02,1.4,-.72,0],[.02,1.4,.72,0]])caixa(w,1.6,d,vid,x,1.2,z,c);cil(.04,.04,1.2,M('#555'),0,2.9,0,c,8);return c}
  raf=requestAnimationFrame(laco);
  cam.position.set(eu.x,1.5,eu.z);cam.rotation.set(eu.pitch,eu.yaw,0);
  atualizaOnline();hudConvites();sinc();
  return{Z,atualizaOnline,hudConvites,presencaCabo,quadros(){desenhaQuadros();if(menu&&(menu.porta==='mural'||menu.porta==='placar')){const tx=$h('#mrtx');if(menu.porta==='mural'&&tx&&tx.value)return;abrePorta(menu,true)}},
-  pos(u,p,q){const b=bonecos[u];if(b&&!b.j&&p){b.alvo={x:p[0],z:p[1],r:p[2]};b.recebeu=true;b.sent=q&&q[0]==='s'&&assentos[q[1]]?q[1]:null}},
+  pos(u,p,q){const b=bonecos[u];if(b&&!b.j&&p){b.alvo={x:p[0],z:p[1],r:p[2],y:q&&q[0]==='c'?+q[1]||0:0};b.recebeu=true;b.sent=q&&q[0]==='s'&&assentos[q[1]]?q[1]:null}},
   _dbg:{senta:i=>senta(assentos[i]),levanta:()=>levanta(),eu,assentos},
   emo(u,e){const b=bonecos[u];if(b&&MUNDO_EMO.includes(e)){mostraBolha(b,e);b.acao=e==='👋'?'acenar':e==='🎉'||e==='😮'?'pular':'dancar';b.acaoT=2.2;tone(740,.06,'triangle',.03)}},
   mostrar(){if(Z.mPos){Object.assign(eu,Z.mPos);Z.mPos=null}cabo.posicao(eu.z>=cabo.pisoIlhas?1:0);painelCabo();presencaCabo();wrap.style.display='';document.body.classList.add('mundo-on');ativo=true;intO.oculto=false;intAbre(intO);t0=performance.now();fechaMenu();atualizaOnline();hudConvites();ultPos='';ultEnvio=0;sinc()},
@@ -5763,7 +5769,6 @@ function vlHorizonte(T,cena,{M,add,caixa,cil,anims}){
  C(24,.19,18,M('#c58f63'),0,-.10,0);
  for(const x of [-11.97,11.97])C(.18,4,18,tijolo,x,2,0);
  for(const z of [-8.97,8.97])for(const x of [-6.6,6.6])C(10.8,4,.18,tijolo,x,2,z);
- C(2.4,4,.18,tijolo,0,2,8.97);/* a parede do fundo fica fechada: a saída para o teleférico agora é na lateral */
  const telhado=new T.Group();conjunto.add(telhado);
  /* oitões (triângulos das pontas do telhado) */
  {const sh=new T.Shape();sh.moveTo(-9.2,0);sh.lineTo(9.2,0);sh.lineTo(0,3.25);sh.closePath();const gg=new T.ExtrudeGeometry(sh,{depth:.2,bevelEnabled:false});
@@ -5791,10 +5796,10 @@ function vlHorizonte(T,cena,{M,add,caixa,cil,anims}){
  }
  for(const x of [-12.02,12.02])for(const z of [-5,0,5])C(.16,1.22,1.32,luz,x,2.55,z);
  C(2.35,2.72,.19,M('#834e75'),0,1.36,-9.04);
- C(2.35,2.72,.19,M('#83505a'),12.04,1.36,0).rotation.y=Math.PI/2;
+ C(2.35,2.72,.19,M('#83505a'),0,1.36,9.04);
  C(4.8,.13,3.8,pedra,0,-.04,-10.7);
- /* teleférico e cúpula na lateral do salão (o lado da frente fica livre, de frente para a ilha) */
- const lado=new T.Group();lado.position.x=3;lado.rotation.y=Math.PI/2;conjunto.add(lado);
+ /* teleférico e cúpula atrás do salão */
+ const lado=new T.Group();conjunto.add(lado);
  const A2=(geo,mat,x,y,z,pai=lado)=>add(geo,mat,x,y,z,pai),C2=(w,h,d,mat,x,y,z,pai=lado)=>caixa(w,h,d,mat,x,y,z,pai),L2=(r1,r2,h,mat,x,y,z,pai=lado,seg=20)=>cil(r1,r2,h,mat,x,y,z,pai,seg);
  const cabo=mundoTeleferico(T,lado,{add:A2,caixa:C2,cil:L2,D:18});
  const movimentos=[];
