@@ -9,12 +9,18 @@ const CSS = `.bk{position:fixed;inset:0;z-index:9000;background:#000;color:#fff;
 .bk-dica b{color:#ffe14a}
 .bk-joy{position:absolute;left:18px;bottom:96px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.12);border:3px solid rgba(255,255,255,.5);display:none}
 .bk-joy i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:#7dff9a}
-@media (pointer:coarse){.bk-joy{display:block}}`;
+@media (pointer:coarse){.bk-joy{display:block}}
+.bk-loja{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,5,25,.6);z-index:5}
+.bk-lj{font-family:Nunito,system-ui,sans-serif;background:#fff8ec;color:#3a2050;border-radius:22px;padding:16px;width:min(460px,92vw);display:flex;flex-direction:column;gap:8px;font-weight:700}
+.bk-lj h3{margin:0;display:flex;justify-content:space-between;gap:8px;align-items:center}.bk-lj h3 span{background:#2a1650;color:#7dfff0;border-radius:999px;padding:4px 10px;font-size:14px}.bk-lj p{margin:0;font-size:13px;color:#6a5070}
+.bk-cl{display:flex;align-items:center;gap:10px;border:3px solid var(--c);border-radius:16px;padding:8px 10px;background:#fff}.bk-cl>b{font-size:34px}.bk-cl>div{flex:1;display:flex;flex-direction:column}.bk-cl small{color:#7a6070;font-size:12px}
+.bk-lj button{border:none;border-radius:999px;padding:8px 14px;font:inherit;font-weight:900;background:#8a4dff;color:#fff;cursor:pointer}.bk-lj button:disabled{background:#cfc4d8;cursor:default}
+.bk-ljb{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.bk-ljb button{background:#fff;color:#3a2050;border:2px solid #d8c4ae}`;
 
-export function abrirBunker({ T, tone = () => {}, ehToque = false, onSair }) {
+export function abrirBunker({ T, tone = () => {}, ehToque = false, onSair, usuario = 'eu' }) {
   if (!document.getElementById('bkcss')) { const s = document.createElement('style'); s.id = 'bkcss'; s.textContent = CSS; document.head.append(s); }
   const raiz = document.createElement('div'); raiz.className = 'bk'; raiz.setAttribute('role', 'dialog'); raiz.setAttribute('aria-label', 'Bunker secreto');
-  raiz.innerHTML = `<div class="bk-topo"><span class="bk-tit">🕵️ BUNKER SECRETO</span><span class="bk-esp"></span><button class="bk-bt" data-s>⬆ Sair pela escada</button></div>
+  raiz.innerHTML = `<div class="bk-topo"><span class="bk-tit">🕵️ BUNKER SECRETO</span><span class="bk-esp"></span><button class="bk-bt" data-loja hidden style="background:linear-gradient(135deg,#ff4fd8,#8a4dff)">🛒 Loja de classes</button><button class="bk-bt" data-s>⬆ Sair pela escada</button></div>
     <div class="bk-dica">Psiu! Você achou o <b>bunker secreto</b> embaixo da toalha. ${ehToque ? 'Use o joystick para andar e arraste para olhar.' : 'Ande com W A S D ou as setas e arraste o mouse para olhar.'} Vá até a <b>TV</b> e o <b>quadro</b>.</div><div class="bk-joy"><i></i></div>`;
   document.body.append(raiz);
   const $ = s => raiz.querySelector(s);
@@ -112,9 +118,36 @@ export function abrirBunker({ T, tone = () => {}, ehToque = false, onSair }) {
   const furo = new T.Mesh(new T.PlaneGeometry(.9, .9), new T.MeshBasicMaterial({ color: '#fff7d6' })); furo.rotation.x = Math.PI / 2; furo.position.set(-4.4, H - .01, 2.6); cena.add(furo);
   const placa = new T.Mesh(new T.PlaneGeometry(1, .3), new T.MeshBasicMaterial({ map: tex(256, 76, (x, w, h) => { x.fillStyle = '#1f7a2f'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.font = 'bold 40px sans-serif'; x.textAlign = 'center'; x.fillText('⬆ SAÍDA', w / 2, 52); }) })); placa.position.set(-4.4, 2.3, 2.1); placa.rotation.y = Math.PI / 2; cena.add(placa);
 
+  /* ===== loja self-service de classes (paga com os diamantes da Lua) ===== */
+  const CLS = [{ id: 'alien', n: 'Alien', ic: '👽', preco: 50, arma: 'Arma alienígena de luz e som', cor: '#5ef2b4' },
+    { id: 'ciborgue', n: 'Ciborgue', ic: '🤖', preco: 100, arma: 'Canhão de bolhas nos dois braços', cor: '#7fd8ff' },
+    { id: 'feiticeiro', n: 'Feiticeiro', ic: '🧙', preco: 150, arma: 'Cajado com feitiços de luz', cor: '#c39bff' }];
+  const lsg = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, lss = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const KT = 'lua_cristais_' + usuario, KG = 'lua_gastos_' + usuario, KC = 'lua_classes_' + usuario;
+  const saldo = () => Math.max(0, (+lsg(KT, 0) || 0) - (+lsg(KG, 0) || 0));
+  { const maq = new T.Group(); maq.position.set(4.62, 0, -1.4); maq.rotation.y = -Math.PI / 2; cena.add(maq);
+    caixa(1.3, 2.3, .7, M('#3a1f6e', { roughness: .4, metalness: .3 }), 0, 1.15, 0, maq); caixa(1.36, .16, .76, M('#ff4fd8', { emissive: '#ff2fc0', emissiveIntensity: 1.2 }), 0, 2.36, 0, maq);
+    const telaL = tex(256, 320, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#12224a'); g.addColorStop(1, '#2a0f45'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+      x.fillStyle = '#ffe14a'; x.font = 'bold 30px sans-serif'; x.textAlign = 'center'; x.fillText('LOJA DE', w / 2, 40); x.fillText('CLASSES', w / 2, 74);
+      CLS.forEach((c, i) => { x.font = '46px "Segoe UI Emoji",sans-serif'; x.fillText(c.ic, 50, 140 + i * 66); x.fillStyle = '#fff'; x.font = 'bold 24px sans-serif'; x.textAlign = 'left'; x.fillText(c.n, 88, 132 + i * 66); x.fillStyle = '#7dfff0'; x.fillText('💎 ' + c.preco, 88, 158 + i * 66); x.fillStyle = '#ffe14a'; x.textAlign = 'center'; }); });
+    const tl = new T.Mesh(new T.PlaneGeometry(1.05, 1.3), new T.MeshBasicMaterial({ map: telaL })); tl.position.set(0, 1.45, .36); maq.add(tl);
+    caixa(.5, .08, .2, M('#2a2730'), 0, .6, .38, maq); const luzL = new T.PointLight('#ff4fd8', 3, 4, 1.5); luzL.position.set(0, 2, 1); maq.add(luzL); }
+  let lojaAberta = false;
+  function abreLoja() { lojaAberta = true; const tem = lsg(KC, { tem: [], usa: '' }) || { tem: [], usa: '' }; tem.tem = tem.tem || [];
+    let el = raiz.querySelector('.bk-loja'); if (!el) { el = document.createElement('div'); el.className = 'bk-loja'; raiz.append(el); }
+    el.innerHTML = `<div class="bk-lj"><h3>🛒 Loja de classes <span>💎 ${saldo()} diamantes</span></h3><p>Pegue diamantes na Lua (no chão e dentro das bases alienígenas) e troque aqui por uma classe. Ela aparece quando você voltar para a Lua!</p>
+      ${CLS.map(c => { const ja = tem.tem.includes(c.id), usando = tem.usa === c.id; return `<div class="bk-cl" style="--c:${c.cor}"><b>${c.ic}</b><div><strong>${c.n}</strong><small>${c.arma}</small></div>${ja ? (usando ? '<button disabled>✔ Usando</button>' : `<button data-usar="${c.id}">Usar</button>`) : `<button data-comprar="${c.id}" ${saldo() < c.preco ? 'disabled' : ''}>💎 ${c.preco}</button>`}</div>`; }).join('')}
+      <div class="bk-ljb">${tem.usa ? '<button data-usar="">Voltar ao lança-bolhas comum</button>' : ''}<button data-fecha>Fechar</button></div></div>`;
+    el.onclick = e => { const b = e.target.closest('button'); if (!b) return; const t = lsg(KC, { tem: [], usa: '' }) || { tem: [], usa: '' }; t.tem = t.tem || [];
+      if (b.dataset.fecha != null) { el.remove(); lojaAberta = false; return; }
+      if (b.dataset.comprar) { const c = CLS.find(x => x.id === b.dataset.comprar); if (!c || saldo() < c.preco || t.tem.includes(c.id)) return; lss(KG, (+lsg(KG, 0) || 0) + c.preco); t.tem.push(c.id); t.usa = c.id; lss(KC, t);
+        [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, .14, 'triangle', .05), i * 90)); abreLoja(); return; }
+      if (b.dataset.usar != null) { t.usa = b.dataset.usar; lss(KC, t); tone(700, .08, 'triangle', .04); abreLoja(); } };
+  }
+
   /* andar e olhar */
   const eu = { x: -3.6, z: 2.4, yaw: Math.atan2(-3.6, 5.8), pitch: .02 }, tec = {}; let joy = { x: 0, y: 0 }, arr = null, vivo = true, raf = 0, ult = performance.now(), dicaAtual = '';
-  const kd = e => { if (/INPUT|TEXTAREA/.test(e.target.tagName)) return; const k = e.key.toLowerCase(); if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) { tec[k] = true; e.preventDefault(); e.stopPropagation(); } if (k === 'e') { e.preventDefault(); e.stopPropagation(); if (perto() === 'saida') sair(); } if (k === 'escape') { e.preventDefault(); e.stopPropagation(); } };
+  const kd = e => { if (/INPUT|TEXTAREA/.test(e.target.tagName)) return; const k = e.key.toLowerCase(); if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) { tec[k] = true; e.preventDefault(); e.stopPropagation(); } if (k === 'e') { e.preventDefault(); e.stopPropagation(); if (perto() === 'saida') sair(); else if (perto() === 'loja' && !lojaAberta) abreLoja(); } if (k === 'escape') { e.preventDefault(); e.stopPropagation(); } };
   const ku = e => { tec[e.key.toLowerCase()] = false; };
   addEventListener('keydown', kd, true); addEventListener('keyup', ku, true);
   cv.addEventListener('pointerdown', e => { arr = { x: e.clientX, y: e.clientY, id: e.pointerId }; cv.setPointerCapture(e.pointerId); });
@@ -125,10 +158,12 @@ export function abrirBunker({ T, tone = () => {}, ehToque = false, onSair }) {
   const solta = () => { jid = null; joy = { x: 0, y: 0 }; bola.style.transform = ''; }; joyEl.addEventListener('pointerup', solta); joyEl.addEventListener('pointercancel', solta);
   function mv(e) { const r = joyEl.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (e.clientY - r.top - r.height / 2) / (r.height / 2); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } joy = { x, y }; bola.style.transform = `translate(${x * 30}px,${y * 30}px)`; }
   $('[data-s]').addEventListener('click', () => sair());
-  function perto() { if (Math.hypot(eu.x - 1.6, eu.z + 3) < 2.2) return 'tv'; if (Math.hypot(eu.x + 1.8, eu.z + 3) < 2.2) return 'quadro'; if (Math.hypot(eu.x + 4.4, eu.z - 2.6) < 1.3) return 'saida'; return ''; }
+  $('[data-loja]').addEventListener('click', () => abreLoja());
+  function perto() { if (Math.hypot(eu.x - 3.9, eu.z + 1.4) < 1.6) return 'loja'; if (Math.hypot(eu.x - 1.6, eu.z + 3) < 2.2) return 'tv'; if (Math.hypot(eu.x + 1.8, eu.z + 3) < 2.2) return 'quadro'; if (Math.hypot(eu.x + 4.4, eu.z - 2.6) < 1.3) return 'saida'; return ''; }
   const DICAS = {
     tv: '📺 <b>Câmeras do espaço!</b> Tem alienígenas rondando a Lua... e um <b>castelo</b> com um rei de coroa 👑. A câmera 4 está vigiando o <b>gira-gira</b> do parque!',
     quadro: '🕵️ <b>Quadro de investigação:</b> fotos de alienígenas ligadas por linhas vermelhas... e <b>todas as pistas levam ao GIRA-GIRA!</b> Será que é por ele que se chega até eles?',
+    loja: '🛒 <b>Loja de classes!</b> Aperte <b>E</b> (ou o botão 🛒 lá em cima) para trocar diamantes 💎 da Lua por uma classe: 👽 Alien, 🤖 Ciborgue ou 🧙 Feiticeiro.',
     saida: '⬆ Aperte <b>E</b> (ou o botão lá em cima) para subir a escada e voltar ao piquenique.'
   };
   function laco(t) {
@@ -139,7 +174,7 @@ export function abrirBunker({ T, tone = () => {}, ehToque = false, onSair }) {
     if (eu.x > -2.6 && eu.x < .2 && eu.z < -1.6) eu.z = -1.6; /* não entra na mesa */
     cam.position.set(eu.x, 1.55, eu.z); cam.rotation.set(eu.pitch, eu.yaw, 0);
     const s = t / 1000; desenhaTV(s); lamp.intensity = 8 + (Math.random() < .02 ? -5 : 0); alerta.intensity = Math.max(0, Math.sin(s * 4)) * 6; giroM.material.emissiveIntensity = .3 + Math.max(0, Math.sin(s * 4));
-    const p = perto(); if (p !== dicaAtual) { dicaAtual = p; if (p) { $('.bk-dica').innerHTML = DICAS[p]; tone(p === 'saida' ? 500 : 760, .08, 'triangle', .04); } }
+    const p = perto(); $('[data-loja]').hidden = p !== 'loja'; if (p !== dicaAtual) { dicaAtual = p; if (p) { $('.bk-dica').innerHTML = DICAS[p]; tone(p === 'saida' ? 500 : 760, .08, 'triangle', .04); } }
     R.render(cena, cam);
   }
   raf = requestAnimationFrame(laco); tone(180, .4, 'sawtooth', .03);
