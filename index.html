@@ -4817,8 +4817,8 @@ function salaMsg(m){const Z=SALA;
  if(m.t==='rt'){if(Z.rt&&Z.cur&&Z.cur.id===m.sala)Z.rt.recebe(m.d);return}
  if(m.t==='bemvindo'&&VL)VL.reconecta();
  if(m.t==='bemvindo'){Z.eu=m.eu;Z.minhas=m.minhas||[];if(m.grupos){const eu=m.eu;m.grupos.forEach(g=>{if(g.conv.includes(eu)&&!VLMP.conv.find(c=>c.g.id===g.id))VLMP.conv.push({g,de:g.dono,nde:vlNome(g,g.dono)});else if(g.membros.includes(eu)&&VLMP.G&&VLMP.G.id===g.id)vlMpMsg({t:'grupo',g})});vlConvMostra()}if(m.convites)Z.convites=m.convites;Z.esperando=m.meu?{id:m.meu.id,para:m.meu.para,jogo:m.meu.jogo}:null;salaEnviar({t:'placar'},true);salaEnviar({t:'mural'},true);if(Z.cur&&!Z.cur.local){salaEnviar({t:'entrar',sala:Z.cur.id})}else{if(Z.cur&&Z.cur.local)salaOnde('',Z.cur.jogo);else if(Z.view==='mundo'){if(MUNDO)MUNDO.presencaCabo();else salaOnde('','')}salaRefresh()}return}
- if(m.t==='online'){Z.online=m.lista||[];if(VL&&VL.atualizaOnline)VL.atualizaOnline();if(LUA_ATIVA)LUA_ATIVA.recebe({t:'online'});if(Z.view==='jogo')salaStatus();else salaRefresh();return}
- if(m.t==='bal'){intRecebeBal(m);return}  if(m.t==='buzz'){intBuzzRecebe(m);return}  if(m.t==='buzz_ok'){toast(`📳 Você chamou ${INT_CAM.ultChamado||'a pessoa'}!`);return}  if(m.t==='buzz_espera'){toast(`Espere ${m.s}s para chamar de novo.`);return}  if(m.t==='hist'){if(m.h)HIST_GLOBAL=m.h;if(VL_HIST_RX)VL_HIST_RX(m);if(LUA_ATIVA)LUA_ATIVA.recebe(m);return}  if(m.t&&m.t.startsWith('lua_')){if(LUA_ATIVA)LUA_ATIVA.recebe(m);return}  if(m.t==='pos'&&m.z==='l'){const o=Z.online.find(x=>x.u===m.u),mudou=o&&o.z!=='l';if(o){o.p=m.p;o.z='l';o.q=m.q}if(mudou){if(MUNDO)MUNDO.atualizaOnline();if(VL&&VL.atualizaOnline)VL.atualizaOnline()}if(LUA_ATIVA)LUA_ATIVA.recebe(m);return}  if(m.t==='pos'){const z=m.z==='v'?'v':'s',o=Z.online.find(x=>x.u===m.u),mudou=o&&(o.z||'s')!==z;if(o){o.p=m.p;o.z=z;o.q=m.q}if(mudou){if(MUNDO)MUNDO.atualizaOnline();if(VL&&VL.atualizaOnline)VL.atualizaOnline()}if(z==='s'){if(MUNDO)MUNDO.pos(m.u,m.p,m.q)}else if(VL&&VL.pos)VL.pos(m.u,m.p,m.q);return}
+ if(m.t==='online'){Z.online=m.lista||[];if(VL&&VL.atualizaOnline)VL.atualizaOnline();if(LUA_ATIVA)LUA_ATIVA.recebe({t:'online'});if(MAR_ATIVA)MAR_ATIVA.recebe({t:'online'});if(Z.view==='jogo')salaStatus();else salaRefresh();return}
+ if(m.t==='bal'){intRecebeBal(m);return}  if(m.t==='buzz'){intBuzzRecebe(m);return}  if(m.t==='buzz_ok'){toast(`📳 Você chamou ${INT_CAM.ultChamado||'a pessoa'}!`);return}  if(m.t==='buzz_espera'){toast(`Espere ${m.s}s para chamar de novo.`);return}  if(m.t==='hist'){if(m.h)HIST_GLOBAL=m.h;if(VL_HIST_RX)VL_HIST_RX(m);if(LUA_ATIVA)LUA_ATIVA.recebe(m);return}  if(m.t&&m.t.startsWith('lua_')){if(LUA_ATIVA)LUA_ATIVA.recebe(m);return}  if(m.t==='pos'&&m.z==='m'){const o=Z.online.find(x=>x.u===m.u),mudou=o&&o.z!=='m';if(o){o.p=m.p;o.z='m';o.q=m.q}if(mudou){if(MUNDO)MUNDO.atualizaOnline();if(VL&&VL.atualizaOnline)VL.atualizaOnline()}if(MAR_ATIVA)MAR_ATIVA.recebe(m);return}  if(m.t==='pos'&&m.z==='l'){const o=Z.online.find(x=>x.u===m.u),mudou=o&&o.z!=='l';if(o){o.p=m.p;o.z='l';o.q=m.q}if(mudou){if(MUNDO)MUNDO.atualizaOnline();if(VL&&VL.atualizaOnline)VL.atualizaOnline()}if(LUA_ATIVA)LUA_ATIVA.recebe(m);return}  if(m.t==='pos'){const z=m.z==='v'?'v':'s',o=Z.online.find(x=>x.u===m.u),mudou=o&&(o.z||'s')!==z;if(o){o.p=m.p;o.z=z;o.q=m.q}if(mudou){if(MUNDO)MUNDO.atualizaOnline();if(VL&&VL.atualizaOnline)VL.atualizaOnline()}if(z==='s'){if(MUNDO)MUNDO.pos(m.u,m.p,m.q)}else if(VL&&VL.pos)VL.pos(m.u,m.p,m.q);return}
  if(m.t==='vl_assento'){VL?.assento(m);return}
  if(m.t==='vl_transporte'){(Z.transportes||={})[m.ride]=m.estado;Z.relogioVL=(m.agora||Date.now())-Date.now();VL?.transporte(m.ride,m.estado);return}
  if(m.t==='emo'){if(MUNDO&&Z.view==='mundo')MUNDO.emo(m.u,m.e);if(VL&&VL.emo)VL.emo(m.u,m.e);return}
@@ -4950,7 +4950,7 @@ function avSentado(B,t,acao){avAnima(B,t,acao||'parado');B.raiz.position.y=-.5;B
 /* ===== Interação nos lugares 3D (salão, parque e Lua): balão de conversa, chamar atenção e câmera de fora =====
    INT_ATUAL é o lugar aberto agora. Ele pode ter: balao(u,n,x) para pôr o balão em quem falou, meuBalao(x) para o meu
    bonequinho, perto() que diz quem está pertinho (para chamar atenção) e podeT() para liberar a tecla T. */
-let INT_ATUAL=null;let LUA_ATIVA=null;let HIST_GLOBAL=null,VL_HIST_RX=null;
+let INT_ATUAL=null;let LUA_ATIVA=null;let MAR_ATIVA=null;let HIST_GLOBAL=null,VL_HIST_RX=null;
 const INT_CAM={on:false,oy:Math.PI*.82,op:.3,dist:3.3,k:{},
  alterna(v){INT_CAM.on=v==null?!INT_CAM.on:!!v;if(!INT_CAM.on)INT_CAM.k={};intPainel();tone(INT_CAM.on?760:520,.05,'triangle',.03);if(INT_CAM.on&&!INT_CAM.dica){INT_CAM.dica=1;toast(matchMedia('(pointer:coarse)').matches?'👁 Câmera de fora: use as setinhas da tela para girar e ver seu rosto.':'👁 Câmera de fora: Shift + setas giram a câmera em volta de você.')}},
  /* coloca a câmera girando em volta do ponto (cabeça do meu bonequinho) */
@@ -6525,16 +6525,13 @@ function vlCria(T,wrap){
   for(const sx of [-1.1,1.1])caixa(.06,.06,r1-r0,poste,sx,.86,(r0+r1)/2,g);
   /* o submarino amarelo boiando ao lado do píer */
   const sub=vlSubModelo(T);sub.scale.setScalar(.8);sub.position.set(2.6,.05,r1-2.2);g.add(sub);
-  /* barreira listrada e placa "em manutenção" na entrada do píer */
-  const listra=mundoTex(T,256,64,(x,w,h)=>{for(let i=-2;i<12;i++){x.fillStyle=i%2?'#ffd21a':'#1b1b1b';x.beginPath();x.moveTo(i*32,0);x.lineTo(i*32+32,0);x.lineTo(i*32+8,h);x.lineTo(i*32-24,h);x.fill()}});
-  for(const sx of [-1.15,1.15])cil(.07,.08,1.1,M('#e8e8e8'),sx,.55,r0+.5,g,8);
-  caixa(2.5,.26,.08,M('#ffffff',{map:listra}),0,.85,r0+.5,g);caixa(2.5,.26,.08,M('#ffffff',{map:listra}),0,.45,r0+.5,g);
-  const placaT=mundoTex(T,512,256,(x,w,h)=>{x.fillStyle='#ffd21a';mundoRR(x,6,6,w-12,h-12,26);x.fill();x.lineWidth=10;x.strokeStyle='#1b1b1b';x.stroke();x.fillStyle='#1b1b1b';x.textAlign='center';x.textBaseline='middle';
-   x.font='900 46px Nunito,"Segoe UI Emoji",sans-serif';x.fillText('🔧 EM MANUTENÇÃO',w/2,92);x.font='800 34px Nunito,sans-serif';x.fillText('Píer do Yellow Submarine',w/2,160);x.font='700 26px Nunito,sans-serif';x.fillText('Em breve: mergulho no fundo do mar!',w/2,205)});
+  /* placa de embarque na entrada do píer */
+  const placaT=mundoTex(T,512,256,(x,w,h)=>{x.fillStyle='#ffd21a';mundoRR(x,6,6,w-12,h-12,26);x.fill();x.lineWidth=10;x.strokeStyle='#1b4f8a';x.stroke();x.fillStyle='#1b4f8a';x.textAlign='center';x.textBaseline='middle';
+   x.font='900 44px Nunito,"Segoe UI Emoji",sans-serif';x.fillText('🌊 Yellow Submarine',w/2,88);x.font='800 34px Nunito,sans-serif';x.fillText('Embarque aqui!',w/2,156);x.font='700 26px Nunito,sans-serif';x.fillText('Viagem ao fundo do mar 🐠',w/2,205)});
   for(const px of [.75,2.35])cil(.05,.05,2.4,M('#8a8f96',{metalness:.6}),px,1.2,r0+.24,g,8);const pl=add(new T.PlaneGeometry(1.7,.85),new T.MeshBasicMaterial({map:placaT,side:T.DoubleSide}),1.55,2.05,r0+.2,g);pl.rotation.y=Math.PI;
   anims.push(t=>{sub.position.y=.05+Math.sin(t*1.3)*.07;sub.rotation.z=Math.sin(t*.9)*.04});
   const ex=ux*(r0-.8),ez=4+uz*(r0-.8);
-  return{g,manut:true,txt:'ver o píer do Yellow Submarine',x:ex,z:ez,alcance:2.4,bx:ux*(r0+.5),bz:4+uz*(r0+.5)}})();
+  return{g,manut:true,sub,txt:'entrar no Yellow Submarine',x:ex,z:ez,alcance:2.4,bx:ux*(r0+.5),bz:4+uz*(r0+.5)}})();
  /* boias amarelas marcando a rota do submarino (dá para ver do alto do balão) */
  {const boiaM=M('#ffd21a',{emissive:'#7a5a00',emissiveIntensity:.25}),faixa=M('#ff3b4e'),boias=[];
   for(let i=0;i<14;i++){const a=i/14*Math.PI*2,[x,z]=amb(-21+Math.cos(a)*8.5,-12+Math.sin(a)*8.5),g=new T.Group();g.position.set(x,-.2,z);cena.add(g);
@@ -6551,11 +6548,16 @@ function vlCria(T,wrap){
  const eu={x:PSX*6.6,z:4+PCZ*6.6,yaw:PA,pitch:-.08};
  const tec={};let joy={x:0,y:0},olhar=null,perto=null,menu=null,dicaT=9,passoT=0,ativo=true,t0=performance.now(),tempo=0,yv=0;
  /* gira-gira turbo: viagem até a Lua (lua.js) */
- const OLHA_RIDES=new Set(['balanco','gangorra','carrossel','giragira']);let olharB={y:0,p:0,r:null},naLua=false,LUA=null;
+ const OLHA_RIDES=new Set(['balanco','gangorra','carrossel','giragira']);let olharB={y:0,p:0,r:null},naLua=false,LUA=null,MAR=null;
  function turbo(){const r=brincando;if(!r||r.b.ride!=='giragira'||r.turbo)return;r.turbo={t:0};for(const h of ['turbo','impulso'])$h(`[data-h="${h}"]`).disabled=true;$h('[data-h="descer"]').hidden=true;tone(220,.25,'sawtooth',.05);sinc(true)}
  function vaiLua(){naLua=true;intO.oculto=true;intPainel();const fl=document.createElement('div');fl.style.cssText='position:fixed;inset:0;background:#fff;opacity:0;transition:opacity .6s;z-index:8999;pointer-events:none';document.body.append(fl);requestAnimationFrame(()=>{fl.style.opacity=1});
   import('./lua.js').then(M=>setTimeout(()=>{fl.remove();if(!vivoVL)return;LUA=M.abrirLua({T,tone,ehToque,usuario:(SALA&&SALA.eu)||LOGIN_USER||'eu',onSair:voltaDaLua,toast,historia:hist,salvaHist:histGrava,av:{sorveteiro:()=>avMontar(T,avLimpa({p:3,h:1,hc:0,rc:-1,r:0,a:0,o:2,b:0},'sorveteiro'),'#a84c78'),anima:avAnima},rede:{eu:(SALA&&SALA.eu)||LOGIN_USER||'eu',conectado:()=>!!(SALA&&SALA.conectado),enviar:m=>salaEnviar(m,true),online:()=>(SALA&&SALA.online)||[],nome:(n,u)=>salaNome(n,u),meuNome:salaNome(S.player?.name||'',(SALA&&SALA.eu)||'')},int:{abre:intAbre,fecha:intFecha,painel:intPainel,perto:intPerto,balao:intBalao,CAM:INT_CAM}});LUA_ATIVA=LUA},650))
   .catch(e=>{console.error(e);fl.remove();toast('A viagem para a Lua não decolou agora. 😕');voltaDaLua()})}
+ function vaiMar(){if(naLua||cenaAbd)return;fecha();if(brincando)desce(false);naLua=true;intO.oculto=true;intPainel();tone(523,.12,'triangle',.05);setTimeout(()=>tone(784,.16,'triangle',.05),140);
+  const fl=document.createElement('div');fl.style.cssText='position:fixed;inset:0;background:#bff3ff;opacity:0;transition:opacity .6s;z-index:8999;pointer-events:none';document.body.append(fl);requestAnimationFrame(()=>{fl.style.opacity=1});
+  import('./mar.js').then(M=>setTimeout(()=>{fl.remove();if(!vivoVL)return;MAR=M.abrirMar({T,tone,ehToque,usuario:(SALA&&SALA.eu)||LOGIN_USER||'eu',onSair:voltaDoMar,fala:t=>speak(t,'pt-BR',.95),subModelo:vlSubModelo,rede:{eu:(SALA&&SALA.eu)||LOGIN_USER||'eu',conectado:()=>!!(SALA&&SALA.conectado),enviar:m=>salaEnviar(m,true),online:()=>(SALA&&SALA.online)||[],nome:(n,u)=>salaNome(n,u)},int:{abre:intAbre,fecha:intFecha,painel:intPainel,perto:intPerto,balao:intBalao,CAM:INT_CAM}});MAR_ATIVA=MAR},650))
+  .catch(e=>{console.error(e);fl.remove();toast('O submarino não conseguiu mergulhar agora. 😕');voltaDoMar()})}
+ function voltaDoMar(){MAR=null;MAR_ATIVA=null;naLua=false;intO.oculto=false;intAbre(intO);eu.x=subPier.x;eu.z=subPier.z;eu.pitch=-.1;t0=performance.now();tone(660,.15,'triangle',.05);toast('🏝️ De volta ao parque!');sinc(true)}
  function voltaDaLua(res){if(res&&res.resgate){hist.etapa=3;histGrava();vendedor.g.visible=true;setTimeout(()=>{toast('🎉 O sorveteiro voltou para o parque! Sorvete grátis para o herói!');tone(660,.15,'triangle',.05);setTimeout(()=>tone(990,.2,'triangle',.05),160)},900)}LUA=null;LUA_ATIVA=null;naLua=false;intO.oculto=false;intAbre(intO);gira.position.y=0;cena.fog.near=40;cena.fog.far=120;cena.userData.horizonte=false;cena.userData.vistaAerea=false;
   if(brincando)desce(false);eu.x=-2;eu.z=3.95;eu.yaw=0;eu.pitch=-.1;t0=performance.now();tone(660,.15,'triangle',.05);toast('🌍 De volta ao parque!');sinc(true)}
  /* ===== história: bunker secreto, abdução do sorveteiro e resgate na Lua ===== */
@@ -6993,7 +6995,7 @@ function vlCria(T,wrap){
  }
  function abre(e){if(e.porta){vlVoltaSalao();return}
   if(e.garrafa){abreBunker();return}
-  if(e.manut){toast('🔧 O píer do Yellow Submarine está em manutenção. Em breve, mergulho no fundo do mar! 🐠');tone(520,.1,'triangle',.04);return}
+  if(e.manut){vaiMar();return}
   if(e.sorvete&&hist.etapa===2){menu=e;const m=$h('#mmenu');m.hidden=false;m.innerHTML=`<h3>🍦 Barraca fechada</h3><p>O sorveteiro foi <b>abduzido</b> por uma nave alienígena! As pistas do bunker diziam que tudo leva ao <b>gira-gira</b>…</p><p>Suba no gira-gira, aperte <b>🚀 Modo turbo</b> e vá até a Lua resgatá-lo!</p><button class="btn main" data-m="fechar">Bora salvar ele! 🚀</button>`;return}
   if(e===carrosselAt){
    menu=e;const m=$h('#mmenu'),veiculos=[['🐴','Cavalinho'],['🦄','Unicórnio'],['🏎️','Carro de corrida'],['🚀','Foguete espacial']];
@@ -7184,7 +7186,7 @@ function vlCria(T,wrap){
  return{_eu:eu,atualizaOnline,assento,transporte,reconecta(){clearTimeout(pedidoAssento?.timer);pedidoAssento=null;if(brincando)desce(false);else sinc(true)},pos(u,p,q){const b=bon[u];if(b&&p)b.alvo={x:p[0],z:p[1],r:p[2],q}},
   emo(u,e){const b=bon[u];if(b&&MUNDO_EMO.includes(e)){bolhaB(b,e);b.acao=e==='👋'?'acenar':e==='🎉'||e==='😮'?'pular':'dancar';b.acaoT=2.2;tone(740,.06,'triangle',.03)}},
   pausa(p){ativo=!p;intO.oculto=!!p;intPainel();if(p){desce(false);limpaControles();wrap.style.visibility='hidden'}else{wrap.style.visibility='';t0=performance.now();somMostra()}},
-  destroi(){vivoVL=false;VL_HIST_RX=null;intFecha(intO);try{LUA&&LUA.destroi()}catch(e){}clearTimeout(pedidoAssento?.timer);cancelAnimationFrame(raf);ro.disconnect();document.removeEventListener('keydown',kd,true);document.removeEventListener('keyup',ku);
+  destroi(){vivoVL=false;VL_HIST_RX=null;intFecha(intO);try{LUA&&LUA.destroi()}catch(e){}try{MAR&&MAR.destroi()}catch(e){}MAR_ATIVA=null;clearTimeout(pedidoAssento?.timer);cancelAnimationFrame(raf);ro.disconnect();document.removeEventListener('keydown',kd,true);document.removeEventListener('keyup',ku);
    for(const mundo of [cena,subMundo?.cena])mundo?.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){[].concat(o.material).forEach(m=>{if(m.map)m.map.dispose();m.dispose()})}});
    R.dispose();try{R.forceContextLoss()}catch(e){}wrap.remove();document.body.classList.remove('vl-on')}}}
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#ajudaC'))return;const j=$('#vljo'),l=$('#vllista');if(!j&&!l)return;e.stopImmediatePropagation();e.preventDefault();/* Esc não fecha jogo aberto (só a lista) */if(!j)l.querySelector('[data-v="x"]').click()},true);
