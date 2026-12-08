@@ -15,7 +15,15 @@ const CSS = `.bk{position:fixed;inset:0;z-index:9000;background:#000;color:#fff;
 .bk-lj h3{margin:0;display:flex;justify-content:space-between;gap:8px;align-items:center}.bk-lj h3 span{background:#2a1650;color:#7dfff0;border-radius:999px;padding:4px 10px;font-size:14px}.bk-lj p{margin:0;font-size:13px;color:#6a5070}
 .bk-cl{display:flex;align-items:center;gap:10px;border:3px solid var(--c);border-radius:16px;padding:8px 10px;background:#fff}.bk-cl>b{font-size:34px}.bk-cl>div{flex:1;display:flex;flex-direction:column}.bk-cl small{color:#7a6070;font-size:12px}
 .bk-lj button{border:none;border-radius:999px;padding:8px 14px;font:inherit;font-weight:900;background:#8a4dff;color:#fff;cursor:pointer}.bk-lj button:disabled{background:#cfc4d8;cursor:default}
-.bk-ljb{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.bk-ljb button{background:#fff;color:#3a2050;border:2px solid #d8c4ae}`;
+.bk-ljb{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.bk-ljb button{background:#fff;color:#3a2050;border:2px solid #d8c4ae}
+@media (pointer:coarse) and (max-height:520px){
+ .bk-joy{left:max(14px,env(safe-area-inset-left));bottom:14px}
+ .bk-dica{bottom:12px;font-size:13px;padding:7px 12px;max-width:min(460px,56vw)}
+ .bk-lj{width:min(640px,94vw);max-height:calc(100svh - 16px);overflow:auto;padding:10px 12px;gap:6px;display:grid;grid-template-columns:1fr 1fr}
+ .bk-lj h3,.bk-lj p,.bk-ljb{grid-column:1/-1}.bk-lj p{font-size:12px}
+ .bk-cl{padding:6px 8px;gap:8px}.bk-cl>b{font-size:26px}.bk-cl small{font-size:11px}
+ .bk-ljb{position:sticky;bottom:-10px;background:#fff8ec;padding:6px 0}.bk-ljb button{min-height:42px}
+}`;
 
 export function abrirBunker({ T, tone = () => {}, ehToque = false, onSair, usuario = 'eu' }) {
   if (!document.getElementById('bkcss')) { const s = document.createElement('style'); s.id = 'bkcss'; s.textContent = CSS; document.head.append(s); }
@@ -24,7 +32,7 @@ export function abrirBunker({ T, tone = () => {}, ehToque = false, onSair, usuar
     <div class="bk-dica">Psiu! Você achou o <b>bunker secreto</b> embaixo da toalha. ${ehToque ? 'Use o joystick para andar e arraste para olhar.' : 'Ande com W A S D ou as setas e arraste o mouse para olhar.'} Vá até a <b>TV</b> e o <b>quadro</b>.</div><div class="bk-joy"><i></i></div>`;
   document.body.append(raiz);
   const $ = s => raiz.querySelector(s);
-  const R = new T.WebGLRenderer({ antialias: true }); R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.ACESFilmicToneMapping;
+  const R = new T.WebGLRenderer({ antialias: true }); const prQ = globalThis.prAuto ? globalThis.prAuto(R, 1.75) : (R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)), () => {}); R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.ACESFilmicToneMapping;
   raiz.prepend(R.domElement); const cv = R.domElement;
   const cam = new T.PerspectiveCamera(70, 1, .05, 60); cam.rotation.order = 'YXZ';
   const tam = () => { R.setSize(raiz.clientWidth, raiz.clientHeight, false); cam.aspect = raiz.clientWidth / Math.max(1, raiz.clientHeight); cam.updateProjectionMatrix(); }; addEventListener('resize', tam); tam();
@@ -164,8 +172,8 @@ export function abrirBunker({ T, tone = () => {}, ehToque = false, onSair, usuar
   const DICAS = {
     tv: '📺 <b>Câmeras do espaço!</b> Tem alienígenas rondando a Lua... e um <b>castelo</b> com um rei de coroa 👑. A câmera 4 está vigiando o <b>gira-gira</b> do parque!',
     quadro: '🕵️ <b>Quadro de investigação:</b> fotos de alienígenas ligadas por linhas vermelhas... e <b>todas as pistas levam ao GIRA-GIRA!</b> Será que é por ele que se chega até eles?',
-    loja: '🛒 <b>Loja de classes!</b> Aperte <b>E</b> (ou o botão 🛒 lá em cima) para trocar diamantes 💎 da Lua por uma classe: 👽 Alien, 🤖 Ciborgue ou 🧙 Feiticeiro.',
-    saida: '⬆ Aperte <b>E</b> (ou o botão lá em cima) para subir a escada e voltar ao piquenique.'
+    loja: ehToque ? '🛒 <b>Loja de classes!</b> Toque no botão 🛒 lá em cima para trocar diamantes 💎 da Lua por uma classe.' : '🛒 <b>Loja de classes!</b> Aperte <b>E</b> (ou o botão 🛒 lá em cima) para trocar diamantes 💎 da Lua por uma classe: 👽 Alien, 🤖 Ciborgue, 🧙 Feiticeiro ou 😇 Anjo.',
+    saida: ehToque ? '⬆ Toque no botão laranja lá em cima para subir a escada e voltar ao piquenique.' : '⬆ Aperte <b>E</b> (ou o botão lá em cima) para subir a escada e voltar ao piquenique.'
   };
   function laco(t) {
     if (!vivo) return; raf = requestAnimationFrame(laco); const dt = Math.min(.05, (t - ult) / 1000); ult = t;
@@ -176,7 +184,7 @@ export function abrirBunker({ T, tone = () => {}, ehToque = false, onSair, usuar
     cam.position.set(eu.x, 1.55, eu.z); cam.rotation.set(eu.pitch, eu.yaw, 0);
     const s = t / 1000; desenhaTV(s); lamp.intensity = 8 + (Math.random() < .02 ? -5 : 0); alerta.intensity = Math.max(0, Math.sin(s * 4)) * 6; giroM.material.emissiveIntensity = .3 + Math.max(0, Math.sin(s * 4));
     const p = perto(); $('[data-loja]').hidden = p !== 'loja'; if (p !== dicaAtual) { dicaAtual = p; if (p) { $('.bk-dica').innerHTML = DICAS[p]; tone(p === 'saida' ? 500 : 760, .08, 'triangle', .04); } }
-    R.render(cena, cam);
+    prQ(dt); R.render(cena, cam);
   }
   raf = requestAnimationFrame(laco); tone(180, .4, 'sawtooth', .03);
   function destroi() { vivo = false; cancelAnimationFrame(raf); removeEventListener('keydown', kd, true); removeEventListener('keyup', ku, true); removeEventListener('resize', tam);
