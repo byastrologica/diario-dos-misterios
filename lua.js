@@ -7,7 +7,7 @@ const CSS = `
 .lua{position:fixed;inset:0;z-index:9000;background:#000;color:#fff;font-family:inherit;touch-action:none;user-select:none;-webkit-user-select:none}
 .lua canvas{display:block;width:100%;height:100%}
 .lua-legenda{position:absolute;left:50%;top:14%;transform:translateX(-50%);font-size:clamp(18px,3.2vw,30px);font-weight:900;text-align:center;text-shadow:0 2px 12px #000;transition:opacity .6s;pointer-events:none;max-width:90%}
-.lua-legenda small{display:block;font-size:.55em;font-weight:700;opacity:.9;margin-top:4px}
+.lua-legenda small{display:block;font-size:.55em;font-weight:800;color:#fff;text-shadow:0 2px 6px #000,0 0 3px #000;margin-top:4px}
 .lua-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .9s}
 .lua-topo{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;pointer-events:none}
 .lua-topo>*{pointer-events:auto}
@@ -246,7 +246,8 @@ export function abrirLua(ctx) {
   ];
   const DUR = 30;
   function quadroViagem(dt) {
-    const v = viagem; v.t += dt; const t = v.t;
+    /* o tempo da viagem é o do relógio: se a tela ficar em segundo plano, ao voltar a viagem já andou (todo mundo chega junto) */
+    const v = viagem, ag = performance.now(); if (v.t0 == null) v.t0 = ag - v.t * 1000; v.t = (ag - v.t0) / 1000; const t = v.t;
     terra.rotation.y += dt * .01; nuvens.rotation.y += dt * .016;
     const lab = VIAGEM.filter(x => x[0] <= t).pop(); if (lab && v.lab !== lab[0]) { v.lab = lab[0]; legenda(lab[1], lab[2]); tone(660, .1, 'triangle', .04); }
     /* 0–13 s: sobe para longe da Terra; 13–30 s: vira e voa até a Lua */
@@ -257,7 +258,8 @@ export function abrirLua(ctx) {
     cam.position.copy(subida.clone().lerp(ate, k2 * k2 * (3 - 2 * k2)));
     const mira = new T.Vector3(0, 0, 0).lerp(luaE.position, e(11, 17, t));
     if (t < 2.5) mira.copy(cam.position.clone().multiplyScalar(.2)); /* começo: olhando para baixo, para o parque */
-    cam.up.copy(cam.position.clone().normalize().lerp(new T.Vector3(0, 1, 0), e(12, 18, t)).normalize());
+    /* "para cima" da câmera: tangente ao chão (nunca na mesma direção para onde ela olha, senão a imagem gira e treme) */
+    { const n = cam.position.clone().normalize(), tg = new T.Vector3(0, 1, 0).addScaledVector(n, -n.y); if (tg.lengthSq() < 1e-4) tg.set(1, 0, 0); cam.up.copy(tg.normalize().lerp(new T.Vector3(0, 1, 0), e(12, 18, t)).normalize()); }
     cam.lookAt(mira);
     nave.userData.fogo.scale.setScalar(1 + Math.sin(t * 40) * .15); nave.userData.fogo.visible = t < 22;
     nave.position.x = (Math.random() - .5) * (t < 6 ? .02 : .004); nave.position.y = -.35 + (Math.random() - .5) * (t < 6 ? .02 : .004);
@@ -620,7 +622,11 @@ export function abrirLua(ctx) {
   /* ================= aventura: ataques alienígenas, vidas, pistas e o castelo do Rei Alien ================= */
   const hist = ctx.historia || { etapa: 0 }, salvaHist = ctx.salvaHist || (() => {});
   const missao = () => hist.etapa === 2;
-  let vidas = 5, proxAtaque = 300, ataque = false, chefe = null, arma = false, resgateFeito = false, tempoLua = 0, invul = 0, ultTiro = 0;
+  let vidas = 5, proxAtaque = 300, ataque = false, chefe = null, arma = false, resgateFeito = hist.etapa >= 3, tempoLua = 0, invul = 0, ultTiro = 0, ultTick = 0;
+  /* com internet, a aventura é uma só para todo mundo na Lua: o servidor decide ataques, pistas e o chefe; sem internet, roda aqui mesmo */
+  const avOn = () => !!(rede && rede.conectado());
+  const pede = (ev, extra = {}) => rede.enviar({ t: 'lua_av', ev, ...extra });
+  const nomeDe = (n, u) => { try { return rede ? rede.nome(n, u) : (n || u); } catch (e) { return n || u || 'Alguém'; } };
   const aliens = [], orbes = [], bolhasT = [];
   const hudA = document.createElement('div'); hudA.className = 'lua-av'; hudA.hidden = true;
   hudA.innerHTML = `<div class="lua-vidas" aria-label="Vidas"></div><div class="lua-ataque"></div>
@@ -654,23 +660,29 @@ export function abrirLua(ctx) {
   function comecaAtaque() {
     ataque = true; const n = Math.min(7, 3 + Math.floor(tempoLua / 600));
     legenda('👾 Ataque alienígena!', ehToque ? 'Toque no 🫧 para prender os alienígenas em bolhas!' : 'Clique para soltar bolhas e prender os alienígenas!'); setTimeout(() => legenda(''), 3800); sirene(); armar(true);
-    for (let i = 0; i < n; i++) criaInimigo(i / n * Math.PI * 2 + Math.random() * .4);
+    for (let i = 0; i < n; i++) criaInimigo(i / n * Math.PI * 2 + Math.random() * .4, -1 - i);
   }
-  function criaInimigo(ang) { const g = criaAlien(1, false), up = eu.up.clone(), base = eu.f.clone(); g.position.copy(_P).addScaledVector(base.clone().applyAxisAngle(up, ang), 20 + Math.random() * 8).addScaledVector(up, 18);
-    aliens.push({ g, ang, base, dist: 6.5 + Math.random() * 3.5, cd: 3 + Math.random() * 2.5, fase: Math.random() * 6, preso: 0 }); }
+  /* ataque que veio do servidor (o mesmo para todo mundo) */
+  function ataqueDoServidor(A) { ataque = true; for (const a of A.aliens) { if (aliens.some(x => x.id === a.id)) continue; criaInimigo(a.ang, a.id, a.alvo, a.dist); if (A.presos && A.presos.includes(a.id)) prende(aliens[aliens.length - 1], true); }
+    legenda('👾 Ataque alienígena!', ehToque ? 'Toque no 🫧 para prender os alienígenas em bolhas!' : 'Clique para soltar bolhas e prender os alienígenas!'); setTimeout(() => legenda(''), 3800); sirene(); armar(true); }
+  /* posição de cada criança na Lua (eu ou um amigo): os alienígenas voam em volta do seu alvo */
+  const posDe = u => (!u || !rede || u === rede.eu || !outros[u]) ? _P : outros[u].A.g.position;
+  function criaInimigo(ang, id = 0, alvo = '', dist = 0) { const g = criaAlien(1, false), P0 = posDe(alvo), up = upEm(P0).clone(), base = new T.Vector3(1, 0, 0).addScaledVector(up, -up.x).normalize();
+    g.position.copy(P0).addScaledVector(base.clone().applyAxisAngle(up, ang), 20 + Math.random() * 8).addScaledVector(up, 18);
+    aliens.push({ g, ang, base, id, alvo, dist: dist || 6.5 + Math.random() * 3.5, cd: 3 + Math.random() * 2.5, fase: Math.random() * 6, preso: 0 }); }
   const geoOrb = new T.SphereGeometry(.18, 12, 10), geoBol = new T.SphereGeometry(.28, 16, 12);
   const matBol = (op = .45) => new T.MeshStandardMaterial({ color: '#bff4ff', transparent: true, opacity: op, roughness: .05, metalness: .2, emissive: '#7fdfff', emissiveIntensity: .3, depthWrite: false });
-  function atiraOrbe(de, vel, desvio = null) { const alvo = _P.clone().addScaledVector(eu.up, .9); if (desvio) alvo.add(desvio); const v = alvo.sub(de).normalize().multiplyScalar(vel);
+  function atiraOrbe(de, vel, desvio = null, alvoP = null) { const P0 = alvoP || _P, alvo = P0.clone().addScaledVector(upEm(P0), .9); if (desvio) alvo.add(desvio); const v = alvo.sub(de).normalize().multiplyScalar(vel);
     const m = new T.Mesh(geoOrb, new T.MeshBasicMaterial({ color: '#ff3fd0' })); const gl = new T.Sprite(new T.SpriteMaterial({ map: brilho, color: '#ff3fd0', blending: T.AdditiveBlending, transparent: true, depthWrite: false })); gl.scale.setScalar(1.1); m.add(gl);
-    m.position.copy(de); lua.add(m); orbes.push({ m, v, t: 0 }); tone(520, .06, 'square', .02); }
+    m.position.copy(de); lua.add(m); orbes.push({ m, v, t: 0, meu: P0 === _P }); if (P0 === _P) tone(520, .06, 'square', .02); }
   function atira() { const agora = performance.now(); if (agora - ultTiro < 220 || estado !== 'lua') return; ultTiro = agora;
     const dir = new T.Vector3(); cam.getWorldDirection(dir); const m = new T.Mesh(geoBol, matBol()); m.position.copy(cam.position).addScaledVector(dir, .8).addScaledVector(cam.up, -.25); lua.add(m);
     bolhasT.push({ m, v: dir.multiplyScalar(17), t: 0 }); tone(900 + Math.random() * 250, .06, 'sine', .035); }
-  function prende(a) { a.preso = .001; a.bol = new T.Mesh(new T.SphereGeometry(1.25, 20, 14), matBol(.55)); a.bol.position.copy(a.g.position); lua.add(a.bol); tone(1250, .1, 'triangle', .05); setTimeout(() => tone(1600, .08, 'triangle', .04), 90); }
+  function prende(a, quieto) { if (a.preso) return; a.preso = .001; a.bol = new T.Mesh(new T.SphereGeometry(1.25, 20, 14), matBol(.55)); a.bol.position.copy(a.g.position); lua.add(a.bol); if (!quieto) { tone(1250, .1, 'triangle', .05); setTimeout(() => tone(1600, .08, 'triangle', .04), 90); } }
   function leva() { if (invul > 0 || estado !== 'lua') return; invul = .9; vidas--; hudVidas(); const d = hudA.querySelector('.lua-dano'); d.classList.remove('on'); void d.offsetWidth; d.classList.add('on'); tone(140, .25, 'sawtooth', .06);
     if (vidas <= 0) derrota(); else log(`💥 Um alienígena te acertou! Restam ${vidas} ❤️`); }
   function derrota() { estado = 'derrota'; armar(false); legenda('💥 Os alienígenas te acertaram 5 vezes!', 'Voltando para a Terra para recuperar as forças…'); setTimeout(() => { estado = 'lua'; volta(resgateFeito ? { resgate: true } : null); }, 2600); }
-  function fimAtaque() { ataque = false; vidas = 5; hudVidas(); proxAtaque = 300; if (!chefe) armar(false); legenda('🎉 Você espantou os alienígenas!', '❤️ Vidas recuperadas. O próximo ataque vem em 5 minutos.'); setTimeout(() => legenda(''), 3500); tone(880, .2, 'triangle', .05); }
+  function fimAtaque(quem) { ataque = false; vidas = 5; hudVidas(); proxAtaque = 300; if (!chefe) armar(false); legenda(quem ? `🎉 A turma espantou os alienígenas!` : '🎉 Você espantou os alienígenas!', '❤️ Vidas recuperadas. O próximo ataque vem em 5 minutos.'); setTimeout(() => legenda(''), 3500); tone(880, .2, 'triangle', .05); }
   /* pistas do sorveteiro, no caminho da base até o castelo */
   const ANG_C = Math.acos(D_CAST.y), eixoC = new T.Vector3().crossVectors(EIXO_Y, D_CAST).normalize();
   const dirCaminho = (s, lado) => EIXO_Y.clone().applyAxisAngle(eixoC, ANG_C * s).addScaledVector(eixoC, lado).normalize();
@@ -708,11 +720,11 @@ export function abrirLua(ctx) {
     const jaula = new T.Group(); jaula.position.set(0, .8, -6); g.add(jaula); const barras = new T.Group(); jaula.add(barras);
     const mj = M('#77ffff', { emissive: '#33ffff', emissiveIntensity: 1.2, metalness: .5 }); for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; add(new T.CylinderGeometry(.05, .05, 2.6, 6), mj, Math.sin(a) * 1.2, 1.3, Math.cos(a) * 1.2, barras); }
     add(new T.CylinderGeometry(1.35, 1.35, .15, 24), mj, 0, 2.65, 0, barras); add(new T.CylinderGeometry(1.4, 1.4, .2, 24), escuro, 0, 0, 0, jaula);
-    let vend = null; if (ctx.av && hist.etapa === 2) { try { vend = ctx.av.sorveteiro(); vend.g.position.set(0, .1, 0); vend.g.rotation.y = Math.PI; jaula.add(vend.g); } catch (e) { vend = null; } }
+    let vend = null; const poeVend = () => { if (vend || !ctx.av) return; try { vend = ctx.av.sorveteiro(); vend.g.position.set(0, .1, 0); vend.g.rotation.y = Math.PI; jaula.add(vend.g); } catch (e) { vend = null; } }; if (hist.etapa === 2) poeVend();
     if (hist.etapa >= 3) barras.visible = false;
     const _l = new T.Vector3(), cx = new T.Vector3(), cz = new T.Vector3(); g.updateMatrixWorld(); cx.set(1, 0, 0).transformDirection(g.matrixWorld); cz.set(0, 0, 1).transformDirection(g.matrixWorld);
     const local = p => { _l.copy(p).sub(centro); return { x: _l.dot(cx), z: _l.dot(cz), y: _l.dot(up) }; };
-    return { g, up, centro, cx, cz, jaula, barras, grade, local, get vend() { return vend; },
+    return { g, up, centro, cx, cz, jaula, barras, grade, local, poeVend, get vend() { return vend; },
       paraMundo(x, y, z) { return centro.clone().addScaledVector(cx, x).addScaledVector(up, y).addScaledVector(cz, z); },
       /* não atravessa as muralhas (a não ser voando bem alto) nem a torre do meio */
       colide() { const L = local(_P); if (Math.abs(L.x) > 30 || Math.abs(L.z) > 30 || L.y > 7) return; const r = Math.hypot(L.x, L.z), a = Math.atan2(L.x, L.z);
@@ -722,20 +734,22 @@ export function abrirLua(ctx) {
         if (nx !== L.x || nz !== L.z) { const p = centro.clone().addScaledVector(cx, nx).addScaledVector(cz, nz).addScaledVector(up, L.y); eu.x = p.x; eu.y = p.y; eu.z = p.z; } } };
   })();
   castelo.grade.visible = !missao();
-  function comecaChefe() {
-    chefe = { g: criaAlien(3, true), vida: 12, cd: 2.5, cdM: 12, ang: 0, ferido: 0 }; chefe.g.position.copy(castelo.paraMundo(0, 14, 0));
+  function comecaChefe(vida = 12) {
+    if (chefe) { chefe.vida = vida; atualizaChefe(); return; }
+    chefe = { g: criaAlien(3, true), vida, cd: 2.5, cdM: 12, ang: 0, ferido: 0 }; chefe.g.position.copy(castelo.paraMundo(0, 14, 0));
     hudA.querySelector('.lua-chefe').hidden = false; atualizaChefe(); armar(true); proxAtaque = 300;
     legenda('👑 O Rei Alien apareceu!', 'Prenda ele em 12 bolhas para libertar o sorveteiro!'); setTimeout(() => legenda(''), 4200);
     [392, 523, 659, 784].forEach((f, i) => setTimeout(() => tone(f, .2, 'sawtooth', .04), i * 160));
   }
   function atualizaChefe() { hudA.querySelector('.lua-chefe i').style.width = (chefe ? chefe.vida / 12 * 100 : 0) + '%'; }
-  function venceChefe() {
+  function venceChefe(quem) {
+    if (!chefe) { resgateFeito = true; castelo.barras.visible = false; return; }
     const c = chefe; chefe = null; hudA.querySelector('.lua-chefe').hidden = true; c.g.userData.pele.emissiveIntensity = .35;
     const bol = new T.Mesh(new T.SphereGeometry(3.6, 24, 16), matBol(.5)); lua.add(bol); let t = 0;
     const voa = () => { t += 1 / 60; const u = upEm(c.g.position); c.g.position.addScaledVector(u, .06); c.g.rotation.y += .05; bol.position.copy(c.g.position).addScaledVector(u, 3); bol.material.opacity = Math.max(0, .5 - t * .08); if (t < 6 && vivo) requestAnimationFrame(voa); else { descarta(c.g); lua.remove(bol); } }; voa();
     for (const a of aliens) if (!a.preso) prende(a);
     castelo.barras.visible = false; resgateFeito = true; hist.etapa = 3; salvaHist(); armar(false); ataque = false; proxAtaque = 300;
-    legenda('🎉 Você salvou o sorveteiro!', 'Agora é levar ele de volta para o parque!'); [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, .25, 'triangle', .05), i * 150));
+    legenda(quem ? `🎉 ${quem} prendeu o Rei Alien! O sorveteiro está salvo!` : '🎉 Você salvou o sorveteiro!', 'Agora é levar ele de volta para o parque!'); [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, .25, 'triangle', .05), i * 150));
     const v = $('[data-l="voltar"]'); v.textContent = '🍦 Levar o sorveteiro para a Terra'; v.classList.add('amarelo');
   }
   function proximoAlvo() { const p = castelo.centro.distanceTo(_P) > 45 && pistas.find(x => !hist.pistas[x.i]); return p ? { pos: p.g.position, nome: `Pista ${p.i + 1} de 5` } : { pos: castelo.centro, nome: 'Castelo do Rei Alien' }; }
@@ -743,43 +757,47 @@ export function abrirLua(ctx) {
     const on = estado === 'lua'; hudA.hidden = !(on || estado === 'derrota');
     if (!on) return;
     tempoLua += dt; invul -= dt;
-    if (!ataque && !chefe) { proxAtaque -= dt; if (proxAtaque <= 0) comecaAtaque(); }
-    const at = hudA.querySelector('.lua-ataque'); at.textContent = chefe ? '👑 Batalha final!' : ataque ? '👾 Ataque alienígena!' : `👾 Próximo ataque em ${Math.floor(proxAtaque / 60)}:${String(Math.floor(proxAtaque % 60)).padStart(2, '0')}`;
+    if (!ataque && !chefe) proxAtaque -= dt;
+    if (avOn()) { const ag = performance.now(); if (((!ataque && !chefe && proxAtaque <= 0) || chefe || ataque) && ag - ultTick > (proxAtaque <= 0 || chefe ? 2000 : 15000)) { ultTick = ag; pede('tick'); } }
+    else if (!ataque && !chefe && proxAtaque <= 0) comecaAtaque();
+    const pa = Math.max(0, proxAtaque), at = hudA.querySelector('.lua-ataque'); at.textContent = chefe ? '👑 Batalha final!' : ataque ? '👾 Ataque alienígena!' : `👾 Próximo ataque em ${Math.floor(pa / 60)}:${String(Math.floor(pa % 60)).padStart(2, '0')}`;
+    if (missao()) castelo.poeVend(); castelo.grade.visible = !missao() && !resgateFeito;
     /* missão: pistas e bússola */
     const mis = missao() && !resgateFeito; hudA.querySelector('.lua-missao').hidden = !mis;
     for (const p of pistas) { p.g.visible = mis || hist.etapa === 2; const achou = !!hist.pistas[p.i]; p.feixe.material.color.set(achou ? '#7dff9a' : '#ffe14a'); p.feixe.scale.y = achou ? .15 : 1; p.sp.position.y = 1.3 + Math.sin(tS * 2 + p.i) * .15;
-      if (mis && !achou && p.g.position.distanceTo(_P) < 2.6) { hist.pistas[p.i] = 1; salvaHist(); legenda(`${p.e} Pista ${p.i + 1} de 5`, p.txt); setTimeout(() => legenda(''), 5500); [660, 880, 1100].forEach((f, k) => setTimeout(() => tone(f, .1, 'triangle', .05), k * 90)); } }
+      if (mis && !achou && p.g.position.distanceTo(_P) < 2.6) { hist.pistas[p.i] = 1; salvaHist(); if (avOn()) pede('pista', { i: p.i }); legenda(`${p.e} Pista ${p.i + 1} de 5`, p.txt); setTimeout(() => legenda(''), 5500); [660, 880, 1100].forEach((f, k) => setTimeout(() => tone(f, .1, 'triangle', .05), k * 90)); } }
     if (mis) { const n = hist.pistas.filter(Boolean).length, alvo = proximoAlvo(); hudA.querySelector('.lua-pistas').textContent = `Pistas: ${n} de 5`;
       const to = alvo.pos.clone().sub(_P), ang = Math.atan2(to.dot(_r), to.dot(eu.f)), dist = R_LUA * dirDe(_P).clone().angleTo(dirDe(alvo.pos).clone());
       hudA.querySelector('.lua-bussola i').style.transform = `rotate(${ang * 180 / Math.PI - 90}deg)`; hudA.querySelector('.lua-bussola span').textContent = `${alvo.nome} · ${Math.round(dist)} m`; }
     /* chegou no pátio do castelo com a missão: batalha final */
     const L = castelo.local(_P);
-    if (mis && !chefe && Math.hypot(L.x, L.z) < 17 && L.y < 12) comecaChefe();
+    if (mis && !chefe && Math.hypot(L.x, L.z) < 17 && L.y < 12) { if (!avOn()) comecaChefe(); else if (performance.now() - (castelo.pediu || 0) > 3000) { castelo.pediu = performance.now(); pede('chefe'); } }
     if (castelo.vend) castelo.vend.g.visible = true, ctx.av.anima(castelo.vend, tS, resgateFeito ? 'pular' : Math.sin(tS * .8) > .7 ? 'acenar' : 'parado');
     /* alienígenas */
     for (let i = aliens.length - 1; i >= 0; i--) { const a = aliens[i], g = a.g;
       if (a.preso) { a.preso += dt; const u2 = upEm(g.position).clone(); g.position.addScaledVector(u2, dt * 2.2); g.rotateY(dt * 2); a.bol.position.copy(g.position).addScaledVector(u2, 1.1); a.bol.material.opacity = Math.max(0, .55 - a.preso * .13);
         if (a.preso > 4) { descarta(g); lua.remove(a.bol); a.bol.material.dispose(); aliens.splice(i, 1); } continue; }
-      a.ang += dt * .35; a.fase += dt; const up = eu.up, base = a.base.addScaledVector(up, -a.base.dot(up)).normalize();
-      const w = _P.clone().addScaledVector(base.clone().applyAxisAngle(up, a.ang), a.dist), gp = chaoPonto(dirDe(w).clone()); const u2 = upEm(gp).clone(); gp.addScaledVector(u2, 1.2 + Math.sin(a.fase * 2) * .3);
+      a.ang += dt * .35; a.fase += dt; const PA = posDe(a.alvo), up = upEm(PA).clone(), base = a.base.addScaledVector(up, -a.base.dot(up)).normalize();
+      const w = PA.clone().addScaledVector(base.clone().applyAxisAngle(up, a.ang), a.dist), gp = chaoPonto(dirDe(w).clone()); const u2 = upEm(gp).clone(); gp.addScaledVector(u2, 1.2 + Math.sin(a.fase * 2) * .3);
       if (noPlanalto(gp)) gp.y = Math.max(gp.y, chaoEm(gp.x, gp.z, 99) + 1.2);
-      g.position.lerp(gp, 1 - Math.exp(-dt * 1.3)); orienta(g, upEm(g.position).clone(), _t.copy(_P).sub(g.position));
-      a.cd -= dt; if (a.cd <= 0 && g.position.distanceTo(_P) < 30) { a.cd = 2.8 + Math.random() * 2.2; atiraOrbe(g.position.clone().addScaledVector(upEm(g.position), 1.4), 6.5); } }
-    if (ataque && !aliens.some(a => !a.preso)) fimAtaque();
+      g.position.lerp(gp, 1 - Math.exp(-dt * 1.3)); orienta(g, upEm(g.position).clone(), _t.copy(PA).sub(g.position));
+      a.cd -= dt; if (a.cd <= 0 && g.position.distanceTo(PA) < 30) { a.cd = 2.8 + Math.random() * 2.2; atiraOrbe(g.position.clone().addScaledVector(upEm(g.position), 1.4), 6.5, null, PA); } }
+    if (ataque && !avOn() && !aliens.some(a => !a.preso)) fimAtaque();
     /* o rei */
     if (chefe) { const c = chefe; c.ang += dt * .45; c.g.position.lerp(castelo.paraMundo(Math.sin(c.ang) * 8, 4.5 + Math.sin(c.ang * 2.3), -1 + Math.cos(c.ang) * 2.5), 1 - Math.exp(-dt * 1.5));
-      orienta(c.g, castelo.up, _t.copy(_P).sub(c.g.position)); if (c.ferido > 0) { c.ferido -= dt; c.g.userData.pele.emissive.set(c.ferido > 0 ? '#ff2040' : '#3a1070'); }
-      c.cd -= dt; if (c.cd <= 0) { c.cd = Math.max(1.2, 2.4 - (12 - c.vida) * .08); const de = c.g.position.clone().addScaledVector(castelo.up, 4.2); for (const s of [-1, 0, 1]) atiraOrbe(de, 7.5, _r.clone().multiplyScalar(s * 1.4)); }
-      c.cdM -= dt; if (c.cdM <= 0) { c.cdM = 14; criaInimigo(Math.random() * 6); criaInimigo(Math.random() * 6); log('👾 O Rei Alien chamou reforços!'); } }
+      let alvoC = _P, dC = _P.distanceTo(castelo.centro); for (const u in outros) { const q = outros[u].A.g.position, d = q.distanceTo(castelo.centro); if (d < dC) { dC = d; alvoC = q; } }
+      orienta(c.g, castelo.up, _t.copy(alvoC).sub(c.g.position)); if (c.ferido > 0) { c.ferido -= dt; c.g.userData.pele.emissive.set(c.ferido > 0 ? '#ff2040' : '#3a1070'); }
+      c.cd -= dt; if (c.cd <= 0) { c.cd = Math.max(1.2, 2.4 - (12 - c.vida) * .08); const de = c.g.position.clone().addScaledVector(castelo.up, 4.2); for (const s of [-1, 0, 1]) atiraOrbe(de, 7.5, _r.clone().multiplyScalar(s * 1.4), alvoC); }
+      c.cdM -= dt; if (c.cdM <= 0 && !avOn()) { c.cdM = 14; criaInimigo(Math.random() * 6); criaInimigo(Math.random() * 6); log('👾 O Rei Alien chamou reforços!'); } }
     /* tiros dos alienígenas */
     const peito = _P.clone().addScaledVector(eu.up, .9);
     for (let i = orbes.length - 1; i >= 0; i--) { const o = orbes[i]; o.t += dt; o.m.position.addScaledVector(o.v, dt);
-      if (o.m.position.distanceTo(peito) < .75) { leva(); o.t = 99; }
+      if (o.meu && o.m.position.distanceTo(peito) < .75) { leva(); o.t = 99; }
       if (o.t > 6) { lua.remove(o.m); o.m.material.dispose(); orbes.splice(i, 1); } }
     /* minhas bolhas */
     for (let i = bolhasT.length - 1; i >= 0; i--) { const b = bolhasT[i]; b.t += dt; b.m.position.addScaledVector(b.v, dt); b.m.rotation.y += dt * 3;
-      for (const a of aliens) { if (a.preso) continue; if (b.m.position.distanceTo(_t.copy(a.g.position).addScaledVector(upEm(a.g.position), 1)) < 1) { prende(a); b.t = 99; break; } }
-      if (chefe && b.t < 99 && b.m.position.distanceTo(_t.copy(chefe.g.position).addScaledVector(castelo.up, 3)) < 2.8) { b.t = 99; chefe.vida--; chefe.ferido = .25; atualizaChefe(); tone(300, .12, 'square', .05); if (chefe.vida <= 0) venceChefe(); }
+      for (const a of aliens) { if (a.preso) continue; if (b.m.position.distanceTo(_t.copy(a.g.position).addScaledVector(upEm(a.g.position), 1)) < 1) { prende(a); if (avOn() && a.id > 0) pede('prende', { id: a.id }); b.t = 99; break; } }
+      if (chefe && b.t < 99 && b.m.position.distanceTo(_t.copy(chefe.g.position).addScaledVector(castelo.up, 3)) < 2.8) { b.t = 99; chefe.ferido = .25; tone(300, .12, 'square', .05); if (avOn()) pede('acerta'); else { chefe.vida--; atualizaChefe(); if (chefe.vida <= 0) venceChefe(); } }
       if (b.t > 1.6) { lua.remove(b.m); b.m.material.dispose(); bolhasT.splice(i, 1); } }
   }
 
@@ -797,7 +815,7 @@ export function abrirLua(ctx) {
   }
   function comecaAndar() {
     if (INT) INT.abre(intO);
-    if (rede && rede.conectado()) { rede.enviar({ t: 'lua_ini' }); atualizaOutros(); }
+    if (rede && rede.conectado()) { rede.enviar({ t: 'lua_ini' }); pede('estado'); atualizaOutros(); }
     estado = 'lua'; $('.lua-topo').hidden = false; barra.hidden = false; $('.lua-mira').hidden = false;
     if (ehToque) { ctl.hidden = false; joyEl.hidden = false; }
     ajuda(true); setTimeout(() => ajuda(false), 14000); montaBarra();
@@ -919,8 +937,25 @@ export function abrirLua(ctx) {
     if (m.t === 'lua_por') { const v = m.b || []; if (IDX[v[3]] != null && poeBloco(v[0], v[1], v[2], IDX[v[3]], v[4], v[5], true, v[6])) tone(700, .03, 'triangle', .015); return; }
     if (m.t === 'lua_tirar') { tiraBloco(m.k); return; }
     if (m.t === 'lua_tirados') { for (const k of m.ks || []) tiraBloco(k, false); guarda(); return; }
+    if (m.t === 'hist' && m.h) { const ant = hist.etapa; Object.assign(hist, m.h); hist.pistas = Array.isArray(m.h.pistas) ? m.h.pistas.slice() : [];
+      if (m.pista != null && rede && m.u !== rede.eu) { const p = pistas[m.pista]; if (p) { legenda(`${p.e} ${nomeDe(m.n, m.u)} achou a pista ${p.i + 1} de 5!`, p.txt); setTimeout(() => legenda(''), 5500); tone(880, .1, 'triangle', .05); } }
+      if (hist.etapa === 2 && ant !== 2 && estado === 'lua') { log('🍦 O sorveteiro foi abduzido! Siga as pistas até o castelo do Rei Alien.'); castelo.poeVend(); }
+      if (hist.etapa >= 3) resgateFeito = true;
+      return; }
+    if (m.t === 'lua_av') { const ag = performance.now();
+      const prox = () => { if (m.prox) proxAtaque = Math.max(0, (m.prox - (m.agora || Date.now())) / 1000); };
+      if (m.ev === 'estado') { if (m.h) { Object.assign(hist, m.h); hist.pistas = (m.h.pistas || []).slice(); resgateFeito = hist.etapa >= 3; }
+        prox(); if (m.ataque) ataqueDoServidor(m.ataque); if (m.chefe) comecaChefe(m.chefe.vida); return; }
+      if (m.ev === 'ataque') { prox(); ataqueDoServidor(m.ataque); return; }
+      if (m.ev === 'reforco') { for (const a of m.aliens || []) if (!aliens.some(x => x.id === a.id)) criaInimigo(a.ang, a.id, a.alvo, a.dist); log('👾 O Rei Alien chamou reforços!'); return; }
+      if (m.ev === 'prende') { const a = aliens.find(x => x.id === m.id); if (a) prende(a, m.u === (rede && rede.eu)); return; }
+      if (m.ev === 'fim') { for (const a of aliens) if (!a.preso) prende(a, true); prox(); fimAtaque(m.u && rede && m.u !== rede.eu ? m.n : null); return; }
+      if (m.ev === 'chefe') { comecaChefe(m.vida || 12); if (rede && m.u !== rede.eu) log(`👑 ${nomeDe(m.n, m.u)} chegou no castelo: o Rei Alien apareceu!`); return; }
+      if (m.ev === 'vida') { if (chefe) { chefe.vida = m.vida; chefe.ferido = .2; atualizaChefe(); } return; }
+      if (m.ev === 'vitoria') { prox(); hist.etapa = 3; venceChefe(rede && m.u !== rede.eu ? nomeDe(m.n, m.u) : null); return; }
+      return; }
   }
   return { destroi, volta, recebe, _dbg: { av: { comecaAtaque, aliens, atira, prende, leva, castelo, pistas, hist, get chefe() { return chefe; }, get vidas() { return vidas; }, get arma() { return arma; }, set prox(v) { proxAtaque = v; },
     vaiPara(d, alt = 1) { const p = chaoPonto(d.clone().normalize()).addScaledVector(upEm(chaoPonto(d.clone().normalize())), alt); eu.x = p.x; eu.y = p.y; eu.z = p.z; eu.vy = 0; } }, outros, get compartilhada() { return compartilhada; }, get estado() { return estado; }, eu, tec, get voar() { return voar; }, blocos, pula, acao, desfaz, comando, contaGotas, cristais, pegaCristal, get nCristais() { return nCristais; }, get hot() { return hot; },
-    setSlot: s => { slot = s; montaBarra(); }, setForma: f => { forma = f; montaBarra(); }, abrePainel, trocaVista, pular: () => { viagem.t = DUR + 1; }, irPara: t => { viagem.t = t; } } };
+    setSlot: s => { slot = s; montaBarra(); }, setForma: f => { forma = f; montaBarra(); }, abrePainel, trocaVista, pular: () => { viagem.t0 = performance.now() - (DUR + 1) * 1000; }, irPara: t => { viagem.t0 = performance.now() - t * 1000; } } };
 }
