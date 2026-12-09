@@ -94,7 +94,7 @@ export function abrirNatal(ctx) {
   R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.15;
   R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
   const cena = new T.Scene(); cena.fog = new T.FogExp2('#24365e', .0135);
-  const cam = new T.PerspectiveCamera(55, 1, .1, 900);
+  const cam = new T.PerspectiveCamera(62, 1, .1, 900);
   const tam = () => { const w = raiz.clientWidth, h = raiz.clientHeight; R.setSize(w, h, false); cam.aspect = w / Math.max(1, h); cam.updateProjectionMatrix(); fogosCv.width = w; fogosCv.height = h; };
   const fogosCv = $('.nt-fogos'); const ro = new ResizeObserver(tam); ro.observe(raiz);
   const ls = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
@@ -381,7 +381,7 @@ export function abrirNatal(ctx) {
     return Bv; };
   const euB = monta(usuario); const euG = new T.Group(); euG.add(euB.g); cena.add(euG);
   const eu = { x: 2, z: ZT - 5, y: 0, vy: 0, vx: 0, vz: 0, yaw: 0, modo: 'parado' };
-  const camO = { yaw: 0, pitch: .32, dist: 6.2, prim: false };
+  const camO = { yaw: 0, pitch: .2, dist: 8, prim: false };
   const outros = {};
   const nomeDe = (n, u) => rede ? rede.nome(n, u) : (n || u);
 
@@ -589,13 +589,13 @@ export function abrirNatal(ctx) {
     if (eu.modo === 'patinar') euG.rotation.z = Math.sin(t * 3) * .12; else euG.rotation.z = 0;
     /* câmera em 3ª pessoa (ou 1ª) */
     if (!arr && vel > 1.2 && !camO.prim) { let d = eu.yaw - camO.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); camO.yaw += d * dt * .8; }
-    if (camO.prim) { cam.position.set(eu.x, eu.y + 1.45, eu.z); _v.set(eu.x - Math.sin(camO.yaw) * 5, eu.y + 1.45 - (camO.pitch - .32) * 4, eu.z - Math.cos(camO.yaw) * 5); cam.lookAt(_v); eu.yaw = camO.yaw; }
+    if (camO.prim) { cam.position.set(eu.x, eu.y + 1.45, eu.z); _v.set(eu.x - Math.sin(camO.yaw) * 5, eu.y + 1.45 - (camO.pitch - .2) * 4, eu.z - Math.cos(camO.yaw) * 5); cam.lookAt(_v); eu.yaw = camO.yaw; }
     else { const cp = Math.cos(camO.pitch); let D = camO.dist;
       /* a câmera não entra nas casas: encurta até o primeiro prédio no caminho */
       for (let k = 1; k <= 14; k++) { const dd = D * k / 14, px = eu.x + Math.sin(camO.yaw) * dd * cp, pz = eu.z + Math.cos(camO.yaw) * dd * cp, py = eu.y + 1.3 + Math.sin(camO.pitch) * dd;
         if (solidos.some(q => q.r == null ? (Math.abs(px - q.x) < q.w / 2 + .3 && Math.abs(pz - q.z) < q.d / 2 + .3 && py < 12) : q.r > 1 && Math.hypot(px - q.x, pz - q.z) < q.r + .2 && py < 8)) { D = Math.max(1.2, D * (k - 1) / 14); break; } }
       camO.dReal = camO.dReal == null ? D : camO.dReal + (D - camO.dReal) * Math.min(1, dt * (D < camO.dReal ? 14 : 3)); D = camO.dReal;
-      cam.position.set(eu.x + Math.sin(camO.yaw) * D * cp, eu.y + 1.3 + Math.sin(camO.pitch) * D, eu.z + Math.cos(camO.yaw) * D * cp); if (cam.position.y < .4) cam.position.y = .4; cam.lookAt(eu.x, eu.y + 1.25, eu.z); }
+      cam.position.set(eu.x + Math.sin(camO.yaw) * D * cp, eu.y + 1.3 + Math.sin(camO.pitch) * D, eu.z + Math.cos(camO.yaw) * D * cp); if (cam.position.y < .4) cam.position.y = .4; cam.lookAt(eu.x, eu.y + 3.6, eu.z); }
     luar.position.set(eu.x - 30, 50, eu.z - 40); luar.target.position.set(eu.x, 0, eu.z);
     /* estrelas douradas */
     for (const e of estrelas) if (e.g.visible && Math.hypot(e.x - eu.x, e.z - eu.z) < 1.4) { e.g.visible = false; S.estrelas.push(e.i); salva(); $('.nt-est').textContent = `⭐ ${S.estrelas.length}/12`; musiquinha([[1047, 0], [1319, 90], [1568, 180, .5]]); log(`⭐ Estrela dourada! ${S.estrelas.length}/12`); if (S.estrelas.length === 12) { fogosT = 8; legenda('⭐ Você achou todas as estrelas! ⭐'); setTimeout(() => legenda(''), 4500); } }
