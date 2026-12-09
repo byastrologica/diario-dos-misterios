@@ -46,6 +46,26 @@ const CSS = `
 .mar-cores button.vai{width:auto;border-radius:999px;padding:0 30px;font:inherit;font-size:24px;font-weight:900;background:linear-gradient(135deg,#ffe34f,#ffb21f);color:#142d59}
 .mar-pula{position:absolute;right:14px;bottom:20px}
 .mar-log{position:absolute;left:12px;bottom:190px;display:flex;flex-direction:column;gap:4px;pointer-events:none;max-width:min(420px,70vw)}
+.mar-embarca{position:absolute;left:50%;bottom:220px;transform:translateX(-50%);font:inherit;font-size:20px;font-weight:900;color:#142d59;background:linear-gradient(135deg,#a8f0ff,#49d6ce);border:3px solid #fff;border-radius:999px;padding:11px 20px;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer;animation:marPulsa 1s infinite alternate;white-space:nowrap}
+.mar-bordo{position:absolute;right:14px;bottom:24px;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.mar-bordo button{font:inherit;font-size:18px;font-weight:900;border-radius:18px;border:3px solid rgba(255,255,255,.85);background:linear-gradient(135deg,#219ebc,#49d6ce);color:#fff;padding:12px 16px;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}
+.mar-bordo button.sai{background:linear-gradient(135deg,#ff8a5b,#ff5f8a)}
+.mar-olha{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);font-size:14px;font-weight:800;background:rgba(20,45,89,.7);border-radius:12px;padding:5px 12px;pointer-events:none;transition:opacity .8s}
+.mar-assentos{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(8,25,50,.6);z-index:6}
+.mar-assentos>div{background:linear-gradient(160deg,#fff8dc,#e8fbff);color:#142d59;border:4px solid #ffcf28;border-radius:28px;padding:16px 18px;width:min(460px,94vw);text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.mar-assentos h2{margin:0 0 4px;font-size:22px}.mar-assentos p{margin:0 0 10px;font-weight:700;font-size:15px}
+.mar-assentos .planta{position:relative;margin:0 auto 12px;width:260px;padding:58px 22px 30px;border-radius:130px 130px 90px 90px/170px 170px 90px 90px;background:#ffcf28;border:4px solid #b77622;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mar-assentos .planta:before{content:'⬆ frente';position:absolute;top:14px;left:0;right:0;font-size:13px;font-weight:900;color:#7a4b10}
+.mar-assentos .planta button{min-height:78px;border-radius:18px;border:3px solid #fff;background:#49d6ce;color:#142d59;font:inherit;font-weight:900;font-size:15px;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.mar-assentos .planta button b{display:block;font-size:26px}
+.mar-assentos .planta button:disabled{background:#d9d2bf;cursor:default;opacity:.85}
+.mar-assentos .planta button.eu{background:#ff87ac;outline:4px solid #fff}
+.mar-assentos .fim{font:inherit;font-size:16px;font-weight:900;border:none;border-radius:999px;padding:10px 22px;background:#142d59;color:#fff;cursor:pointer}
+.mar-peri{position:absolute;inset:0;z-index:7;background:radial-gradient(circle at 50% 50%,#0c1a2a 0 60%,#05080e 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;touch-action:none}
+.mar-peri canvas{width:min(78vmin,560px);height:min(78vmin,560px);border-radius:50%;border:14px solid #b77622;box-shadow:0 0 0 6px #5a3a10,0 0 40px #000 inset,0 10px 40px #000;cursor:grab;background:#7fc6e6}
+.mar-peri .cruz{position:absolute;width:min(78vmin,560px);height:min(78vmin,560px);pointer-events:none;background:linear-gradient(transparent calc(50% - 1px),rgba(0,0,0,.35) calc(50% - 1px) calc(50% + 1px),transparent 0),linear-gradient(90deg,transparent calc(50% - 1px),rgba(0,0,0,.35) calc(50% - 1px) calc(50% + 1px),transparent 0);border-radius:50%;margin-top:-62px}
+.mar-peri p{margin:0;font-weight:900;font-size:17px;text-shadow:0 2px 8px #000;text-align:center}
+.mar-peri div{display:flex;gap:12px}
 .mar-log div{background:rgba(20,45,89,.85);border-left:4px solid #ffe34f;border-radius:8px;padding:5px 10px;font-size:14px;font-weight:800;transition:opacity .6s}
 `;
 
@@ -92,9 +112,11 @@ export function abrirMar(ctx) {
   raiz.innerHTML = `<div class="mar-cabine" hidden></div><div class="mar-painel" hidden><div>Profundidade<b class="mp-prof">0 m</b></div><div>Velocidade<b class="mp-vel">0</b></div><div>🪙<b class="mp-moe">0</b></div></div>
    <div class="mar-legenda"></div><canvas class="mar-radar" width="264" height="264" hidden></canvas>
    <div class="mar-topo" hidden><div class="mar-marca">🌊<em> Fundo do Mar</em> <span class="mm-moe">🪙 0</span><span class="mm-col" hidden></span></div><span class="mar-esp"></span>
-     <button class="mar-bt am" data-b="ajuda" aria-label="Ajuda">❓</button><button class="mar-bt" data-b="som" aria-label="Voz">🔊</button><button class="mar-bt" data-b="cor" aria-label="Cor do submarino">🎨</button><button class="mar-bt" data-b="vista" aria-label="Trocar câmera">📷</button><button class="mar-bt" data-b="sair" aria-label="Voltar ao parque">🏝️<em> Voltar ao parque</em></button></div>
+     <button class="mar-bt am" data-b="ajuda" aria-label="Ajuda">❓</button><button class="mar-bt" data-b="som" aria-label="Voz">🔊</button><button class="mar-bt" data-b="cor" aria-label="Cor do submarino">🎨</button><button class="mar-bt" data-b="vista" aria-label="Ver de dentro ou de fora do submarino">📷</button><button class="mar-bt" data-b="peri" aria-label="Periscópio">🔭<em> Periscópio</em></button><button class="mar-bt" data-b="sair" aria-label="Voltar ao parque">🏝️<em> Voltar ao parque</em></button></div>
    <div class="mar-missao" hidden></div><div class="mar-log"></div><div class="mar-dica" style="opacity:0"></div>
-   <button class="mar-falar" hidden>💬 Conversar</button>
+   <button class="mar-falar" hidden>💬 Conversar</button><button class="mar-embarca" hidden></button>
+   <div class="mar-bordo" hidden><button data-b="lugar">🔄 Trocar de lugar</button><button class="sai" data-b="desembarca">🚪 Sair do submarino</button></div><div class="mar-olha" style="opacity:0"></div>
+   <div class="mar-peri" hidden><canvas width="512" height="512"></canvas><i class="cruz"></i><p>🔭 O parque lá em cima! Arraste para girar.</p><div><button class="mar-bt" data-b="perizoom">🔍 Aproximar</button><button class="mar-bt am" data-b="perifecha">✖ Fechar</button></div></div>
    <div class="mar-joy" hidden><i></i></div>
    <div class="mar-ctl" hidden><div><button data-k="luz" aria-label="Farol" hidden>🔦</button><button data-k="sobe" aria-label="Subir">⬆️</button></div><div><button data-k="buzina" aria-label="Buzina de bolhas">🫧</button><button data-k="desce" aria-label="Descer">⬇️</button></div></div>
    <div class="mar-dlg" hidden><div class="ret"></div><div class="tx"></div><button class="nx" aria-label="Continuar">▶</button></div>
@@ -415,14 +437,83 @@ export function abrirMar(ctx) {
   function ligaFarol(on) { const l = subG.userData.farol; l.intensity = on ? 60 : 0; subG.userData.cone.visible = on; $('[data-k="luz"]').classList.toggle('on', on); farolOn = on; }
   let farolOn = false;
 
+  /* ================= a cabine por dentro: 4 lugares (o da frente à esquerda pilota) ================= */
+  /* fileira de trás um degrau mais alta, como num cinema, para quem senta atrás ver a janela da frente */
+  const LUGARES = [{ x: -.4, z: -.32, y: -.27 }, { x: .4, z: -.32, y: -.27 }, { x: -.4, z: .7, y: -.13 }, { x: .4, z: .7, y: -.13 }];
+  const CAB_ESC = 1.45, AV_ESC = .45, OLHO = .34;
+  function criaCabine() { const g = new T.Group(); g.visible = false; cena.add(g);
+    /* casco por dentro, com buracos de verdade nas janelas (dá para ver o mar) */
+    const JAN = [[-1, -.85], [-1, 0], [-1, .85], [1, -.85], [1, 0], [1, .85]];
+    let geo = new T.SphereGeometry(1, 160, 96); geo.scale(1.0, .88, 2.06); geo = geo.toNonIndexed(); const pa = geo.attributes.position, keep = [];
+    for (let i = 0; i < pa.count; i += 3) { let cx = 0, cy = 0, cz = 0; for (let k = 0; k < 3; k++) { cx += pa.getX(i + k) / 3; cy += pa.getY(i + k) / 3; cz += pa.getZ(i + k) / 3; }
+      let fura = cz < -1.45 && Math.hypot(cx, cy - .05) < .5; for (const [sx, z] of JAN) if (cx * sx > .7 && Math.hypot(cy - .12, cz - z) < .25) fura = true;
+      if (!fura) for (let k = 0; k < 3; k++) keep.push(pa.getX(i + k), pa.getY(i + k), pa.getZ(i + k)); }
+    const g2 = new T.BufferGeometry(); g2.setAttribute('position', new T.Float32BufferAttribute(keep, 3)); g2.computeVertexNormals();
+    const parede = canvasTex(512, 256, (x, w, h) => { x.fillStyle = '#ffd95a'; x.fillRect(0, 0, w, h); x.fillStyle = '#f2c23c'; for (let i = 0; i < 16; i++) x.fillRect(i * 32, 0, 3, h); x.fillStyle = '#c98f2a'; for (let i = 0; i < 16; i++) for (let k = 0; k < 6; k++) { x.beginPath(); x.arc(i * 32 + 8, k * 44 + 20, 3, 0, 7); x.fill(); } });
+    add(g2, M('#ffffff', { map: parede, side: T.BackSide, roughness: .55, metalness: .15 }), 0, 0, 0, g);
+    const ouro = M('#c9892c', { metalness: .6, roughness: .35 }), vidro = new T.MeshPhysicalMaterial({ color: '#bff4ff', transparent: true, opacity: .14, roughness: .05, depthWrite: false, side: T.DoubleSide });
+    /* aro e vidro bem em cima da parede curva (senão aparecem as pontas do buraco) */
+    for (const [sx, z] of JAN) { const x = sx * (Math.sqrt(Math.max(0, 1 - (z / 2.06) ** 2 - (.12 / .88) ** 2)) - .015), nrm = new T.Vector3(x, .12 / .7744, z / 4.2436).normalize(), alvoN = new T.Vector3(x, .12, z).add(nrm);
+      const a = add(new T.TorusGeometry(.29, .075, 10, 32), ouro, x, .12, z, g); a.lookAt(alvoN); const v = add(new T.CircleGeometry(.3, 28), vidro, x, .12, z, g); v.lookAt(alvoN); }
+    { const a = add(new T.TorusGeometry(.55, .1, 10, 40), ouro, 0, .05, -1.6, g); const v = add(new T.CircleGeometry(.56, 36), vidro, 0, .05, -1.64, g); }
+    /* chão, painel, volante e alavancas */
+    add(new T.BoxGeometry(1.5, .06, 3.3), M('#9a6a3c', { roughness: .8 }), 0, -.5, .05, g); add(new T.BoxGeometry(1.4, .14, .9), M('#8a5d33', { roughness: .8 }), 0, -.43, .75, g);
+    const painel = add(new T.BoxGeometry(1.3, .26, .3), M('#2d4a63', { roughness: .4, metalness: .3 }), 0, -.36, -1.22, g); painel.rotation.x = -.5;
+    const tela = canvasTex(256, 96, (x, w, h) => { x.fillStyle = '#062b2b'; x.fillRect(0, 0, w, h); x.strokeStyle = '#7fffd4'; x.lineWidth = 3; x.beginPath(); x.arc(60, 48, 34, 0, 7); x.stroke(); x.beginPath(); x.arc(60, 48, 16, 0, 7); x.stroke(); x.fillStyle = '#ffe34f'; x.fillRect(120, 22, 110, 12); x.fillStyle = '#7fffd4'; x.fillRect(120, 46, 80, 12); x.fillStyle = '#ff87ac'; x.fillRect(120, 70, 50, 12); });
+    const tl = add(new T.PlaneGeometry(.5, .19), new T.MeshBasicMaterial({ map: tela, toneMapped: false }), .3, -.27, -1.1, g); tl.rotation.x = -.5;
+    const vol = new T.Group(); vol.position.set(-.4, -.2, -.82); vol.rotation.x = -1.05; g.add(vol); add(new T.TorusGeometry(.13, .02, 8, 26), M('#c0392b', { roughness: .4 }), 0, 0, 0, vol); for (let i = 0; i < 3; i++) { const r = add(new T.BoxGeometry(.24, .016, .016), M('#7a2a1f'), 0, 0, 0, vol); r.rotation.z = i * Math.PI / 3; }
+    g.userData.volante = vol;
+    const bt = ['#ff5f5f', '#ffe34f', '#49d6ce', '#79c64a']; bt.forEach((c, i) => { const b = add(new T.SphereGeometry(.035, 10, 8), new T.MeshBasicMaterial({ color: c, toneMapped: false }), -.55 + i * .09 + (i > 1 ? .55 : 0), -.24, -1.13, g); b.userData.pisca = i; });
+    /* bancos */
+    const banco = [M('#e0473a'), M('#2f8fd8'), M('#2f8fd8'), M('#2f8fd8')];
+    LUGARES.forEach((L, i) => { add(new T.BoxGeometry(.44, .1, .4), banco[i], L.x, L.y - .05, L.z, g); const ct = add(new T.BoxGeometry(.44, .3, .08), banco[i], L.x, L.y + .13, L.z + .21, g); ct.rotation.x = .12; add(new T.CylinderGeometry(.04, .05, L.y + .4, 8), ouro, L.x, (L.y - .1 - .5) / 2 + .05, L.z, g); });
+    /* periscópio descendo do teto (dá para tocar nele) */
+    const peri = new T.Group(); peri.position.set(0, 0, 1.2); peri.rotation.y = Math.PI; g.add(peri);
+    add(new T.CylinderGeometry(.06, .06, .5, 14), ouro, 0, .58, 0, peri); add(new T.CylinderGeometry(.09, .09, .16, 14), ouro, 0, .3, 0, peri);
+    const oc = add(new T.BoxGeometry(.16, .12, .18), M('#d6a03a', { metalness: .55, roughness: .3 }), 0, .26, -.08, peri); for (const sx of [-1, 1]) add(new T.CylinderGeometry(.025, .025, .16, 8), M('#5a3a10'), sx * .14, .26, 0, peri).rotation.z = Math.PI / 2;
+    add(new T.CircleGeometry(.045, 16), new T.MeshBasicMaterial({ color: '#7fffd4', toneMapped: false }), 0, .27, -.171, peri).rotation.y = Math.PI;
+    g.userData.peri = peri;
+    const luz = new T.PointLight('#ffe9b8', 2.2, 4.5, 1.2); luz.position.set(0, .6, -.1); g.add(luz);
+    add(new T.SphereGeometry(.07, 12, 8), new T.MeshBasicMaterial({ color: '#fff3c4', toneMapped: false }), 0, .78, -.5, g);
+    g.scale.setScalar(CAB_ESC); return g; }
+  const cab = criaCabine();
+  /* quem está em cada submarino: trip[u] = { piloto, lugar, ly, lp, n } para quem é passageiro */
+  const trip = {}; let bordo = null, entrarDepois = null; const olhar = { y: 0, p: -.05, solto: 0 };
+  const euU = rede ? rede.eu : 'eu';
+  const avs = {};
+  function avatarDe(u) { if (avs[u]) return avs[u]; let B = null;
+    try { B = ctx.av && ctx.av.monta ? ctx.av.monta(u) : null; } catch (e) { B = null; }
+    if (!B) { const g = new T.Group(); const corpo = add(new T.CapsuleGeometry(.2, .35, 4, 10), M('#ff87ac'), 0, .35, 0, g); const cabeca = add(new T.SphereGeometry(.2, 14, 10), M('#f2c79c'), 0, .82, 0, g); B = { g, cab: cabeca, fake: true }; }
+    B.g.scale.setScalar(AV_ESC); cab.add(B.g); avs[u] = B; return B; }
+  function tripulacao() { const P = bordo ? bordo.piloto : euU, L = [];
+    const ol = P === euU ? olhar.y : (outros[P] && outros[P].alvo ? outros[P].alvo.ol || 0 : 0); L.push({ u: P, lugar: 0, ly: ol, n: P === euU ? 'Você' : (outros[P] ? outros[P].n : P) });
+    for (const u in trip) { const t = trip[u]; if (t.piloto === P && u !== euU) L.push({ u, lugar: t.lugar, ly: t.ly, n: t.n }); }
+    if (bordo) L.push({ u: euU, lugar: bordo.lugar, ly: olhar.y, n: 'Você' });
+    return { P, L }; }
+  const ocupados = P => { const o = new Set([0]); for (const u in trip) if (trip[u].piloto === P && u !== euU) o.add(trip[u].lugar); return o; };
+  const meusPassageiros = () => Object.keys(trip).filter(u => trip[u].piloto === euU);
+
   /* ================= amigos no mar ================= */
   const outros = {};
   const nomeDe = (n, u) => rede ? rede.nome(n, u) : (n || u);
   function atualizaOutros() { if (!rede) return; const vivos = new Set();
-    for (const p of rede.online()) { if (p.u === rede.eu || p.z !== 'm') continue; vivos.add(p.u); let o = outros[p.u];
+    const vivosT = new Set();
+    for (const p of rede.online()) { if (p.u === rede.eu || p.z !== 'm') continue;
+      if (p.q && typeof p.q[7] === 'string' && p.q[7]) { vivosT.add(p.u); poeTrip(p.u, p.q, p.n); continue; }
+      vivos.add(p.u); let o = outros[p.u];
       if (!o) { const g = criaSub(COR_SUB[0]), n = nomeDe(p.n, p.u), nm = rotulo('🧒 ' + n); nm.position.y = 3; g.add(nm); cena.add(g); o = outros[p.u] = { g, n, alvo: null, cor: -1 }; log(`🫧 ${n} chegou no fundo do mar!`); }
-      if (p.p && p.q && !o.alvo) { o.alvo = { x: p.p[0], z: p.p[1], y: +p.q[0] || 5, yaw: +p.q[1] || 0, cor: +p.q[2] || 0, luz: +p.q[3], fa: +p.q[4] }; o.g.position.set(o.alvo.x, o.alvo.y, o.alvo.z); } }
-    for (const u in outros) if (!vivos.has(u)) { const o = outros[u]; cena.remove(o.g); if (o.fa) cena.remove(o.fa); log(`🏝️ ${o.n} voltou para o parque`); delete outros[u]; } }
+      if (p.p && p.q && !o.alvo) { o.alvo = { x: p.p[0], z: p.p[1], y: +p.q[0] || 5, yaw: +p.q[1] || 0, cor: +p.q[2] || 0, luz: +p.q[3], fa: +p.q[4], ol: +p.q[6] || 0 }; o.g.position.set(o.alvo.x, o.alvo.y, o.alvo.z); } }
+    for (const u in outros) if (!vivos.has(u)) { const o = outros[u]; cena.remove(o.g); if (o.fa) cena.remove(o.fa); if (!vivosT.has(u)) log(`🏝️ ${o.n} voltou para o parque`); delete outros[u]; }
+    for (const u in trip) if (!vivosT.has(u)) tiraTrip(u, true); }
+  function poeTrip(u, q, n) { const antes = trip[u], nome = nomeDe(n, u), t = { piloto: q[7], lugar: Math.max(1, Math.min(3, Math.round(+q[6] || 1))), ly: +q[1] || 0, lp: +q[2] || 0, n: nome };
+    if (outros[u]) { const o = outros[u]; cena.remove(o.g); if (o.fa) cena.remove(o.fa); delete outros[u]; }
+    trip[u] = t;
+    if (!antes || antes.piloto !== t.piloto) { if (t.piloto === euU) { log(`🪑 ${nome} entrou no seu submarino!`); fala(`${nome} entrou no seu submarino!`); tone(660, .1, 'triangle', .04); }
+      else if (bordo && t.piloto === bordo.piloto) log(`🪑 ${nome} entrou no submarino também!`); }
+    /* dois no mesmo banco: quem chegou depois (pela ordem do nome) troca */
+    if (bordo && t.piloto === bordo.piloto && t.lugar === bordo.lugar && u < euU) { const oc = ocupados(bordo.piloto); const livre = [1, 2, 3].find(i => !oc.has(i)); if (livre) { bordo.lugar = livre; dica('Esse banco já estava ocupado: você foi para outro lugar!'); } else desembarca('O submarino ficou cheio!'); } }
+  function tiraTrip(u, saiu) { const t = trip[u]; if (!t) return; delete trip[u]; if (avs[u]) { avs[u].g.visible = false; }
+    if (t.piloto === euU) log(`🚪 ${t.n} saiu do seu submarino`); }
   function animaOutros(dt, t) { const k = 1 - Math.exp(-dt * 7);
     for (const u in outros) { const o = outros[u], a = o.alvo; if (!a) continue; const g = o.g; g.position.x += (a.x - g.position.x) * k; g.position.y += (a.y - g.position.y) * k; g.position.z += (a.z - g.position.z) * k;
       let d = a.yaw - g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); g.rotation.y += d * k; g.userData.hel.rotation.z += dt * 8;
@@ -498,7 +589,7 @@ export function abrirMar(ctx) {
   const tec = {}; let joy = { x: 0, y: 0 }, sobeT = false, desceT = false, vista = 0;
   const camO = { y: 0, p: .3, dist: 11, solto: 0 };
   const kd = e => { if (e.target && /input|textarea/i.test(e.target.tagName)) return; const k = e.key.toLowerCase(); if (k === 't') return; tec[k] = true;
-    if (estado === 'mar') { if (k === 'e' || k === 'enter') { if (perto) { e.preventDefault(); falaCom(perto); } } if (k === 'f' && S.farol) ligaFarol(!farolOn); if (k === 'b') buzina(); if (k === 'v') trocaVista(); }
+    if (estado === 'mar') { if (k === 'e' || k === 'enter') { if (perto) { e.preventDefault(); falaCom(perto); } } if (k === 'f' && S.farol) ligaFarol(!farolOn); if (k === 'b') buzina(); if (k === 'v') trocaVista(); if (k === 'p') { if (peri.aberto) fechaPeri(); else abrePeri(); } if (k === 'escape' && peri.aberto) fechaPeri(); }
     if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault(); e.stopPropagation(); };
   const ku = e => { tec[e.key.toLowerCase()] = false; e.stopPropagation(); };
   addEventListener('keydown', kd, true); addEventListener('keyup', ku, true);
@@ -511,14 +602,49 @@ export function abrirMar(ctx) {
     b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (k === 'sobe') sobeT = true; else if (k === 'desce') desceT = true; else if (k === 'buzina') buzina(); else if (k === 'luz') ligaFarol(!farolOn); });
     const solta = () => { if (k === 'sobe') sobeT = false; if (k === 'desce') desceT = false; }; b.addEventListener('pointerup', solta); b.addEventListener('pointercancel', solta); b.addEventListener('pointerleave', solta); }
   /* arrastar na tela gira a câmera em volta do submarino */
-  let arr = null; cv.addEventListener('pointerdown', e => { arr = { id: e.pointerId, x: e.clientX, y: e.clientY }; });
-  const pm = e => { if (!arr || e.pointerId !== arr.id) return; camO.y -= (e.clientX - arr.x) * .006; camO.p = Math.max(-.15, Math.min(1.25, camO.p + (e.clientY - arr.y) * .004)); arr.x = e.clientX; arr.y = e.clientY; camO.solto = 2.5; }; addEventListener('pointermove', pm);
+  let arr = null; cv.addEventListener('pointerdown', e => { arr = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }; });
+  const rc = new T.Raycaster(), ndc = new T.Vector2();
+  cv.addEventListener('pointerup', e => { if (!arr || !vista || Math.hypot(e.clientX - arr.x0, e.clientY - arr.y0) > 8) return; const r = cv.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); rc.setFromCamera(ndc, cam);
+    if (rc.intersectObject(cab.userData.peri, true).length) abrePeri(); });
+  const pm = e => { if (!arr || e.pointerId !== arr.id) return;
+    if (vista) { olhar.y = Math.max(-2.5, Math.min(2.5, olhar.y - (e.clientX - arr.x) * .006)); olhar.p = Math.max(-.85, Math.min(.75, olhar.p - (e.clientY - arr.y) * .005)); arr.x = e.clientX; arr.y = e.clientY; olhar.solto = 3; return; }
+    camO.y -= (e.clientX - arr.x) * .006; camO.p = Math.max(-.15, Math.min(1.25, camO.p + (e.clientY - arr.y) * .004)); arr.x = e.clientX; arr.y = e.clientY; camO.solto = 2.5; }; addEventListener('pointermove', pm);
   const fimArr = e => { if (arr && e.pointerId === arr.id) arr = null; }; addEventListener('pointerup', fimArr); addEventListener('pointercancel', fimArr);
   cv.addEventListener('wheel', e => { camO.dist = Math.max(6, Math.min(24, camO.dist + e.deltaY * .01)); }, { passive: true });
   function buzina() { tone(392, .12, 'square', .04); setTimeout(() => tone(523, .18, 'square', .04), 130); const f = frente(eu.yaw, new T.Vector3()); bolha(eu.x + f.x * 2.2, eu.y + 1.6, eu.z + f.z * 2.2, 25, 1.2, 1.4); if (rede && rede.conectado()) rede.enviar({ t: 'pos', z: 'm', p: [eu.x, eu.z, 0], q: [eu.y, eu.yaw, Math.max(0, S.cor), farolOn ? 1 : 0, faisca ? 1 : 0, 'bz' + (Date.now() % 1000)] }); }
-  function trocaVista() { vista = vista ? 0 : 1; $('.mar-cabine').hidden = $('.mar-painel').hidden = !vista; subG.visible = !vista; lanche.visible = !vista && S.m === 5; }
+  function aplicaVista() { $('.mar-cabine').hidden = true; $('.mar-painel').hidden = !vista; lanche.visible = !vista && S.m === 5; cam.near = vista ? .03 : .1; cam.updateProjectionMatrix(); olhar.solto = 0;
+    if (vista) { const el = $('.mar-olha'); el.textContent = toque ? '👆 Arraste a tela para olhar em volta e pelas janelas' : '🖱️ Arraste a tela (ou use as setas) para olhar em volta'; el.style.opacity = 1; setTimeout(() => { el.style.opacity = 0; }, 4500); } }
+  function trocaVista() { vista = vista ? 0 : 1; aplicaVista(); }
+  const escH = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  /* ================= entrar no submarino de um amigo ================= */
+  function mostraBordo() { const b = !!bordo; $('.mar-bordo').hidden = !b || estado !== 'mar'; for (const k of ['.mar-joy', '.mar-ctl']) $(k).hidden = b || estado !== 'mar'; $('[data-b="cor"]').hidden = b; if (b) { joy = { x: 0, y: 0 }; sobeT = desceT = false; } }
+  function abreAssentos(P) { const o = outros[P]; if (!o) { dica('Esse submarino já foi embora.'); return; } raiz.querySelector('.mar-assentos')?.remove();
+    const nomes = {}; for (const u in trip) if (trip[u].piloto === P && u !== euU) nomes[trip[u].lugar] = trip[u].n;
+    const d = document.createElement('div'); d.className = 'mar-assentos';
+    d.innerHTML = `<div><h2>🪑 Submarino de ${escH(o.n)}</h2><p>Cabem 4: 1 pilota e 3 passeiam. Escolha o seu banco!</p><div class="planta">${LUGARES.map((L, i) => { const meu = bordo && bordo.piloto === P && bordo.lugar === i, quem = i === 0 ? o.n : nomes[i];
+      return `<button data-l="${i}" class="${meu ? 'eu' : ''}" ${i === 0 || (quem && !meu) ? 'disabled' : ''}><b>${i === 0 ? '🧑‍✈️' : meu ? '😀' : quem ? '🙂' : '🪑'}</b>${i === 0 ? 'Piloto: ' + escH(o.n) : meu ? 'Você' : quem ? escH(quem) : 'Livre'}</button>`; }).join('')}</div><button class="fim">Voltar</button></div>`;
+    raiz.append(d); fala(`Escolha o seu banco no submarino de ${o.n}`);
+    d.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.classList.contains('fim')) { d.remove(); return; }
+      const l = +b.dataset.l; d.remove(); if (ocupados(P).has(l)) { dica('Alguém acabou de sentar aí!'); abreAssentos(P); return; } embarca(P, l); }); }
+  function embarca(P, l) { const o = outros[P]; if (!o) return; const troca = bordo && bordo.piloto === P; bordo = { piloto: P, lugar: l }; vista = 1; aplicaVista(); mostraBordo(); ultCh = '';
+    if (!troca) { olhar.y = 0; olhar.p = -.05; log(`🪑 Você entrou no submarino de ${o.n}!`); fala(`Você sentou no submarino de ${o.n}! Arraste a tela para olhar em volta.`); } else fala('Trocou de lugar!');
+    tone(660, .08, 'triangle', .04); setTimeout(() => tone(880, .12, 'triangle', .04), 90); }
+  function desembarca(msg) { if (!bordo) return; const o = outros[bordo.piloto]; bordo = null;
+    if (o) { const g = o.g.position, yaw = o.g.rotation.y; eu.x = g.x + Math.cos(yaw) * 5; eu.z = g.z - Math.sin(yaw) * 5; eu.y = g.y; eu.yaw = yaw; }
+    eu.v = eu.vr = eu.vy = 0; vista = 0; aplicaVista(); mostraBordo(); ultCh = ''; for (const u in avs) avs[u].g.visible = false;
+    if (msg) { dica(msg); fala(msg); } else log('🚪 Você voltou para o seu submarino'); tone(440, .1, 'triangle', .04); }
+  /* ================= periscópio: o parque visto lá de cima ================= */
+  const peri = { aberto: false, y: 0, p: 0, fov: 40 }, periEl = $('.mar-peri'), periCv = periEl.querySelector('canvas');
+  function abrePeri() { if (!ctx.vistaParque) { dica('O periscópio está embaçado agora.'); return; } peri.aberto = true; periEl.hidden = false; peri.y = 0; peri.p = 0; peri.fov = 40; $('[data-b="perizoom"]').textContent = '🔍 Aproximar';
+    tone(300, .2, 'sine', .04); setTimeout(() => tone(600, .25, 'sine', .04), 220); fala('Subindo o periscópio! Olha o parque lá em cima!'); }
+  function fechaPeri() { peri.aberto = false; periEl.hidden = true; tone(500, .15, 'sine', .04); }
+  { let pa = null; periCv.addEventListener('pointerdown', e => { pa = { id: e.pointerId, x: e.clientX, y: e.clientY }; periCv.setPointerCapture(e.pointerId); e.stopPropagation(); });
+    periCv.addEventListener('pointermove', e => { if (!pa || e.pointerId !== pa.id) return; const k = peri.fov / 40; peri.y += (e.clientX - pa.x) * .005 * k; peri.p = Math.max(-.35, Math.min(.45, peri.p + (e.clientY - pa.y) * .004 * k)); pa.x = e.clientX; pa.y = e.clientY; });
+    const fim = () => { pa = null; }; periCv.addEventListener('pointerup', fim); periCv.addEventListener('pointercancel', fim); periEl.addEventListener('pointerdown', e => e.stopPropagation()); }
   raiz.addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; e.stopPropagation(); b.blur(); const k = b.dataset.b;
-    if (k === 'sair') volta(); else if (k === 'vista') trocaVista(); else if (k === 'pula') { viagem.t0 = performance.now() - DUR * 1000; }
+    if (k === 'sair') volta(); else if (k === 'vista') trocaVista(); else if (k === 'peri') abrePeri(); else if (k === 'perifecha') fechaPeri();
+    else if (k === 'perizoom') { const F = [40, 22, 12], i = (F.indexOf(peri.fov) + 1) % F.length; peri.fov = F[i]; b.textContent = i === 2 ? '🔎 Afastar' : '🔍 Aproximar'; tone(700 + i * 150, .06, 'triangle', .03); }
+    else if (k === 'lugar') { if (bordo) abreAssentos(bordo.piloto); } else if (k === 'desembarca') desembarca(); else if (k === 'pula') { viagem.t0 = performance.now() - DUR * 1000; }
     else if (k === 'som') { S.voz = !S.voz; salva(); b.textContent = S.voz ? '🔊' : '🔇'; if (!S.voz) calaVoz(); else fala('Voz ligada'); }
     else if (k === 'cor') escolheCor(false);
     else if (k === 'ajuda') fala(toque ? 'Mexa a bolinha amarela para pilotar. As setas sobem e descem. Siga a seta amarela para achar a próxima aventura!' : 'Use as setas para pilotar. Espaço sobe, Shift desce. Siga a seta amarela para achar a próxima aventura!'); });
@@ -556,7 +682,8 @@ export function abrirMar(ctx) {
   function chega() { estado = 'mar'; legenda(''); $('[data-b="pula"]').hidden = true; for (const s of ['.mar-topo', '.mar-radar', '.mar-joy', '.mar-ctl']) $(s).hidden = false;
     $('[data-k="luz"]').hidden = !S.farol; if (S.farol) ligaFarol(false);
     eu.x = DOCA.x; eu.z = DOCA.z - 16; eu.y = 6; eu.yaw = 0; $('.mar-missao').hidden = false; missao();
-    if (rede && rede.conectado()) atualizaOutros(); if (INT) INT.abre(intO);
+    if (rede && rede.conectado()) atualizaOutros(); if (INT) INT.abre(intO); mostraBordo();
+    if (ctx.junto) entrarDepois = { u: ctx.junto, ate: performance.now() + 6000 };
     if (S.m === 0) conversa([['radio', 'Chegamos na Vila Bolha! Siga a seta amarela para conhecer a Dona Tita.']]);
     else if (S.m >= 9) conversa([['faisca', 'Oba, você voltou! Vamos procurar moedas?']]);
     else { const a = alvo(); conversa([['radio', 'Bem-vindo de volta à Vila Bolha! ' + (a ? a.t + '.' : '')]]); } }
@@ -573,11 +700,26 @@ export function abrirMar(ctx) {
     for (const u in outros) { const g = outros[u].g, [a, b] = pos(g.position.x, g.position.z); rx.fillStyle = '#ff87ac'; rx.beginPath(); rx.arc(a, b, 7, 0, 7); rx.fill(); }
     const al = alvo(); if (al) { const [a, b] = pos(al.p.x, al.p.z), r = 12 + Math.sin(t * 6) * 4; rx.strokeStyle = '#ffe34f'; rx.lineWidth = 5; rx.beginPath(); rx.arc(a, b, r, 0, 7); rx.stroke(); }
     rx.restore(); rx.fillStyle = corSub(); rx.strokeStyle = '#142d59'; rx.lineWidth = 3; rx.beginPath(); rx.moveTo(c, c - 14); rx.lineTo(c + 10, c + 10); rx.lineTo(c, c + 4); rx.lineTo(c - 10, c + 10); rx.closePath(); rx.fill(); rx.stroke(); }
-  let ultEnv = 0, ultCh = '', tFa = 0;
+  let ultEnv = 0, ultCh = '', tFa = 0, embPerto = null; const embBt = $('.mar-embarca');
+  embBt.addEventListener('click', e => { e.stopPropagation(); if (embPerto) abreAssentos(embPerto); });
+  function animaCabine(t) { if (!cab.visible) return; const { L } = tripulacao(), usados = new Set();
+    for (const m of L) { if (m.u === euU) continue; const B = avatarDe(m.u), Lg = LUGARES[m.lugar] || LUGARES[1]; usados.add(m.u); B.g.visible = true; B.g.position.set(Lg.x, Lg.y, Lg.z); B.g.rotation.y = Math.PI;
+      if (!B.fake && ctx.av && ctx.av.sentado) try { ctx.av.sentado(B, t + m.lugar); } catch (e) {}
+      if (B.cab) B.cab.rotation.y = Math.max(-1.3, Math.min(1.3, m.ly || 0)); }
+    for (const u in avs) if (!usados.has(u)) avs[u].g.visible = false;
+    cab.userData.volante.rotation.z = bordo ? Math.sin(t * .7) * .2 : -eu.vr * .5; }
   function quadroMar(dt, t) {
-    /* pilotar */
-    const fw = (tec.w || tec.arrowup ? 1 : 0) - (tec.s || tec.arrowdown ? 1 : 0) - joy.y, vira = (tec.a || tec.arrowleft ? 1 : 0) - (tec.d || tec.arrowright ? 1 : 0) - joy.x;
-    const up = (tec[' '] || sobeT ? 1 : 0) - (tec.shift || tec.c || desceT ? 1 : 0), VMAX = 13;
+    /* passageiro: o submarino é do amigo; as setas e o arrastar só viram a cabeça */
+    const sh = (tec.a || tec.arrowleft ? 1 : 0) - (tec.d || tec.arrowright ? 1 : 0), sv = (tec.w || tec.arrowup ? 1 : 0) - (tec.s || tec.arrowdown ? 1 : 0);
+    if (peri.aberto) { peri.y += sh * dt * 1.2 * peri.fov / 40; peri.p = Math.max(-.35, Math.min(.45, peri.p + sv * dt * .8)); }
+    if (bordo) { const o = outros[bordo.piloto];
+      if (!o || !o.alvo) desembarca('O piloto saiu do fundo do mar. Agora você pilota o seu!');
+      else { const g = o.g; eu.x = g.position.x; eu.y = g.position.y; eu.z = g.position.z; eu.yaw = g.rotation.y; eu.v = 0; eu.vr = 0; frente(eu.yaw);
+        if (!peri.aberto && (sh || sv)) { olhar.y = Math.max(-2.5, Math.min(2.5, olhar.y + sh * dt * 1.8)); olhar.p = Math.max(-.85, Math.min(.75, olhar.p + sv * dt * 1.2)); } } }
+    if (!bordo) {
+    /* pilotar (com o periscópio aberto o submarino fica parado) */
+    const pf = peri.aberto ? 0 : 1, fw = pf * ((tec.w || tec.arrowup ? 1 : 0) - (tec.s || tec.arrowdown ? 1 : 0) - joy.y), vira = pf * ((tec.a || tec.arrowleft ? 1 : 0) - (tec.d || tec.arrowright ? 1 : 0) - joy.x);
+    const up = pf * ((tec[' '] || sobeT ? 1 : 0) - (tec.shift || tec.c || desceT ? 1 : 0)), VMAX = 13;
     eu.v += (Math.max(-.5, Math.min(1, fw)) * VMAX - eu.v) * Math.min(1, dt * 1.5); eu.vr += (Math.max(-1, Math.min(1, vira)) * 1.5 - eu.vr) * Math.min(1, dt * 4); eu.vy += (up * 7 - eu.vy) * Math.min(1, dt * 2.5);
     eu.yaw += eu.vr * dt; frente(eu.yaw); let nx = eu.x + fwd.x * eu.v * dt, nz = eu.z + fwd.z * eu.v * dt;
     for (const s of solidos) { const dx = nx - s.x, dz = nz - s.z, d = Math.hypot(dx, dz), r = s.r + 1.6; if (d < r && eu.y < s.h + 1) { nx = s.x + dx / (d || 1) * r; nz = s.z + dz / (d || 1) * r; eu.v *= .9; } }
@@ -586,15 +728,23 @@ export function abrirMar(ctx) {
     eu.roll += (-eu.vr * .3 - eu.roll) * Math.min(1, dt * 3); eu.pitch += (eu.vy * .05 - eu.pitch) * Math.min(1, dt * 3);
     subG.position.set(eu.x, eu.y + Math.sin(t * 1.4) * .08, eu.z); subG.rotation.set(eu.pitch, eu.yaw, eu.roll, 'YXZ'); subG.userData.hel.rotation.z += dt * (2 + Math.abs(eu.v) * 1.4);
     if (Math.abs(eu.v) > 2 && Math.random() < dt * Math.abs(eu.v) * .9) bolha(eu.x - fwd.x * 2.6, eu.y + .05, eu.z - fwd.z * 2.6, 1, .3);
+    }
     /* câmera */
     if (INT && INT.CAM.on) { const k = INT.CAM.k; camO.y += ((k.arrowleft ? 1 : 0) - (k.arrowright ? 1 : 0)) * dt * 1.6; camO.p = Math.max(-.15, Math.min(1.25, camO.p + ((k.arrowup ? 1 : 0) - (k.arrowdown ? 1 : 0)) * dt)); camO.solto = 2; }
     camO.solto -= dt; if (camO.solto < 0) { camO.y *= Math.exp(-dt * 1.2); camO.p += (.3 - camO.p) * Math.min(1, dt * .8); }
-    if (vista) { cam.position.set(eu.x + fwd.x * 1.3, eu.y + .35, eu.z + fwd.z * 1.3); cam.lookAt(eu.x + fwd.x * 12, eu.y + .35 + eu.pitch * 6, eu.z + fwd.z * 12);
+    const casa = bordo && outros[bordo.piloto] ? outros[bordo.piloto].g : subG;
+    cab.position.copy(casa.position); cab.quaternion.copy(casa.quaternion); cab.visible = !!vista; subG.visible = !vista && !bordo;
+    for (const u in outros) outros[u].g.visible = !(vista && bordo && u === bordo.piloto);
+    if (vista) { if (!bordo) { olhar.solto -= dt; if (olhar.solto < 0) { olhar.y *= Math.exp(-dt * 1.5); olhar.p += (-.05 - olhar.p) * Math.min(1, dt * 1.5); } }
+      cab.updateMatrixWorld(true); const L = LUGARES[bordo ? bordo.lugar : 0], cy = Math.cos(olhar.p);
+      cam.position.set(L.x, L.y + OLHO, L.z - .02); cab.localToWorld(cam.position);
+      _v.set(-Math.sin(olhar.y) * cy, Math.sin(olhar.p), -Math.cos(olhar.y) * cy).applyQuaternion(cab.quaternion).add(cam.position); cam.lookAt(_v);
       $('.mp-prof').textContent = Math.max(0, Math.round(SUP - eu.y)) + ' m'; $('.mp-vel').textContent = Math.round(Math.abs(eu.v)); }
     else { const ay = eu.yaw + camO.y, dist = camO.dist * (cam.aspect < .9 ? 1.5 : 1), des = _v.set(eu.x + Math.sin(ay) * dist * Math.cos(camO.p), eu.y + 1.4 + dist * Math.sin(camO.p), eu.z + Math.cos(ay) * dist * Math.cos(camO.p));
       for (let k = 1; k <= 6; k++) { const f = k / 6, px = eu.x + (des.x - eu.x) * f, pz = eu.z + (des.z - eu.z) * f, py = eu.y + 1.4 + (des.y - eu.y - 1.4) * f, g = chao(px, pz) + 1.2; if (g > py) des.y += (g - py) / f; }
       cam.position.lerp(des, 1 - Math.exp(-dt * 4)); const cc = chao(cam.position.x, cam.position.z) + 1; if (cam.position.y < cc) cam.position.y = cc; if (cam.position.y > SUP - 1) cam.position.y = SUP - 1;
       cam.lookAt(eu.x + fwd.x * 2, eu.y + 1, eu.z + fwd.z * 2); }
+    animaCabine(t);
     /* seta para o próximo objetivo */
     const al = dlg.at ? null : alvo(); const P = _p.set(eu.x, eu.y, eu.z);
     if (al && al.p.distanceTo(P) > 12 && !vista) { seta.visible = true; seta.position.set(eu.x + fwd.x * 2.5, eu.y + 2.6 + Math.sin(t * 4) * .15, eu.z + fwd.z * 2.5); seta.lookAt(al.p.x, Math.max(eu.y + 2, Math.min(eu.y + 5, al.p.y)), al.p.z); seta.rotateY(Math.PI); seta.scale.setScalar(.8 + Math.sin(t * 5) * .06); }
@@ -606,6 +756,10 @@ export function abrirMar(ctx) {
       n.marca.position.y = (id === 'chef' ? 4.4 : 3.3) + .9 + Math.abs(Math.sin(t * 4)) * .3; if (n.fala > 0) { n.fala -= dt; g.scale.y = g.scale.x * (1 + Math.sin(t * 18) * .03); } else g.scale.y = g.scale.x;
       if (d < pd && Math.abs(g.position.y - eu.y) < 14) { pd = d; pb = id; } }
     if (S.m === 8 && Math.hypot(bau.g.position.x - eu.x, bau.g.position.z - eu.z) < 10) pb = 'bau';
+    { let eb = null, ed = 9; if (!bordo && !dlg.at && !meusPassageiros().length) for (const u in outros) { const o = outros[u]; if (!o.alvo) continue; const d = o.g.position.distanceTo(P); if (d < ed && ocupados(u).size < 4) { ed = d; eb = u; } }
+      if (eb !== embPerto) { embPerto = eb; embBt.hidden = !eb; if (eb) embBt.textContent = `🪑 Entrar no submarino de ${outros[eb].n}`; } }
+    if (entrarDepois) { const o = outros[entrarDepois.u]; if (o && o.alvo) { const g = o.g.position, yaw = o.g.rotation.y; eu.x = g.x + Math.cos(yaw) * 5; eu.z = g.z - Math.sin(yaw) * 5; eu.y = g.y; eu.yaw = yaw; const u = entrarDepois.u; entrarDepois = null; abreAssentos(u); }
+      else if (performance.now() > entrarDepois.ate) { entrarDepois = null; dica('Seu amigo já saiu do mar. Pilote o seu submarino!'); } }
     if (pb !== perto) { perto = pb; falarBt.hidden = !pb; if (pb) falarBt.textContent = pb === 'bau' ? '🧰 Abrir o baú' : `💬 Conversar com ${QUEM[pb][1]}`; }
     if (pb && !dlg.at) { const d = DLG[S.m]; if ((d && d.npc === pb && !ditos.has(S.m)) || (pb === 'bau' && S.m === 8)) falaCom(pb); }
     falarBt.hidden = !perto || !!dlg.at;
@@ -627,7 +781,8 @@ export function abrirMar(ctx) {
       faisca.position.lerp(alvoF, 1 - Math.exp(-dt * 2.2)); faisca.rotation.y = Math.atan2(alvoF.x - faisca.position.x, alvoF.z - faisca.position.z) || eu.yaw; faisca.userData.anima(t);
       if (Math.random() < dt * 4) bolha(faisca.position.x, faisca.position.y + 1, faisca.position.z, 1, .3); }
     /* rede: eu conto onde estou */
-    if (rede && rede.conectado()) { const ag = performance.now(), p = [+eu.x.toFixed(2), +eu.z.toFixed(2), 0], q = [+eu.y.toFixed(2), +eu.yaw.toFixed(3), Math.max(0, S.cor), farolOn ? 1 : 0, faisca ? 1 : 0], ck = p.concat(q).join(',');
+    if (rede && rede.conectado()) { const ag = performance.now(), p = [+eu.x.toFixed(2), +eu.z.toFixed(2), 0], ol = Math.round(olhar.y * 20) / 20,
+        q = bordo ? [+eu.y.toFixed(2), ol, Math.round(olhar.p * 20) / 20, 0, 0, '', bordo.lugar, bordo.piloto] : [+eu.y.toFixed(2), +eu.yaw.toFixed(3), Math.max(0, S.cor), farolOn ? 1 : 0, faisca ? 1 : 0, '', vista ? ol : 0], ck = p.concat(q).join(',');
       if (ck !== ultCh && ag - ultEnv > 120) { ultCh = ck; ultEnv = ag; rede.enviar({ t: 'pos', z: 'm', p, q }); } }
     if (INT) { let ub = null, ud = 8; for (const u in outros) { const d = outros[u].g.position.distanceTo(P); if (d < ud) { ud = d; ub = u; } } if ((ub || '') !== (eu.pertoU || '')) { eu.pertoU = ub || ''; INT.perto(ub ? { u: ub, n: outros[ub].n } : null); } }
     animaOutros(dt, t);
@@ -647,7 +802,8 @@ export function abrirMar(ctx) {
     for (const r of raios) { r.position.set(Math.floor(cam.position.x / 160) * 160 + r.userData.ox, SUP - 45, Math.floor(cam.position.z / 160) * 160 + r.userData.oz); r.material.opacity = .05 + Math.sin(t * .5 + r.userData.f) * .025; }
     const cp = [cam.position.x, cam.position.y, cam.position.z]; for (let i = 0; i < PN; i++) { const j = i * 3; for (let a = 0; a < 3; a++) { const c = cp[a], d = pP[j + a] - c; if (d > 45) pP[j + a] -= 90; else if (d < -45) pP[j + a] += 90; } }
     pG.attributes.position.needsUpdate = true;
-    prQ(dt); R.render(cena, cam); }
+    if (peri.aberto) { peri.k = (peri.k || 0) + 1; if (peri.k % 2 === 1) try { ctx.vistaParque(periCv, peri.y, peri.p, peri.fov); } catch (e) { console.error(e); fechaPeri(); } }
+    else { prQ(dt); R.render(cena, cam); } }
   raf = requestAnimationFrame(laco);
 
   function volta() { if (estado === 'saindo') return; estado = 'saindo'; calaVoz(); legenda('Subindo para o parque… 🏝️', '', false); flash(1, 900); tone(500, .3, 'triangle', .04);
@@ -658,10 +814,14 @@ export function abrirMar(ctx) {
   const intO = { balao(u, n, x) { const o = outros[u]; if (!o) return false; INT.balao(T, o.g, n, x, 3.4); return true; }, meuBalao(x) { INT.balao(T, subG, 'Você', x, 3.4); }, podeT: () => estado === 'mar' };
   function recebe(m) { if (!vivo) return;
     if (m.t === 'online') { if (estado === 'mar') atualizaOutros(); return; }
-    if (m.t === 'pos' && m.z === 'm') { const o = outros[m.u]; if (!o) { atualizaOutros(); return; } if (m.p && m.q) { o.alvo = { x: m.p[0], z: m.p[1], y: +m.q[0] || 5, yaw: +m.q[1] || 0, cor: +m.q[2] || 0, luz: +m.q[3], fa: +m.q[4] };
+    if (m.t === 'pos' && m.z !== 'm') { if (trip[m.u]) tiraTrip(m.u); if (outros[m.u]) atualizaOutros(); return; }
+    if (m.t === 'pos' && m.z === 'm') { if (m.q && typeof m.q[7] === 'string' && m.q[7]) { poeTrip(m.u, m.q, (rede.online().find(x => x.u === m.u) || {}).n); return; }
+      if (trip[m.u]) tiraTrip(m.u);
+      const o = outros[m.u]; if (!o) { atualizaOutros(); return; } if (m.p && m.q) { o.alvo = { x: m.p[0], z: m.p[1], y: +m.q[0] || 5, yaw: +m.q[1] || 0, cor: +m.q[2] || 0, luz: +m.q[3], fa: +m.q[4], ol: +m.q[6] || 0 };
         if (typeof m.q[5] === 'string' && m.q[5].startsWith('bz') && m.q[5] !== o.bz) { o.bz = m.q[5]; const g = o.g; bolha(g.position.x, g.position.y + 1.6, g.position.z, 20, 1.2, 1.4); if (g.position.distanceTo(_p.set(eu.x, eu.y, eu.z)) < 40) { tone(392, .12, 'square', .03); setTimeout(() => tone(523, .18, 'square', .03), 130); } } } return; } }
 
   missao(); flash(0, 1200);
-  if (S.cor < 0) escolheCor(true); else setTimeout(comeca, 400);
-  return { destroi, volta, recebe, _dbg: { S, eu, tec, npc, aneis, conchas, perolas, bau, moedaPos, get estado() { return estado; }, get perto() { return perto; }, pular: () => { viagem.t0 = performance.now() - DUR * 1000; }, conversa, proxima, missao, falaCom, outros, cena, cam } };
+  if (ctx.junto) { if (S.cor < 0) S.cor = 0; subG.userData.pinta(corSub()); setTimeout(() => { flash(0, 900); chega(); }, 300); }
+  else if (S.cor < 0) escolheCor(true); else setTimeout(comeca, 400);
+  return { destroi, volta, recebe, _dbg: { S, eu, tec, npc, aneis, conchas, perolas, bau, moedaPos, get estado() { return estado; }, get perto() { return perto; }, pular: () => { viagem.t0 = performance.now() - DUR * 1000; }, conversa, proxima, missao, falaCom, outros, cena, cam, trip, cab, get bordo() { return bordo; }, embarca, desembarca, abreAssentos, abrePeri, fechaPeri, peri, olhar, get vista() { return vista; }, trocaVista } };
 }
