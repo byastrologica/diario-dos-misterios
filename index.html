@@ -2899,7 +2899,7 @@ function ajudaAbre(){if($('#ajudaC')){ajudaFecha();return}const c=ajudaCtx(),who
    ['Quem começa?','Na mesma dupla, quem começa vai alternando a cada partida.'],
    ...(c.solo?[]:[['Como falo com o outro jogador?','Use o chat da partida, ao lado do jogo.']]),
    ...(c.j==='uno'?[['Como jogo UNO na mesa em 3D?','As cartas que <b>brilham em verde</b> na sua mão são as que você pode jogar: toque numa delas. Se nenhuma serve, toque no <b>monte</b> para comprar e depois em <b>Passar a vez</b>. Com uma carta só, aperte <b>UNO!</b> bem rápido. A <b>câmera da mesa</b>, ao lado, mostra tudo de cima. Para voltar à mesa simples, use <b>Ver a mesa simples (2D)</b>.']]:[]),
-   ...(c.j==='rouba'?[['Como jogo Rouba Monte na mesa em 3D?','A sua carta da vez aparece grande embaixo. O que dá para fazer <b>brilha</b> na mesa: toque no monte do outro para <b>roubar</b>, numa carta igual da mesa para pegar, ou no seu monte. Se nada brilhar, toque na mesa (ou em <b>Colocar na mesa</b>). A <b>câmera da mesa</b>, ao lado, mostra tudo de cima.']]:[]),
+   ...(c.j==='rouba'?[['Como jogo Rouba Monte na mesa em 3D?','Cada um tem 4 cartas na mão (e começam 4 abertas na mesa). Toque numa carta da sua mão: as de borda verde pegam alguma coisa. Depois toque onde <b>brilha</b>: no monte do outro para <b>roubar</b>, numa carta igual da mesa para pegar, ou no seu monte. Pegou? Joga de novo. Se nada brilhar, toque na mesa (ou em <b>Colocar na mesa</b>) e passa a vez. Quando as mãos acabam, cada um recebe mais 4. A <b>câmera da mesa</b>, ao lado, mostra tudo de cima.']]:[]),
    ...(c.j==='buraco'?[['Como uso a mesa em 3D?','Toque nas cartas da sua mão (embaixo da cena) para escolher; os botões <b>Baixar</b> e <b>Descartar</b> aparecem no canto da cena. A <b>câmera da mesa</b>, ao lado, mostra tudo de cima. Passe o mouse (ou toque) num jogo para ver as cartas de perto. Arraste a cena para olhar em volta.'],['Dá para conversar?','Sim, pelo chat ao lado da mesa. Contra o computador, quem responde é o robô.'],['Como volto para a mesa simples?','No link <b>Ver a mesa do jeito simples (2D)</b>, embaixo do chat.']]:[])]}
  else if(c.k==='vlj'){const J=VLJ[c.j]||{n:'',ic:''};t=`${J.ic} ${J.n}`;i=J.aj||'';q=(J.q||[]).concat([['Onde vejo o meu recorde?','No alto, ao lado do nome do jogo. Cada modo tem o seu recorde.'],['Como saio?','No <b>✕</b> lá em cima (ou na tecla Esc). Você volta para o parque.']])}
  else if(c.k==='desafio'){t=placeName(c.loc);i=HELP[c.loc];q=AJ.desafio.q}
@@ -9517,30 +9517,49 @@ const NAIPES=['♠','♥','♦','♣'],VAL_C=['A','2','3','4','5','6','7','8','9
 function baralho52(){const d=[];for(const n of NAIPES)for(let v=1;v<=13;v++)d.push({v,n});return shuffle(d)}
 const cartaHTML=(c,extra='')=>c?`<span class="carta ${c.n==='♥'||c.n==='♦'?'verm':''} ${extra}">${VAL_C[c.v-1]}<i>${c.n}</i></span>`:'<span class="carta vazia">—</span>';
 const rouTopo=m=>m.length?m[m.length-1]:null;
-function rouProx(n,me,troca,nome){const op=outroP(me);if(troca)n.vez=op;if(!n.bar.length){n.carta=null;const a=n.monte.a.length,b=n.monte.b.length;return[n,a===b?`Fim! Empate com ${a} cartas cada.`:`Fim! ${nome(a>b?'a':'b')} venceu com o maior monte (${Math.max(a,b)} × ${Math.min(a,b)}).`]}n.carta=n.bar.pop();return[n,'']}
-function rouOpcoes(st,me){const op=outroP(me),c=st.carta,o=[];if(!c)return o;const t=rouTopo(st.monte[op]);if(t&&t.v===c.v)o.push('roubar');if(st.mesa.some(x=>x.v===c.v))o.push('mesa');const m=rouTopo(st.monte[me]);if(m&&m.v===c.v)o.push('meu');return o}
-function rouAcao(st,me,acao,nome){const op=outroP(me),n=clone(st),c=n.carta;
+/* Rouba Monte de verdade: 4 cartas na mesa e 4 na mão de cada um. Na sua vez você escolhe uma carta da mão:
+   igual à de cima do monte do outro → rouba o monte; igual a cartas da mesa → pega; igual à de cima do seu monte → põe nele.
+   Pegou alguma coisa? Joga de novo. Nenhuma igual → a carta fica na mesa e passa a vez.
+   Quando as duas mãos acabam, cada um recebe mais 4 do baralho. Acabou o baralho e as mãos: ganha o maior monte. */
+let rouSel=-1;
+function rouDistribui(n){for(let k=0;k<4;k++)for(const p of ['a','b'])if(n.bar.length)n.mao[p].push(n.bar.pop())}
+function rouNorm(st){if(st.mao)return st;const n=clone(st);if(n.carta)n.bar.push(n.carta);n.carta=null;n.mao={a:[],b:[]};rouDistribui(n);return n}
+function rouProx(n,me,troca,nome){if(troca)n.vez=outroP(me);const v=n.vez,o=outroP(v);
+ if(!n.mao[v].length){if(n.mao[o].length)n.vez=o;else if(n.bar.length){rouDistribui(n);n.msg=(n.msg?n.msg+' ':'')+'Mais 4 cartas para cada um!'}
+  else{const a=n.monte.a.length,b=n.monte.b.length;return[n,a===b?`Fim! Empate com ${a} cartas cada.`:`Fim! ${nome(a>b?'a':'b')} venceu com o maior monte (${Math.max(a,b)} × ${Math.min(a,b)}).`]}}
+ return[n,'']}
+function rouOpcoes(st,me,c){const op=outroP(me),o=[];if(!c)return o;const t=rouTopo(st.monte[op]);if(t&&t.v===c.v)o.push('roubar');if(st.mesa.some(x=>x.v===c.v))o.push('mesa');const m=rouTopo(st.monte[me]);if(m&&m.v===c.v)o.push('meu');return o}
+function rouAcao(st0,me,q,acao,nome){const st=rouNorm(st0),op=outroP(me),n=clone(st),c=n.mao[me].splice(q,1)[0];
  if(acao==='roubar'){n.monte[me].push(...n.monte[op],c);n.monte[op]=[];n.msg=`${nome(me)} roubou o monte!`;return rouProx(n,me,false,nome)}
  if(acao==='mesa'){const pega=n.mesa.filter(x=>x.v===c.v);n.mesa=n.mesa.filter(x=>x.v!==c.v);n.monte[me].push(...pega,c);n.msg=`${nome(me)} pegou da mesa.`;return rouProx(n,me,false,nome)}
- if(acao==='meu'){n.monte[me].push(c);n.msg='';return rouProx(n,me,false,nome)}
+ if(acao==='meu'){n.monte[me].push(c);n.msg=`${nome(me)} pôs no próprio monte.`;return rouProx(n,me,false,nome)}
  n.mesa.push(c);n.msg=`${nome(me)} colocou na mesa.`;return rouProx(n,me,true,nome)}
-MP.rouba={ini:()=>{const d=baralho52();const mesa=d.splice(0,4);return{bar:d.slice(0,-1),mesa,monte:{a:[],b:[]},vez:'a',carta:d[d.length-1],msg:''}},
- render(el,g){const st=g.st,me=g.papel,op=outroP(me),o=g.vez?rouOpcoes(st,me):[];
+/* jogar a carta q da mão no alvo a ('roubar','mesa','meu' ou 'mesa_por' = colocar na mesa); devolve o aviso se não pode */
+function rouTenta(st,me,q,a){const c=st.mao[me][q];if(!c)return'Escolha primeiro uma carta da sua mão.';const o=rouOpcoes(st,me,c);
+ if(a==='mesa_por')return o.length?(o.includes('roubar')?'Essa carta rouba o monte do outro! Toque nele.':o.includes('mesa')?'Tem carta igual na mesa: toque nela.':'Ela é igual à de cima do seu monte: toque nele.'):'';
+ if(!o.includes(a))return a==='roubar'?'Só dá para roubar com uma carta igual à de cima do monte do outro.':a==='meu'?'Só com uma carta igual à de cima do seu monte.':'Essa carta não é igual a nenhuma da mesa.';return''}
+MP.rouba={ini:()=>{const d=baralho52();const mesa=d.splice(0,4);const n={bar:d,mesa,monte:{a:[],b:[]},mao:{a:[],b:[]},vez:'a',msg:''};rouDistribui(n);return n},
+ render(el,g){const st=rouNorm(g.st),me=g.papel,op=outroP(me),mao=st.mao[me];if(!g.vez||g.fim||rouSel>=mao.length)rouSel=-1;
+  const sc=rouSel>=0?mao[rouSel]:null,o=g.vez&&sc?rouOpcoes(st,me,sc):[];
+  const faz=a=>{if(!g.vez||g.fim)return;const av=rouTenta(st,me,rouSel,a);if(av){toast(av);tone(200,.06,'square',.02);return}const r=rouAcao(st,me,rouSel,a,g.nome);rouSel=-1;g.jogar(r[0],r[1])};
+  const escolhe=q=>{if(!g.vez||g.fim)return;if(q===rouSel&&!rouOpcoes(st,me,mao[q]).length){faz('mesa_por');return}rouSel=q===rouSel?-1:q;MP.rouba.render(el,g)};
   if(m3dQuer('rouba')){
-   const faz=a=>{if(!g.vez||g.fim)return;const op2=rouOpcoes(st,me);if(a==='mesa_por'&&op2.length){toast(op2.includes('roubar')?'Dá para roubar o monte do outro! Toque nele.':op2.includes('mesa')?'Tem carta igual na mesa: toque nela.':'Sua carta é igual ao seu monte: toque nele.');return}
-    if(a!=='mesa_por'&&!op2.includes(a)){toast(a==='roubar'?'Só dá para roubar quando a sua carta é igual à de cima do monte do outro.':a==='meu'?'Só quando a sua carta é igual à de cima do seu monte.':'Essa carta da mesa não é igual à sua.');tone(200,.06,'square',.02);return}
-    const r=rouAcao(st,me,a,g.nome);g.jogar(r[0],r[1])};
-   m3dRender(M3D_ROUBA,el,g,{info:`Baralho: <b>${st.bar.length}</b> · seu monte <b>${st.monte[me].length}</b> · monte de ${esc(g.nome(op))} <b>${st.monte[op].length}</b>${st.msg?' · '+esc(st.msg):''}`,dados:{acao:a=>faz(a),clique:faz,maoClique:()=>faz('mesa_por')}});
+   m3dRender(M3D_ROUBA,el,g,{info:`Baralho: <b>${st.bar.length}</b> · ${esc(g.nome(op))} tem <b>${st.mao[op].length}</b> na mão · seu monte <b>${st.monte[me].length}</b> · monte de ${esc(g.nome(op))} <b>${st.monte[op].length}</b>${st.msg?' · '+esc(st.msg):''}`,dados:{st,rouSel,acao:a=>faz(a),clique:faz,maoClique:id=>escolhe(+id)}});
    return}
-  el.innerHTML=`<p class="muted" style="margin:0 0 4px">Cartas no baralho: <b>${st.bar.length}</b>${st.msg?' · '+esc(st.msg):''}</p>
-  <div class="row" style="gap:16px;align-items:flex-start;flex-wrap:wrap"><div><p class="muted" style="margin:0">Carta da vez</p>${cartaHTML(st.carta,'grande')}</div>
-  <div><p class="muted" style="margin:0">Monte do outro (${st.monte[op].length})</p><button class="cbtn" id="rroub" ${o.includes('roubar')?'':'disabled'}>${cartaHTML(rouTopo(st.monte[op]),o.includes('roubar')?'brilha':'')}</button></div>
+  const pega=c=>g.vez&&sc&&c.v===sc.v;
+  el.innerHTML=`<p class="muted" style="margin:0 0 4px">Baralho: <b>${st.bar.length}</b> · ${esc(g.nome(op))} tem <b>${st.mao[op].length}</b> carta${st.mao[op].length===1?'':'s'} na mão${st.msg?' · '+esc(st.msg):''}</p>
+  <div class="row" style="gap:16px;align-items:flex-start;flex-wrap:wrap">
+  <div><p class="muted" style="margin:0">Monte de ${esc(g.nome(op))} (${st.monte[op].length})</p><button class="cbtn" id="rroub" ${o.includes('roubar')?'':'disabled'}>${cartaHTML(rouTopo(st.monte[op]),o.includes('roubar')?'brilha':'')}</button></div>
   <div><p class="muted" style="margin:0">Seu monte (${st.monte[me].length})</p><button class="cbtn" id="rmeu" ${o.includes('meu')?'':'disabled'}>${cartaHTML(rouTopo(st.monte[me]),o.includes('meu')?'brilha':'')}</button></div></div>
-  <p style="margin:10px 0 4px"><b>Mesa</b>${g.vez&&o.includes('mesa')?' · toque na carta igual para pegar':''}</p><div class="smao">${st.mesa.map(c=>`<button class="cbtn" data-mesa="1" ${g.vez&&st.carta&&c.v===st.carta.v?'':'disabled'}>${cartaHTML(c,g.vez&&st.carta&&c.v===st.carta.v?'brilha':'')}</button>`).join('')||'<span class="muted">vazia</span>'}</div>
-  <div class="row" style="margin-top:8px">${g.vez?`<button class="btn ${o.length?'ghost':'main'}" id="rdesc" ${o.length?'disabled title="Você tem uma jogada melhor"':''}>Colocar na mesa</button>`:''}</div>
-  ${g.vez&&o.length?'<p class="muted" style="font-size:13px">Quando dá para pegar uma carta, você precisa pegar e joga de novo.</p>':''}${temWebGL()&&!M3D_FALHOU?'<p style="margin-top:10px"><button class="slink" id="m3dq">🧊 Sentar à mesa em 3D</button></p>':''}`;
-  el.onclick=e=>{const b0=e.target.closest('button');if(b0&&b0.id==='m3dq'){salaLS('rouba3d',{m:'3d'});MP.rouba.render(el,g);return}if(!g.vez)return;const b=e.target.closest('button');if(!b||b.disabled)return;let a=null;if(b.id==='rroub')a='roubar';else if(b.id==='rmeu')a='meu';else if(b.dataset.mesa)a='mesa';else if(b.id==='rdesc')a='mesa_por';if(!a)return;const r=rouAcao(st,me,a,g.nome);g.jogar(r[0],r[1])}},
- cpu(st,me,nome){const o=rouOpcoes(st,me);const a=o.includes('roubar')?'roubar':o.includes('mesa')?'mesa':o.includes('meu')?'meu':'mesa_por';return rouAcao(st,me,a,nome)}};
+  <p style="margin:10px 0 4px"><b>Mesa</b>${o.includes('mesa')?' · toque na carta igual para pegar':''}</p><div class="smao">${st.mesa.map(c=>`<button class="cbtn" data-mesa="1" ${pega(c)?'':'disabled'}>${cartaHTML(c,pega(c)?'brilha':'')}</button>`).join('')||'<span class="muted">vazia</span>'}</div>
+  <p style="margin:10px 0 4px"><b>Sua mão</b>${g.vez&&!g.fim?(sc?'':' · escolha uma carta'):''}</p><div class="smao">${mao.map((c,q)=>`<button class="cbtn${q===rouSel?' sel':''}" data-q="${q}" ${g.vez&&!g.fim?'':'disabled'} style="${q===rouSel?'transform:translateY(-8px)':''}">${cartaHTML(c,q===rouSel?'sel':'')}</button>`).join('')||'<span class="muted">vazia</span>'}</div>
+  <div class="row" style="margin-top:8px">${g.vez&&sc&&!o.length?`<button class="btn main" id="rdesc">⬇️ Colocar na mesa</button>`:''}</div>
+  ${g.vez&&sc&&o.length?'<p class="muted" style="font-size:13px">Essa carta pega alguma coisa: toque onde brilha. Depois você joga de novo.</p>':''}${temWebGL()&&!M3D_FALHOU?'<p style="margin-top:10px"><button class="slink" id="m3dq">🧊 Sentar à mesa em 3D</button></p>':''}`;
+  el.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.id==='m3dq'){salaLS('rouba3d',{m:'3d'});MP.rouba.render(el,g);return}if(!g.vez)return;
+   if(b.dataset.q!=null){escolhe(+b.dataset.q);return}let a=null;if(b.id==='rroub')a='roubar';else if(b.id==='rmeu')a='meu';else if(b.dataset.mesa)a='mesa';else if(b.id==='rdesc')a='mesa_por';if(a)faz(a)}},
+ cpu(st0,me,nome){const st=rouNorm(st0),mao=st.mao[me];let m=null;
+  mao.forEach((c,q)=>{const o=rouOpcoes(st,me,c);for(const [a,pt] of [['roubar',100+st.monte[outroP(me)].length],['mesa',10+st.mesa.filter(x=>x.v===c.v).length],['meu',5]])if(o.includes(a)&&(!m||pt>m.pt))m={q,a,pt}});
+  if(!m)m={q:Math.floor(Math.random()*mao.length),a:'mesa_por'};return rouAcao(st,me,m.q,m.a,nome)}};
 
 /* --- Buraco (simplificado: sequências do mesmo naipe, 2 é curinga, bate com canastra) --- */
 const BUR_PTS=v=>v===1?15:v<=3?10:v<=7?5:10;/* Ás 15 · 2 e 3 valem 10 · 4 a 7 valem 5 · 8 a K valem 10 */
@@ -9654,9 +9673,9 @@ function bur3dMonta(T,api){const host=api.host;
  const mesaG=new T.Group();mesa.add(mesaG);const alvos=[],zAlvos=[];let brilhos=[];
  /* a minha mão: cartas em leque presas na câmera (camada 1, para a câmera da mesa não ver) */
  cena.add(cam);cam.layers.enable(1);const maoG=new T.Group();cam.add(maoG);const maoAlvos=[],matsB={};let maoK='',maoHover='';
- const matB=c=>{const k=c.v+c.n;return matsB[k]=matsB[k]||new T.MeshBasicMaterial({map:burCartaTex(T,c,true)})},bordaB=new T.MeshBasicMaterial({color:'#e8e2d4'});
+ const matB=c=>{const k=c.v+c.n;return matsB[k]=matsB[k]||new T.MeshBasicMaterial({map:burCartaTex(T,c,true),toneMapped:false})},bordaB=new T.MeshBasicMaterial({color:'#e8e2d4',toneMapped:false});
  const corSel=new T.MeshBasicMaterial({color:'#ff6b8b',depthTest:false}),corNova=new T.MeshBasicMaterial({color:'#39ff14',depthTest:false,toneMapped:false});
- const geoFundo=new T.PlaneGeometry(BUR_CW+.014,BUR_CH+.014),geoNova=new T.PlaneGeometry(BUR_CW+.048,BUR_CH+.048);
+ const geoFundo=new T.PlaneGeometry(BUR_CW+.014,BUR_CH+.014),geoNova=new T.PlaneGeometry(BUR_CW+.012,BUR_CH+.012);
  const geoFaixaNova=new T.PlaneGeometry(BUR_CW+.035,.026);
  function poeMao(i){const cs=burOrdemMao(i.st.mao[i.me]),sel=i.selSet||new Set(),novas=new Set((i.st.nova||{})[i.me]||[]);
   const D=.92,vh=2*D*Math.tan(cam.fov*Math.PI/360),vw=vh*cam.aspect,k=cs.map(c=>c.id).join()+'|'+[...sel].join()+'|'+[...novas].join()+'|'+vw.toFixed(3);if(k===maoK)return;maoK=k;
@@ -9832,9 +9851,9 @@ function m3dMonta(T,api,G){const host=api.host,CW=G.cw,CH=G.ch;
  const mesaG=new T.Group();mesa.add(mesaG);const alvos=[],zAlvos=[];let brilhos=[];
  /* a minha mão: leque preso na câmera (camada 1, a câmera da mesa não vê) */
  cena.add(cam);cam.layers.enable(1);const maoG=new T.Group();cam.add(maoG);const maoAlvos=[],matsB={};let maoK='',maoHover='';
- const matB=c=>{const k=chaveC(c);return matsB[k]=matsB[k]||new T.MeshBasicMaterial({map:G.tex(T,c,true)})},bordaB=new T.MeshBasicMaterial({color:'#e8e2d4'});
- const corSel=new T.MeshBasicMaterial({color:'#ff6b8b',depthTest:false}),corPode=new T.MeshBasicMaterial({color:'#39ff14',depthTest:false,toneMapped:false}),escuro=new T.MeshBasicMaterial({color:'#000',transparent:true,opacity:.38,depthTest:false});
- const geoFundo=new T.PlaneGeometry(CW+.016,CH+.016),geoPode=new T.PlaneGeometry(CW+.04,CH+.04),geoTampa=new T.PlaneGeometry(CW,CH);
+ const matB=c=>{const k=chaveC(c);return matsB[k]=matsB[k]||new T.MeshBasicMaterial({map:G.tex(T,c,true),toneMapped:false})},bordaB=new T.MeshBasicMaterial({color:'#e8e2d4',toneMapped:false});
+ const corSel=new T.MeshBasicMaterial({color:'#ff6b8b',depthTest:false}),corPode=new T.MeshBasicMaterial({color:'#39ff14',depthTest:false,toneMapped:false}),escuro=new T.MeshBasicMaterial({color:'#000',transparent:true,opacity:.2,depthTest:false});
+ const geoFundo=new T.PlaneGeometry(CW+.012,CH+.012),geoPode=new T.PlaneGeometry(CW+.012,CH+.012),geoTampa=new T.PlaneGeometry(CW,CH);
  function poeMao(i){const cs=G.mao(i),grande=cs.length===1&&G.maoGrande;
   const D=.92,vh=2*D*Math.tan(cam.fov*Math.PI/360),vw=vh*cam.aspect,k=cs.map(c=>c.id+(c.pode?'+':'')+(c.sel?'*':'')+(c.apaga?'-':'')).join()+'|'+vw.toFixed(3);if(k===maoK)return;maoK=k;
   while(maoG.children.length)maoG.remove(maoG.children[0]);maoAlvos.length=0;const n=cs.length;if(!n)return;
@@ -9948,39 +9967,40 @@ const M3D_UNO={id:'uno',cw:.135,ch:.2,maoGrande:false,lustre:'#8a2f3f',
  lupa(z,i){const st=i.st;if(z.t==='monte')return`<b>Monte</b><span>${st.monte.length} cartas viradas para baixo</span>`;if(z.t==='lixo')return`<b>Carta de cima</b><div class="zc">${unoHTML(st.topo)}</div><span>Cor da vez: <b style="color:${UNO_COR[st.cor]}">${UNO_NC[st.cor]}</b></span>`;return''}};
 
 /* ---------- Rouba Monte na mesa ---------- */
-const M3D_ROUBA={id:'rouba',cw:.14,ch:.196,maoGrande:true,lustre:'#3a4f8a',
+const M3D_ROUBA={id:'rouba',cw:.14,ch:.196,lustre:'#3a4f8a',
  tex:(T,c,mao)=>burCartaTex(T,c,mao),chave:c=>c?c.v+c.n:'x',
- mao(i){const st=i.st;if(!i.vez||!st.carta||i.fim)return[];const o=rouOpcoes(st,i.me);return[{id:'carta',c:st.carta,pode:!o.length}]},
- opN:()=>0,
- ehAcao(al,i){if(!i.vez||i.fim)return false;const o=rouOpcoes(i.st,i.me);return al==='mesa_por'?!o.length:o.includes(al)},
- desenha(K,i){const st=i.st,me=i.me,op=i.op,o=i.vez&&!i.fim?rouOpcoes(st,me):[],c=st.carta,{T}=K;
-  /* baralho e a carta da vez, à esquerda */
-  const nB=st.bar.length;if(nB){const p=K.pilha(nB,-.56,-.08,.05);K.zona(p,{t:'bar'})}K.rotulo(`Baralho ${nB}`,-.56,-.25,'#ffd27a');
-  if(c){const m=K.cartaM(c);m.position.set(-.56,.09,.16);m.rotation.x=-.5;K.mesaG.add(m);K.porCarta.vez=m;K.zona(m,{t:'vez'});K.brilho(.24,.3,'#ffd27a',-.56,.17,true);K.rotulo(i.vez?'Sua carta':'Carta da vez',-.56,.34,'#ffd27a')}
+ sel:i=>i.vez&&!i.fim&&i.rouSel>=0?i.st.mao[i.me][i.rouSel]:null,
+ mao(i){const st=i.st,me=i.me,jog=i.vez&&!i.fim;return st.mao[me].map((c,q)=>({id:String(q),c,sel:jog&&i.rouSel===q,pode:jog&&i.rouSel!==q&&rouOpcoes(st,me,c).length>0}))},
+ opN:i=>i.st.mao[i.op].length,
+ ehAcao(al,i){const c=M3D_ROUBA.sel(i);if(!c)return false;const o=rouOpcoes(i.st,i.me,c);return al==='mesa_por'?!o.length:o.includes(al)},
+ desenha(K,i){const st=i.st,me=i.me,op=i.op,c=M3D_ROUBA.sel(i),o=c?rouOpcoes(st,me,c):[];
+  /* baralho à esquerda */
+  const nB=st.bar.length;if(nB){const p=K.pilha(nB,-.56,0,.05);K.zona(p,{t:'bar'})}K.rotulo(`Baralho ${nB}`,-.56,-.17,'#ffd27a');
   /* mesa: as cartas abertas no meio */
   const n=st.mesa.length,porFila=6,filas=Math.ceil(n/porFila)||1,gx=.165,gz=.23;
-  st.mesa.forEach((x,k)=>{const f=Math.floor(k/porFila),qn=Math.min(porFila,n-f*porFila),col=k%porFila,px=.08+(col-(qn-1)/2)*gx,pz=(f-(filas-1)/2)*gz;const m=K.cartaM(x);m.position.set(px,.0012,pz);m.rotation.y=((k*37)%7-3)*.02;K.mesaG.add(m);K.porCarta['m'+k]=m;
-   const pega=c&&x.v===c.v;K.alvo(m,'mesa',{t:'mesa'});if(pega&&o.includes('mesa'))K.brilho(K.CW+.08,K.CH+.08,'#7cf29a',px,pz,true)});
-  if(!n)K.rotulo('Mesa vazia',.08,0,'#9aa0a8');
-  {const hit=K.caixaHit(Math.max(.5,Math.min(porFila,n)*gx+.1),filas*gz+.08,.08,0,null,null);hit.userData.alvo='mesa_por';K.alvo(hit,'mesa_por',null);if(i.vez&&!i.fim&&!o.length)K.brilho(Math.max(.5,Math.min(porFila,Math.max(1,n))*gx+.14),filas*gz+.14,'#ffd27a',.08,0,true)}
+  st.mesa.forEach((x,k)=>{const f=Math.floor(k/porFila),qn=Math.min(porFila,n-f*porFila),col=k%porFila,px=.04+(col-(qn-1)/2)*gx,pz=(f-(filas-1)/2)*gz;const m=K.cartaM(x);m.position.set(px,.0012,pz);m.rotation.y=((k*37)%7-3)*.02;K.mesaG.add(m);K.porCarta['m'+k]=m;
+   K.alvo(m,'mesa',{t:'mesa'});if(c&&x.v===c.v)K.brilho(K.CW+.08,K.CH+.08,'#7cf29a',px,pz,true)});
+  if(!n)K.rotulo('Mesa vazia',.04,0,'#9aa0a8');
+  {const hit=K.caixaHit(Math.max(.5,Math.min(porFila,n)*gx+.1),filas*gz+.08,.04,0,null,null);hit.userData.alvo='mesa_por';K.alvo(hit,'mesa_por',null);if(c&&!o.length)K.brilho(Math.max(.5,Math.min(porFila,Math.max(1,n))*gx+.14),filas*gz+.14,'#ffd27a',.04,0,true)}
   /* os montes: o meu perto de mim, o do outro perto dele (a carta de cima virada para cima) */
-  const monte=(p,z,meu)=>{const L=st.monte[p],nn=L.length,x=.5;if(nn){const pl=K.pilha(nn-1,x,z,meu?-.08:.08);const tp=K.cartaM(L[nn-1]);tp.position.set(x,pl.position.y*2+.002,z);tp.rotation.y=meu?-.08:.08;K.mesaG.add(tp);K.porCarta[p]=tp}
+  const monte=(p,z,meu)=>{const L=st.monte[p],nn=L.length,x=.56;if(nn){const pl=K.pilha(nn-1,x,z,meu?-.08:.08);const tp=K.cartaM(L[nn-1]);tp.position.set(x,pl.position.y*2+.002,z);tp.rotation.y=meu?-.08:.08;K.mesaG.add(tp);K.porCarta[p]=tp}
    const al=meu?'meu':'roubar';K.caixaHit(K.CW+.08,K.CH+.08,x,z,al,{t:'monte',p});K.rotulo(`${meu?'Seu monte':'Monte de '+i.opInfo.nome} ${nn}`,x,z+(meu?.17:-.17),meu?'#7cf29a':'#7ef0ff');
    if(o.includes(al))K.brilho(.3,.36,meu?'#7cf29a':'#ff6b8b',x,z,true)};
-  monte(me,.5,true);monte(op,-.5,false)},
- anima(K,t){const m=K.porCarta.vez;if(m)m.position.y=.09+Math.sin(t*2)*.012},
- eventos(K,a,i){const st=i.st,me=i.me,op=i.op,agora={carta:st.carta&&st.carta.v+st.carta.n,mesa:st.mesa.length,mo:{[me]:st.monte[me].length,[op]:st.monte[op].length},vez:st.vez};if(!a)return agora;
-  const quem=a.vez,de=quem===op?K.DE_OP:K.DE_EU;
+  monte(me,.45,true);monte(op,-.45,false)},
+ eventos(K,a,i){const st=i.st,me=i.me,op=i.op,agora={mesa:st.mesa.length,mo:{[me]:st.monte[me].length,[op]:st.monte[op].length},mao:{[me]:st.mao[me].length,[op]:st.mao[op].length},vez:st.vez};if(!a)return agora;
+  const quem=st.mao[op].length<a.mao[op]?op:st.mao[me].length<a.mao[me]?me:a.vez,de=quem===op?K.DE_OP:K.DE_EU;
   if(st.mesa.length>a.mesa){const m=K.porCarta['m'+(st.mesa.length-1)];if(m)K.voa(st.mesa[st.mesa.length-1],de,m)}
-  for(const p of [me,op])if(st.monte[p].length>a.mo[p]&&K.porCarta[p])K.voa(st.monte[p][st.monte[p].length-1],p===me?K.DE_EU:K.DE_OP,K.porCarta[p],true,.6);
+  for(const p of [me,op])if(st.monte[p].length>a.mo[p]&&K.porCarta[p])K.voa(st.monte[p][st.monte[p].length-1],quem===op?K.DE_OP:K.DE_EU,K.porCarta[p],true,.6);
   if(quem===op&&(st.mesa.length!==a.mesa||st.monte[op].length!==a.mo[op]))K.reage('jogar',.8);
   if(st.monte[op].length===0&&a.mo[op]>0){K.reage('triste',1.6);K.bolha('😱',2.5)}if(st.monte[me].length===0&&a.mo[me]>0){K.reage('dancar',1.6);K.bolha('😎',2.5)}
   return agora},
- msg(i){const st=i.st;if(i.fim)return'';if(!i.vez)return esc(st.msg||'')||'⏳ Vez de '+esc(i.opInfo.nome);const o=rouOpcoes(st,i.me);
+ msg(i){const st=i.st;if(i.fim)return'';if(!i.vez)return esc(st.msg||'')||'⏳ Vez de '+esc(i.opInfo.nome);const c=M3D_ROUBA.sel(i);
+  if(!c)return st.mao[i.me].some(x=>rouOpcoes(st,i.me,x).length)?'👆 Escolha uma carta da mão (as com borda verde pegam alguma coisa!)':'👆 Escolha uma carta da sua mão';
+  const o=rouOpcoes(st,i.me,c);
   if(o.includes('roubar'))return'😈 Dá para <b>roubar</b>! Toque no monte do outro';if(o.includes('mesa'))return'👀 Tem carta igual na mesa: toque nela';if(o.includes('meu'))return'⭐ Igual ao seu monte: toque no seu monte';
-  return'Nenhuma igual: toque na <b>mesa</b> (ou na sua carta) para colocar'},
- hud(i){if(!i.vez||i.fim)return'';const o=rouOpcoes(i.st,i.me);return o.length?'':'<button data-ac="mesa_por">⬇️ Colocar na mesa</button>'},
- lupa(z,i){const st=i.st;if(z.t==='bar')return`<b>Baralho</b><span>${st.bar.length} cartas</span>`;if(z.t==='vez')return`<b>Carta da vez</b><div class="zc">${cartaHTML(st.carta)}</div>`;
+  return'Nenhuma igual: toque na <b>mesa</b> para colocar (ou toque de novo na carta)'},
+ hud(i){const c=M3D_ROUBA.sel(i);if(!c)return'';return rouOpcoes(i.st,i.me,c).length?'':'<button data-ac="mesa_por">⬇️ Colocar na mesa</button>'},
+ lupa(z,i){const st=i.st;if(z.t==='bar')return`<b>Baralho</b><span>${st.bar.length} cartas</span>`;
   if(z.t==='monte'){const L=st.monte[z.p];return`<b>${z.p===i.me?'Seu monte':'Monte de '+esc(i.opInfo.nome)} · ${L.length} carta${L.length===1?'':'s'}</b>${L.length?`<div class="zc">${cartaHTML(L[L.length-1])}</div>`:''}`}
   if(z.t==='mesa')return`<b>Mesa · ${st.mesa.length} cartas</b><div class="zc">${st.mesa.map(c=>cartaHTML(c)).join('')}</div>`;return''}};
 
