@@ -225,6 +225,10 @@ small,.muted{color:var(--muted)}
 .b3dzoom{position:fixed;z-index:75;pointer-events:none;max-width:min(720px,96vw);background:rgba(22,10,34,.95);color:#fff;border:2px solid #ffd27a;border-radius:14px;padding:8px 10px;box-shadow:0 10px 30px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:5px;font-size:14px}.b3dzoom[hidden]{display:none}.b3dzoom>span{color:#d8c8f0;font-size:13px}.b3dzoom .zc{display:flex;flex-wrap:wrap;gap:3px}
 @media (max-width:980px){.bur3d{grid-template-columns:minmax(0,1fr) minmax(220px,300px);height:auto}.bur3d .b3col{grid-column:1/-1;height:max(360px,calc(100vh - 200px))}}
 @media (max-width:760px){.bur3d,.bur{grid-template-columns:1fr}.bur3d .b3col{height:70vh}.b3chcol .schat{height:260px}.b3side .b3daer{max-width:420px;width:100%;margin:0 auto}}
+.m3dlay{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,min(340px,calc(100vh - 300px)));gap:10px;height:max(400px,calc(100vh - 230px))}.m3dlay .b3d{height:auto;flex:1;min-height:0;margin:0}.m3dinfo{font-size:13px;color:var(--muted,#cbb)}.m3dmsg{top:8px!important;bottom:auto!important;white-space:normal!important;text-align:center;font-size:13px!important;max-width:70%!important}.m3dferr{left:auto!important;right:12px;bottom:34%!important;transform:none!important;flex-direction:column;align-items:stretch!important}
+.m3dferr button{border:0;border-radius:999px;padding:8px 14px;font:inherit;font-size:15px;font-weight:900;cursor:pointer;background:#ffd27a;color:#2a1600}.unopulsa{animation:unopul .6s infinite alternate}@keyframes unopul{from{transform:scale(1)}to{transform:scale(1.15)}}
+@media (max-width:760px){.m3dlay{grid-template-columns:1fr;height:auto}.m3dlay .b3col{height:68vh}.m3dlay .b3daer{max-width:360px;margin:0 auto}}
+@media (pointer:coarse) and (max-height:520px){.m3dlay{grid-template-columns:minmax(0,1fr) 34vh;height:calc(100svh - 90px)}.m3dlay .b3col{height:auto}.m3dferr button{padding:10px 16px;font-size:16px}}
 .b3d{position:relative;width:100%;height:clamp(280px,52vh,540px);border-radius:16px;overflow:hidden;background:#1a1024;margin:4px 0 6px}.b3dcv{width:100%;height:100%;display:block;cursor:pointer}.b3dload{display:grid;place-items:center;height:100%;color:#ffd6f2;font-weight:800}
 .b3dhud{position:absolute;inset:0;pointer-events:none}.b3dmsg{position:absolute;left:50%;bottom:27%;transform:translateX(-50%);white-space:nowrap;background:rgba(22,10,34,.85);color:#fff;border:2px solid #7cf29a;border-radius:14px;padding:6px 14px;font-size:14px;max-width:96%;border-radius:999px}
 .bjogos{display:flex;flex-wrap:wrap;gap:8px}.bjogo{display:flex;gap:2px;padding:4px;border:1px dashed var(--line);border-radius:8px;align-items:center;cursor:pointer}.bjogo.can{border:2px solid #ffd27a}.bjogo small{margin-left:4px;color:#ffd27a}
@@ -2894,6 +2898,8 @@ function ajudaAbre(){if($('#ajudaC')){ajudaFecha();return}const c=ajudaCtx(),who
    ['O que é a melhor de 3?','Depois de 2 partidas seguidas da mesma dupla, o jogo sugere uma terceira para decidir. O placar da série aparece em cima do tabuleiro.'],
    ['Quem começa?','Na mesma dupla, quem começa vai alternando a cada partida.'],
    ...(c.solo?[]:[['Como falo com o outro jogador?','Use o chat da partida, ao lado do jogo.']]),
+   ...(c.j==='uno'?[['Como jogo UNO na mesa em 3D?','As cartas que <b>brilham em verde</b> na sua mão são as que você pode jogar: toque numa delas. Se nenhuma serve, toque no <b>monte</b> para comprar e depois em <b>Passar a vez</b>. Com uma carta só, aperte <b>UNO!</b> bem rápido. A <b>câmera da mesa</b>, ao lado, mostra tudo de cima. Para voltar à mesa simples, use <b>Ver a mesa simples (2D)</b>.']]:[]),
+   ...(c.j==='rouba'?[['Como jogo Rouba Monte na mesa em 3D?','A sua carta da vez aparece grande embaixo. O que dá para fazer <b>brilha</b> na mesa: toque no monte do outro para <b>roubar</b>, numa carta igual da mesa para pegar, ou no seu monte. Se nada brilhar, toque na mesa (ou em <b>Colocar na mesa</b>). A <b>câmera da mesa</b>, ao lado, mostra tudo de cima.']]:[]),
    ...(c.j==='buraco'?[['Como uso a mesa em 3D?','Toque nas cartas da sua mão (embaixo da cena) para escolher; os botões <b>Baixar</b> e <b>Descartar</b> aparecem no canto da cena. A <b>câmera da mesa</b>, ao lado, mostra tudo de cima. Passe o mouse (ou toque) num jogo para ver as cartas de perto. Arraste a cena para olhar em volta.'],['Dá para conversar?','Sim, pelo chat ao lado da mesa. Contra o computador, quem responde é o robô.'],['Como volto para a mesa simples?','No link <b>Ver a mesa do jeito simples (2D)</b>, embaixo do chat.']]:[])]}
  else if(c.k==='vlj'){const J=VLJ[c.j]||{n:'',ic:''};t=`${J.ic} ${J.n}`;i=J.aj||'';q=(J.q||[]).concat([['Onde vejo o meu recorde?','No alto, ao lado do nome do jogo. Cada modo tem o seu recorde.'],['Como saio?','No <b>✕</b> lá em cima (ou na tecla Esc). Você volta para o parque.']])}
  else if(c.k==='desafio'){t=placeName(c.loc);i=HELP[c.loc];q=AJ.desafio.q}
@@ -9178,7 +9184,7 @@ const ROBO_FALAS=[[/\b(oi|ol[aá]|eae|e a[ií]|bom dia|boa tarde|boa noite)\b/i,
 const ROBO_GERAL=['Bip-bop! Entendi.','Estou pensando na minha jogada… 🤔','Que mesa animada!','Gostei da conversa! Agora é hora de brilhar.','Anotado no meu chip de memória 💾'];
 function salaRoboResponde(s,x){const L=(ROBO_FALAS.find(([re])=>re.test(x))||[0,ROBO_GERAL])[1];const r=L[Math.floor(Math.random()*L.length)];
  setTimeout(()=>{if(!SALA||SALA.cur!==s)return;const c={u:'cpu',x:r,t:Date.now()};s.chat.push(c);salaChatAdd(c);tone(980,.05,'square',.03)},900+Math.random()*900)}
-function salaChatAdd(c){try{if(BUR3D&&SALA&&c.u!==SALA.eu)BUR3D.fala(c.x)}catch(e){}const box=SALA&&$('#smsgs',SALA.box);if(!box)return;const d=document.createElement('div');d.className='smsg '+(c.u===SALA.eu?'eu':'ele');
+function salaChatAdd(c){try{if(BUR3D&&SALA&&c.u!==SALA.eu)BUR3D.fala(c.x);if(M3D&&SALA&&c.u!==SALA.eu)M3D.fala(c.x)}catch(e){}const box=SALA&&$('#smsgs',SALA.box);if(!box)return;const d=document.createElement('div');d.className='smsg '+(c.u===SALA.eu?'eu':'ele');
  const s=SALA.cur,nm=c.u===SALA.eu?'você':(c.u===s.a?salaNome(s.na,s.a):salaNome(s.nb,s.b));d.innerHTML=`<small>${esc(nm)}</small>${esc(c.x)}`;box.appendChild(d);box.scrollTop=box.scrollHeight}
 function salaJogar(estado,fim){const Z=SALA,s=Z&&Z.cur;if(!s)return;const res=fim?salaRes(fim):'';
  if(s.local){s.estado=estado;s.v++;s.fim=fim||'';if(fim)salaRegistraLocal(s,res);salaTab();salaStatus();if(fim)salaFimSom();else salaCpu();return}
@@ -9453,13 +9459,27 @@ function unoPassa(st,me,nome){const n=clone(st),multa=unoMulta(n);n.comprou=fals
 let unoSel=-1;
 MP.uno={ini:()=>{const d=unoBaralho();const mao={a:d.splice(0,7),b:d.splice(0,7)};let i=d.findIndex(k=>/^\d$/.test(k.v));const topo=d.splice(i,1)[0];return{mao,monte:d,lixo:[],topo,cor:topo.c,vez:'a',comprou:false,msg:''}},
  render(el,g){const st=g.st,me=g.papel,op=outroP(me),mao=st.mao[me];if(!g.vez)unoSel=-1;
+  if(m3dQuer('uno')){
+   const joga=(q,cor)=>{const r=unoJoga(st,me,q,cor,g.nome);unoSel=-1;g.jogar(r[0],r[1])};
+   const pendAberto=()=>{const pend=st.unoPendente;return pend&&Date.now()<pend.ate?pend:null};
+   const acao=(ac,ds)=>{if(g.fim)return;const pend=pendAberto();
+    if(ac==='uno'){if(mao.length!==1){toast('Aperte UNO quando ficar com uma carta.');return}if(!pend||pend.papel!==me){toast(st.unoPendente?'O tempo de chamar UNO acabou.':'Você já chamou UNO.');return}const n=clone(st);delete n.unoPendente;n.msg=(n.msg?n.msg+' ':'')+`${g.nome(me)} gritou UNO!`;g.jogar(n,'');return}
+    if(!g.vez)return;if(pend){toast(pend.papel===me?'Você tem uma carta. Aperte UNO!':'Aguarde a chamada de UNO.');return}
+    if(ac==='compra'||ac==='monte'){if(st.comprou){toast('Você já comprou. Jogue ou passe a vez.');return}const r=unoCompra(st,me,g.nome);g.jogar(r[0],r[1]);return}
+    if(ac==='passa'){if(!st.comprou)return;const r=unoPassa(st,me,g.nome);g.jogar(r[0],r[1]);return}
+    if(ac==='cor'&&unoSel>=0){joga(unoSel,ds.cor);return}};
+   const maoClique=id=>{if(!g.vez||g.fim)return;const pend=pendAberto();if(pend){toast(pend.papel===me?'Você tem uma carta. Aperte UNO!':'Aguarde a chamada de UNO.');return}const q=+id,k=mao[q];if(!k)return;
+    if(!unoPode(st,k)){toast('Essa não serve: precisa ser da mesma cor ou do mesmo número.');tone(200,.06,'square',.02);return}
+    if(k.c==='w'){unoSel=unoSel===q?-1:q;MP.uno.render(el,g);return}joga(q,null)};
+   m3dRender(M3D_UNO,el,g,{info:`${esc(g.nome(op))} tem <b>${st.mao[op].length}</b> cartas · você tem <b>${mao.length}</b>${st.msg?' · '+esc(st.msg):''}`,dados:{unoSel,acao,maoClique,clique:al=>acao(al)}});
+   return}
   el.innerHTML=`<p class="muted" style="margin:0 0 4px">O outro tem <b>${st.mao[op].length}</b> cartas${st.msg?' · '+esc(st.msg):''}</p>
   <div class="row" style="align-items:center;gap:14px;margin:4px 0 8px">${unoHTML(st.topo,'grande')}<span>Cor da vez: <b style="color:${UNO_COR[st.cor]}">${UNO_NC[st.cor]}</b></span>${g.vez&&!st.comprou?'<button class="btn" id="ucomp">Comprar 1</button>':''}${g.vez&&st.comprou?'<button class="btn" id="upass">Passar a vez</button>':''}</div>
   ${unoSel>=0?`<div class="row" style="gap:6px;margin-bottom:8px"><span>Escolha a cor:</span>${'rgby'.split('').map(c=>`<button class="btn" data-cor="${c}" style="background:${UNO_COR[c]};color:#fff;min-width:70px">${UNO_NC[c]}</button>`).join('')}</div>`:''}
   <p style="margin:6px 0 4px"><b>Suas cartas</b></p><div class="smao">${mao.map((k,i)=>`<button data-i="${i}" class="ubtn" ${g.vez&&unoPode(st,k)?'':'disabled'}>${unoHTML(k)}</button>`).join('')}</div>`;
-  el.querySelector('.row').insertAdjacentHTML('beforeend','<button class="btn main" id="uchama">UNO</button>');
+  el.querySelector('.row').insertAdjacentHTML('beforeend','<button class="btn main" id="uchama">UNO</button>');if(temWebGL()&&!M3D_FALHOU)el.insertAdjacentHTML('beforeend','<p style="margin-top:10px"><button class="slink" id="m3dq">🧊 Sentar à mesa em 3D</button></p>');
   if(st.unoPendente?.papel===me)el.querySelector('.row').insertAdjacentHTML('afterend','<p role="status">Ficou com uma carta! Você tem 3,5 segundos para apertar UNO.</p>');
-  el.onclick=e=>{const b=e.target.closest('button');if(!b||g.fim)return;
+  el.onclick=e=>{const b=e.target.closest('button');if(b&&b.id==='m3dq'){salaLS('uno3d',{m:'3d'});MP.uno.render(el,g);return}if(!b||g.fim)return;
    const pend=st.unoPendente,aberto=pend&&Date.now()<pend.ate;
    if(b.id==='uchama'){
     if(mao.length!==1){toast('Aperte UNO quando ficar com uma carta.');return}
@@ -9491,14 +9511,20 @@ function rouAcao(st,me,acao,nome){const op=outroP(me),n=clone(st),c=n.carta;
  n.mesa.push(c);n.msg=`${nome(me)} colocou na mesa.`;return rouProx(n,me,true,nome)}
 MP.rouba={ini:()=>{const d=baralho52();const mesa=d.splice(0,4);return{bar:d.slice(0,-1),mesa,monte:{a:[],b:[]},vez:'a',carta:d[d.length-1],msg:''}},
  render(el,g){const st=g.st,me=g.papel,op=outroP(me),o=g.vez?rouOpcoes(st,me):[];
+  if(m3dQuer('rouba')){
+   const faz=a=>{if(!g.vez||g.fim)return;const op2=rouOpcoes(st,me);if(a==='mesa_por'&&op2.length){toast(op2.includes('roubar')?'Dá para roubar o monte do outro! Toque nele.':op2.includes('mesa')?'Tem carta igual na mesa: toque nela.':'Sua carta é igual ao seu monte: toque nele.');return}
+    if(a!=='mesa_por'&&!op2.includes(a)){toast(a==='roubar'?'Só dá para roubar quando a sua carta é igual à de cima do monte do outro.':a==='meu'?'Só quando a sua carta é igual à de cima do seu monte.':'Essa carta da mesa não é igual à sua.');tone(200,.06,'square',.02);return}
+    const r=rouAcao(st,me,a,g.nome);g.jogar(r[0],r[1])};
+   m3dRender(M3D_ROUBA,el,g,{info:`Baralho: <b>${st.bar.length}</b> · seu monte <b>${st.monte[me].length}</b> · monte de ${esc(g.nome(op))} <b>${st.monte[op].length}</b>${st.msg?' · '+esc(st.msg):''}`,dados:{acao:a=>faz(a),clique:faz,maoClique:()=>faz('mesa_por')}});
+   return}
   el.innerHTML=`<p class="muted" style="margin:0 0 4px">Cartas no baralho: <b>${st.bar.length}</b>${st.msg?' · '+esc(st.msg):''}</p>
   <div class="row" style="gap:16px;align-items:flex-start;flex-wrap:wrap"><div><p class="muted" style="margin:0">Carta da vez</p>${cartaHTML(st.carta,'grande')}</div>
   <div><p class="muted" style="margin:0">Monte do outro (${st.monte[op].length})</p><button class="cbtn" id="rroub" ${o.includes('roubar')?'':'disabled'}>${cartaHTML(rouTopo(st.monte[op]),o.includes('roubar')?'brilha':'')}</button></div>
   <div><p class="muted" style="margin:0">Seu monte (${st.monte[me].length})</p><button class="cbtn" id="rmeu" ${o.includes('meu')?'':'disabled'}>${cartaHTML(rouTopo(st.monte[me]),o.includes('meu')?'brilha':'')}</button></div></div>
   <p style="margin:10px 0 4px"><b>Mesa</b>${g.vez&&o.includes('mesa')?' · toque na carta igual para pegar':''}</p><div class="smao">${st.mesa.map(c=>`<button class="cbtn" data-mesa="1" ${g.vez&&st.carta&&c.v===st.carta.v?'':'disabled'}>${cartaHTML(c,g.vez&&st.carta&&c.v===st.carta.v?'brilha':'')}</button>`).join('')||'<span class="muted">vazia</span>'}</div>
   <div class="row" style="margin-top:8px">${g.vez?`<button class="btn ${o.length?'ghost':'main'}" id="rdesc" ${o.length?'disabled title="Você tem uma jogada melhor"':''}>Colocar na mesa</button>`:''}</div>
-  ${g.vez&&o.length?'<p class="muted" style="font-size:13px">Quando dá para pegar uma carta, você precisa pegar e joga de novo.</p>':''}`;
-  el.onclick=e=>{if(!g.vez)return;const b=e.target.closest('button');if(!b||b.disabled)return;let a=null;if(b.id==='rroub')a='roubar';else if(b.id==='rmeu')a='meu';else if(b.dataset.mesa)a='mesa';else if(b.id==='rdesc')a='mesa_por';if(!a)return;const r=rouAcao(st,me,a,g.nome);g.jogar(r[0],r[1])}},
+  ${g.vez&&o.length?'<p class="muted" style="font-size:13px">Quando dá para pegar uma carta, você precisa pegar e joga de novo.</p>':''}${temWebGL()&&!M3D_FALHOU?'<p style="margin-top:10px"><button class="slink" id="m3dq">🧊 Sentar à mesa em 3D</button></p>':''}`;
+  el.onclick=e=>{const b0=e.target.closest('button');if(b0&&b0.id==='m3dq'){salaLS('rouba3d',{m:'3d'});MP.rouba.render(el,g);return}if(!g.vez)return;const b=e.target.closest('button');if(!b||b.disabled)return;let a=null;if(b.id==='rroub')a='roubar';else if(b.id==='rmeu')a='meu';else if(b.dataset.mesa)a='mesa';else if(b.id==='rdesc')a='mesa_por';if(!a)return;const r=rouAcao(st,me,a,g.nome);g.jogar(r[0],r[1])}},
  cpu(st,me,nome){const o=rouOpcoes(st,me);const a=o.includes('roubar')?'roubar':o.includes('mesa')?'mesa':o.includes('meu')?'meu':'mesa_por';return rouAcao(st,me,a,nome)}};
 
 /* --- Buraco (simplificado: sequências do mesmo naipe, 2 é curinga, bate com canastra) --- */
@@ -9732,6 +9758,225 @@ function bur3dMonta(T,api){const host=api.host;
   f.innerHTML=`<span>${n?`<b>${n}</b> carta${n>1?'s':''}${i.st.jogos[i.me].length?' · toque num jogo seu ou':''}`:'👇 Escolha cartas da mão'}</span><button data-ac="baixa" ${n>=3?'':'disabled'} title="Baixar um jogo novo com as cartas escolhidas">⬇️ Baixar</button><button data-ac="desc" ${n===1?'':'disabled'} title="Descartar a carta escolhida e passar a vez">🗑️ Descartar</button>${n?'<button data-ac="limpa" title="Desmarcar">✖</button>':''}`}
  api._destroi=()=>{cancelAnimationFrame(raf);ro.disconnect();cena.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)[].concat(o.material).forEach(m=>{if(m.map)m.map.dispose();m.dispose()})});R.dispose();try{R.forceContextLoss()}catch(e){}R2.dispose();try{R2.forceContextLoss()}catch(e){}host.innerHTML='';aer.innerHTML='';lupa.remove()};
  api.pronto=true;api._atualiza(api.info);raf=requestAnimationFrame(laco)}
+
+/* ===== UNO e Rouba Monte em 3D: o mesmo jeito do Buraco (você senta à mesa redonda do Salão, de frente para o adversário;
+   a sua mão fica em leque na parte de baixo da cena; a câmera da mesa mostra tudo de cima; arrastar a cena olha em volta) ===== */
+let M3D=null,M3D_FALHOU=false;
+const m3dQuer=j=>!M3D_FALHOU&&!BUR3D_FALHOU&&salaLS(j+'3d').m!=='2d'&&temWebGL();
+function unoCartaTex(T,k,mao){const cv=document.createElement('canvas');cv.width=280;cv.height=420;const x=cv.getContext('2d');x.scale(2,2);
+ if(!k){x.fillStyle='#fff';mundoRR(x,0,0,140,210,14);x.fill();x.fillStyle='#141414';mundoRR(x,7,7,126,196,10);x.fill();x.save();x.translate(70,105);x.rotate(-.5);x.fillStyle='#e53935';x.beginPath();x.ellipse(0,0,44,72,0,0,7);x.fill();x.restore();
+  x.save();x.translate(70,105);x.rotate(-.35);x.fillStyle='#ffd21a';x.font='900 italic 40px Nunito,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=6;x.strokeStyle='#141414';x.strokeText('UNO',0,2);x.fillText('UNO',0,2);x.restore()}
+ else{const cor=k.c==='w'?'#141414':UNO_COR[k.c],t=unoTxt(k.v);x.fillStyle='#fff';mundoRR(x,0,0,140,210,14);x.fill();x.fillStyle=cor;mundoRR(x,7,7,126,196,10);x.fill();
+  x.save();x.translate(70,105);x.rotate(-.5);if(k.c==='w'){const q=['#e74c3c','#2e86de','#f1c40f','#27ae60'];for(let i=0;i<4;i++){x.fillStyle=q[i];x.beginPath();x.moveTo(0,0);x.ellipse(0,0,44,70,0,i*Math.PI/2,(i+1)*Math.PI/2);x.closePath();x.fill()}}else{x.fillStyle='#fff';x.beginPath();x.ellipse(0,0,44,70,0,0,7);x.fill()}x.restore();
+  const big=t.length>2?34:t.length>1?50:66;x.textAlign='center';x.textBaseline='middle';x.font=`900 ${big}px Nunito,"Segoe UI Symbol","Segoe UI Emoji",Arial,sans-serif`;x.lineWidth=5;x.strokeStyle='#1b1b1b';
+  if(k.c==='w'){x.fillStyle='#fff';x.strokeText(t,70,108);x.fillText(t,70,108)}else{x.fillStyle=cor;x.strokeText(t,70,108);x.fillText(t,70,108)}
+  x.font=`900 ${t.length>1?20:28}px Nunito,"Segoe UI Symbol","Segoe UI Emoji",Arial,sans-serif`;x.fillStyle='#fff';x.lineWidth=3;x.strokeText(t,24,28);x.fillText(t,24,28);
+  x.save();x.translate(116,182);x.rotate(Math.PI);x.strokeText(t,0,0);x.fillText(t,0,0);x.restore()}
+ const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=16;return tx}
+function m3dCria(G,info){
+ const host=document.createElement('div');host.className='b3d m3dcena';host.innerHTML='<div class="b3dload">🎴 Puxando a cadeira na mesa de cartas…</div>';
+ const aerea=document.createElement('div');aerea.className='b3daer';aerea.innerHTML='<div class="b3dload">📷 Ligando a câmera…</div>';
+ const api={host,aerea,jogo:G.id,chave:info.chave,info,vivo:true,pronto:false,destroi(){api.vivo=false;if(api._destroi)api._destroi();if(M3D===api)M3D=null},atualiza(i){api.info=i;if(api._atualiza)api._atualiza(i)},fala(){}};
+ (async()=>{let T;try{THREE_P=THREE_P||import(MUNDO_THREE);T=await THREE_P}catch(e){THREE_P=null;api.falha();return}
+  if(!api.vivo)return;try{m3dMonta(T,api,G)}catch(e){console.error(e);api.falha()}})();
+ api.falha=()=>{M3D_FALHOU=true;api.destroi();toast('A mesa em 3D não abriu neste aparelho. Mostrando as cartas do jeito simples.');salaTab()};
+ return api}
+function m3dMonta(T,api,G){const host=api.host,CW=G.cw,CH=G.ch;
+ const R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});const prQ=prAuto(R,2);R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
+ host.innerHTML='';host.appendChild(R.domElement);R.domElement.className='b3dcv';
+ const hud=document.createElement('div');hud.className='b3dhud';hud.innerHTML='<div class="b3dmsg m3dmsg" hidden></div><div class="b3dferr m3dferr" hidden></div>';host.appendChild(hud);
+ hud.addEventListener('click',e=>{const b=e.target.closest('[data-ac]');if(b&&!b.disabled&&api.info.acao)api.info.acao(b.dataset.ac,b.dataset)});
+ const cena=new T.Scene();cena.background=new T.Color('#1a1024');cena.fog=new T.Fog('#2a1a30',14,30);
+ mundoBase(T,cena,{mesa:G.id});const E=MUNDO_EST.find(e=>e.j===G.id);
+ const cam=new T.PerspectiveCamera(56,1,.06,60);const olho=new T.Vector3(E.x+1.3,1.74,E.z),alvo0=new T.Vector3(E.x-.34,.81,E.z);
+ const lm=new T.SpotLight('#fff1d6',14,5,.75,.6,1.4);lm.position.set(E.x+.2,2.6,E.z);lm.target.position.set(E.x,.77,E.z);cena.add(lm,lm.target);
+ const lustre=new T.Mesh(new T.ConeGeometry(.32,.22,24,1,true),new T.MeshStandardMaterial({color:G.lustre||'#2f6b45',side:T.DoubleSide,emissive:'#14301f'}));lustre.position.set(E.x,2.45,E.z);cena.add(lustre);
+ const fio=new T.Mesh(new T.CylinderGeometry(.006,.006,1.5,6),new T.MeshStandardMaterial({color:'#222'}));fio.position.set(E.x,3.3,E.z);cena.add(fio);
+ const bulbo=new T.Mesh(new T.SphereGeometry(.07,12,8),new T.MeshBasicMaterial({color:'#fff3cf'}));bulbo.position.set(E.x,2.36,E.z);cena.add(bulbo);
+ const camObj=new T.Group();camObj.position.set(E.x,2.24,E.z);cena.add(camObj);const cinzaE=new T.MeshStandardMaterial({color:'#2b2f36',roughness:.4,metalness:.5});
+ camObj.add(new T.Mesh(new T.CylinderGeometry(.012,.012,.1,8),cinzaE));{const c=new T.Mesh(new T.BoxGeometry(.16,.08,.11),cinzaE);c.position.y=-.07;camObj.add(c);const l=new T.Mesh(new T.CylinderGeometry(.04,.045,.05,20),new T.MeshStandardMaterial({color:'#0b0d10',roughness:.2,metalness:.6}));l.position.y=-.13;camObj.add(l)}
+ const led=new T.Mesh(new T.SphereGeometry(.011,8,6),new T.MeshBasicMaterial({color:'#ff3b3b'}));led.position.set(.06,-.07,.056);camObj.add(led);
+ const aer=api.aerea,R2=new T.WebGLRenderer({antialias:true});R2.setPixelRatio(Math.max(1.5,Math.min(devicePixelRatio||1,2.5)));R2.outputColorSpace=T.SRGBColorSpace;R2.toneMapping=T.ACESFilmicToneMapping;R2.toneMappingExposure=1.05;
+ aer.innerHTML='';aer.appendChild(R2.domElement);R2.domElement.className='b3dcv';aer.insertAdjacentHTML('beforeend','<span class="b3dacap">📷 Câmera da mesa <i>●</i></span>');
+ const camA=new T.OrthographicCamera(-1,1,1,-1,.05,5),aFit={x:E.x,z:E.z,v:.84,h:.84};camA.position.set(E.x,2.12,E.z);camA.up.set(-1,0,0);camA.lookAt(E.x,.77,E.z);
+ /* mesa: grupo local com +z apontando para mim */
+ const mesa=new T.Group();mesa.position.set(E.x,.772,E.z);mesa.rotation.y=Math.PI/2;cena.add(mesa);
+ const geoC=new T.BoxGeometry(CW,.0022,CH),borda=new T.MeshStandardMaterial({color:'#e8e2d4',roughness:.8}),mats={},costas=new T.MeshStandardMaterial({map:G.tex(T,null),roughness:.55});
+ const chaveC=c=>G.chave(c),matC=c=>{const k=chaveC(c);return mats[k]=mats[k]||new T.MeshStandardMaterial({map:G.tex(T,c),roughness:.85})};
+ const cartaM=(c,face=true)=>{const m=new T.Mesh(geoC,[borda,borda,face&&c?matC(c):costas,costas,borda,borda]);return m};
+ /* adversário sentado do outro lado */
+ const opG=new T.Group();opG.position.set(E.x-1.3,0,E.z);opG.rotation.y=Math.PI/2;cena.add(opG);let B=null,opK='',nomeS=null,leque=new T.Group(),bolha=null,bolhaK='';opG.add(leque);
+ const sombraOp=new T.Mesh(new T.CircleGeometry(.4,24),new T.MeshBasicMaterial({color:'#000',transparent:true,opacity:.25,depthWrite:false}));sombraOp.rotation.x=-Math.PI/2;sombraOp.position.y=.013;opG.add(sombraOp);
+ function montaOp(i){const k=i.robo?'robo':JSON.stringify(i.av)+i.cor;if(k===opK&&B)return;opK=k;if(B){opG.remove(B.g);avDescarta(B.g)}B=i.robo?avRobo(T):avMontar(T,i.av,i.cor);B.g.position.y=.05;opG.add(B.g)}
+ function nomeOp(txt,vez){const k=txt+vez;if(nomeS&&nomeS.userData.k===k)return;if(nomeS){opG.remove(nomeS);nomeS.material.map.dispose();nomeS.material.dispose()}nomeS=mundoRotulo(T,(vez?'🟢 ':'')+txt,vez?'#7cf29a':'#7ef0ff');nomeS.userData.k=k;nomeS.scale.set(.8,.2,1);nomeS.position.set(0,1.84,0);opG.add(nomeS)}
+ function poeBolha(e){if(bolhaK===e)return;bolhaK=e;if(bolha){opG.remove(bolha);bolha.material.map.dispose();bolha.material.dispose();bolha=null}if(!e)return;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#fff';mundoRR(x,10,6,108,96,30);x.fill();x.beginPath();x.moveTo(40,100);x.lineTo(28,124);x.lineTo(62,100);x.fill();x.font='60px "Segoe UI Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,64,56);
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;bolha=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false,transparent:true}));bolha.renderOrder=12;bolha.scale.set(.3,.3,1);bolha.position.set(-.42,1.5,0);opG.add(bolha)}
+ function poeLeque(n){while(leque.children.length)leque.remove(leque.children[0]);const k=Math.min(n,16);leque.position.set(0,.9,.4);leque.rotation.x=-.3;
+  for(let i=0;i<k;i++){const a=(i-(k-1)/2)*Math.min(.16,1.4/Math.max(1,k)),p=new T.Group();p.rotation.z=-a;p.position.z=i*.003;leque.add(p);const m=cartaM(null,false);m.rotation.x=-Math.PI/2;m.position.set(0,CH*.55,0);p.add(m)}}
+ /* cartas da mesa */
+ const mesaG=new T.Group();mesa.add(mesaG);const alvos=[],zAlvos=[];let brilhos=[];
+ /* a minha mão: leque preso na câmera (camada 1, a câmera da mesa não vê) */
+ cena.add(cam);cam.layers.enable(1);const maoG=new T.Group();cam.add(maoG);const maoAlvos=[],matsB={};let maoK='',maoHover='';
+ const matB=c=>{const k=chaveC(c);return matsB[k]=matsB[k]||new T.MeshBasicMaterial({map:G.tex(T,c,true)})},bordaB=new T.MeshBasicMaterial({color:'#e8e2d4'});
+ const corSel=new T.MeshBasicMaterial({color:'#ff6b8b',depthTest:false}),corPode=new T.MeshBasicMaterial({color:'#39ff14',depthTest:false,toneMapped:false}),escuro=new T.MeshBasicMaterial({color:'#000',transparent:true,opacity:.38,depthTest:false});
+ const geoFundo=new T.PlaneGeometry(CW+.016,CH+.016),geoPode=new T.PlaneGeometry(CW+.04,CH+.04),geoTampa=new T.PlaneGeometry(CW,CH);
+ function poeMao(i){const cs=G.mao(i),grande=cs.length===1&&G.maoGrande;
+  const D=.92,vh=2*D*Math.tan(cam.fov*Math.PI/360),vw=vh*cam.aspect,k=cs.map(c=>c.id+(c.pode?'+':'')+(c.sel?'*':'')+(c.apaga?'-':'')).join()+'|'+vw.toFixed(3);if(k===maoK)return;maoK=k;
+  while(maoG.children.length)maoG.remove(maoG.children[0]);maoAlvos.length=0;const n=cs.length;if(!n)return;
+  const esc=grande?1.7:1,passo=Math.min(CW*.62,(vw*.84-CW)/Math.max(1,n-1)),base=-vh/2+CH*(grande?.62:.3);
+  cs.forEach((o,q)=>{const g=new T.Group(),x=(q-(n-1)/2)*passo;g.userData={id:o.id,y0:base-Math.abs(x)*.1+(o.sel?.05:o.pode?.02:0),q};g.position.set(x,g.userData.y0,-D);g.rotation.z=-x*.32;g.scale.setScalar(esc);
+   const m=new T.Mesh(geoC,[bordaB,bordaB,matB(o.c),bordaB,bordaB,bordaB]);m.rotation.x=Math.PI/2;m.userData.mao=o.id;m.userData.q=q;g.add(m);
+   if(o.sel||o.pode){const f=new T.Mesh(o.sel?geoFundo:geoPode,o.sel?corSel:corPode);f.position.z=-.002;f.renderOrder=30+q*2;g.add(f)}
+   if(o.apaga){const t=new T.Mesh(geoTampa,escuro);t.position.z=.002;t.renderOrder=31.6+q*2;g.add(t)}
+   m.renderOrder=31+q*2;[].concat(m.material).forEach(mt=>{mt.depthTest=false});g.traverse(o2=>o2.layers.set(1));maoAlvos.push(m);maoG.add(g)})}
+ const glowTex=mundoTex(T,128,128,(x,w)=>{const g=x.createRadialGradient(w/2,w/2,w*.2,w/2,w/2,w/2);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.55,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,w)});
+ const brilho=(w,h,cor,x,z,pulsa)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:glowTex,color:cor,transparent:true,opacity:.8,depthWrite:false,blending:T.AdditiveBlending}));m.rotation.x=-Math.PI/2;m.position.set(x,-.002,z);m.renderOrder=-1;mesaG.add(m);if(pulsa)brilhos.push(m);return m};
+ const rotulo=(txt,x,z,cor)=>{const s=mundoRotulo(T,txt,cor);s.scale.set(.3,.075,1);s.position.set(x,.03,z);mesaG.add(s);return s};
+ const pilha=(n,x,z,ry=0)=>{const h=Math.max(.003,Math.min(.06,n*.0012)),m=new T.Mesh(new T.BoxGeometry(CW,h,CH),[borda,borda,costas,costas,borda,borda]);m.position.set(x,h/2,z);m.rotation.y=ry;mesaG.add(m);return m};
+ const alvo=(o,al,z)=>{o.userData.alvo=al;if(z)o.userData.z=z;alvos.push(o);if(z)zAlvos.push(o);return o};
+ const zona=(o,z)=>{o.userData.z=z;zAlvos.push(o);return o};
+ const caixaHit=(w,h,x,z,al,zz)=>{const m=new T.Mesh(new T.BoxGeometry(w,.04,h),new T.MeshBasicMaterial({visible:false}));m.position.set(x,.02,z);mesaG.add(m);if(al)alvo(m,al,zz);else if(zz)zona(m,zz);return m};
+ const K={T,mesaG,CW,CH,cartaM,brilho,rotulo,pilha,alvo,zona,caixaHit,porCarta:{},voos:[]};
+ let antes=null,reacao='',reacaoT=0,fimVisto='';
+ function limpaMesa(){alvos.length=0;zAlvos.length=0;brilhos=[];K.porCarta={};const comp=new Set([borda,costas,...Object.values(mats)]);mesaG.traverse(o=>{if(o.isSprite){o.material.map.dispose();o.material.dispose()}else if(o.geometry){if(o.geometry!==geoC)o.geometry.dispose();[].concat(o.material).forEach(m=>{if(m&&!comp.has(m))m.dispose()})}});while(mesaG.children.length)mesaG.remove(mesaG.children[0])}
+ function desenha(i){limpaMesa();G.desenha(K,i);
+  mesaG.updateWorldMatrix(true,true);const bx=new T.Box3();zAlvos.forEach(o=>bx.expandByObject(o));if(!bx.isEmpty()){aFit.x=(bx.min.x+bx.max.x)/2;aFit.z=(bx.min.z+bx.max.z)/2;aFit.v=Math.max(.5,(bx.max.x-bx.min.x)/2+.12);aFit.h=Math.max(.5,(bx.max.z-bx.min.z)/2+.16)}try{tam()}catch(e){}}
+ /* voo de uma carta (de onde → até a carta na mesa) */
+ K.DE_OP=new T.Vector3(0,.25,-1.0);K.DE_EU=new T.Vector3(.05,.35,1.1);
+ K.voa=(c,de,mesh,face=true,dur=.55,ate=null)=>{const m=cartaM(c,face);mesaG.add(m);m.position.copy(de);const fim=ate?ate.clone():mesh?mesh.position.clone():new T.Vector3(0,.3,.95);if(mesh)mesh.visible=false;K.voos.push({m,de:de.clone(),ate:fim,mesh,t:0,dur,ry:mesh?mesh.rotation.y:0,some:!mesh&&!ate})};
+ K.reage=(r,t)=>{reacao=r;reacaoT=t};K.bolha=(e,s)=>{poeBolha(e);bolhaT=s};
+ let bolhaT=0;
+ api.fala=txt=>{if(balao){opG.remove(balao);balao.material.map.dispose();balao.material.dispose();balao=null}const c=document.createElement('canvas');c.width=640;c.height=220;const x=c.getContext('2d');
+  x.font='bold 34px Nunito,"Segoe UI Emoji",sans-serif';const pal=String(txt).slice(0,90).split(/\s+/),lin=[];let l='';for(const p of pal){const t2=l?l+' '+p:p;if(x.measureText(t2).width>580&&l){lin.push(l);l=p}else l=t2}if(l)lin.push(l);const L=lin.slice(0,3);
+  const h=40+L.length*42;x.fillStyle='#fff';mundoRR(x,10,10,620,h,30);x.fill();x.beginPath();x.moveTo(40,h-30);x.lineTo(0,h+40);x.lineTo(110,h+8);x.fill();x.fillStyle='#1b1430';x.textAlign='center';x.textBaseline='middle';L.forEach((t2,k)=>x.fillText(t2,320,30+k*42+20));
+  const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;balao=new T.Sprite(new T.SpriteMaterial({map:tx,depthTest:false,transparent:true}));balao.renderOrder=13;balao.scale.set(1.1,.378,1);balao.position.set(.78,1.38,0);opG.add(balao);balaoT=5;
+  if(B){reacao=/[?]/.test(txt)?'jogar':'acenar';reacaoT=1.2}};
+ let balao=null,balaoT=0;
+ /* olhar em volta arrastando; toque/clique escolhe o que está na mesa ou uma carta da mão */
+ let yaw=0,pitch=0,arr=null,volta=0;const cv=R.domElement;cv.style.touchAction='pan-y';
+ cv.addEventListener('pointerdown',e=>{arr={id:e.pointerId,x:e.clientX,y:e.clientY,mov:0};try{cv.setPointerCapture(e.pointerId)}catch(er){}});
+ cv.addEventListener('pointermove',e=>{if(!arr)return;const dx=e.clientX-arr.x,dy=e.clientY-arr.y;arr.x=e.clientX;arr.y=e.clientY;arr.mov+=Math.abs(dx)+Math.abs(dy);if(arr.mov>8){yaw=Math.max(-.9,Math.min(.9,yaw-dx*.004));pitch=Math.max(-.35,Math.min(.45,pitch-dy*.003));volta=3}});
+ cv.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!api.vivo)return;api.destroi();M3D_FALHOU=true;setTimeout(()=>salaTab(),400)});
+ const ray=new T.Raycaster(),vec=new T.Vector2();ray.layers.enableAll();
+ const achaMao=(e,c)=>{const r=c.getBoundingClientRect();vec.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(vec,cam);let m=null;for(const h of ray.intersectObjects(maoAlvos,false))if(!m||h.object.userData.q>m.userData.q)m=h.object;return m};
+ const acha=(e,c,camera,lista)=>{const r=c.getBoundingClientRect();vec.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(vec,camera);const h=ray.intersectObjects(lista,false);return h.length?h[0].object:null};
+ const lupa=document.createElement('div');lupa.className='b3dzoom';lupa.hidden=true;document.body.appendChild(lupa);let lupaK='',lupaT=0;
+ const lupaMostra=(z,x,y)=>{if(!z){lupa.hidden=true;lupaK='';return}const k=JSON.stringify(z);if(k!==lupaK){lupaK=k;lupa.innerHTML=G.lupa(z,api.info)}if(!lupa.innerHTML){lupa.hidden=true;return}lupa.hidden=false;const w=lupa.offsetWidth,h=lupa.offsetHeight;lupa.style.left=Math.max(6,Math.min(innerWidth-w-6,x+18))+'px';lupa.style.top=Math.max(6,y+20+h>innerHeight?y-h-14:y+20)+'px'};
+ const liga=(c,camera)=>{let p0=null;
+  c.addEventListener('pointerdown',e=>{p0={x:e.clientX,y:e.clientY}});
+  c.addEventListener('pointermove',e=>{if(p0&&e.buttons){if(Math.hypot(e.clientX-p0.x,e.clientY-p0.y)>8)lupaMostra(null);return}if(e.pointerType!=='mouse')return;if(camera===cam){const hm=achaMao(e,c);maoHover=hm?hm.userData.mao:'';if(hm){lupaMostra(null);c.style.cursor='pointer';return}}const o=acha(e,c,camera,zAlvos.concat(alvos));lupaMostra(o&&o.userData.z,e.clientX,e.clientY);c.style.cursor=o&&o.userData.alvo&&G.ehAcao(o.userData.alvo,api.info)?'pointer':''});
+  c.addEventListener('pointerleave',()=>{lupaMostra(null);maoHover=''});
+  c.addEventListener('pointerup',e=>{const mov=p0?Math.hypot(e.clientX-p0.x,e.clientY-p0.y):0;p0=null;if(mov>8)return;if(camera===cam){const hm=achaMao(e,c);if(hm){lupaMostra(null);api.info.maoClique&&api.info.maoClique(hm.userData.mao);return}}
+   const o=acha(e,c,camera,alvos.concat(zAlvos));if(!o)return;const al=o.userData.alvo;
+   if(al&&(G.ehAcao(al,api.info)||e.pointerType==='mouse')){lupaMostra(null);api.info.clique&&api.info.clique(al);return}
+   if(o.userData.z){lupaMostra(o.userData.z,e.clientX,e.clientY);clearTimeout(lupaT);lupaT=setTimeout(()=>lupaMostra(null),3200)}})};
+ liga(cv,cam);liga(R2.domElement,camA);cv.addEventListener('pointerup',()=>{arr=null});cv.addEventListener('pointercancel',()=>{arr=null});
+ const tam=()=>{const w=host.clientWidth||600,h=host.clientHeight||380;R.setSize(w,h,false);cam.aspect=w/Math.max(1,h);cam.fov=cam.aspect<1.1?64:54;cam.updateProjectionMatrix();maoK='';if(api.info&&api.pronto)poeMao(api.info);
+  const w2=aer.clientWidth||300,h2=aer.clientHeight||300,a2=w2/Math.max(1,h2),sA=Math.max(aFit.v,aFit.h/a2);R2.setSize(w2,h2,false);camA.position.set(aFit.x,2.04,aFit.z);camA.lookAt(aFit.x,.77,aFit.z);if(a2>=1){camA.left=-sA*a2;camA.right=sA*a2;camA.top=sA;camA.bottom=-sA}else{camA.left=-sA;camA.right=sA;camA.top=sA/a2;camA.bottom=-sA/a2}camA.updateProjectionMatrix()};
+ const ro=new ResizeObserver(()=>tam());ro.observe(host);ro.observe(aer);
+ let raf=0,t=0,ult=performance.now(),fora=0,quadro=0;const vAlvo=new T.Vector3(),fw=new T.Vector3();
+ function laco(tm){if(!api.vivo)return;raf=requestAnimationFrame(laco);if(!host.isConnected){if(++fora>20)api.destroi();return}fora=0;const dt=Math.min(.1,(tm-ult)/1000);ult=tm;t+=dt;
+  if(volta>0)volta-=dt;else if(!arr){yaw*=1-Math.min(1,dt*2);pitch*=1-Math.min(1,dt*2)}
+  cam.position.copy(olho);cam.position.y+=Math.sin(t*.9)*.006;fw.subVectors(alvo0,olho);const lado=Math.atan2(fw.x,fw.z)+yaw,inc=Math.atan2(fw.y,Math.hypot(fw.x,fw.z))+pitch;vAlvo.set(olho.x+Math.sin(lado)*Math.cos(inc),olho.y+Math.sin(inc),olho.z+Math.cos(lado)*Math.cos(inc));cam.lookAt(vAlvo);
+  if(B){const i=api.info;let modo='parado';if(reacaoT>0){reacaoT-=dt;modo=reacao}else if(i.fimRes==='op')modo='dancar';else if(i.fimRes==='eu')modo='triste';
+   avAnima(B,t,modo==='jogar'||modo==='triste'?'parado':modo);B.pE.rotation.x=B.pD.rotation.x=-1.5;B.raiz.position.y=modo==='dancar'?Math.abs(Math.sin(t*4))*.05:0;
+   const temLeque=G.opN(i)>0;
+   if(modo==='parado'||modo==='jogar'||modo==='triste'){if(temLeque){B.bE.rotation.set(-1.2,0,.42);B.bD.rotation.set(-1.2,0,-.42)}else{B.bE.rotation.set(-.55,0,.12);B.bD.rotation.set(-.55,0,-.12)}leque.visible=temLeque}
+   if(modo==='jogar'){const k=Math.sin(Math.min(1,(.8-reacaoT)/.8)*Math.PI);B.bD.rotation.set(-1.2-k*.45,0,-.42+k*.3);B.tronco.rotation.x=k*.12;B.cab.rotation.x=k*.3}else B.tronco.rotation.x=0;
+   if(modo==='triste'){B.cab.rotation.x=.38;B.cab.rotation.z=Math.sin(t*1.2)*.08}
+   if(modo==='dancar')leque.visible=false;
+   if(B.robo)B.olhos.forEach((o,k)=>{o.children[1].material.emissiveIntensity=1.3+Math.sin(t*3+k)*.4})}
+  if(bolhaT>0){bolhaT-=dt;if(bolhaT<=0)poeBolha(api.info.vez||api.info.fim?'':'💭')}
+  if(bolha)bolha.position.y=1.5+Math.sin(t*3)*.02;
+  if(balao){balaoT-=dt;balao.position.y=1.38+Math.sin(t*2.5)*.015;if(balaoT<=0){opG.remove(balao);balao.material.map.dispose();balao.material.dispose();balao=null}}
+  for(const g2 of maoG.children){const alvoY=g2.userData.y0+(g2.userData.id===maoHover?.03:0);g2.position.y+=(alvoY-g2.position.y)*Math.min(1,dt*12)}
+  for(const b of brilhos)b.material.opacity=.35+Math.sin(t*4)*.25;
+  if(G.anima)G.anima(K,t,dt);
+  for(let k=K.voos.length-1;k>=0;k--){const v=K.voos[k];v.t+=dt;const f=Math.max(0,Math.min(1,v.t/v.dur)),e=1-Math.pow(1-f,3);v.m.position.lerpVectors(v.de,v.ate,e);v.m.position.y+=Math.sin(f*Math.PI)*.12;v.m.rotation.y=v.ry*e;v.m.rotation.z=(1-e)*.6;if(v.some)v.m.scale.setScalar(1-f*.6);
+   if(f>=1){mesaG.remove(v.m);if(v.mesh)v.mesh.visible=true;K.voos.splice(k,1)}}
+  prQ(dt);R.render(cena,cam);led.material.color.setStyle(Math.sin(t*4)>0?'#ff3b3b':'#5a1010');if(aer.isConnected&&(++quadro%2===0||K.voos.length))R2.render(cena,camA)}
+ api._atualiza=i=>{poeMao(i);montaOp(i.opInfo);nomeOp(i.opInfo.nome,!i.vez&&!i.fim);K.voos.forEach(v=>{mesaG.remove(v.m)});K.voos=[];desenha(i);antes=G.eventos(K,antes,i);poeLeque(G.opN(i));
+  if(i.fim&&fimVisto!==i.fim){fimVisto=i.fim;K.bolha(i.fimRes==='op'?'🎉':i.fimRes==='eu'?'😮':'🤝',4)}else if(!i.fim){fimVisto='';if(bolhaT<=0)poeBolha(i.vez?'':'💭')}
+  const msg=hud.querySelector('.m3dmsg'),txt=G.msg(i);msg.hidden=!txt;msg.innerHTML=txt||'';
+  const fe=hud.querySelector('.m3dferr'),h=G.hud(i);fe.hidden=!h;fe.innerHTML=h||''};
+ api._destroi=()=>{cancelAnimationFrame(raf);ro.disconnect();lupa.remove();cena.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)[].concat(o.material).forEach(m=>{if(m.map)m.map.dispose();m.dispose()})});R.dispose();try{R.forceContextLoss()}catch(e){}R2.dispose();try{R2.forceContextLoss()}catch(e){}host.innerHTML='';aer.innerHTML=''};
+ api._dbg={camA,aFit,cam,K};api.pronto=true;tam();api._atualiza(api.info);raf=requestAnimationFrame(laco)}
+
+/* ---------- UNO na mesa ---------- */
+const M3D_UNO={id:'uno',cw:.135,ch:.2,maoGrande:false,lustre:'#8a2f3f',
+ tex:(T,k,mao)=>unoCartaTex(T,k,mao),chave:k=>k?k.c+k.v:'x',
+ mao(i){const st=i.st,mao=st.mao[i.me];return mao.map((k,q)=>({id:String(q),c:k,pode:i.vez&&!i.fim&&unoPode(st,k),sel:i.unoSel===q,apaga:i.vez&&!i.fim&&!unoPode(st,k)}))},
+ opN:i=>i.st.mao[i.op].length,
+ ehAcao(al,i){return i.vez&&al==='monte'&&!i.st.comprou},
+ desenha(K,i){const st=i.st,{T}=K;
+  const nM=st.monte.length,monte=K.pilha(nM,-.26,0,.06);K.alvo(monte,'monte',{t:'monte'});K.caixaHit(K.CW+.06,K.CH+.06,-.26,0,'monte',{t:'monte'});K.rotulo(`Monte ${nM}`,-.26,-.17,'#ffd27a');
+  if(i.vez&&!st.comprou&&!i.fim){const pode=st.mao[i.me].some(k=>unoPode(st,k));K.brilho(.3,.36,pode?'#ffd27a':'#ff6b8b',-.26,0,!pode)}
+  const L=st.lixo.slice(-5);L.forEach((k,q)=>{const m=K.cartaM(k);m.position.set(.08+(q%2?.008:-.006),.0012+q*.0024,(q%3-1)*.006);m.rotation.y=(q-2)*.22;K.mesaG.add(m)});
+  const topo=K.cartaM(st.topo);topo.position.set(.08,.0014+L.length*.0024+.002,0);topo.rotation.y=.08;K.mesaG.add(topo);K.porCarta.topo=topo;K.zona(topo,{t:'lixo'});
+  const anel=new T.Mesh(new T.TorusGeometry(.13,.012,10,40),new T.MeshBasicMaterial({color:UNO_COR[st.cor]||'#fff',toneMapped:false}));anel.rotation.x=-Math.PI/2;anel.position.set(.08,.004,0);K.mesaG.add(anel);K.anel=anel;
+  K.brilho(.34,.4,UNO_COR[st.cor]||'#fff',.08,0,false);K.rotulo(`Cor: ${UNO_NC[st.cor]||'?'}`,.08,-.19,UNO_COR[st.cor]);
+  if(st.mao[i.op].length===1)K.rotulo('UNO!',0,-.42,'#ff6b8b')},
+ anima(K,t){if(K.anel){K.anel.scale.setScalar(1+Math.sin(t*3)*.05)}},
+ eventos(K,a,i){const st=i.st,me=i.me,op=i.op,agora={topo:JSON.stringify(st.topo)+st.lixo.length,mao:{[me]:st.mao[me].length,[op]:st.mao[op].length},monte:st.monte.length,vez:st.vez};if(!a)return agora;
+  let jogou='';if(agora.topo!==a.topo){jogou=a.vez===op||a.mao[op]>st.mao[op].length?op:me;K.voa(st.topo,jogou===op?K.DE_OP:K.DE_EU,K.porCarta.topo);if(jogou===op)K.reage('jogar',.8);tone(300,.05,'triangle',.04)}
+  for(const p of [op,me]){const ganhou=st.mao[p].length-a.mao[p]+(p===jogou?1:0);for(let k=0;k<Math.min(4,ganhou);k++){const de=new K.T.Vector3(-.26,.03,0),m=K.cartaM(null,false);K.mesaG.add(m);m.position.copy(de);K.voos.push({m,de:de.clone(),ate:(p===op?K.DE_OP:K.DE_EU).clone(),t:-k*.12,dur:.45,some:true,ry:0})}}
+  if(st.mao[op].length===1&&a.mao[op]>1)K.bolha('☝️',2.5);
+  return agora},
+ msg(i){const st=i.st;if(i.fim)return'';if(st.unoPendente&&st.unoPendente.papel===i.me)return'🔴 Você ficou com 1 carta: aperte <b>UNO!</b>';if(!i.vez)return esc(st.msg||'')||'⏳ Vez de '+esc(i.opInfo.nome);
+  if(i.unoSel>=0)return'🌈 Escolha a cor nos botões';if(st.comprou)return st.mao[i.me].some(k=>unoPode(st,k))?'Jogue uma carta brilhando ou <b>passe a vez</b>':'Nenhuma serve: <b>passe a vez</b>';
+  return st.mao[i.me].some(k=>unoPode(st,k))?'👆 Sua vez: toque numa carta que <b>brilha</b> (ou compre no monte)':'👆 Nenhuma carta serve: toque no <b>monte</b> para comprar'},
+ hud(i){const st=i.st,me=i.me,pend=st.unoPendente&&st.unoPendente.papel===me,b=[];
+  if(i.vez&&!i.fim&&i.unoSel>=0)'rgby'.split('').forEach(c=>b.push(`<button data-ac="cor" data-cor="${c}" style="background:${UNO_COR[c]};color:#fff">${UNO_NC[c]}</button>`));
+  else if(i.vez&&!i.fim){if(!st.comprou)b.push('<button data-ac="compra">🂠 Comprar</button>');else b.push('<button data-ac="passa">⏭️ Passar a vez</button>')}
+  if(!i.fim&&(pend||st.mao[me].length===1))b.push(`<button data-ac="uno" class="${pend?'unopulsa':''}" style="background:#e53935;color:#fff">UNO!</button>`);
+  return b.join('')},
+ lupa(z,i){const st=i.st;if(z.t==='monte')return`<b>Monte</b><span>${st.monte.length} cartas viradas para baixo</span>`;if(z.t==='lixo')return`<b>Carta de cima</b><div class="zc">${unoHTML(st.topo)}</div><span>Cor da vez: <b style="color:${UNO_COR[st.cor]}">${UNO_NC[st.cor]}</b></span>`;return''}};
+
+/* ---------- Rouba Monte na mesa ---------- */
+const M3D_ROUBA={id:'rouba',cw:.14,ch:.196,maoGrande:true,lustre:'#3a4f8a',
+ tex:(T,c,mao)=>burCartaTex(T,c,mao),chave:c=>c?c.v+c.n:'x',
+ mao(i){const st=i.st;if(!i.vez||!st.carta||i.fim)return[];const o=rouOpcoes(st,i.me);return[{id:'carta',c:st.carta,pode:!o.length}]},
+ opN:()=>0,
+ ehAcao(al,i){if(!i.vez||i.fim)return false;const o=rouOpcoes(i.st,i.me);return al==='mesa_por'?!o.length:o.includes(al)},
+ desenha(K,i){const st=i.st,me=i.me,op=i.op,o=i.vez&&!i.fim?rouOpcoes(st,me):[],c=st.carta,{T}=K;
+  /* baralho e a carta da vez, à esquerda */
+  const nB=st.bar.length;if(nB){const p=K.pilha(nB,-.56,-.08,.05);K.zona(p,{t:'bar'})}K.rotulo(`Baralho ${nB}`,-.56,-.25,'#ffd27a');
+  if(c){const m=K.cartaM(c);m.position.set(-.56,.09,.16);m.rotation.x=-.5;K.mesaG.add(m);K.porCarta.vez=m;K.zona(m,{t:'vez'});K.brilho(.24,.3,'#ffd27a',-.56,.17,true);K.rotulo(i.vez?'Sua carta':'Carta da vez',-.56,.34,'#ffd27a')}
+  /* mesa: as cartas abertas no meio */
+  const n=st.mesa.length,porFila=6,filas=Math.ceil(n/porFila)||1,gx=.165,gz=.23;
+  st.mesa.forEach((x,k)=>{const f=Math.floor(k/porFila),qn=Math.min(porFila,n-f*porFila),col=k%porFila,px=.08+(col-(qn-1)/2)*gx,pz=(f-(filas-1)/2)*gz;const m=K.cartaM(x);m.position.set(px,.0012,pz);m.rotation.y=((k*37)%7-3)*.02;K.mesaG.add(m);K.porCarta['m'+k]=m;
+   const pega=c&&x.v===c.v;K.alvo(m,'mesa',{t:'mesa'});if(pega&&o.includes('mesa'))K.brilho(K.CW+.08,K.CH+.08,'#7cf29a',px,pz,true)});
+  if(!n)K.rotulo('Mesa vazia',.08,0,'#9aa0a8');
+  {const hit=K.caixaHit(Math.max(.5,Math.min(porFila,n)*gx+.1),filas*gz+.08,.08,0,null,null);hit.userData.alvo='mesa_por';K.alvo(hit,'mesa_por',null);if(i.vez&&!i.fim&&!o.length)K.brilho(Math.max(.5,Math.min(porFila,Math.max(1,n))*gx+.14),filas*gz+.14,'#ffd27a',.08,0,true)}
+  /* os montes: o meu perto de mim, o do outro perto dele (a carta de cima virada para cima) */
+  const monte=(p,z,meu)=>{const L=st.monte[p],nn=L.length,x=.5;if(nn){const pl=K.pilha(nn-1,x,z,meu?-.08:.08);const tp=K.cartaM(L[nn-1]);tp.position.set(x,pl.position.y*2+.002,z);tp.rotation.y=meu?-.08:.08;K.mesaG.add(tp);K.porCarta[p]=tp}
+   const al=meu?'meu':'roubar';K.caixaHit(K.CW+.08,K.CH+.08,x,z,al,{t:'monte',p});K.rotulo(`${meu?'Seu monte':'Monte de '+i.opInfo.nome} ${nn}`,x,z+(meu?.17:-.17),meu?'#7cf29a':'#7ef0ff');
+   if(o.includes(al))K.brilho(.3,.36,meu?'#7cf29a':'#ff6b8b',x,z,true)};
+  monte(me,.5,true);monte(op,-.5,false)},
+ anima(K,t){const m=K.porCarta.vez;if(m)m.position.y=.09+Math.sin(t*2)*.012},
+ eventos(K,a,i){const st=i.st,me=i.me,op=i.op,agora={carta:st.carta&&st.carta.v+st.carta.n,mesa:st.mesa.length,mo:{[me]:st.monte[me].length,[op]:st.monte[op].length},vez:st.vez};if(!a)return agora;
+  const quem=a.vez,de=quem===op?K.DE_OP:K.DE_EU;
+  if(st.mesa.length>a.mesa){const m=K.porCarta['m'+(st.mesa.length-1)];if(m)K.voa(st.mesa[st.mesa.length-1],de,m)}
+  for(const p of [me,op])if(st.monte[p].length>a.mo[p]&&K.porCarta[p])K.voa(st.monte[p][st.monte[p].length-1],p===me?K.DE_EU:K.DE_OP,K.porCarta[p],true,.6);
+  if(quem===op&&(st.mesa.length!==a.mesa||st.monte[op].length!==a.mo[op]))K.reage('jogar',.8);
+  if(st.monte[op].length===0&&a.mo[op]>0){K.reage('triste',1.6);K.bolha('😱',2.5)}if(st.monte[me].length===0&&a.mo[me]>0){K.reage('dancar',1.6);K.bolha('😎',2.5)}
+  return agora},
+ msg(i){const st=i.st;if(i.fim)return'';if(!i.vez)return esc(st.msg||'')||'⏳ Vez de '+esc(i.opInfo.nome);const o=rouOpcoes(st,i.me);
+  if(o.includes('roubar'))return'😈 Dá para <b>roubar</b>! Toque no monte do outro';if(o.includes('mesa'))return'👀 Tem carta igual na mesa: toque nela';if(o.includes('meu'))return'⭐ Igual ao seu monte: toque no seu monte';
+  return'Nenhuma igual: toque na <b>mesa</b> (ou na sua carta) para colocar'},
+ hud(i){if(!i.vez||i.fim)return'';const o=rouOpcoes(i.st,i.me);return o.length?'':'<button data-ac="mesa_por">⬇️ Colocar na mesa</button>'},
+ lupa(z,i){const st=i.st;if(z.t==='bar')return`<b>Baralho</b><span>${st.bar.length} cartas</span>`;if(z.t==='vez')return`<b>Carta da vez</b><div class="zc">${cartaHTML(st.carta)}</div>`;
+  if(z.t==='monte'){const L=st.monte[z.p];return`<b>${z.p===i.me?'Seu monte':'Monte de '+esc(i.opInfo.nome)} · ${L.length} carta${L.length===1?'':'s'}</b>${L.length?`<div class="zc">${cartaHTML(L[L.length-1])}</div>`:''}`}
+  if(z.t==='mesa')return`<b>Mesa · ${st.mesa.length} cartas</b><div class="zc">${st.mesa.map(c=>cartaHTML(c)).join('')}</div>`;return''}};
+
+/* monta a cena 3D dentro do painel do jogo (UNO ou Rouba Monte) */
+function m3dRender(G,el,g,extra){const st=g.st,me=g.papel,op=outroP(me),s=g.sala||{},Z=SALA,ou=s.local?'cpu':(s.a===(Z&&Z.eu)?s.b:s.a),on=Z&&Z.online.find(x=>x.u===ou),rr=g.fim&&s.fim?salaRes(s.fim):'';
+ const modoLink=`<button class="slink" id="m3dm">🃏 Ver a mesa simples (2D)</button>`;
+ el.innerHTML=`<div class="m3dlay"><div class="b3col"><div class="b3dslot"></div><div class="m3dinfo">${extra.info||''}</div></div><div class="b3camcol">${modoLink}<div class="b3daslot"></div></div></div>`;
+ const dados=Object.assign({chave:G.id+'|'+(s.id||'')+'|'+ou,st,me,op,vez:g.vez&&!g.fim,fim:g.fim?s.fim||'fim':'',fimRes:rr===me?'eu':rr===op?'op':'',
+  opInfo:{robo:!!s.local,av:avLimpa(on&&on.av,ou),cor:(on&&on.c)||'#7c6cff',nome:g.nome(op)}},extra.dados);
+ if(M3D&&(M3D.chave!==dados.chave||M3D.jogo!==G.id))M3D.destroi();if(BUR3D)BUR3D.destroi();if(!M3D)M3D=m3dCria(G,dados);$('.b3dslot',el).replaceWith(M3D.host);$('.b3daslot',el).replaceWith(M3D.aerea);M3D.atualiza(dados);
+ $('#m3dm',el).onclick=()=>{salaLS(G.id+'3d',{m:'2d'});if(M3D)M3D.destroi();MP[G.id].render(el,g)}}
 
 let burSelSet=new Set();
 MP.buraco={ini:()=>{const d=burBaralho();return{mao:{a:d.splice(0,11),b:d.splice(0,11)},morto:{a:d.splice(0,11),b:d.splice(0,11)},lixo:[d.pop()],monte:d,jogos:{a:[],b:[]},vez:'a',fase:'comprar',msg:'',bateu:''}},atraso:900,
