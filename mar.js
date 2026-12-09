@@ -72,6 +72,7 @@ const CSS = `
 .mar-ferr .mar-bt{width:56px;height:56px;padding:0;font-size:27px;border-radius:18px}
 .mar-ferr .mar-bt.on{background:linear-gradient(135deg,#7ff5ea,#29d6cc)}
 .mar-mochila p{margin:2px 0;font-weight:800;font-size:15px}.mar-mochila h4{margin:6px 0 2px}
+.lj-cli{display:flex;gap:12px;align-items:center;justify-content:center;margin:6px 0 10px}.lj-cli b{font-size:64px;line-height:1}.lj-cli span{font-weight:900;font-size:19px;background:#fff;border:3px solid #ffe34f;border-radius:18px;padding:8px 14px}.lj-cli i{font-style:normal;font-size:36px;vertical-align:middle}.lj-fim{font-weight:800;font-size:18px}
 .mk-mochila{margin:0 0 8px;font-weight:900;font-size:16px}
 .mk-lista{display:flex;flex-direction:column;gap:8px;text-align:left}
 .mk-rec{display:flex;gap:10px;align-items:center;background:#fff;border:3px solid #a8f0ff;border-radius:16px;padding:6px 10px}
@@ -150,7 +151,7 @@ export function abrirMar(ctx) {
    <div class="mar-legenda"></div><canvas class="mar-radar" width="264" height="264" hidden></canvas>
    <div class="mar-topo" hidden><div class="mar-marca">🌊<em> Maré-Lume</em> <span class="mm-moe">🪙 0</span><span class="mm-col" hidden></span></div><span class="mar-esp"></span>
      <button class="mar-bt am" data-b="ajuda" aria-label="Ajuda">❓</button><button class="mar-bt" data-b="vista" aria-label="Ver de dentro ou de fora do submarino">📷</button><button class="mar-bt" data-b="peri" aria-label="Periscópio">🔭<em> Periscópio</em></button><button class="mar-bt" data-b="sair" aria-label="Voltar ao parque">🏝️<em> Voltar ao parque</em></button></div>
-   <div class="mar-missao" hidden></div><div class="mar-ferr"><button class="mar-bt" data-b="sonar" aria-label="Sonar" hidden>📡</button><button class="mar-bt" data-b="pet" aria-label="Meu bichinho" hidden>🐾</button><button class="mar-bt" data-b="mochila" aria-label="Mochila" hidden>🎒</button><button class="mar-bt" data-b="lanterna" aria-label="Lanterna" hidden>🔦</button></div><div class="mar-log"></div><div class="mar-dica" style="opacity:0"></div>
+   <div class="mar-missao" hidden></div><div class="mar-ferr"><button class="mar-bt" data-b="sonar" aria-label="Sonar" hidden>📡</button><button class="mar-bt" data-b="pet" aria-label="Meu bichinho" hidden>🐾</button><button class="mar-bt" data-b="mochila" aria-label="Mochila" hidden>🎒</button><button class="mar-bt" data-b="lanterna" aria-label="Lanterna" hidden>🔦</button><button class="mar-bt" data-b="veiculo" aria-label="Chamar o meu veículo" hidden>🚗</button></div><div class="mar-log"></div><div class="mar-dica" style="opacity:0"></div>
    <button class="mar-falar" hidden>💬 Conversar</button>
    <div class="mar-bordo" hidden><button data-b="lugar">🔄 Trocar de lugar</button></div><div class="mar-olha" style="opacity:0"></div>
    <div class="mar-peri" hidden><canvas width="512" height="512"></canvas><i class="cruz"></i><p>🔭 O parque lá em cima! Arraste para girar.</p><div><button class="mar-bt" data-b="perizoom">🔍 Aproximar</button><button class="mar-bt am" data-b="perifecha">✖ Fechar</button></div></div>
@@ -249,7 +250,7 @@ export function abrirMar(ctx) {
 
   /* ---------- plantas, corais, pedras ---------- */
   let semente = 9137; const rnd = () => { semente = (Math.imul(1664525, semente) + 1013904223) >>>0; return semente / 4294967296; };
-  const ocupado = [[0, 0, 16], [DOCA.x, DOCA.z, 9], [PERS.chef.x, PERS.chef.z + 12, 13], [PERS.tita.x, PERS.tita.z - 6, 12], [PERS.lontra.x, PERS.lontra.z - 5, 10], [-20, 24, 7], [22, 20, 7], [-46, 30, 7], [46, 6, 7], [-10, -48, 7], [LUG.nau.x, LUG.nau.z, 24], [-72, 72, 46], [52, 52, 18], [-20, -125, 44], [140, 30, 36]];
+  const ocupado = [[0, 0, 16], [DOCA.x, DOCA.z, 9], [PERS.chef.x, PERS.chef.z + 12, 13], [PERS.tita.x, PERS.tita.z - 6, 12], [PERS.lontra.x, PERS.lontra.z - 5, 10], [-20, 24, 7], [22, 20, 7], [-46, 30, 7], [46, 6, 7], [-10, -48, 7], [LUG.nau.x, LUG.nau.z, 24], [-72, 72, 46], [52, 52, 18], [-20, -125, 44], [140, 30, 36], [95, -30, 30]];
   const livreM = (x, z, folga = 0) => ocupado.slice(0, 11).every(([a, b, r]) => Math.hypot(x - a, z - b) > r + folga) && Math.hypot(x, z) < 205;
   const livre = (x, z, folga = 0) => ocupado.every(([a, b, r]) => Math.hypot(x - a, z - b) > r + folga) && Math.hypot(x, z) < 205;
   /* algas que balançam com a corrente */
@@ -614,7 +615,7 @@ export function abrirMar(ctx) {
      (aprende a pilotar), ganhar a rede e o sonar e achar 5 lumicristais.
      Etapa 2: montar a primeira casa num lote do bairro, conhecer os vizinhos (cada um dá um presente para a casa)
      e adotar um bichinho no Berçário. A casa e o bichinho aparecem para os amigos que estão no mesmo submarino. */
-  const lumeAtivo = () => S.e2 < 4 || (S.e3 || 0) < 6;
+  const lumeAtivo = () => S.e2 < 4 || (S.e3 || 0) < 6 || (S.e4 || 0) < 6;
   Object.assign(QUEM, { lumi: ['🐌', 'Lumi'], teo: ['💜', 'Téo'], pingo: ['🐰', 'Pingo'], bot: ['🤖', 'B.O.L.H.A.'], coralino: ['🎨', 'Maestro Coralino'], mare: ['🐢', 'Dona Maré'], nara: ['🦑', 'Dra. Nara'] });
   Object.assign(PAPO, { lumi: ['Um dia vamos cozinhar juntos!', 'Minha mochila tem tudo que um explorador precisa.', 'Maré-Lume é linda, né?'], teo: ['Vamos brincar de novo?', 'Sabia que eu acho coisas escondidas?', 'Uhuu! Que velocidade!'],
     pingo: ['Fiu-fiu! 🫧', 'Fiu fiu fiuuu! 💖', 'Fiiiu! ✨'], bot: ['Bip bop! Precisa de ajuda? Toque no ❓.', 'Meus sensores dizem: o dia está ótimo!', 'Bip! Siga a seta amarela.'],
@@ -718,7 +719,7 @@ export function abrirMar(ctx) {
 
   /* ---------- casas (formato, cor, enfeite e os presentes dos vizinhos) ---------- */
   const estrelaG = (() => { const s = new T.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + Math.PI / 2, r = i % 2 ? .45 : 1; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } s.closePath(); return new T.ExtrudeGeometry(s, { depth: .3, bevelEnabled: false }).translate(0, 0, -.15); })();
-  function casaModelo(f, c, e, gifts = 0, nome = '') {
+  function casaModelo(f, c, e, gifts = 0, nome = '', ex = null) {
     const g = new T.Group(), cor = new T.Color(typeof c === 'string' ? c : CORES_CASA[c] || CORES_CASA[0]), anim = [];
     const mc = caustica(M(cor.getStyle(), { roughness: .45 })), mc2 = caustica(M(cor.clone().multiplyScalar(.8).getStyle(), { roughness: .5 })), clara = M(cor.clone().lerp(new T.Color('#ffffff'), .55).getStyle());
     add(new T.CylinderGeometry(4.8, 5.4, 3.6, 28), caustica(M('#e9dcc0')), 0, -1.5, 0, g);
@@ -755,6 +756,8 @@ export function abrirMar(ctx) {
       anim.push(t => { lp.material.emissiveIntensity = 1 + Math.sin(t * 2) * .3; }); }
     if (gifts & 8) { const cm = M('#ff87ac', { roughness: .45 }); add(new T.CylinderGeometry(.18, .26, 2.6, 7), cm, 3.4, 1.3, fr - .8, g); for (const k of [-1, 1]) add(new T.CylinderGeometry(.1, .14, 1, 6), cm, 3.4 + k * .35, 2.4, fr - .8, g).rotation.z = -k * .7;
       const lc = add(new T.OctahedronGeometry(.5, 0), M('#7ff5ea', { emissive: '#29d6cc', emissiveIntensity: 1.2, roughness: .1 }), 3.4, 3.2, fr - .8, g); lc.scale.y = 1.6; lc.userData.vivo = true; anim.push(t => { lc.rotation.y = t; lc.material.emissiveIntensity = 1 + Math.sin(t * 3) * .35; }); }
+    if (ex && ex.q) g.add(quiosqueModelo(ex.q.est, ex.q.c, fr));
+    if (ex && ex.v) { const v = veiculoModelo(ex.v.t, ex.v.c); v.position.set(-5.6, .25, 1.2); v.rotation.y = .6; g.add(v); anim.push(v.userData.anima); }
     if (nome) { const r = rotulo(nome); r.position.y = topo + 2.6; g.add(r); }
     fundir(g); g.userData = { topo, fr, anima: t => anim.forEach(a => a(t)) }; return g; }
   /* junta as peças paradas de mesma cor numa malha só (menos trabalho para o celular) */
@@ -852,17 +855,17 @@ export function abrirMar(ctx) {
   const giftBits = () => (S.viz.includes('coralino') ? 1 : 0) | (S.viz.includes('mare') ? 2 : 0) | (S.viz.includes('nara') ? 4 : 0) | (S.ferr3 && S.ferr3.includes('luminaria') ? 8 : 0);
   const meuNome = () => { try { return nomeDe(null, euU) || usuario; } catch (e) { return usuario; } };
   function refazCasa() { tiraCasa(casaMinha, solidoMinha); casaMinha = null; solidoMinha = null; if (!S.casa) return; const L = lotes[S.casa.l];
-    casaMinha = casaModelo(S.casa.f, S.casa.c, S.casa.e, giftBits(), '🏠 Casa de ' + meuNome()); solidoMinha = poeCasa(casaMinha, L.x, L.z); }
+    casaMinha = casaModelo(S.casa.f, S.casa.c, S.casa.e, giftBits(), '🏠 Casa de ' + meuNome(), { q: S.quiosque, v: (S.e4 || 0) >= 6 ? S.veiculo : null }); solidoMinha = poeCasa(casaMinha, L.x, L.z); }
   const casaPos = () => S.casa ? lotes[S.casa.l].pos : new T.Vector3(BR.x, ber.y + 4, BR.z);
 
   /* ---------- casas e bichinhos dos amigos (vêm junto com a posição do submarino) ---------- */
   const outros = {};
-  function lumeCodigo() { const c = S.casa ? `${S.casa.l}${S.casa.f}${S.casa.c}${S.casa.e}` : '----'; return c + giftBits().toString(16) + (S.pet ? S.pet.t : '-') + '|' + (S.pet ? S.pet.n : ''); }
+  function lumeCodigo() { const c = S.casa ? `${S.casa.l}${S.casa.f}${S.casa.c}${S.casa.e}` : '----'; return c + giftBits().toString(16) + (S.pet ? S.pet.t : '-') + (S.quiosque && !S.quiosque.prev ? `${S.quiosque.est}${S.quiosque.c}` : '--') + (S.veiculo && (S.e4 || 0) >= 6 ? `${S.veiculo.t}${S.veiculo.c}` : '--') + '|' + (S.pet ? S.pet.n : ''); }
   function lumeOutro(u, q5, nome) { const [, cod = '', pn = ''] = String(q5 || '').split('|'); let o = outros[u]; if (!o) o = outros[u] = { cod: '' };
     const chave = cod + '|' + pn; if (o.chave === chave) return; o.chave = chave;
     tiraCasa(o.g, o.s); o.g = null; if (o.pet) { cena.remove(o.pet); o.pet = null; }
-    const m = /^([0-7])([0-3])([0-5])([0-3])([0-9a-f])([0-5-])$/.exec(cod); if (!m) return;
-    const lot = +m[1]; if (!(S.casa && S.casa.l === lot) && !(obra && obra.l === lot)) { o.lot = lot; o.g = casaModelo(+m[2], +m[3], +m[4], parseInt(m[5], 16), '🏠 Casa de ' + nome); o.s = poeCasa(o.g, lotes[lot].x, lotes[lot].z); } else o.lot = -1;
+    const m = /^([0-7])([0-3])([0-5])([0-3])([0-9a-f])([0-5-])(?:([0-2-])([0-5-]))?(?:([0-2-])([0-5-]))?$/.exec(cod); if (!m) return;
+    const lot = +m[1]; if (!(S.casa && S.casa.l === lot) && !(obra && obra.l === lot)) { o.lot = lot; o.g = casaModelo(+m[2], +m[3], +m[4], parseInt(m[5], 16), '🏠 Casa de ' + nome, { q: m[7] && m[7] !== '-' ? { est: +m[7], c: +m[8] } : null, v: m[9] && m[9] !== '-' ? { t: +m[9], c: +m[10] } : null }); o.s = poeCasa(o.g, lotes[lot].x, lotes[lot].z); } else o.lot = -1;
     if (m[6] !== '-') { o.pet = criaPet(+m[6]); o.pet.scale.setScalar(1.2); o.pet.position.set(eu.x, eu.y, eu.z); cena.add(o.pet); const nm = limpaNome(pn); if (nm) { const r = rotulo((PETS[+m[6]] || PETS[0])[0] + ' ' + nm); r.position.y = 1.9; r.scale.multiplyScalar(.55); o.pet.add(r); } }
     missao(); }
   function lumeSai(u) { const o = outros[u]; if (!o) return; tiraCasa(o.g, o.s); if (o.pet) cena.remove(o.pet); delete outros[u]; }
@@ -980,18 +983,18 @@ export function abrirMar(ctx) {
     if (S.e2 === 1) { const v = maisPerto(VIZ_IDS.filter(id => !S.viz.includes(id)).map(id => ({ pos: npc[id].g.position }))); return { p: v ? v.pos : casaPos(), ic: '🎁', t: `Conheça os vizinhos: ${S.viz.length} de 3` }; }
     if (S.e2 === 2) return { p: npc.pingo.g.position, ic: '🐾', t: 'Vá ao Berçário dos Bichinhos' };
     return { p: casaPos(), ic: '🏠', t: `Leve ${S.pet ? S.pet.n : 'seu bichinho'} para casa` }; }
-  function lumeMarca(id) { if (S.e2 >= 4) return id === 'fagulha' && [0, 2, 5].includes(S.e3); if (S.e1 < 5) return (id === 'lumi' && S.e1 !== 1 && S.e1 !== 3) || (id === 'teo' && S.e1 === 1);
+  function lumeMarca(id) { if (S.e2 >= 4) return S.e3 >= 6 ? e4Marca(id) : id === 'fagulha' && [0, 2, 5].includes(S.e3); if (S.e1 < 5) return (id === 'lumi' && S.e1 !== 1 && S.e1 !== 3) || (id === 'teo' && S.e1 === 1);
     return (S.e2 === 1 && VIZ_IDS.includes(id) && !S.viz.includes(id)) || (S.e2 === 2 && id === 'pingo'); }
   function lumeMissao() { const at = lumeAtivo();
     lotes.forEach(l => { const v = at && S.e1 >= 5 && S.e2 === 0 && loteLivre(l.i) && !(obra && obra.l === l.i); l.anel.visible = v; l.c.visible = v; l.e.visible = v; });
     cris.forEach(c => { c.g.visible = !S.cris.includes(c.i) && S.e1 <= 3; c.c.visible = S.e1 === 3; });
     const fs = $('[data-b="sonar"]'), fp = $('[data-b="pet"]'); if (fs) fs.hidden = !S.ferr || estado !== 'mar'; if (fp) fp.hidden = !S.pet || estado !== 'mar'; e3Missao(); }
-  function lumePerto(pb) { if (obra || petsAberto) return null; if (S.e2 >= 4) pb = e3Perto(pb);
+  function lumePerto(pb) { if (obra || petsAberto || pausaLume()) return null; if (S.e2 >= 4) pb = e3Perto(pb);
     if (S.e1 >= 5 && S.e2 === 0) { let bi = -1, bd = 7.5; lotes.forEach(l => { if (!loteLivre(l.i)) return; const d = Math.hypot(l.x - eu.x, l.z - eu.z); if (d < bd) { bd = d; bi = l.i; } }); if (bi >= 0) return 'lote' + bi; }
     if (!pb && S.casa && S.e2 >= 1) { const L = lotes[S.casa.l]; if (Math.hypot(L.x - eu.x, L.z - eu.z) < 10) return 'casa'; }
     return pb; }
-  function rotuloPerto(pb) { if (pb === 'bau') return '🧰 Abrir o baú'; if (pb.startsWith('lote')) return '🏠 Montar minha casa aqui'; if (pb.startsWith('mina')) return `⛏️ Minerar (${cristaisMina[+pb.slice(4)].golpes}/3)`; if (pb === 'maker') return '🛠️ Abrir a MaréMaker'; if (pb === 'casa') return '🎨 Reformar minha casa'; return `💬 Conversar com ${QUEM[pb][1]}`; }
-  function lumeAcao(id) { if (!id) return true; if (id.startsWith('mina')) { minera(+id.slice(4)); return true; } if (id === 'maker') { abreMaker(); return true; } if (id.startsWith('lote')) { abreObra(+id.slice(4), true); return true; } if (id === 'casa') { abreObra(S.casa.l, false); return true; } return false; }
+  function rotuloPerto(pb) { if (pb === 'bau') return '🧰 Abrir o baú'; if (pb.startsWith('lote')) return '🏠 Montar minha casa aqui'; if (pb.startsWith('mina')) return `⛏️ Minerar (${cristaisMina[+pb.slice(4)].golpes}/3)`; if (pb === 'maker') return '🛠️ Abrir a MaréMaker'; if (pb === 'construirq') return '🏗️ Construir o quiosque'; if (pb === 'quiosque') return '🍔 Abrir o quiosque'; if (pb === 'casa') return '🎨 Reformar minha casa'; return `💬 Conversar com ${QUEM[pb][1]}`; }
+  function lumeAcao(id) { if (!id) return true; if (id.startsWith('mina')) { minera(+id.slice(4)); return true; } if (id === 'maker') { abreMaker(); return true; } if (id === 'construirq') { abreConstrucao(); return true; } if (id === 'quiosque') { abreAtendimento(); return true; } if (id.startsWith('lote')) { abreObra(+id.slice(4), true); return true; } if (id === 'casa') { abreObra(S.casa.l, false); return true; } return false; }
   function lumeChegada() { if (S.e2 >= 4) return e3Chegada(); const a = alvoLume();
     if (S.e1 === 0) conversa([['bot', 'Bip bop! Chegamos ao Porto das Bolhas, em Maré-Lume! A Lumi está esperando você.']]);
     else if (S.e1 === 1) conversa([['bot', 'Bip! O Téo quer brincar de siga o mestre. Siga o Téo!']]);
@@ -1000,7 +1003,7 @@ export function abrirMar(ctx) {
     conversa([['lumi', 'Agora você é nosso vizinho! Bem-vindo ao bairro!'], ['bot', 'Bip! Chamada da Oficina Engrenagem Marinha: o Fagulha, o inventor, precisa de um ajudante. Siga a seta!']]); missao(); }); }
 
   /* ---------- o que acontece a cada quadro ---------- */
-  function pausaLume() { return !!(obra || petsAberto || makerAberto || raiz.querySelector('.mar-medalha')); }
+  function pausaLume() { return !!(obra || petsAberto || makerAberto || quiAberto || atendAberto || veicAberto || raiz.querySelector('.mar-medalha')); }
   function lumeQuadro(dt, t, P) {
     e3Quadro(dt, t, P);
     const longe = Math.hypot(cam.position.x - BR.x, cam.position.z - BR.z) > 235; bairroG.visible = !longe; for (const id of VIZ_IDS) npc[id].g.visible = !longe;
@@ -1063,6 +1066,7 @@ export function abrirMar(ctx) {
     g.scale.setScalar(1.35); return g; }
   const JCv = new T.Vector3(JC.x, chao(JC.x, JC.z) + 8, JC.z), MPv = new T.Vector3(MP.x, chao(MP.x, MP.z) + 8, MP.z);
   const PECAS_CORAL = [[JC.x + 14, JC.z + 8], [JC.x - 18, JC.z - 6], [JC.x + 4, JC.z - 22]];
+  const BLOCOS_POS = [[JC.x + 26, JC.z - 10], [JC.x - 6, JC.z + 22], [JC.x - 30, JC.z + 12], [JC.x + 12, JC.z - 34]];
   const longeG = []; /* grupos que somem de longe */
   const novoG = (P, raio) => { const g = new T.Group(); cena.add(g); longeG.push({ g, P, r: raio }); return g; };
   /* ---------- Oficina Engrenagem Marinha e a bancada MaréMaker ---------- */
@@ -1094,7 +1098,7 @@ export function abrirMar(ctx) {
   const jcG = novoG(JC, 60);
   { let sd = 777; const r2 = () => { sd = (Math.imul(1664525, sd) + 1013904223) >>> 0; return sd / 4294967296; }; const g = new T.Group(); jcG.add(g);
     const cores = ['#ff6b8a', '#ff9f43', '#ffe34f', '#b77be8', '#49d6ce', '#ff87ac', '#7fd1ff'];
-    for (let i = 0; i < 30; i++) { const a = r2() * Math.PI * 2, r = 8 + Math.sqrt(r2()) * 34, x = JC.x + Math.cos(a) * r, z = JC.z + Math.sin(a) * r, y = chao(x, z), c = cores[i % cores.length], s = 1.6 + r2() * 2.4, tp = i % 3, sub = new T.Group(); sub.position.set(x, y, z); sub.rotation.y = r2() * 6; sub.scale.setScalar(s); g.add(sub);
+    for (let i = 0; i < 30; i++) { const a = r2() * Math.PI * 2, r = 8 + Math.sqrt(r2()) * 34, x = JC.x + Math.cos(a) * r, z = JC.z + Math.sin(a) * r, y = chao(x, z), c = cores[i % cores.length], s = 1.6 + r2() * 2.4, tp = i % 3; if (PECAS_CORAL.concat(BLOCOS_POS).some(([px, pz]) => Math.hypot(px - x, pz - z) < 9) || Math.hypot(x - JC.x, z - JC.z - 44) < 9) continue; const sub = new T.Group(); sub.position.set(x, y, z); sub.rotation.y = r2() * 6; sub.scale.setScalar(s); g.add(sub);
       const m = caustica(M(c, { roughness: .55 }));
       if (tp === 0) { add(new T.CylinderGeometry(.25, .35, 2.4, 7), m, 0, 1.2, 0, sub); for (let k = 0; k < 4; k++) { const b = add(new T.CylinderGeometry(.16, .22, 1.5, 6), m, Math.cos(k * 1.6) * .45, 2 + k * .25, Math.sin(k * 1.6) * .45, sub); b.rotation.set(Math.sin(k * 1.6) * .6, 0, -Math.cos(k * 1.6) * .6); add(new T.SphereGeometry(.24, 8, 6), m, Math.cos(k * 1.6) * .85, 2.7 + k * .25, Math.sin(k * 1.6) * .85, sub); } }
       else if (tp === 1) { const f = add(new T.CircleGeometry(1.6, 18, 0, Math.PI), M(c, { side: T.DoubleSide, roughness: .6 }), 0, .3, 0, sub); add(new T.CylinderGeometry(.1, .14, .6, 6), m, 0, .3, 0, sub); }
@@ -1166,7 +1170,7 @@ export function abrirMar(ctx) {
     if (r === 'lanterna') { ligaLanterna(true); lumeMissao(); dica('🔦 Toque na lanterna para acender e apagar.', 5000); }
     if (r === 'luminaria') { refazCasa(); dica('🏮 A luminária já está na frente da sua casa!', 5000); }
     if (S.ferr3.includes('lanterna') && S.ferr3.includes('luminaria')) { S.e3 = 6; salva(); setTimeout(() => ganhaMedalha('🧺', 'Coletor das Marés', 'Você coletou materiais, fabricou ferramentas e descobriu biomas novos!', () => {
-      conversa([['fagulha', 'Você é um verdadeiro Coletor das Marés! Volte sempre para inventar comigo.'], ['bot', S.m === 0 ? 'Bip! Quando quiser mais aventura, a Dona Tita, da Escola de Pilotagem, tem um desafio de argolas para você!' : S.m >= 9 ? 'Bip! O Faísca está com saudade. Vamos procurar moedas?' : 'Bip! Sua aventura na vila continua. Siga a seta amarela!']]); missao(); }), 400); }
+      conversa([['fagulha', 'Você é um verdadeiro Coletor das Marés! Volte sempre para inventar comigo.'], ['bot', 'Bip! A Dona Maré, do Bistrô Concha Azul, tem uma ideia de construção para você! Siga a seta.']]); missao(); }), 400); }
     else { missao(); setTimeout(() => abreMaker(), 600); } }
 
   /* ---------- minerar ---------- */
@@ -1182,27 +1186,28 @@ export function abrirMar(ctx) {
 
   /* ---------- ganchos usados pelas etapas ---------- */
   const e3Pecas = () => pecas.filter(p => !S.pk3.includes(p.id));
-  function alvoE3() {
+  function alvoE3() { if (S.e3 >= 6) return alvoE4();
     if (S.e3 === 0) return { p: npc.fagulha.g.position, ic: '🦀', t: 'Conheça o Fagulha na Oficina' };
     if (S.e3 === 1) { const p = maisPerto(e3Pecas().filter(p => p.tipo !== 'coral')); return { p: p ? p.pos : npc.fagulha.g.position, ic: p ? MAT[p.tipo][0] : '🦀', t: `Colete: 🔩 ${Math.min(S.mat.ferro, 3)}/3 · 🌿 ${Math.min(S.mat.alga, 2)}/2` }; }
     if (S.e3 === 2) return { p: npc.fagulha.g.position, ic: '🛠️', t: 'Fabrique a picareta na MaréMaker' };
     if (S.e3 === 3) { const p = maisPerto(e3Pecas().filter(p => p.tipo === 'coral')); return { p: p ? p.pos : JCv, ic: '🪸', t: `Jardins de Coral: 🪸 ${S.mat.coral}/3` }; }
     if (S.e3 === 4) { const c = maisPerto(cristaisMina.filter(c => !S.mina.includes(c.i))); return { p: c ? c.pos : MPv, ic: '⛏️', t: `Minas Prismáticas: 💎 ${Math.min(S.mina.length, 3)}/3` }; }
     return { p: npc.fagulha.g.position, ic: '🛠️', t: 'Fabrique a lanterna e a luminária' }; }
-  function e3Perto(pb) { if (makerAberto) return null;
+  function e3Perto(pb) { if (makerAberto) return null; if (S.e3 >= 6) return e4Perto(pb);
     if (S.e3 === 4 || (S.e3 >= 4 && S.ferr3.includes('picareta'))) { let bi = -1, bd = 7; cristaisMina.forEach(c => { if (S.mina.includes(c.i)) return; const d = Math.hypot(c.pos.x - eu.x, c.pos.z - eu.z); if (d < bd && Math.abs(c.pos.y - eu.y) < 9) { bd = d; bi = c.i; } }); if (bi >= 0) return 'mina' + bi; }
     if ((S.e3 === 2 || S.e3 >= 5) && pb !== 'fagulha' && Math.hypot(BANCA.x - eu.x, BANCA.z - eu.z) < 8) return 'maker';
     return pb; }
-  function e3Chegada() { const a = alvoE3();
+  function e3Chegada() { if (S.e3 >= 6) return e4Chegada(); const a = alvoE3();
     if (S.e3 === 0) conversa([['bot', 'Bip! Chamada da Oficina Engrenagem Marinha: o Fagulha precisa de um ajudante! Siga a seta.']]);
     else conversa([['bot', 'Bip! Bem-vindo de volta a Maré-Lume! ' + a.t + '.']]); }
-  function e3Fala(id) { if (id !== 'fagulha') return false; const k = 'e3-' + S.e3;
+  function e3Fala(id) { if (S.e3 >= 6) return e4Fala(id); if (id !== 'fagulha') return false; const k = 'e3-' + S.e3;
     if (S.e3 === 0) { ditosL.add(k); conversa(DL3.intro, () => { S.e3 = 1; }); return true; }
     if (S.e3 === 2) { ditosL.add(k); conversa(DL3.picareta, () => abreMaker()); return true; }
     if (S.e3 === 5) { ditosL.add(k); conversa(DL3.final, () => abreMaker()); return true; }
     if (S.e3 > 5 || (S.e3 >= 3 && S.e3 < 5)) return false; return false; }
-  const e3Auto = id => id === 'fagulha' && [0, 2, 5].includes(S.e3) && !ditosL.has('e3-' + S.e3);
+  const e3Auto = id => S.e3 >= 6 ? e4Auto(id) : id === 'fagulha' && [0, 2, 5].includes(S.e3) && !ditosL.has('e3-' + S.e3);
   function e3Quadro(dt, t, P) {
+    e4Quadro(dt, t, P);
     longeG.forEach(o => { o.g.visible = Math.hypot(cam.position.x - o.P.x, cam.position.z - o.P.z) < 175 + o.r; });
     engs.forEach(e => { if (e.userData.k) e.rotation.z += dt * e.userData.k; else e.material.emissiveIntensity = (t * 2 % 1) < .5 ? 1.2 : .2; });
     pecas.forEach(p => { if (p.g.visible) { p.g.rotation.y += dt * 1.2; p.g.position.y += Math.sin(t * 2 + p.id.length) * .004; } });
@@ -1219,10 +1224,161 @@ export function abrirMar(ctx) {
   }
   function e3Missao() { pecas.forEach(p => { const pega = S.pk3.includes(p.id), vez = p.tipo === 'coral' ? S.e3 === 3 : S.e3 === 1; p.g.visible = !pega && S.e2 >= 4 && S.e3 <= 3; p.c.visible = vez && !pega; });
     cristaisMina.forEach(c => { c.g.visible = !S.mina.includes(c.i); c.c.visible = S.e3 === 4 && c.g.visible; });
-    const fm = $('[data-b="mochila"]'), fl = $('[data-b="lanterna"]'); if (fm) fm.hidden = !(S.e2 >= 4 && S.e3 >= 1) || estado !== 'mar'; if (fl) fl.hidden = !S.ferr3.includes('lanterna') || estado !== 'mar'; }
-  const e3Col = () => S.e3 === 1 ? `🔩${Math.min(S.mat.ferro, 3)}/3 🌿${Math.min(S.mat.alga, 2)}/2` : S.e3 === 3 ? `🪸 ${S.mat.coral}/3` : S.e3 === 4 ? `💎 ${Math.min(S.mina.length, 3)}/3` : '';
+    const fm = $('[data-b="mochila"]'), fl = $('[data-b="lanterna"]'); if (fm) fm.hidden = !(S.e2 >= 4 && S.e3 >= 1) || estado !== 'mar'; if (fl) fl.hidden = !S.ferr3.includes('lanterna') || estado !== 'mar'; e4Missao(); }
+  const e3Col = () => S.e3 >= 6 ? e4Col() : S.e3 === 1 ? `🔩${Math.min(S.mat.ferro, 3)}/3 🌿${Math.min(S.mat.alga, 2)}/2` : S.e3 === 3 ? `🪸 ${S.mat.coral}/3` : S.e3 === 4 ? `💎 ${Math.min(S.mina.length, 3)}/3` : '';
 
-  if (S.pet) poeMeuPet(); refazCasa();
+
+  /* ================= Maré-Lume · Etapa 4 (Construtor de Corais) =================
+     Dona Maré: buscar 4 blocos de Coralita, construir um quiosque de lanches na frente da casa e atender 6 clientes.
+     Capitã Brisa (Academia de Navegação Maré Alta): montar o primeiro veículo e passar no teste de pilotagem pelas argolas.
+     O quiosque e o veículo ficam na casa e os amigos também veem. */
+  const AC = { x: 95, z: -30 };
+  if (S.e4 == null) S.e4 = 0; if (S.quiosque && S.quiosque.prev) S.quiosque = null; S.pk4 = S.pk4 || []; S.blocos = S.blocos || 0; S.quiosque = S.quiosque || null; S.veiculo = S.veiculo || null; S.caixa = S.caixa || 0; S.anel4 = S.anel4 || 0;
+  Object.assign(QUEM, { brisa: ['🐟', 'Capitã Brisa'] });
+  Object.assign(PAPO, { brisa: ['Piloto bom é piloto calmo!', 'Cinto afivelado? Então vamos!', 'Quer dar mais uma volta nas argolas?'] });
+  const TETOS = [['⛱️', 'Guarda-sol'], ['🐚', 'Concha'], ['⭐', 'Estrela']];
+  const VEICULOS = [['🫧', 'Bolhinha'], ['🛵', 'AquaScooter'], ['🏎️', 'AquaRacer']];
+  const CARDAPIO = [['🍔', 'Hambúrguer de alga'], ['🥤', 'Suco de coral'], ['🍦', 'Sorvete de espuma'], ['🍕', 'Pizza de concha']];
+  const CLIENTES = ['🐠', '🐢', '🦀', '🐙', '🐡', '🦐'];
+  function criaBrisa() { const g = new T.Group(), azul = M('#4fb3ff', { roughness: .35 }), claro = M('#d9f2ff'), unif = M('#ff7a3d');
+    elipse(g, azul, 0, 1.5, 0, .55, .62, 1.05); elipse(g, claro, 0, 1.3, .15, .42, .4, .85);
+    const asas = []; for (const s of [-1, 1]) { const p = new T.Group(); p.position.set(s * .45, 1.65, .1); g.add(p); const a = add(new T.CircleGeometry(1.3, 16, 0, Math.PI), new T.MeshStandardMaterial({ color: '#9fdcff', transparent: true, opacity: .85, side: T.DoubleSide }), s * .1, 0, 0, p); a.rotation.set(Math.PI / 2, 0, s > 0 ? -Math.PI / 2 : Math.PI / 2); asas.push([p, s]); }
+    const cauda = add(new T.ConeGeometry(.5, .8, 4), azul, 0, 1.5, -1.25, g); cauda.rotation.x = -Math.PI / 2; cauda.scale.x = .25;
+    olho(g, -.22, 1.75, .85, .14); olho(g, .22, 1.75, .85, .14); sorriso(g, 1.45, 1.02, .12);
+    for (const s of [-1, 1]) add(new T.TorusGeometry(.18, .05, 6, 16), M('#c99a3a', { metalness: .6 }), s * .22, 1.95, .82, g);
+    add(new T.BoxGeometry(.5, .05, .05), M('#5a3a24'), 0, 1.97, .84, g);
+    const quepe = add(new T.CylinderGeometry(.45, .5, .3, 16), M('#1d3a6a'), 0, 2.12, .15, g); add(new T.BoxGeometry(.55, .05, .35), M('#1d3a6a'), 0, 2.0, .6, g); add(new T.SphereGeometry(.08, 8, 6), M('#ffcf28', { metalness: .6 }), 0, 2.15, .62, g);
+    add(new T.TorusGeometry(.5, .1, 8, 18), unif, 0, 1.25, .35, g).rotation.x = Math.PI / 2.4;
+    g.userData.anima = t => { asas.forEach(([p, s]) => { p.rotation.z = s * Math.sin(t * 5) * .35; }); cauda.rotation.y = Math.sin(t * 4) * .4; };
+    g.scale.setScalar(1.35); return g; }
+  /* veículo (modelo pequeno, colorido) */
+  function veiculoModelo(tp, c) { const g = new T.Group(), cor = M(CORES_CASA[c] || CORES_CASA[0], { roughness: .35, metalness: .25 }), vid = new T.MeshStandardMaterial({ color: '#bff3ff', transparent: true, opacity: .55, roughness: .05 }), escuro = M('#2b3440', { metalness: .5 });
+    if (tp === 0) { add(new T.SphereGeometry(1, 20, 14), vid, 0, 1.1, 0, g); add(new T.CylinderGeometry(1.05, 1.1, .5, 20), cor, 0, .55, 0, g); add(new T.TorusGeometry(1.02, .12, 8, 24), cor, 0, .82, 0, g).rotation.x = Math.PI / 2; }
+    else if (tp === 1) { add(new T.CapsuleGeometry(.45, 1.5, 6, 12), cor, 0, .7, 0, g).rotation.x = Math.PI / 2; add(new T.CylinderGeometry(.06, .06, .9, 6), escuro, 0, 1.3, .6, g).rotation.x = -.4; add(new T.BoxGeometry(.9, .08, .08), escuro, 0, 1.72, .78, g); add(new T.BoxGeometry(.6, .15, .6), M('#5a2d1a'), 0, 1.2, -.2, g); }
+    else { const b = add(new T.ConeGeometry(.6, 2.6, 4), cor, 0, .6, .2, g); b.rotation.x = Math.PI / 2; b.rotation.y = Math.PI / 4; b.scale.set(1.4, 1, .55); add(new T.SphereGeometry(.42, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), vid, 0, .85, -.2, g); for (const s of [-1, 1]) add(new T.BoxGeometry(.9, .08, .5), cor, s * .8, .6, -.8, g).rotation.z = s * .2; }
+    const hel = new T.Group(); hel.userData.vivo = true; hel.position.set(0, tp === 0 ? .6 : .7, -1.15); g.add(hel); for (let i = 0; i < 3; i++) { const p = add(new T.BoxGeometry(.1, .55, .04), M('#ffcf28', { metalness: .5 }), 0, 0, 0, hel); p.rotation.z = i * Math.PI * 2 / 3; p.position.set(-Math.sin(p.rotation.z) * .25, Math.cos(p.rotation.z) * .25, 0); }
+    const farol = add(new T.SphereGeometry(.13, 8, 6), M('#fff6b0', { emissive: '#ffe34f', emissiveIntensity: 1 }), 0, tp === 0 ? .7 : .8, tp === 2 ? 1.5 : 1.05, g);
+    g.userData.anima = t => { hel.rotation.z = t * 9; }; return g; }
+  /* quiosque (em volta da porta da casa) */
+  function quiosqueModelo(est, c, fr) { const g = new T.Group(), cor = caustica(M(CORES_CASA[c] || CORES_CASA[0], { roughness: .45 })), branco = M('#fff8ea');
+    g.position.set(0, 0, fr + 4.4);
+    add(new T.BoxGeometry(3.6, 1.1, 1.2), cor, 0, .55, 0, g); add(new T.BoxGeometry(3.9, .14, 1.5), branco, 0, 1.17, 0, g);
+    for (let i = 0; i < 3; i++) add(new T.SphereGeometry(.22, 10, 8), M(['#ff6b5e', '#ffe34f', '#79c64a'][i], { emissive: ['#ff6b5e', '#ffe34f', '#79c64a'][i], emissiveIntensity: .3 }), -1 + i, 1.4, -.1, g);
+    for (const s of [-1, 1]) { add(new T.CylinderGeometry(.12, .12, .8, 8), M('#8a5a2b'), s * 1.3, .4, 1.3, g); add(new T.CylinderGeometry(.35, .35, .12, 12), cor, s * 1.3, .85, 1.3, g); }
+    add(new T.CylinderGeometry(.07, .07, 3.4, 6), M('#c99a3a'), 0, 1.7, -.6, g);
+    if (est === 0) { const tt = canvasTex(128, 32, (x, w, h) => { for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#ffffff' : CORES_CASA[c]; x.fillRect(i * 16, 0, 16, h); } }); add(new T.ConeGeometry(2.4, 1, 16, 1, true), new T.MeshStandardMaterial({ map: tt, side: T.DoubleSide }), 0, 3.6, -.6, g); }
+    else if (est === 1) { const s = add(new T.SphereGeometry(2.2, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2), M('#ffd7c2', { side: T.DoubleSide }), 0, 3.2, -.6, g); s.scale.y = .5; for (let i = 0; i < 8; i++) add(new T.BoxGeometry(.08, .06, 2.2), M('#ffb08f'), 0, 3.25, -.6, g).rotation.y = i * Math.PI / 8; }
+    else { add(new T.ConeGeometry(2.3, 1.2, 5), cor, 0, 3.7, -.6, g); add(estrelaG, M('#ffe34f', { emissive: '#ffb21f', emissiveIntensity: .8 }), 0, 4.8, -.6, g).scale.setScalar(.45); }
+    const pl = placa('🍔 Lanches', '', '#ffe34f', 2.4, .9); pl.position.set(0, 2.15, .62); g.add(pl);
+    return g; }
+  /* ---------- Academia de Navegação Maré Alta e argolas do teste ---------- */
+  const acG = novoG(AC, 40), acY = yChao(AC.x, AC.z, 8), virAC = Math.atan2(-AC.x, -AC.z);
+  { const g = new T.Group(); g.position.set(AC.x, acY, AC.z); g.rotation.y = virAC; acG.add(g);
+    add(new T.CylinderGeometry(7, 7.5, 3, 28), caustica(M('#cfe8f2')), 0, -1.2, 0, g);
+    const hg = add(new T.CylinderGeometry(4.5, 4.5, 9, 20, 1, true, 0, Math.PI), caustica(M('#4f8fe8', { side: T.DoubleSide })), 0, .3, -2, g); hg.rotation.z = Math.PI / 2; hg.rotation.y = Math.PI / 2;
+    const xadrez = canvasTex(256, 64, (x) => { for (let i = 0; i < 16; i++) for (let j = 0; j < 4; j++) { x.fillStyle = (i + j) % 2 ? '#111' : '#fff'; x.fillRect(i * 16, j * 16, 16, 16); } });
+    for (const s of [-1, 1]) add(new T.CylinderGeometry(.3, .3, 7, 10), M('#ff3b4e'), s * 5.5, 3.5, 4, g); add(new T.BoxGeometry(11.4, 1.2, .3), M('#ffffff', { map: xadrez }), 0, 7, 4, g);
+    const p = placa('🐟 Academia Maré Alta', 'pilotagem e veículos', '#4fb3ff', 8, 3); p.position.set(0, 9.4, 4); g.add(p);
+    const biruta = add(new T.ConeGeometry(.5, 2, 10, 1, true), M('#ff7a3d', { side: T.DoubleSide }), -6.5, 6, -1, g); biruta.rotation.z = Math.PI / 2; add(new T.CylinderGeometry(.08, .08, 6, 6), M('#5a6470'), -6.5, 3, -1, g);
+    fundir(g); solidos.push({ x: AC.x, z: AC.z, r: 6, h: acY + 5 }); }
+  { const F = { x: AC.x + Math.sin(virAC) * 9, z: AC.z + Math.cos(virAC) * 9 }; poeNpc('brisa', criaBrisa(), F.x, 0, F.z, '🐟', 'Capitã Brisa'); moveNpc('brisa', F.x, F.z, 2.6); }
+  const ANEIS4 = [0, 1, 2, 3, 4, 5].map(i => { const a = virAC + .9 + i / 6 * Math.PI * 1.75, r = 24, x = AC.x + Math.sin(a) * r, z = AC.z + Math.cos(a) * r, y = yChao(x, z, 3) + [5, 10, 4, 12, 6, 8][i]; return { x, y, z, pos: new T.Vector3(x, y, z) }; });
+  const aneis4 = ANEIS4.map((p, i) => { const m = add(new T.TorusGeometry(3.4, .4, 12, 36), new T.MeshStandardMaterial({ color: '#ffffff', emissive: '#4fb3ff', emissiveIntensity: 0, transparent: true, opacity: .55 }), p.x, p.y, p.z); acG.add(m); const n = ANEIS4[i + 1] || ANEIS4[0]; m.lookAt(n.x, n.y, n.z); return { m, pos: p.pos }; });
+  /* blocos de coralita nos Jardins de Coral */
+  const blocos = BLOCOS_POS.map(([x, z], i) => { const y = yChao(x, z, 2) + 2.2, g = new T.Group(); g.position.set(x, y, z); cena.add(g);
+    const m = M('#ff87ac', { emissive: '#ff4f8a', emissiveIntensity: .5, roughness: .5 }); add(new T.BoxGeometry(1.2, 1.2, 1.2), m, 0, 0, 0, g); add(new T.BoxGeometry(1.25, .12, 1.25), M('#ffd7e6'), 0, .2, 0, g); add(new T.BoxGeometry(1.25, .12, 1.25), M('#ffd7e6'), 0, -.25, 0, g);
+    const c = coluna('#ff87ac'); g.add(c); return { id: 'bloco' + i, g, c, pos: g.position }; });
+  moedaPos.forEach(m => { for (const s of solidos) if (Math.hypot(m[0] - s.x, m[2] - s.z) < s.r + 1.5 && m[1] < s.h + 2) m[1] = s.h + 2.5; });
+  /* meu veículo acompanhando o submarino */
+  let meuVeic = null, veicSegue = false;
+  function poeMeuVeic() { if (meuVeic) { cena.remove(meuVeic); meuVeic = null; } if (!S.veiculo) return; meuVeic = veiculoModelo(S.veiculo.t, S.veiculo.c); meuVeic.position.set(eu.x, eu.y, eu.z); cena.add(meuVeic); meuVeic.visible = veicSegue; }
+  function chamaVeic(on) { veicSegue = on; if (meuVeic) { meuVeic.visible = on; if (on) meuVeic.position.set(eu.x + 4, eu.y, eu.z); } const b = $('[data-b="veiculo"]'); if (b) b.classList.toggle('on', on); tone(on ? 760 : 480, .1, 'triangle', .04); }
+
+  /* ---------- falas ---------- */
+  const DL4 = {
+    intro: [['mare', 'Olá, vizinho! Tenho uma ideia: que tal abrir um quiosque de lanches na frente da sua casa?'], ['mare', 'Para construir, precisamos de 4 blocos de Coralita 🧱. Eles ficam nos Jardins de Coral.'], ['bot', 'Bip! Siga a seta e pegue os blocos com a rede.']],
+    pronto: [['mare', 'Que quiosque lindo! Agora é hora de atender os clientes.'], ['mare', 'Cada cliente pede um lanche. É só tocar no lanche certo!']],
+    servido: [['mare', 'Você é um ótimo cozinheiro! Os clientes adoraram.'], ['bot', 'Bip! Mensagem da Capitã Brisa: ela quer te ensinar a construir o seu primeiro veículo, na Academia Maré Alta.']],
+    brisa: [['brisa', 'Olá, piloto! Eu sou a Capitã Brisa, da Academia de Navegação Maré Alta.'], ['brisa', 'Todo construtor precisa de um veículo. Vamos montar o seu?']],
+    teste: [['brisa', 'Que veículo incrível! Agora vem o teste de pilotagem.'], ['brisa', 'Passe pelas 6 argolas azuis com o submarino. O seu veículo vai junto!']],
+  };
+
+  /* ---------- montar o quiosque ---------- */
+  let quiAberto = false;
+  function abreConstrucao() { if (quiAberto || dlg.at) return; quiAberto = true; const L = lotes[S.casa.l]; foco = { x: L.x, y: L.y, z: L.z, r: 24, alto: 9, olha: -3, a: viradoCentro(L) + .45 };
+    const sel = { est: 0, c: 1 }; S.quiosque = { est: 0, c: 1, prev: true }; refazCasa();
+    const d = document.createElement('div'); d.className = 'mar-pop'; raiz.append(d);
+    const desenha = () => { d.innerHTML = `<div class="cx"><h2>🏗️ Construa o seu quiosque!</h2><h3>Telhado</h3><div class="op" data-g="est">${TETOS.map(([e, n], i) => `<button data-v="${i}" class="${sel.est === i ? 'sel' : ''}"><b>${e}</b>${n}</button>`).join('')}</div>
+      <h3>Cor</h3><div class="op" data-g="c">${CORES_CASA.map((c, i) => `<button class="cor ${sel.c === i ? 'sel' : ''}" data-v="${i}" style="background:${c}" aria-label="Cor ${i + 1}"></button>`).join('')}</div><button class="ok">Construir! 🔨</button></div>`; };
+    desenha(); d.addEventListener('pointerdown', e => e.stopPropagation());
+    d.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; const op = b.closest('.op');
+      if (op) { sel[op.dataset.g] = +b.dataset.v; S.quiosque = { est: sel.est, c: sel.c, prev: true }; refazCasa(); desenha(); tone(560 + (+b.dataset.v) * 80, .07, 'triangle', .04); return; }
+      if (b.classList.contains('ok')) { d.remove(); S.quiosque = { est: sel.est, c: sel.c }; S.blocos = Math.max(0, S.blocos - 4); S.e4 = 3; salva(); refazCasa(); ultCh = '';
+        for (let i = 0; i < 8; i++) setTimeout(() => { bolha(L.x + (Math.random() - .5) * 8, L.y + 2, L.z + (Math.random() - .5) * 8, 12, 2); tone(260 + i * 70, .07, 'square', .03); }, i * 160);
+        setTimeout(() => { quiAberto = false; foco = null; missao(); conversa(DL4.pronto, () => abreAtendimento()); }, 1500); } }); }
+  /* ---------- atender os clientes ---------- */
+  let atendAberto = false;
+  function abreAtendimento() { if (atendAberto || !S.quiosque) return; atendAberto = true; const L = lotes[S.casa.l]; foco = { x: L.x, y: L.y, z: L.z, r: 17, alto: 6, olha: 0, a: viradoCentro(L) + .3 };
+    let n = 0, pedido = 0, cli = '', espera = false; const TOTAL = 6, ganhoIni = S.caixa;
+    const d = document.createElement('div'); d.className = 'mar-pop mar-loja'; raiz.append(d);
+    const novo = () => { espera = false; if (n >= TOTAL) return; cli = CLIENTES[n % CLIENTES.length]; pedido = Math.floor(Math.random() * CARDAPIO.length); desenha(''); tone(700, .08, 'triangle', .04); };
+    const desenha = msg => { d.innerHTML = `<div class="cx"><h2>🍔 Quiosque · cliente ${Math.min(n + 1, TOTAL)} de ${TOTAL} · 🪙 ${S.caixa}</h2><div class="lj-cli"><b>${cli}</b><span>${msg || 'Eu quero…'} <i>${CARDAPIO[pedido][0]}</i></span></div>
+      <div class="op">${CARDAPIO.map(([e, nm], i) => `<button data-f="${i}"><b>${e}</b>${nm}</button>`).join('')}</div><button class="nao">${n >= TOTAL ? 'Fechar' : 'Fechar o quiosque'}</button></div>`; };
+    novo(); d.addEventListener('pointerdown', e => e.stopPropagation());
+    d.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return;
+      if (b.classList.contains('nao')) { d.remove(); atendAberto = false; foco = null; if (S.e4 === 3 && n >= TOTAL) fimAtendimento(); return; }
+      if (b.dataset.f == null || n >= TOTAL || espera) return;
+      if (+b.dataset.f !== pedido) { tone(260, .12, 'sine', .04); desenha('Hmm… não é esse. Eu quero'); return; }
+      espera = true; n++; S.caixa += 3; salva(); melodia([880, 1175]); flutua('😋', _lv.set(L.x, L.y + 6, L.z), 1.3); flutua('🪙', _lv.set(L.x + 1.5, L.y + 5, L.z), 1);
+      if (n >= TOTAL) { d.innerHTML = `<div class="cx"><h2>🎉 Todos os clientes atendidos!</h2><p class="lj-fim">Você ganhou 🪙 ${S.caixa - ganhoIni} conchinhas.</p><button class="ok">Pronto ✔</button></div>`;
+        d.querySelector('.ok').onclick = ev => { ev.stopPropagation(); d.remove(); atendAberto = false; foco = null; if (S.e4 === 3) fimAtendimento(); }; return; }
+      setTimeout(novo, 500); desenha('Obrigado! 💖'); }); }
+  function fimAtendimento() { S.e4 = 4; salva(); missao(); conversa(DL4.servido); }
+  /* ---------- montar o veículo ---------- */
+  let veicAberto = false;
+  function abreVeiculo() { if (veicAberto || dlg.at) return; veicAberto = true; const sel = { t: 0, c: 2 }; let prev = null; const P = npc.brisa.g.position;
+    foco = { x: P.x, y: P.y - 2, z: P.z, r: 9, alto: 4, olha: 1, a: virAC + .5 };
+    const mostra = () => { if (prev) cena.remove(prev); prev = veiculoModelo(sel.t, sel.c); prev.position.set(P.x + Math.cos(virAC) * 3, P.y - .5, P.z - Math.sin(virAC) * 3); prev.scale.setScalar(1.5); cena.add(prev); };
+    const d = document.createElement('div'); d.className = 'mar-pop'; raiz.append(d);
+    const desenha = () => { d.innerHTML = `<div class="cx"><h2>🔧 Monte o seu veículo!</h2><h3>Modelo</h3><div class="op" data-g="t">${VEICULOS.map(([e, n], i) => `<button data-v="${i}" class="${sel.t === i ? 'sel' : ''}"><b>${e}</b>${n}</button>`).join('')}</div>
+      <h3>Cor</h3><div class="op" data-g="c">${CORES_CASA.map((c, i) => `<button class="cor ${sel.c === i ? 'sel' : ''}" data-v="${i}" style="background:${c}" aria-label="Cor ${i + 1}"></button>`).join('')}</div><button class="ok">Montar! 🔧</button></div>`; };
+    desenha(); mostra(); d.addEventListener('pointerdown', e => e.stopPropagation());
+    d.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; const op = b.closest('.op');
+      if (op) { sel[op.dataset.g] = +b.dataset.v; desenha(); mostra(); tone(560 + (+b.dataset.v) * 80, .07, 'triangle', .04); return; }
+      if (b.classList.contains('ok')) { d.remove(); if (prev) { bolha(prev.position.x, prev.position.y, prev.position.z, 30, 2); cena.remove(prev); } S.veiculo = { t: sel.t, c: sel.c }; S.e4 = 5; S.anel4 = 0; salva(); refazCasa(); poeMeuVeic(); chamaVeic(true); ultCh = ''; melodia([660, 880, 1046]);
+        setTimeout(() => { veicAberto = false; foco = null; lumeMissao(); missao(); conversa(DL4.teste); }, 900); } }); }
+  function fimTeste() { S.e4 = 6; salva(); refazCasa(); missao(); ganhaMedalha('🏗️', 'Construtor de Corais', 'Você construiu um quiosque, atendeu clientes e montou o seu veículo!', () => {
+    conversa([['brisa', 'Aprovado com nota máxima! Agora você tem licença de piloto.'], ['bot', 'Bip! O seu veículo fica estacionado na sua casa. Toque no 🚗 para chamá-lo quando quiser.'], ['bot', S.m === 0 ? 'Bip! A Dona Tita, da Escola de Pilotagem, também tem um desafio de argolas para você!' : 'Bip! Sua aventura continua. Siga a seta amarela!']]); }); }
+
+  /* ---------- ganchos ---------- */
+  const casaE4 = () => S.casa ? lotes[S.casa.l] : null;
+  function alvoE4() { const L = casaE4();
+    if (S.e4 === 0) return { p: npc.mare.g.position, ic: '🐢', t: 'Fale com a Dona Maré no Bistrô' };
+    if (S.e4 === 1) { const b = maisPerto(blocos.filter(b => !S.pk4.includes(b.id))); return { p: b ? b.pos : JCv, ic: '🧱', t: `Blocos de Coralita: ${S.blocos}/4` }; }
+    if (S.e4 === 2) return { p: L ? L.pos : casaPos(), ic: '🏗️', t: 'Construa o quiosque na sua casa' };
+    if (S.e4 === 3) return { p: L ? L.pos : casaPos(), ic: '🍔', t: 'Atenda os clientes no quiosque' };
+    if (S.e4 === 4) return { p: npc.brisa.g.position, ic: '🐟', t: 'Vá à Academia Maré Alta' };
+    const r = aneis4[Math.min(S.anel4, 5)]; return { p: r.pos, ic: '⭕', t: `Teste de pilotagem: ${S.anel4} de 6` }; }
+  const e4Marca = id => (id === 'mare' && S.e4 === 0) || (id === 'brisa' && S.e4 === 4);
+  const e4Auto = id => e4Marca(id) && !ditosL.has('e4-' + S.e4);
+  function e4Fala(id) { if (id === 'mare' && S.e4 === 0) { ditosL.add('e4-0'); conversa(DL4.intro, () => { S.e4 = 1; }); return true; }
+    if (id === 'brisa' && S.e4 === 4) { ditosL.add('e4-4'); conversa(DL4.brisa, () => abreVeiculo()); return true; } return false; }
+  function e4Perto(pb) { if (quiAberto || atendAberto || veicAberto) return null; const L = casaE4();
+    if (L && !pb) { if (S.e4 === 2 && S.blocos >= 4 && Math.hypot(L.x - eu.x, L.z - eu.z) < 11) return 'construirq'; const K = frenteDe(L, 8.5); if (S.quiosque && S.e4 >= 3 && Math.hypot(K.x - eu.x, K.z - eu.z) < 6) return 'quiosque'; }
+    return pb; }
+  function e4Chegada() { const a = alvoE4(); conversa([['bot', S.e4 === 0 ? 'Bip! A Dona Maré, do Bistrô Concha Azul, tem uma ideia para você! Siga a seta.' : 'Bip! Bem-vindo de volta a Maré-Lume! ' + a.t + '.']]); }
+  function e4Quadro(dt, t, P) {
+    blocos.forEach(b => { if (b.g.visible) b.g.rotation.y += dt; });
+    if (S.e4 === 1) for (const b of blocos) { if (!b.g.visible || S.pk4.includes(b.id) || b.pos.distanceTo(P) > 5) continue; S.pk4.push(b.id); S.blocos++; salva(); b.g.visible = false; bolha(b.pos.x, b.pos.y, b.pos.z, 20, 2); melodia([784, 1046]); flutua('🧱', _lv.copy(b.pos), 1.3);
+      legenda('🥅 Bloco de Coralita!', `${S.blocos} de 4`); setTimeout(() => legenda(''), 1800); if (S.blocos >= 4) { S.e4 = 2; salva(); conversa([['bot', 'Bip! Quatro blocos! Volte para a sua casa e construa o quiosque.']]); } missao(); }
+    aneis4.forEach((r, i) => { const vis = S.e4 === 5 && i >= S.anel4; r.m.visible = vis; if (vis) { r.m.material.emissiveIntensity = i === S.anel4 ? .9 : 0; r.m.material.opacity = i === S.anel4 ? .95 : .4; } });
+    if (S.e4 === 5 && !dlg.at) { const r = aneis4[S.anel4]; r.m.rotation.z += dt; if (r.pos.distanceTo(P) < 3.8) { S.anel4++; salva(); tone(660 + S.anel4 * 90, .12, 'triangle', .05); bolha(r.pos.x, r.pos.y, r.pos.z, 20, 4); if (S.anel4 >= 6) fimTeste(); else missao(); } }
+    if (meuVeic && veicSegue) { const alvoV = _lv.set(eu.x + Math.cos(eu.yaw) * 4.5 - fwd.x * 1.5, eu.y + .3 + Math.sin(t * 1.7) * .3, eu.z - Math.sin(eu.yaw) * 4.5 - fwd.z * 1.5); meuVeic.position.lerp(alvoV, 1 - Math.exp(-dt * 2.5)); meuVeic.rotation.y = eu.yaw + Math.PI; meuVeic.userData.anima(t); }
+  }
+  function e4Missao() { blocos.forEach(b => { b.g.visible = S.e4 === 1 && !S.pk4.includes(b.id); }); const fv = $('[data-b="veiculo"]'); if (fv) fv.hidden = !S.veiculo || estado !== 'mar'; }
+  const e4Col = () => S.e4 === 1 ? `🧱 ${S.blocos}/4` : S.e4 === 5 ? `⭕ ${S.anel4}/6` : '';
+
+  if (S.pet) poeMeuPet(); refazCasa(); poeMeuVeic();
 
   /* ================= controles ================= */
   const tec = {}; let joy = { x: 0, y: 0 }, sobeT = false, desceT = false, vista = 0;
@@ -1279,7 +1435,7 @@ export function abrirMar(ctx) {
   raiz.addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; e.stopPropagation(); b.blur(); const k = b.dataset.b;
     if (k === 'sair') volta(); else if (k === 'vista') trocaVista(); else if (k === 'peri') abrePeri(); else if (k === 'perifecha') fechaPeri();
     else if (k === 'perizoom') { const F = [40, 22, 12], i = (F.indexOf(peri.fov) + 1) % F.length; peri.fov = F[i]; b.textContent = i === 2 ? '🔎 Afastar' : '🔍 Aproximar'; tone(700 + i * 150, .06, 'triangle', .03); }
-    else if (k === 'sonar') ping(true); else if (k === 'mochila') abreMochila(); else if (k === 'lanterna') ligaLanterna(!lanternaOn); else if (k === 'pet') abreCuida(); else if (k === 'comer' || k === 'brincar' || k === 'carinho') cuida(k);
+    else if (k === 'sonar') ping(true); else if (k === 'mochila') abreMochila(); else if (k === 'lanterna') ligaLanterna(!lanternaOn); else if (k === 'veiculo') chamaVeic(!veicSegue); else if (k === 'pet') abreCuida(); else if (k === 'comer' || k === 'brincar' || k === 'carinho') cuida(k);
     else if (k === 'lugar') abreAssentos(); else if (k === 'pula') { viagem.t0 = performance.now() - DUR * 1000; }
     else if (k === 'ajuda') dica(toque ? 'Mexa a bolinha amarela para pilotar. As setas sobem e descem. Siga a seta amarela para achar a próxima aventura!' : 'Use as setas para pilotar. Espaço sobe, Shift desce. Siga a seta amarela para achar a próxima aventura!', 6000); });
   const falarBt = $('.mar-falar'); falarBt.addEventListener('click', e => { e.stopPropagation(); if (perto) falaCom(perto); });
@@ -1332,7 +1488,7 @@ export function abrirMar(ctx) {
     const sw = (t * 1.8) % (Math.PI * 2); rx.fillStyle = 'rgba(127,255,212,.18)'; rx.beginPath(); rx.moveTo(c, c); rx.arc(c, c, c, sw - .5, sw); rx.fill();
     const pos = (x, z) => { const dx = x - eu.x, dz = z - eu.z, cs = Math.cos(eu.yaw), sn = Math.sin(eu.yaw); let a = (dx * cs - dz * sn) * esc, b = (dx * sn + dz * cs) * esc; const l = Math.hypot(a, b), mx = c - 18; if (l > mx) { a *= mx / l; b *= mx / l; } return [c + a, c + b]; };
     rx.textAlign = 'center'; rx.textBaseline = 'middle'; const emo = (e, x, z, s = 26) => { const [a, b] = pos(x, z); rx.font = s + 'px "Segoe UI Emoji",sans-serif'; rx.fillText(e, a, b); };
-    emo('🏠', 0, 0, 22); emo('🐚', BAIRRO.x, BAIRRO.z, 24); emo('⚙️', FG.x, FG.z, 22); emo('🪸', JC.x, JC.z, 24); emo('💎', MP.x, MP.z, 24); emo('🎐', LUG.agua.x, LUG.agua.z, 24); emo('🌿', LUG.alga.x, LUG.alga.z, 24); emo('⚓', LUG.nau.x, LUG.nau.z, 24); for (const id in npc) emo(PERS[id].ic, npc[id].g.position.x, npc[id].g.position.z, 22);
+    emo('🏠', 0, 0, 22); emo('🐚', BAIRRO.x, BAIRRO.z, 24); emo('⚙️', FG.x, FG.z, 22); emo('🪸', JC.x, JC.z, 24); emo('💎', MP.x, MP.z, 24); emo('🐟', AC.x, AC.z, 22); emo('🎐', LUG.agua.x, LUG.agua.z, 24); emo('🌿', LUG.alga.x, LUG.alga.z, 24); emo('⚓', LUG.nau.x, LUG.nau.z, 24); for (const id in npc) emo(PERS[id].ic, npc[id].g.position.x, npc[id].g.position.z, 22);
     const al = alvo(); if (al) { const [a, b] = pos(al.p.x, al.p.z), r = 12 + Math.sin(t * 6) * 4; rx.strokeStyle = '#ffe34f'; rx.lineWidth = 5; rx.beginPath(); rx.arc(a, b, r, 0, 7); rx.stroke(); }
     rx.restore(); rx.fillStyle = corSub(); rx.strokeStyle = '#142d59'; rx.lineWidth = 3; rx.beginPath(); rx.moveTo(c, c - 14); rx.lineTo(c + 10, c + 10); rx.lineTo(c, c + 4); rx.lineTo(c - 10, c + 10); rx.closePath(); rx.fill(); rx.stroke(); }
   let ultEnv = 0, ultCh = '', tFa = 0, buzT = '';
@@ -1452,5 +1608,5 @@ export function abrirMar(ctx) {
   missao(); flash(0, 1200);
   /* se já tem gente no submarino, entra direto nele lá embaixo; senão faz a descida */
   if (ctx.jaNoMar) setTimeout(() => { flash(0, 900); chega(); }, 300); else setTimeout(comeca, 400);
-  return { destroi, volta, recebe, _dbg: { S, eu, tec, npc, aneis, conchas, perolas, bau, moedaPos, get estado() { return estado; }, get perto() { return perto; }, pular: () => { viagem.t0 = performance.now() - DUR * 1000; }, conversa, proxima, missao, falaCom, cena, cam, tripu, cab, get meuLugar() { return meuLugar; }, trocaLugar, abreAssentos, abrePeri, fechaPeri, peri, olhar, get vista() { return vista; }, trocaVista, lume: { lotes, cris, teo, TEO_WP, abreObra, abrePets, adota, ping, cuida, abreCuida, outros, lumeOutro, get obra() { return obra; }, R, bairroG, e3: { pecas, cristaisMina, abreMaker, minera, abreMochila, BANCA, FG, JC, MP, get makerAberto() { return makerAberto; } }, get casaMinha() { return casaMinha; }, get meuPet() { return meuPet; }, BR, VIZ, ber, posicionaLume } } };
+  return { destroi, volta, recebe, _dbg: { S, eu, tec, npc, aneis, conchas, perolas, bau, moedaPos, get estado() { return estado; }, get perto() { return perto; }, pular: () => { viagem.t0 = performance.now() - DUR * 1000; }, conversa, proxima, missao, falaCom, cena, cam, tripu, cab, get meuLugar() { return meuLugar; }, trocaLugar, abreAssentos, abrePeri, fechaPeri, peri, olhar, get vista() { return vista; }, trocaVista, lume: { lotes, cris, teo, TEO_WP, abreObra, abrePets, adota, ping, cuida, abreCuida, outros, lumeOutro, get obra() { return obra; }, R, bairroG, e3: { pecas, cristaisMina, abreMaker, minera, abreMochila, BANCA, FG, JC, MP, get makerAberto() { return makerAberto; } }, e4: { blocos, aneis4, abreConstrucao, abreAtendimento, abreVeiculo, chamaVeic, get meuVeic() { return meuVeic; } }, get casaMinha() { return casaMinha; }, get meuPet() { return meuPet; }, BR, VIZ, ber, posicionaLume } } };
 }
