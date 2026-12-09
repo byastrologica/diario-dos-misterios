@@ -16,8 +16,9 @@ const CSS = `
 .nt-bt{border:2px solid #e8c77a;background:linear-gradient(135deg,#1d3a2a,#0f2418);color:#fff6e0;font:inherit;font-weight:900;font-size:14px;border-radius:999px;padding:8px 14px;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.4)}
 .nt-bt.v{background:linear-gradient(135deg,#9b1b2a,#5a0f18)}
 @media (max-width:720px),(pointer:coarse) and (max-height:520px){.nt-bt em{display:none}.nt-bt{padding:8px 11px}}
-.nt-obj{position:absolute;left:50%;top:58px;transform:translateX(-50%);background:rgba(10,18,40,.82);border:2px solid #e8c77a;border-radius:14px;padding:7px 14px;font-weight:800;font-size:15px;display:flex;gap:10px;align-items:center;pointer-events:none;max-width:88vw;z-index:3}
-.nt-obj i{font-style:normal;font-size:22px;color:#ffd77a;display:inline-block;transition:transform .15s}
+.nt-obj{position:absolute;left:10px;top:60px;background:rgba(10,18,40,.6);border:2px solid rgba(232,199,122,.8);border-radius:12px;padding:4px 10px;font-weight:800;font-size:13px;display:flex;gap:7px;align-items:center;pointer-events:none;max-width:min(330px,42vw);line-height:1.25;z-index:3}
+@media (max-height:520px){.nt-obj{top:54px;font-size:12px;padding:3px 8px}}
+.nt-obj i{font-style:normal;font-size:17px;color:#ffd77a;display:inline-block;transition:transform .15s}
 .nt-acao{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);font:inherit;font-size:19px;font-weight:900;color:#3a1206;background:linear-gradient(135deg,#ffe7a8,#f2b84b);border:3px solid #fff;border-radius:999px;padding:11px 22px;box-shadow:0 6px 24px rgba(0,0,0,.45);cursor:pointer;white-space:nowrap;z-index:4;animation:ntPulsa 1s infinite alternate}
 .nt-acao kbd{font-family:inherit;background:rgba(58,18,6,.15);border-radius:6px;padding:0 6px;margin-right:6px}
 @keyframes ntPulsa{to{transform:translateX(-50%) scale(1.06)}}
