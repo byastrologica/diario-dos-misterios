@@ -6866,7 +6866,9 @@ function vlCria(T,wrap){
  for(const e of interacoes)e.g.traverse(o=>{if(o.isSprite)o.material.depthTest=true});
  const solidos=est.map(e=>({x:e.x,z:e.z,r:.75})).concat([{x:-3.8,z:5.7,r:.5},{x:-2.4,z:5.4,r:.45},{x:sorveteria.x,z:sorveteria.z,r:1.75},{x:bal.position.x,z:bal.position.z,r:1.6},{x:gang.position.x,z:gang.position.z,r:1.2},{x:escg.position.x,z:escg.position.z,r:1.3},{x:gira.position.x,z:gira.position.z,r:1.08},{x:il.nerd.x,z:il.nerd.z,r:1.3},{x:il.fam.x,z:il.fam.z,r:2.8},{x:il.fli.x,z:il.fli.z,r:.8},{x:PORTA_X,z:PORTA_Z,r:1.1},{x:subPier.bx,z:subPier.bz,r:1.2},...ARVORES.map(([x,z])=>({x,z,r:.5})),bicicleta]);
  const altura=(x,z)=>{for(const p of pontes){const dx=x-p.cx,dz=z-p.cz,lon=dx*p.ux+dz*p.uz,lat=-dx*p.uz+dz*p.ux;if(Math.abs(lon)<p.L/2&&Math.abs(lat)<p.w+.1)return Math.sin((lon/p.L+.5)*Math.PI)*.35+.06}return 0};
- function move(p,nx,nz,ignora){const tenta=(x,z)=>{if(!pode(x,z))return false;for(const s of solidos){const d=Math.hypot(x-s.x,z-s.z);if(s!==ignora&&d<s.r+PR&&(s!==bicicleta||d<=Math.hypot(p.x-s.x,p.z-s.z)))return false}return true};if(tenta(nx,nz)){p.x=nx;p.z=nz}else if(tenta(nx,p.z))p.x=nx;else if(tenta(p.x,nz))p.z=nz}
+ function move(p,nx,nz,ignora){const tenta=(x,z)=>{if(!pode(x,z))return false;for(const s of solidos){const d=Math.hypot(x-s.x,z-s.z);if(s!==ignora&&d<s.r+PR&&(s!==bicicleta||d<=Math.hypot(p.x-s.x,p.z-s.z)))return false}return true};if(tenta(nx,nz)){p.x=nx;p.z=nz}else if(tenta(nx,p.z))p.x=nx;else if(tenta(p.x,nz))p.z=nz;else if(!tenta(p.x,p.z)&&pode(nx,nz)){p.x=nx;p.z=nz}}
+ /* lugar livre mais perto (para não nascer preso dentro de algo) */
+ function lugarLivre(x,z){const ok=(a,b)=>pode(a,b)&&solidos.every(s=>Math.hypot(a-s.x,b-s.z)>=s.r+PR);if(ok(x,z))return[x,z];for(let r=.4;r<6;r+=.4)for(let k=0;k<16;k++){const a=k/16*Math.PI*2,nx=x+Math.cos(a)*r,nz=z+Math.sin(a)*r;if(ok(nx,nz))return[nx,nz]}return[x,z]}
  /* controles (iguais aos do salão) */
  const eu={x:PSX*(RI-2.9),z:4+PCZ*(RI-2.9),yaw:PA,pitch:-.08};
  const tec={};let joy={x:0,y:0},olhar=null,perto=null,menu=null,dicaT=9,passoT=0,ativo=true,t0=performance.now(),tempo=0,yv=0;
@@ -6887,7 +6889,7 @@ function vlCria(T,wrap){
   const W=R.domElement.width,H=R.domElement.height;if(!W||!H)return false;camPer.aspect=W/H;camPer.updateProjectionMatrix();
   perT+=.033;for(const f of anims)f(tempo+perT,.033);subPier.sub.visible=false;R.render(cena,camPer);
   const x=cv.getContext('2d'),q=Math.min(W,H);x.drawImage(R.domElement,(W-q)/2,(H-q)/2,q,q,0,0,cv.width,cv.height);return true}
- function voltaDoMar(){MAR=null;MAR_ATIVA=null;naLua=false;intO.oculto=false;intAbre(intO);eu.x=subPier.x;eu.z=subPier.z;eu.pitch=-.1;t0=performance.now();tone(660,.15,'triangle',.05);toast('🏝️ De volta ao parque!');sinc(true)}
+ function voltaDoMar(){MAR=null;MAR_ATIVA=null;naLua=false;intO.oculto=false;intAbre(intO);[eu.x,eu.z]=lugarLivre(subPier.x,subPier.z);eu.pitch=-.1;t0=performance.now();tone(660,.15,'triangle',.05);toast('🏝️ De volta ao parque!');sinc(true)}
  function voltaDaLua(res){if(res&&res.resgate){hist.etapa=3;histGrava();vendedor.g.visible=true;setTimeout(()=>{toast('🎉 O sorveteiro voltou para o parque! Sorvete grátis para o herói!');tone(660,.15,'triangle',.05);setTimeout(()=>tone(990,.2,'triangle',.05),160)},900)}LUA=null;LUA_ATIVA=null;naLua=false;intO.oculto=false;intAbre(intO);gira.position.y=0;cena.fog.near=40;cena.fog.far=120;cena.userData.horizonte=false;cena.userData.vistaAerea=false;
   if(brincando)desce(false);eu.x=-2;eu.z=3.95;eu.yaw=0;eu.pitch=-.1;t0=performance.now();tone(660,.15,'triangle',.05);toast('🌍 De volta ao parque!');sinc(true)}
  /* ===== história: bunker secreto, abdução do sorveteiro e resgate na Lua ===== */
