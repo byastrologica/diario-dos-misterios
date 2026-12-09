@@ -1,6 +1,6 @@
 /* Fundo do Mar do Bastiland: o submarino amarelo sai do píer do parque e mergulha até a Vila Bolha.
    Turma original: Dona Tita (tartaruga, escola de pilotagem), Chef Morsa (lanchonete Concha Dourada),
-   Professora Lontra (inventora) e Faísca (cavalo-marinho de luz). Tudo é falado em voz alta (para quem ainda não lê). */
+   Professora Lontra (inventora) e Faísca (cavalo-marinho de luz). Sem narração: os textos aparecem só na tela. */
 const CSS = `
 .mar [hidden]{display:none!important}
 .mar{position:fixed;inset:0;z-index:9000;background:#0d4f7a;color:#fff;font-family:Nunito,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
@@ -47,7 +47,7 @@ const CSS = `
 .mar-pula{position:absolute;right:14px;bottom:20px}
 .mar-log{position:absolute;left:12px;bottom:190px;display:flex;flex-direction:column;gap:4px;pointer-events:none;max-width:min(420px,70vw)}
 .mar-embarca{position:absolute;left:50%;bottom:220px;transform:translateX(-50%);font:inherit;font-size:20px;font-weight:900;color:#142d59;background:linear-gradient(135deg,#a8f0ff,#49d6ce);border:3px solid #fff;border-radius:999px;padding:11px 20px;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer;animation:marPulsa 1s infinite alternate;white-space:nowrap}
-.mar-bordo{position:absolute;right:14px;bottom:24px;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.mar-bordo{position:absolute;right:14px;top:64px;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
 .mar-bordo button{font:inherit;font-size:18px;font-weight:900;border-radius:18px;border:3px solid rgba(255,255,255,.85);background:linear-gradient(135deg,#219ebc,#49d6ce);color:#fff;padding:12px 16px;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}
 .mar-bordo button.sai{background:linear-gradient(135deg,#ff8a5b,#ff5f8a)}
 .mar-olha{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);font-size:14px;font-weight:800;background:rgba(20,45,89,.7);border-radius:12px;padding:5px 12px;pointer-events:none;transition:opacity .8s}
@@ -112,10 +112,10 @@ export function abrirMar(ctx) {
   raiz.innerHTML = `<div class="mar-cabine" hidden></div><div class="mar-painel" hidden><div>Profundidade<b class="mp-prof">0 m</b></div><div>Velocidade<b class="mp-vel">0</b></div><div>🪙<b class="mp-moe">0</b></div></div>
    <div class="mar-legenda"></div><canvas class="mar-radar" width="264" height="264" hidden></canvas>
    <div class="mar-topo" hidden><div class="mar-marca">🌊<em> Fundo do Mar</em> <span class="mm-moe">🪙 0</span><span class="mm-col" hidden></span></div><span class="mar-esp"></span>
-     <button class="mar-bt am" data-b="ajuda" aria-label="Ajuda">❓</button><button class="mar-bt" data-b="som" aria-label="Voz">🔊</button><button class="mar-bt" data-b="cor" aria-label="Cor do submarino">🎨</button><button class="mar-bt" data-b="vista" aria-label="Ver de dentro ou de fora do submarino">📷</button><button class="mar-bt" data-b="peri" aria-label="Periscópio">🔭<em> Periscópio</em></button><button class="mar-bt" data-b="sair" aria-label="Voltar ao parque">🏝️<em> Voltar ao parque</em></button></div>
+     <button class="mar-bt am" data-b="ajuda" aria-label="Ajuda">❓</button><button class="mar-bt" data-b="vista" aria-label="Ver de dentro ou de fora do submarino">📷</button><button class="mar-bt" data-b="peri" aria-label="Periscópio">🔭<em> Periscópio</em></button><button class="mar-bt" data-b="sair" aria-label="Voltar ao parque">🏝️<em> Voltar ao parque</em></button></div>
    <div class="mar-missao" hidden></div><div class="mar-log"></div><div class="mar-dica" style="opacity:0"></div>
-   <button class="mar-falar" hidden>💬 Conversar</button><button class="mar-embarca" hidden></button>
-   <div class="mar-bordo" hidden><button data-b="lugar">🔄 Trocar de lugar</button><button class="sai" data-b="desembarca">🚪 Sair do submarino</button></div><div class="mar-olha" style="opacity:0"></div>
+   <button class="mar-falar" hidden>💬 Conversar</button>
+   <div class="mar-bordo" hidden><button data-b="lugar">🔄 Trocar de lugar</button></div><div class="mar-olha" style="opacity:0"></div>
    <div class="mar-peri" hidden><canvas width="512" height="512"></canvas><i class="cruz"></i><p>🔭 O parque lá em cima! Arraste para girar.</p><div><button class="mar-bt" data-b="perizoom">🔍 Aproximar</button><button class="mar-bt am" data-b="perifecha">✖ Fechar</button></div></div>
    <div class="mar-joy" hidden><i></i></div>
    <div class="mar-ctl" hidden><div><button data-k="luz" aria-label="Farol" hidden>🔦</button><button data-k="sobe" aria-label="Subir">⬆️</button></div><div><button data-k="buzina" aria-label="Buzina de bolhas">🫧</button><button data-k="desce" aria-label="Descer">⬇️</button></div></div>
@@ -135,7 +135,8 @@ export function abrirMar(ctx) {
   const S = Object.assign({ m: 0, anel: 0, conchas: [], perolas: [], moedas: [], cor: -1, farol: false, faisca: false, voz: true }, ls.get(LS, {}));
   const salva = () => ls.set(LS, S);
   /* voz: tudo que aparece escrito também é falado */
-  const fala = txt => { if (S.voz && ctx.fala) try { ctx.fala(semEmoji(txt)); } catch (e) {} };
+  /* sem narração no submarino: os textos só aparecem na tela */
+  const fala = () => {};
   const calaVoz = () => { try { speechSynthesis.cancel(); } catch (e) {} };
   const legenda = (t, sub, falar = true) => { const el = $('.mar-legenda'); el.style.opacity = t ? 1 : 0; if (t) { el.innerHTML = t + (sub ? `<small>${sub}</small>` : ''); if (falar) fala(t + '. ' + (sub || '')); } };
   const flash = (v, ms) => { const el = $('.mar-flash'); el.style.transition = `opacity ${ms || 900}ms`; el.style.opacity = v; };
@@ -420,7 +421,7 @@ export function abrirMar(ctx) {
   function animaMoedas(t) { moedaPos.forEach(([x, y, z], i) => { const tem = !S.moedas.includes(i); _e.set(Math.PI / 2, t * 2 + i, 0); _q.setFromEuler(_e); _m4.compose(_v.set(x, y + Math.sin(t * 2 + i) * .2, z), _q, _s.setScalar(tem ? 1 : 0)); moedas.setMatrixAt(i, _m4); }); moedas.instanceMatrix.needsUpdate = true; }
 
   /* ================= o submarino ================= */
-  const corSub = () => COR_SUB[S.cor >= 0 ? S.cor : 0];
+  const corSub = () => COR_SUB[0];
   function criaSub(cor) { const g = new T.Group(), m = ctx.subModelo ? ctx.subModelo(T) : new T.Mesh(new T.CapsuleGeometry(1, 2.4, 6, 12).rotateX(Math.PI / 2), M('#ffcf28')); g.add(m);
     const pinta = c => m.traverse(o => { if (o.isMesh && o.material && o.userData.pinta !== false) { if (o.userData.base == null) o.userData.base = o.material.color.getHexString() === 'ffcf28'; if (o.userData.base) { if (!o.userData.prop) { o.material = o.material.clone(); o.userData.prop = true; } o.material.color.set(c); } } });
     pinta(cor); g.userData.pinta = pinta;
@@ -477,51 +478,33 @@ export function abrirMar(ctx) {
     add(new T.SphereGeometry(.07, 12, 8), new T.MeshBasicMaterial({ color: '#fff3c4', toneMapped: false }), 0, .78, -.5, g);
     g.scale.setScalar(CAB_ESC); return g; }
   const cab = criaCabine();
-  /* quem está em cada submarino: trip[u] = { piloto, lugar, ly, lp, n } para quem é passageiro */
-  const trip = {}; let bordo = null, entrarDepois = null; const olhar = { y: 0, p: -.05, solto: 0 };
+  /* ================= um submarino só, de todo mundo (como o gira-gira, a lua e o balão) =================
+     Quem está no fundo do mar está dentro dele. Banco 0 pilota; os outros 3 passeiam. Quem pilota manda a posição. */
+  const tripu = {}; let meuLugar = Math.max(0, Math.min(3, Number.isInteger(ctx.lugar) ? ctx.lugar : 0)); const olhar = { y: 0, p: -.05, solto: 0 };
   const euU = rede ? rede.eu : 'eu';
+  const nomeDe = (n, u) => rede ? rede.nome(n, u) : (n || u);
   const avs = {};
   function avatarDe(u) { if (avs[u]) return avs[u]; let B = null;
     try { B = ctx.av && ctx.av.monta ? ctx.av.monta(u) : null; } catch (e) { B = null; }
-    if (!B) { const g = new T.Group(); const corpo = add(new T.CapsuleGeometry(.2, .35, 4, 10), M('#ff87ac'), 0, .35, 0, g); const cabeca = add(new T.SphereGeometry(.2, 14, 10), M('#f2c79c'), 0, .82, 0, g); B = { g, cab: cabeca, fake: true }; }
+    if (!B) { const g = new T.Group(); add(new T.CapsuleGeometry(.2, .35, 4, 10), M('#ff87ac'), 0, .35, 0, g); const cabeca = add(new T.SphereGeometry(.2, 14, 10), M('#f2c79c'), 0, .82, 0, g); B = { g, cab: cabeca, fake: true }; }
     B.g.scale.setScalar(AV_ESC); cab.add(B.g); avs[u] = B; return B; }
-  function tripulacao() { const P = bordo ? bordo.piloto : euU, L = [];
-    const ol = P === euU ? olhar.y : (outros[P] && outros[P].alvo ? outros[P].alvo.ol || 0 : 0); L.push({ u: P, lugar: 0, ly: ol, n: P === euU ? 'Você' : (outros[P] ? outros[P].n : P) });
-    for (const u in trip) { const t = trip[u]; if (t.piloto === P && u !== euU) L.push({ u, lugar: t.lugar, ly: t.ly, n: t.n }); }
-    if (bordo) L.push({ u: euU, lugar: bordo.lugar, ly: olhar.y, n: 'Você' });
-    return { P, L }; }
-  const ocupados = P => { const o = new Set([0]); for (const u in trip) if (trip[u].piloto === P && u !== euU) o.add(trip[u].lugar); return o; };
-  const meusPassageiros = () => Object.keys(trip).filter(u => trip[u].piloto === euU);
-
-  /* ================= amigos no mar ================= */
-  const outros = {};
-  const nomeDe = (n, u) => rede ? rede.nome(n, u) : (n || u);
+  const ocupados = () => { const o = new Set(); for (const u in tripu) o.add(tripu[u].lugar); return o; };
+  const pilotoOutro = () => { for (const u in tripu) if (tripu[u].lugar === 0) return u; return null; };
+  const souPiloto = () => meuLugar === 0;
+  function poeTripu(u, p, q, n) { if (!q || q[7] !== 'sub') return; const antes = tripu[u], nome = nomeDe(n, u);
+    const t = tripu[u] = { lugar: Math.max(0, Math.min(3, Math.round(+q[2] || 0))), ly: +q[3] || 0, lp: +q[4] || 0, n: nome, x: p ? +p[0] : 0, z: p ? +p[1] : 0, y: +q[0] || 5, yaw: +q[1] || 0, luz: +q[6] || 0 };
+    if (!antes) { log(`🫧 ${nome} entrou no submarino!`); tone(660, .1, 'triangle', .04); }
+    else if (antes.lugar !== t.lugar && t.lugar === 0) log(`🧑‍✈️ ${nome} agora está pilotando`);
+    /* dois no mesmo banco: quem tem o nome "maior" troca para um banco livre */
+    if (t.lugar === meuLugar && u < euU) { const oc = ocupados(); const livre = [0, 1, 2, 3].find(i => !oc.has(i)); if (livre != null) { meuLugar = livre; ultCh = ''; mostraBordo(); dica(livre === 0 ? 'Esse banco já estava ocupado: agora você pilota!' : 'Esse banco já estava ocupado: você foi para outro lugar!'); } } }
+  function tiraTripu(u) { const t = tripu[u]; if (!t) return; delete tripu[u]; if (avs[u]) avs[u].g.visible = false; log(`🏝️ ${t.n} voltou para o parque`); }
   function atualizaOutros() { if (!rede) return; const vivos = new Set();
-    const vivosT = new Set();
-    for (const p of rede.online()) { if (p.u === rede.eu || p.z !== 'm') continue;
-      if (p.q && typeof p.q[7] === 'string' && p.q[7]) { vivosT.add(p.u); poeTrip(p.u, p.q, p.n); continue; }
-      vivos.add(p.u); let o = outros[p.u];
-      if (!o) { const g = criaSub(COR_SUB[0]), n = nomeDe(p.n, p.u), nm = rotulo('🧒 ' + n); nm.position.y = 3; g.add(nm); cena.add(g); o = outros[p.u] = { g, n, alvo: null, cor: -1 }; log(`🫧 ${n} chegou no fundo do mar!`); }
-      if (p.p && p.q && !o.alvo) { o.alvo = { x: p.p[0], z: p.p[1], y: +p.q[0] || 5, yaw: +p.q[1] || 0, cor: +p.q[2] || 0, luz: +p.q[3], fa: +p.q[4], ol: +p.q[6] || 0 }; o.g.position.set(o.alvo.x, o.alvo.y, o.alvo.z); } }
-    for (const u in outros) if (!vivos.has(u)) { const o = outros[u]; cena.remove(o.g); if (o.fa) cena.remove(o.fa); if (!vivosT.has(u)) log(`🏝️ ${o.n} voltou para o parque`); delete outros[u]; }
-    for (const u in trip) if (!vivosT.has(u)) tiraTrip(u, true); }
-  function poeTrip(u, q, n) { const antes = trip[u], nome = nomeDe(n, u), t = { piloto: q[7], lugar: Math.max(1, Math.min(3, Math.round(+q[6] || 1))), ly: +q[1] || 0, lp: +q[2] || 0, n: nome };
-    if (outros[u]) { const o = outros[u]; cena.remove(o.g); if (o.fa) cena.remove(o.fa); delete outros[u]; }
-    trip[u] = t;
-    if (!antes || antes.piloto !== t.piloto) { if (t.piloto === euU) { log(`🪑 ${nome} entrou no seu submarino!`); fala(`${nome} entrou no seu submarino!`); tone(660, .1, 'triangle', .04); }
-      else if (bordo && t.piloto === bordo.piloto) log(`🪑 ${nome} entrou no submarino também!`); }
-    /* dois no mesmo banco: quem chegou depois (pela ordem do nome) troca */
-    if (bordo && t.piloto === bordo.piloto && t.lugar === bordo.lugar && u < euU) { const oc = ocupados(bordo.piloto); const livre = [1, 2, 3].find(i => !oc.has(i)); if (livre) { bordo.lugar = livre; dica('Esse banco já estava ocupado: você foi para outro lugar!'); } else desembarca('O submarino ficou cheio!'); } }
-  function tiraTrip(u, saiu) { const t = trip[u]; if (!t) return; delete trip[u]; if (avs[u]) { avs[u].g.visible = false; }
-    if (t.piloto === euU) log(`🚪 ${t.n} saiu do seu submarino`); }
-  function animaOutros(dt, t) { const k = 1 - Math.exp(-dt * 7);
-    for (const u in outros) { const o = outros[u], a = o.alvo; if (!a) continue; const g = o.g; g.position.x += (a.x - g.position.x) * k; g.position.y += (a.y - g.position.y) * k; g.position.z += (a.z - g.position.z) * k;
-      let d = a.yaw - g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); g.rotation.y += d * k; g.userData.hel.rotation.z += dt * 8;
-      if (o.cor !== a.cor) { o.cor = a.cor; g.userData.pinta(COR_SUB[a.cor] || COR_SUB[0]); }
-      g.userData.farol.intensity = a.luz ? 60 : 0; g.userData.cone.visible = !!a.luz;
-      if (a.fa && !o.fa) { o.fa = criaFaisca(); o.fa.scale.setScalar(.85); o.fa.position.copy(g.position); cena.add(o.fa); }
-      if (o.fa) { const alvo = _v.set(g.position.x + Math.cos(g.rotation.y) * 3.2, g.position.y + 1 + Math.sin(t * 2) * .4, g.position.z - Math.sin(g.rotation.y) * 3.2); o.fa.position.lerp(alvo, k * .6); o.fa.rotation.y = g.rotation.y; o.fa.userData.anima(t); }
-      if (Math.random() < dt * 3) bolha(g.position.x + Math.sin(g.rotation.y) * 2.5, g.position.y, g.position.z + Math.cos(g.rotation.y) * 2.5, 1); } }
+    for (const p of rede.online()) { if (p.u === euU || p.z !== 'm' || !p.q || p.q[7] !== 'sub') continue; vivos.add(p.u); poeTripu(p.u, p.p, p.q, p.n); }
+    for (const u in tripu) if (!vivos.has(u)) tiraTripu(u); }
+  /* quem não pilota vai junto: o submarino segue o que o piloto manda */
+  function segue(dt) { const P = pilotoOutro(); if (!P) { eu.v *= Math.exp(-dt * 2); eu.vr = 0; return; } const a = tripu[P], k = 1 - Math.exp(-dt * 6);
+    eu.x += (a.x - eu.x) * k; eu.y += (a.y - eu.y) * k; eu.z += (a.z - eu.z) * k; let d = a.yaw - eu.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); eu.vr = d * 2; eu.yaw += d * k; eu.v = 4;
+    if (a.luz !== (farolOn ? 1 : 0) && subG.userData.farol) { subG.userData.farol.intensity = a.luz ? 60 : 0; subG.userData.cone.visible = !!a.luz; farolOn = !!a.luz; } }
 
   /* ================= conversas e missões ================= */
   const QUEM = { tita: ['🐢', 'Dona Tita'], chef: ['🦭', 'Chef Morsa'], lontra: ['🦦', 'Professora Lontra'], faisca: ['✨', 'Faísca'], radio: ['📻', 'Rádio do submarino'] };
@@ -611,28 +594,24 @@ export function abrirMar(ctx) {
     camO.y -= (e.clientX - arr.x) * .006; camO.p = Math.max(-.15, Math.min(1.25, camO.p + (e.clientY - arr.y) * .004)); arr.x = e.clientX; arr.y = e.clientY; camO.solto = 2.5; }; addEventListener('pointermove', pm);
   const fimArr = e => { if (arr && e.pointerId === arr.id) arr = null; }; addEventListener('pointerup', fimArr); addEventListener('pointercancel', fimArr);
   cv.addEventListener('wheel', e => { camO.dist = Math.max(6, Math.min(24, camO.dist + e.deltaY * .01)); }, { passive: true });
-  function buzina() { tone(392, .12, 'square', .04); setTimeout(() => tone(523, .18, 'square', .04), 130); const f = frente(eu.yaw, new T.Vector3()); bolha(eu.x + f.x * 2.2, eu.y + 1.6, eu.z + f.z * 2.2, 25, 1.2, 1.4); if (rede && rede.conectado()) rede.enviar({ t: 'pos', z: 'm', p: [eu.x, eu.z, 0], q: [eu.y, eu.yaw, Math.max(0, S.cor), farolOn ? 1 : 0, faisca ? 1 : 0, 'bz' + (Date.now() % 1000)] }); }
+  function buzina() { tone(392, .12, 'square', .04); setTimeout(() => tone(523, .18, 'square', .04), 130); const f = frente(eu.yaw, new T.Vector3()); bolha(eu.x + f.x * 2.2, eu.y + 1.6, eu.z + f.z * 2.2, 25, 1.2, 1.4); buzT = 'bz' + (Date.now() % 1000); ultCh = ''; }
   function aplicaVista() { $('.mar-cabine').hidden = true; $('.mar-painel').hidden = !vista; lanche.visible = !vista && S.m === 5; cam.near = vista ? .03 : .1; cam.updateProjectionMatrix(); olhar.solto = 0;
     if (vista) { const el = $('.mar-olha'); el.textContent = toque ? '👆 Arraste a tela para olhar em volta e pelas janelas' : '🖱️ Arraste a tela (ou use as setas) para olhar em volta'; el.style.opacity = 1; setTimeout(() => { el.style.opacity = 0; }, 4500); } }
   function trocaVista() { vista = vista ? 0 : 1; aplicaVista(); }
   const escH = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   /* ================= entrar no submarino de um amigo ================= */
-  function mostraBordo() { const b = !!bordo; $('.mar-bordo').hidden = !b || estado !== 'mar'; for (const k of ['.mar-joy', '.mar-ctl']) $(k).hidden = b || estado !== 'mar'; $('[data-b="cor"]').hidden = b; if (b) { joy = { x: 0, y: 0 }; sobeT = desceT = false; } }
-  function abreAssentos(P) { const o = outros[P]; if (!o) { dica('Esse submarino já foi embora.'); return; } raiz.querySelector('.mar-assentos')?.remove();
-    const nomes = {}; for (const u in trip) if (trip[u].piloto === P && u !== euU) nomes[trip[u].lugar] = trip[u].n;
+  /* ================= bancos: trocar de lugar ================= */
+  function mostraBordo() { const pil = souPiloto(), mar = estado === 'mar'; $('.mar-bordo').hidden = !mar; for (const k of ['.mar-joy', '.mar-ctl']) $(k).hidden = !pil || !mar; if (!pil) { joy = { x: 0, y: 0 }; sobeT = desceT = false; } }
+  function abreAssentos() { raiz.querySelector('.mar-assentos')?.remove();
+    const nomes = {}; for (const u in tripu) nomes[tripu[u].lugar] = tripu[u].n;
     const d = document.createElement('div'); d.className = 'mar-assentos';
-    d.innerHTML = `<div><h2>🪑 Submarino de ${escH(o.n)}</h2><p>Cabem 4: 1 pilota e 3 passeiam. Escolha o seu banco!</p><div class="planta">${LUGARES.map((L, i) => { const meu = bordo && bordo.piloto === P && bordo.lugar === i, quem = i === 0 ? o.n : nomes[i];
-      return `<button data-l="${i}" class="${meu ? 'eu' : ''}" ${i === 0 || (quem && !meu) ? 'disabled' : ''}><b>${i === 0 ? '🧑‍✈️' : meu ? '😀' : quem ? '🙂' : '🪑'}</b>${i === 0 ? 'Piloto: ' + escH(o.n) : meu ? 'Você' : quem ? escH(quem) : 'Livre'}</button>`; }).join('')}</div><button class="fim">Voltar</button></div>`;
-    raiz.append(d); fala(`Escolha o seu banco no submarino de ${o.n}`);
+    d.innerHTML = `<div><h2>🪑 Yellow Submarine</h2><p>Cabem 4: quem senta no volante pilota. Escolha o seu banco!</p><div class="planta">${LUGARES.map((Lg, i) => { const meu = meuLugar === i, quem = nomes[i];
+      return `<button data-l="${i}" class="${meu ? 'eu' : ''}" ${quem ? 'disabled' : ''}><b>${meu ? '😀' : quem ? '🙂' : i === 0 ? '🧑‍✈️' : '🪑'}</b>${meu ? 'Você' : quem ? escH(quem) : i === 0 ? 'Volante (piloto)' : 'Livre'}</button>`; }).join('')}</div><button class="fim">Voltar</button></div>`;
+    raiz.append(d);
     d.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.classList.contains('fim')) { d.remove(); return; }
-      const l = +b.dataset.l; d.remove(); if (ocupados(P).has(l)) { dica('Alguém acabou de sentar aí!'); abreAssentos(P); return; } embarca(P, l); }); }
-  function embarca(P, l) { const o = outros[P]; if (!o) return; const troca = bordo && bordo.piloto === P; bordo = { piloto: P, lugar: l }; vista = 1; aplicaVista(); mostraBordo(); ultCh = '';
-    if (!troca) { olhar.y = 0; olhar.p = -.05; log(`🪑 Você entrou no submarino de ${o.n}!`); fala(`Você sentou no submarino de ${o.n}! Arraste a tela para olhar em volta.`); } else fala('Trocou de lugar!');
-    tone(660, .08, 'triangle', .04); setTimeout(() => tone(880, .12, 'triangle', .04), 90); }
-  function desembarca(msg) { if (!bordo) return; const o = outros[bordo.piloto]; bordo = null;
-    if (o) { const g = o.g.position, yaw = o.g.rotation.y; eu.x = g.x + Math.cos(yaw) * 5; eu.z = g.z - Math.sin(yaw) * 5; eu.y = g.y; eu.yaw = yaw; }
-    eu.v = eu.vr = eu.vy = 0; vista = 0; aplicaVista(); mostraBordo(); ultCh = ''; for (const u in avs) avs[u].g.visible = false;
-    if (msg) { dica(msg); fala(msg); } else log('🚪 Você voltou para o seu submarino'); tone(440, .1, 'triangle', .04); }
+      const l = +b.dataset.l; d.remove(); if (l === meuLugar) return; if (ocupados().has(l)) { dica('Alguém acabou de sentar aí!'); abreAssentos(); return; } trocaLugar(l); }); }
+  function trocaLugar(l) { meuLugar = l; ultCh = ''; olhar.y = 0; olhar.p = -.05; mostraBordo(); tone(660, .08, 'triangle', .04); setTimeout(() => tone(880, .12, 'triangle', .04), 90);
+    if (l === 0) dica(toque ? '🧑‍✈️ Agora você pilota! Use a bolinha amarela.' : '🧑‍✈️ Agora você pilota! Use as setas.'); else { if (!vista) { vista = 1; aplicaVista(); } dica('🪑 Você trocou de banco. Arraste a tela para olhar em volta.'); } }
   /* ================= periscópio: o parque visto lá de cima ================= */
   const peri = { aberto: false, y: 0, p: 0, fov: 40 }, periEl = $('.mar-peri'), periCv = periEl.querySelector('canvas');
   function abrePeri() { if (!ctx.vistaParque) { dica('O periscópio está embaçado agora.'); return; } peri.aberto = true; periEl.hidden = false; peri.y = 0; peri.p = 0; peri.fov = 40; $('[data-b="perizoom"]').textContent = '🔍 Aproximar';
@@ -644,11 +623,8 @@ export function abrirMar(ctx) {
   raiz.addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; e.stopPropagation(); b.blur(); const k = b.dataset.b;
     if (k === 'sair') volta(); else if (k === 'vista') trocaVista(); else if (k === 'peri') abrePeri(); else if (k === 'perifecha') fechaPeri();
     else if (k === 'perizoom') { const F = [40, 22, 12], i = (F.indexOf(peri.fov) + 1) % F.length; peri.fov = F[i]; b.textContent = i === 2 ? '🔎 Afastar' : '🔍 Aproximar'; tone(700 + i * 150, .06, 'triangle', .03); }
-    else if (k === 'lugar') { if (bordo) abreAssentos(bordo.piloto); } else if (k === 'desembarca') desembarca(); else if (k === 'pula') { viagem.t0 = performance.now() - DUR * 1000; }
-    else if (k === 'som') { S.voz = !S.voz; salva(); b.textContent = S.voz ? '🔊' : '🔇'; if (!S.voz) calaVoz(); else fala('Voz ligada'); }
-    else if (k === 'cor') escolheCor(false);
-    else if (k === 'ajuda') fala(toque ? 'Mexa a bolinha amarela para pilotar. As setas sobem e descem. Siga a seta amarela para achar a próxima aventura!' : 'Use as setas para pilotar. Espaço sobe, Shift desce. Siga a seta amarela para achar a próxima aventura!'); });
-  $('[data-b="som"]').textContent = S.voz ? '🔊' : '🔇';
+    else if (k === 'lugar') abreAssentos(); else if (k === 'pula') { viagem.t0 = performance.now() - DUR * 1000; }
+    else if (k === 'ajuda') dica(toque ? 'Mexa a bolinha amarela para pilotar. As setas sobem e descem. Siga a seta amarela para achar a próxima aventura!' : 'Use as setas para pilotar. Espaço sobe, Shift desce. Siga a seta amarela para achar a próxima aventura!', 6000); });
   const falarBt = $('.mar-falar'); falarBt.addEventListener('click', e => { e.stopPropagation(); if (perto) falaCom(perto); });
   let perto = null;
   function falaCom(id) { if (dlg.at) return; if (id === 'bau') { if (S.m === 8) abreBau(); return; } const d = DLG[S.m];
@@ -682,8 +658,10 @@ export function abrirMar(ctx) {
   function chega() { estado = 'mar'; legenda(''); $('[data-b="pula"]').hidden = true; for (const s of ['.mar-topo', '.mar-radar', '.mar-joy', '.mar-ctl']) $(s).hidden = false;
     $('[data-k="luz"]').hidden = !S.farol; if (S.farol) ligaFarol(false);
     eu.x = DOCA.x; eu.z = DOCA.z - 16; eu.y = 6; eu.yaw = 0; $('.mar-missao').hidden = false; missao();
-    if (rede && rede.conectado()) atualizaOutros(); if (INT) INT.abre(intO); mostraBordo();
-    if (ctx.junto) entrarDepois = { u: ctx.junto, ate: performance.now() + 6000 };
+    if (rede && rede.conectado()) atualizaOutros(); if (INT) INT.abre(intO);
+    { const u = pilotoOutro() || Object.keys(tripu)[0]; if (u) { const a = tripu[u]; eu.x = a.x; eu.z = a.z; eu.y = a.y; eu.yaw = a.yaw; } }
+    if (ocupados().has(meuLugar)) { const oc = ocupados(), l = [0, 1, 2, 3].find(i => !oc.has(i)); if (l != null) meuLugar = l; }
+    if (!souPiloto()) { vista = 1; aplicaVista(); } mostraBordo();
     if (S.m === 0) conversa([['radio', 'Chegamos na Vila Bolha! Siga a seta amarela para conhecer a Dona Tita.']]);
     else if (S.m >= 9) conversa([['faisca', 'Oba, você voltou! Vamos procurar moedas?']]);
     else { const a = alvo(); conversa([['radio', 'Bem-vindo de volta à Vila Bolha! ' + (a ? a.t + '.' : '')]]); } }
@@ -697,26 +675,23 @@ export function abrirMar(ctx) {
     const pos = (x, z) => { const dx = x - eu.x, dz = z - eu.z, cs = Math.cos(eu.yaw), sn = Math.sin(eu.yaw); let a = (dx * cs - dz * sn) * esc, b = (dx * sn + dz * cs) * esc; const l = Math.hypot(a, b), mx = c - 18; if (l > mx) { a *= mx / l; b *= mx / l; } return [c + a, c + b]; };
     rx.textAlign = 'center'; rx.textBaseline = 'middle'; const emo = (e, x, z, s = 26) => { const [a, b] = pos(x, z); rx.font = s + 'px "Segoe UI Emoji",sans-serif'; rx.fillText(e, a, b); };
     emo('🏠', 0, 0, 22); emo('🎐', LUG.agua.x, LUG.agua.z, 24); emo('🌿', LUG.alga.x, LUG.alga.z, 24); emo('⚓', LUG.nau.x, LUG.nau.z, 24); for (const id in npc) emo(PERS[id].ic, npc[id].g.position.x, npc[id].g.position.z, 22);
-    for (const u in outros) { const g = outros[u].g, [a, b] = pos(g.position.x, g.position.z); rx.fillStyle = '#ff87ac'; rx.beginPath(); rx.arc(a, b, 7, 0, 7); rx.fill(); }
     const al = alvo(); if (al) { const [a, b] = pos(al.p.x, al.p.z), r = 12 + Math.sin(t * 6) * 4; rx.strokeStyle = '#ffe34f'; rx.lineWidth = 5; rx.beginPath(); rx.arc(a, b, r, 0, 7); rx.stroke(); }
     rx.restore(); rx.fillStyle = corSub(); rx.strokeStyle = '#142d59'; rx.lineWidth = 3; rx.beginPath(); rx.moveTo(c, c - 14); rx.lineTo(c + 10, c + 10); rx.lineTo(c, c + 4); rx.lineTo(c - 10, c + 10); rx.closePath(); rx.fill(); rx.stroke(); }
-  let ultEnv = 0, ultCh = '', tFa = 0, embPerto = null; const embBt = $('.mar-embarca');
-  embBt.addEventListener('click', e => { e.stopPropagation(); if (embPerto) abreAssentos(embPerto); });
-  function animaCabine(t) { if (!cab.visible) return; const { L } = tripulacao(), usados = new Set();
-    for (const m of L) { if (m.u === euU) continue; const B = avatarDe(m.u), Lg = LUGARES[m.lugar] || LUGARES[1]; usados.add(m.u); B.g.visible = true; B.g.position.set(Lg.x, Lg.y, Lg.z); B.g.rotation.y = Math.PI;
+  let ultEnv = 0, ultCh = '', tFa = 0, buzT = '';
+  function animaCabine(t) { if (!cab.visible) return; const usados = new Set();
+    for (const u in tripu) { const m = tripu[u], B = avatarDe(u), Lg = LUGARES[m.lugar] || LUGARES[1]; usados.add(u); B.g.visible = true; B.g.position.set(Lg.x, Lg.y, Lg.z); B.g.rotation.y = Math.PI;
       if (!B.fake && ctx.av && ctx.av.sentado) try { ctx.av.sentado(B, t + m.lugar); } catch (e) {}
       if (B.cab) B.cab.rotation.y = Math.max(-1.3, Math.min(1.3, m.ly || 0)); }
     for (const u in avs) if (!usados.has(u)) avs[u].g.visible = false;
-    cab.userData.volante.rotation.z = bordo ? Math.sin(t * .7) * .2 : -eu.vr * .5; }
+    cab.userData.volante.rotation.z = -eu.vr * .5; }
   function quadroMar(dt, t) {
     /* passageiro: o submarino é do amigo; as setas e o arrastar só viram a cabeça */
     const sh = (tec.a || tec.arrowleft ? 1 : 0) - (tec.d || tec.arrowright ? 1 : 0), sv = (tec.w || tec.arrowup ? 1 : 0) - (tec.s || tec.arrowdown ? 1 : 0);
     if (peri.aberto) { peri.y += sh * dt * 1.2 * peri.fov / 40; peri.p = Math.max(-.35, Math.min(.45, peri.p + sv * dt * .8)); }
-    if (bordo) { const o = outros[bordo.piloto];
-      if (!o || !o.alvo) desembarca('O piloto saiu do fundo do mar. Agora você pilota o seu!');
-      else { const g = o.g; eu.x = g.position.x; eu.y = g.position.y; eu.z = g.position.z; eu.yaw = g.rotation.y; eu.v = 0; eu.vr = 0; frente(eu.yaw);
-        if (!peri.aberto && (sh || sv)) { olhar.y = Math.max(-2.5, Math.min(2.5, olhar.y + sh * dt * 1.8)); olhar.p = Math.max(-.85, Math.min(.75, olhar.p + sv * dt * 1.2)); } } }
-    if (!bordo) {
+    if (!souPiloto()) { segue(dt); frente(eu.yaw);
+      if (!peri.aberto && (sh || sv)) { olhar.y = Math.max(-2.5, Math.min(2.5, olhar.y + sh * dt * 1.8)); olhar.p = Math.max(-.85, Math.min(.75, olhar.p + sv * dt * 1.2)); }
+      subG.position.set(eu.x, eu.y + Math.sin(t * 1.4) * .08, eu.z); subG.rotation.set(0, eu.yaw, -eu.vr * .12, 'YXZ'); subG.userData.hel.rotation.z += dt * (pilotoOutro() ? 7 : 2); }
+    else {
     /* pilotar (com o periscópio aberto o submarino fica parado) */
     const pf = peri.aberto ? 0 : 1, fw = pf * ((tec.w || tec.arrowup ? 1 : 0) - (tec.s || tec.arrowdown ? 1 : 0) - joy.y), vira = pf * ((tec.a || tec.arrowleft ? 1 : 0) - (tec.d || tec.arrowright ? 1 : 0) - joy.x);
     const up = pf * ((tec[' '] || sobeT ? 1 : 0) - (tec.shift || tec.c || desceT ? 1 : 0)), VMAX = 13;
@@ -732,11 +707,9 @@ export function abrirMar(ctx) {
     /* câmera */
     if (INT && INT.CAM.on) { const k = INT.CAM.k; camO.y += ((k.arrowleft ? 1 : 0) - (k.arrowright ? 1 : 0)) * dt * 1.6; camO.p = Math.max(-.15, Math.min(1.25, camO.p + ((k.arrowup ? 1 : 0) - (k.arrowdown ? 1 : 0)) * dt)); camO.solto = 2; }
     camO.solto -= dt; if (camO.solto < 0) { camO.y *= Math.exp(-dt * 1.2); camO.p += (.3 - camO.p) * Math.min(1, dt * .8); }
-    const casa = bordo && outros[bordo.piloto] ? outros[bordo.piloto].g : subG;
-    cab.position.copy(casa.position); cab.quaternion.copy(casa.quaternion); cab.visible = !!vista; subG.visible = !vista && !bordo;
-    for (const u in outros) outros[u].g.visible = !(vista && bordo && u === bordo.piloto);
-    if (vista) { if (!bordo) { olhar.solto -= dt; if (olhar.solto < 0) { olhar.y *= Math.exp(-dt * 1.5); olhar.p += (-.05 - olhar.p) * Math.min(1, dt * 1.5); } }
-      cab.updateMatrixWorld(true); const L = LUGARES[bordo ? bordo.lugar : 0], cy = Math.cos(olhar.p);
+    cab.position.copy(subG.position); cab.quaternion.copy(subG.quaternion); cab.visible = !!vista; subG.visible = !vista;
+    if (vista) { if (souPiloto()) { olhar.solto -= dt; if (olhar.solto < 0) { olhar.y *= Math.exp(-dt * 1.5); olhar.p += (-.05 - olhar.p) * Math.min(1, dt * 1.5); } }
+      cab.updateMatrixWorld(true); const L = LUGARES[meuLugar], cy = Math.cos(olhar.p);
       cam.position.set(L.x, L.y + OLHO, L.z - .02); cab.localToWorld(cam.position);
       _v.set(-Math.sin(olhar.y) * cy, Math.sin(olhar.p), -Math.cos(olhar.y) * cy).applyQuaternion(cab.quaternion).add(cam.position); cam.lookAt(_v);
       $('.mp-prof').textContent = Math.max(0, Math.round(SUP - eu.y)) + ' m'; $('.mp-vel').textContent = Math.round(Math.abs(eu.v)); }
@@ -756,10 +729,6 @@ export function abrirMar(ctx) {
       n.marca.position.y = (id === 'chef' ? 4.4 : 3.3) + .9 + Math.abs(Math.sin(t * 4)) * .3; if (n.fala > 0) { n.fala -= dt; g.scale.y = g.scale.x * (1 + Math.sin(t * 18) * .03); } else g.scale.y = g.scale.x;
       if (d < pd && Math.abs(g.position.y - eu.y) < 14) { pd = d; pb = id; } }
     if (S.m === 8 && Math.hypot(bau.g.position.x - eu.x, bau.g.position.z - eu.z) < 10) pb = 'bau';
-    { let eb = null, ed = 9; if (!bordo && !dlg.at && !meusPassageiros().length) for (const u in outros) { const o = outros[u]; if (!o.alvo) continue; const d = o.g.position.distanceTo(P); if (d < ed && ocupados(u).size < 4) { ed = d; eb = u; } }
-      if (eb !== embPerto) { embPerto = eb; embBt.hidden = !eb; if (eb) embBt.textContent = `🪑 Entrar no submarino de ${outros[eb].n}`; } }
-    if (entrarDepois) { const o = outros[entrarDepois.u]; if (o && o.alvo) { const g = o.g.position, yaw = o.g.rotation.y; eu.x = g.x + Math.cos(yaw) * 5; eu.z = g.z - Math.sin(yaw) * 5; eu.y = g.y; eu.yaw = yaw; const u = entrarDepois.u; entrarDepois = null; abreAssentos(u); }
-      else if (performance.now() > entrarDepois.ate) { entrarDepois = null; dica('Seu amigo já saiu do mar. Pilote o seu submarino!'); } }
     if (pb !== perto) { perto = pb; falarBt.hidden = !pb; if (pb) falarBt.textContent = pb === 'bau' ? '🧰 Abrir o baú' : `💬 Conversar com ${QUEM[pb][1]}`; }
     if (pb && !dlg.at) { const d = DLG[S.m]; if ((d && d.npc === pb && !ditos.has(S.m)) || (pb === 'bau' && S.m === 8)) falaCom(pb); }
     falarBt.hidden = !perto || !!dlg.at;
@@ -782,10 +751,9 @@ export function abrirMar(ctx) {
       if (Math.random() < dt * 4) bolha(faisca.position.x, faisca.position.y + 1, faisca.position.z, 1, .3); }
     /* rede: eu conto onde estou */
     if (rede && rede.conectado()) { const ag = performance.now(), p = [+eu.x.toFixed(2), +eu.z.toFixed(2), 0], ol = Math.round(olhar.y * 20) / 20,
-        q = bordo ? [+eu.y.toFixed(2), ol, Math.round(olhar.p * 20) / 20, 0, 0, '', bordo.lugar, bordo.piloto] : [+eu.y.toFixed(2), +eu.yaw.toFixed(3), Math.max(0, S.cor), farolOn ? 1 : 0, faisca ? 1 : 0, '', vista ? ol : 0], ck = p.concat(q).join(',');
+        q = [+eu.y.toFixed(2), +eu.yaw.toFixed(3), meuLugar, vista ? ol : 0, Math.round(olhar.p * 20) / 20, buzT, farolOn ? 1 : 0, 'sub'], ck = p.concat(q).join(',');
       if (ck !== ultCh && ag - ultEnv > 120) { ultCh = ck; ultEnv = ag; rede.enviar({ t: 'pos', z: 'm', p, q }); } }
-    if (INT) { let ub = null, ud = 8; for (const u in outros) { const d = outros[u].g.position.distanceTo(P); if (d < ud) { ud = d; ub = u; } } if ((ub || '') !== (eu.pertoU || '')) { eu.pertoU = ub || ''; INT.perto(ub ? { u: ub, n: outros[ub].n } : null); } }
-    animaOutros(dt, t);
+    if (INT && eu.pertoU !== '') { eu.pertoU = ''; INT.perto(null); }
     tRadar -= dt; if (tRadar < 0) { tRadar = .08; desenhaRadar(t); }
   }
   /* cor da água: mais escura no fundo e perto do navio */
@@ -811,17 +779,16 @@ export function abrirMar(ctx) {
   function destroi() { if (!vivo) return; vivo = false; clearTimeout(dlg.tm); clearTimeout(dicaT); calaVoz(); document.body.classList.remove('lua-on', 'mar-on'); if (INT) INT.fecha(intO); cancelAnimationFrame(raf);
     removeEventListener('keydown', kd, true); removeEventListener('keyup', ku, true); removeEventListener('resize', tam); removeEventListener('pointermove', pm); removeEventListener('pointerup', fimArr); removeEventListener('pointercancel', fimArr);
     salva(); cena.traverse(o => { o.geometry?.dispose?.(); [].concat(o.material || []).forEach(m => { m.map?.dispose?.(); m.dispose?.(); }); }); R.dispose(); R.forceContextLoss(); raiz.remove(); }
-  const intO = { balao(u, n, x) { const o = outros[u]; if (!o) return false; INT.balao(T, o.g, n, x, 3.4); return true; }, meuBalao(x) { INT.balao(T, subG, 'Você', x, 3.4); }, podeT: () => estado === 'mar' };
+  const intO = { balao(u, n, x) { if (!tripu[u]) return false; const B = cab.visible ? avatarDe(u) : null; INT.balao(T, B && B.g.visible ? B.g : subG, n, x, B && B.g.visible ? 2.2 : 3.4); return true; }, meuBalao(x) { INT.balao(T, subG, 'Você', x, 3.4); }, podeT: () => estado === 'mar' };
   function recebe(m) { if (!vivo) return;
     if (m.t === 'online') { if (estado === 'mar') atualizaOutros(); return; }
-    if (m.t === 'pos' && m.z !== 'm') { if (trip[m.u]) tiraTrip(m.u); if (outros[m.u]) atualizaOutros(); return; }
-    if (m.t === 'pos' && m.z === 'm') { if (m.q && typeof m.q[7] === 'string' && m.q[7]) { poeTrip(m.u, m.q, (rede.online().find(x => x.u === m.u) || {}).n); return; }
-      if (trip[m.u]) tiraTrip(m.u);
-      const o = outros[m.u]; if (!o) { atualizaOutros(); return; } if (m.p && m.q) { o.alvo = { x: m.p[0], z: m.p[1], y: +m.q[0] || 5, yaw: +m.q[1] || 0, cor: +m.q[2] || 0, luz: +m.q[3], fa: +m.q[4], ol: +m.q[6] || 0 };
-        if (typeof m.q[5] === 'string' && m.q[5].startsWith('bz') && m.q[5] !== o.bz) { o.bz = m.q[5]; const g = o.g; bolha(g.position.x, g.position.y + 1.6, g.position.z, 20, 1.2, 1.4); if (g.position.distanceTo(_p.set(eu.x, eu.y, eu.z)) < 40) { tone(392, .12, 'square', .03); setTimeout(() => tone(523, .18, 'square', .03), 130); } } } return; } }
+    if (m.t === 'pos' && m.z !== 'm') { if (tripu[m.u]) atualizaOutros(); return; }
+    if (m.t === 'pos' && m.z === 'm') { if (estado !== 'mar') return; const ant = tripu[m.u]; poeTripu(m.u, m.p, m.q, (rede.online().find(x => x.u === m.u) || {}).n);
+      if (m.q && typeof m.q[5] === 'string' && m.q[5].startsWith('bz') && ant && m.q[5] !== ant.bz) { tripu[m.u] && (tripu[m.u].bz = m.q[5]); bolha(eu.x, eu.y + 1.6, eu.z, 20, 1.2, 1.4); tone(392, .12, 'square', .03); setTimeout(() => tone(523, .18, 'square', .03), 130); }
+      else if (tripu[m.u] && ant) tripu[m.u].bz = ant.bz; return; } }
 
   missao(); flash(0, 1200);
-  if (ctx.junto) { if (S.cor < 0) S.cor = 0; subG.userData.pinta(corSub()); setTimeout(() => { flash(0, 900); chega(); }, 300); }
-  else if (S.cor < 0) escolheCor(true); else setTimeout(comeca, 400);
-  return { destroi, volta, recebe, _dbg: { S, eu, tec, npc, aneis, conchas, perolas, bau, moedaPos, get estado() { return estado; }, get perto() { return perto; }, pular: () => { viagem.t0 = performance.now() - DUR * 1000; }, conversa, proxima, missao, falaCom, outros, cena, cam, trip, cab, get bordo() { return bordo; }, embarca, desembarca, abreAssentos, abrePeri, fechaPeri, peri, olhar, get vista() { return vista; }, trocaVista } };
+  /* se já tem gente no submarino, entra direto nele lá embaixo; senão faz a descida */
+  if (ctx.jaNoMar) setTimeout(() => { flash(0, 900); chega(); }, 300); else setTimeout(comeca, 400);
+  return { destroi, volta, recebe, _dbg: { S, eu, tec, npc, aneis, conchas, perolas, bau, moedaPos, get estado() { return estado; }, get perto() { return perto; }, pular: () => { viagem.t0 = performance.now() - DUR * 1000; }, conversa, proxima, missao, falaCom, cena, cam, tripu, cab, get meuLugar() { return meuLugar; }, trocaLugar, abreAssentos, abrePeri, fechaPeri, peri, olhar, get vista() { return vista; }, trocaVista } };
 }
