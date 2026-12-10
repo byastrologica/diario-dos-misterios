@@ -63,6 +63,22 @@ const CSS = `
 .nt-leg{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);font-size:clamp(20px,3.4vw,34px);font-weight:900;text-align:center;text-shadow:0 3px 14px #000;pointer-events:none;transition:opacity .8s;opacity:0;z-index:5;width:90%}
 .nt-pula{position:absolute;right:16px;bottom:16px;z-index:8}
 .nt-fogos{position:absolute;inset:0;pointer-events:none;z-index:5}
+.nt-colc{font-size:12px;margin-left:4px;letter-spacing:.5px}
+.nt-ganha{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:9;pointer-events:none;text-align:center;animation:ntGanha 2.3s forwards}
+.nt-ganha b{display:block;font-size:96px;filter:drop-shadow(0 6px 18px rgba(255,210,90,.9))}.nt-ganha span{font-weight:900;font-size:24px;text-shadow:0 3px 10px #000}
+@keyframes ntGanha{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.25)}25%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-160%) scale(.5)}}
+.nt-mem button{transition:transform .2s}.nt-mem button.vira{background:#fff}.nt-mem button.par{background:#d8f5d0;border-color:#7ad07a}
+.nt-pedido{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0}.nt-cli{font-size:54px}
+.nt-balao{background:#fff;border:3px solid #b88a3a;border-radius:18px;padding:8px 14px;font-weight:900;font-size:20px}.nt-balao b{font-size:34px;display:inline-block}.nt-balao b.ok{opacity:.35}
+.nt-seq{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0}.nt-seq b{font-size:40px;width:58px;height:62px;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:14px;border:3px solid #e6cf9a}.nt-seq b.q{border-style:dashed;color:#9b1b2a;font-family:sans-serif}
+.nt-cesta{font-size:30px;min-height:40px}
+.nt-arv{position:relative;width:200px;height:190px;margin:4px auto;background:linear-gradient(#0000,#0000);}
+.nt-arv:before{content:'';position:absolute;left:50%;top:18px;transform:translateX(-50%);border-left:92px solid transparent;border-right:92px solid transparent;border-bottom:160px solid #1f6a3a}
+.nt-arv span{position:absolute;font-size:28px;left:calc(50% + (var(--i) - 2.5) * 0px);top:0}
+.nt-arv span:nth-child(1){left:62px;top:52px}.nt-arv span:nth-child(2){left:108px;top:72px}.nt-arv span:nth-child(3){left:44px;top:108px}.nt-arv span:nth-child(4){left:92px;top:118px}.nt-arv span:nth-child(5){left:136px;top:124px}.nt-arv span:nth-child(6){left:80px;top:28px}
+.nt-arv em{position:absolute;left:50%;top:-8px;transform:translateX(-50%);font-size:38px;font-style:normal}
+.nt-livro{background:#fff6e0;border:3px solid #d7a640;border-radius:14px;padding:12px;margin:8px 0;font-weight:800}.nt-livro b{display:block;font-size:34px;color:#9b1b2a;margin:6px 0}
+.nt-grade button i.bx{position:absolute;right:2px;bottom:0;width:auto;height:auto;border:none;font-style:normal;font-size:22px}
 `;
 
 /* ---------- utilidades ---------- */
@@ -80,7 +96,7 @@ export function abrirNatal(ctx) {
   if (!document.getElementById('nt-css')) { const st = document.createElement('style'); st.id = 'nt-css'; st.textContent = CSS; document.head.append(st); }
   const raiz = document.createElement('div'); raiz.className = 'nt'; raiz.setAttribute('role', 'dialog'); raiz.setAttribute('aria-label', 'Vila do Natal');
   raiz.innerHTML = `<canvas></canvas>
-   <div class="nt-topo"><div class="nt-marca">🎄 Vila do Natal <small class="nt-est">⭐ 0/12</small></div><span class="nt-esp"></span>
+   <div class="nt-topo"><div class="nt-marca">🎄 Vila do Natal <small class="nt-est">⭐ 0/12</small> <small class="nt-colc" hidden></small></div><span class="nt-esp"></span>
     <button class="nt-bt" data-b="caderno" aria-label="Caderno de pistas">📓<em> Pistas</em></button><button class="nt-bt" data-b="cam" aria-label="Trocar câmera">📷</button><button class="nt-bt" data-b="ajuda" aria-label="Ajuda">❓</button><button class="nt-bt v" data-b="sair" aria-label="Voltar para a estação">🚂<em> Voltar</em></button></div>
    <div class="nt-obj" hidden><i>➤</i><span></span></div><div class="nt-dica"></div><div class="nt-leg"></div><div class="nt-log"></div>
    <button class="nt-acao" hidden></button>
@@ -138,7 +154,7 @@ export function abrirNatal(ctx) {
     for (let i = 0; i < 900; i++) { const y = r0() * h * .48, a = .3 + r0() * .7; x.fillStyle = `rgba(255,255,255,${a * (1 - y / (h * .5))})`; const s = r0() < .06 ? 2 : 1; x.fillRect(r0() * w, y, s, s); } });
   const ceu = new T.Mesh(new T.SphereGeometry(600, 48, 24), new T.MeshBasicMaterial({ map: ceuT, side: T.BackSide, fog: false, depthWrite: false })); cena.add(ceu);
   const luaC = halo('#dfe8ff', 60, -180, 210, -420, cena, .9); luaC.material.fog = false; const luaD = new T.Mesh(new T.CircleGeometry(15, 40), new T.MeshBasicMaterial({ color: '#f4f6ff', fog: false })); luaD.position.set(-180, 210, -421); luaD.lookAt(0, 0, 0); cena.add(luaD);
-  cena.add(new T.HemisphereLight('#8aa3e0', '#1c2238', .75));
+  const hemi = new T.HemisphereLight('#8aa3e0', '#1c2238', .75); cena.add(hemi);
   const luar = new T.DirectionalLight('#b9cbff', 1.35); luar.position.set(-30, 50, -40); luar.castShadow = true; luar.shadow.mapSize.set(2048, 2048);
   Object.assign(luar.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 1, far: 140 }); luar.shadow.bias = -.0006; cena.add(luar); cena.add(luar.target);
 
@@ -153,7 +169,7 @@ export function abrirNatal(ctx) {
   /* pinheiros nevados (instanciados) */
   const pinGeo = new T.ConeGeometry(1, 2.6, 9), neveGeo = new T.ConeGeometry(.62, 1.1, 9), troncoGeo = new T.CylinderGeometry(.14, .2, .8, 6);
   const pinM = M('#1b3b2c', { roughness: .9 }), neveM = M('#eef3fb', { roughness: .8 }), troncoM = M('#4a3020');
-  const pinheiros = []; { const rr = rng(21); for (let i = 0; i < 340; i++) { const a = rr() * Math.PI * 2, r = 62 + rr() * 62, x = Math.cos(a) * r, z = Math.sin(a) * r; if (z > 34 && Math.abs(x) < 120 && z < 60) continue; pinheiros.push([x, z, .9 + rr() * 1.6, rr() * 6]); }
+  const pinheiros = []; { const rr = rng(21); for (let i = 0; i < 340; i++) { const a = rr() * Math.PI * 2, r = 62 + rr() * 62, x = Math.cos(a) * r, z = Math.sin(a) * r; if (z > 34 && Math.abs(x) < 120 && z < 60) continue; if (Math.hypot(x - 57, z + 14) < 16) continue; pinheiros.push([x, z, .9 + rr() * 1.6, rr() * 6]); }
     for (const [x, z] of [[-30, 32], [-36, 26], [24, 34], [34, 30], [-44, -6], [44, -30], [-40, -34], [12, -40], [-14, -42], [50, 6]]) pinheiros.push([x, z, 1.2 + rr() * .6, rr() * 6]); }
   const nP = pinheiros.length, iPin = new T.InstancedMesh(pinGeo, pinM, nP * 3), iNev = new T.InstancedMesh(neveGeo, neveM, nP * 3), iTr = new T.InstancedMesh(troncoGeo, troncoM, nP);
   { const o = new T.Object3D(); pinheiros.forEach(([x, z, s, ry], i) => { o.rotation.set(0, ry, 0); o.position.set(x, .4 * s, z); o.scale.setScalar(s); o.updateMatrix(); iTr.setMatrixAt(i, o.matrix);
@@ -179,7 +195,7 @@ export function abrirNatal(ctx) {
   /* praça: anel de casas em volta */
   const casas = [[-20, -14, 10, 8, 9, 0, 0], [-31, -15, 9, 8, 7, 1, 0], [20, -14, 10, 8, 10, 2, 0], [-20, 13, 9, 8, 8, 3, Math.PI], [20, 13, 9, 8, 9, 1, Math.PI], [-31, 13, 9, 7, 7, 2, Math.PI],
     [31, 13, 8, 7, 8, 0, Math.PI], [-11, -26, 8, 8, 9, 3, 0], [11, -26, 8, 8, 8, 2, 0], [-12, 31, 8, 8, 7, 1, Math.PI], [12, 31, 7, 7, 8, 0, Math.PI]];
-  for (const c of casas) chamines.push(predio(...c).userData.chamine);
+  const casasG = casas.map(c => { const g = predio(...c); chamines.push(g.userData.chamine); return g; });
 
   /* ---------- a árvore gigante da praça ---------- */
   const arvore = new T.Group(); cena.add(arvore);
@@ -388,8 +404,9 @@ export function abrirNatal(ctx) {
   /* ---------- colisão ---------- */
   function empurra(p, raio = .4) { for (const s of solidos) { if (s.r != null) { const dx = p.x - s.x, dz = p.z - s.z, d = Math.hypot(dx, dz), m = s.r + raio; if (d < m && d > 1e-4) { p.x = s.x + dx / d * m; p.z = s.z + dz / d * m; } }
       else { const hx = s.w / 2 + raio, hz = s.d / 2 + raio, dx = p.x - s.x, dz = p.z - s.z; if (Math.abs(dx) < hx && Math.abs(dz) < hz) { const px = hx - Math.abs(dx), pz = hz - Math.abs(dz); if (px < pz) p.x = s.x + Math.sign(dx || 1) * hx; else p.z = s.z + Math.sign(dz || 1) * hz; } } }
+    if (dentro) { const L = dentro, mx = L.w / 2 - .5, mz = L.d / 2 - .5; p.x = Math.max(L.x - mx, Math.min(L.x + mx, p.x)); p.z = Math.max(L.z - mz, Math.min(L.z + mz, p.z)); return; }
     const d = Math.hypot(p.x, p.z); if (d > 92) { p.x *= 92 / d; p.z *= 92 / d; } if (p.z > ZT - 1.4) p.z = ZT - 1.4; }
-  const noGelo = (x, z) => Math.hypot(x - LAGO.x, z - LAGO.z) < LAGO.r;
+  const noGelo = (x, z) => dentro ? dentro.piso === 'gelo' : Math.hypot(x - LAGO.x, z - LAGO.z) < LAGO.r;
 
   /* ---------- história ---------- */
   const PISTAS = [
@@ -403,7 +420,7 @@ export function abrirNatal(ctx) {
     { t: 'Conversar com o Ranzinza', alvo: () => ({ x: FORT.x - 6, z: FORT.z - 3 }), pista: 'A gaiola derreteu! O Ranzinza está emburrado no trono.' },
     { t: 'Natal salvo! Procure as 12 estrelas douradas escondidas', alvo: () => { const e = estrelas.find(q => q.g.visible); return e ? null : null; }, pista: 'O Ranzinza só queria um amigo. Agora ele vem para a festa!' }];
   const objEl = $('.nt-obj');
-  function atualizaObjetivo() { const P = PISTAS[Math.min(S.etapa, PISTAS.length - 1)]; objEl.hidden = false; objEl.querySelector('span').textContent = (S.etapa >= 8 ? '⭐ ' : '🔎 ') + P.t;
+  function atualizaObjetivo() { if (dentro) { objInt(); return; } const P = PISTAS[Math.min(S.etapa, PISTAS.length - 1)]; objEl.hidden = false; objEl.querySelector('span').textContent = (S.etapa >= 8 ? '⭐ ' : '🔎 ') + P.t;
     if (S.etapa === 1) marcaCaminho([[2, 36], [2, 8], [12, 6], [24, -6], [30, -20]], '#b48cff'); else if (S.etapa === 4) marcaCaminho([[-34, 22], [-20, 18], [8, 14], [26, 14]], '#ffd29a'); else if (S.etapa === 5) marcaCaminho([[0, -14], [0, -30], [0, -46]], '#9fe6ff'); else pegadas.count = 0;
     letrasG.forEach(l => { l.g.visible = S.etapa === 4 && !S.letras.includes(l.L); }); relamp.visible = S.etapa >= 4; if (S.etapa >= 5) { relamp.visible = false; renas[7].visible = true; }
     portaGelo.visible = S.etapa < 6; const iS = solidos.indexOf(SOL_PORTA); if (S.etapa >= 6 && iS >= 0) solidos.splice(iS, 1);
@@ -471,6 +488,334 @@ export function abrirNatal(ctx) {
     { id: 'ranz', p: () => { const w = new T.Vector3(); ranz.getWorldPosition(w); return w; }, r: 3.4, txt: 'Conversar com o Ranzinza', ok: () => S.etapa === 7, faz: conversaRanzinza },
     { id: 'noel', p: () => { const w = new T.Vector3(); noel.getWorldPosition(w); return w; }, r: 3, txt: 'Falar com o Papai Noel', ok: () => S.etapa === 7, faz: () => fala([{ q: '🎅 Papai Noel', t: 'Ho ho ho! Obrigado, crianças! Mas não fiquem bravas com o Ranzinza... conversem com ele. Acho que ele está triste.' }]) },
   ];
+  /* ---------- lugares por dentro: lojas, escola, correio, pista, casinhas e a casa do Papai Noel ---------- */
+  S.col = Object.assign({ meia: 0, gorro: 0, presente: 0, biscoito: 0, doce: 0, cachecol: 0 }, S.col || {});
+  const ITENS = { meia: ['🧦', 'meia de Natal', 'meias de Natal', 'uma'], gorro: ['🎅', 'gorro', 'gorros', 'um'], presente: ['🎁', 'presente', 'presentes', 'um'], biscoito: ['🍪', 'biscoito', 'biscoitos', 'um'], doce: ['🍭', 'pirulito', 'pirulitos', 'um'], cachecol: ['🧣', 'cachecol', 'cachecóis', 'um'] };
+  const colEl = $('.nt-colc');
+  const mostraCol = () => { const t = Object.keys(ITENS).filter(k => S.col[k] > 0).map(k => ITENS[k][0] + S.col[k]).join(' '); colEl.textContent = t; colEl.hidden = !t; };
+  function ganha(k, n = 1) { S.col[k] = (S.col[k] || 0) + n; salva(); mostraCol(); const el = document.createElement('div'); el.className = 'nt-ganha'; el.innerHTML = `<b>${ITENS[k][0]}</b><span>+${n} ${ITENS[k][n > 1 ? 2 : 1]}!</span>`; raiz.append(el); setTimeout(() => el.remove(), 2300);
+    musiquinha([[784, 0], [988, 110], [1175, 220], [1568, 330, .6]]); log(`${ITENS[k][0]} Você ganhou ${n > 1 ? n + ' ' + ITENS[k][2] : ITENS[k][3] + ' ' + ITENS[k][1]}!`); }
+  const meuNome = () => { let n = usuario; try { if (rede) n = nomeDe(null, usuario) || usuario; } catch (e) {} return String(n).charAt(0).toUpperCase() + String(n).slice(1); };
+  const errou = () => { tone(170, .25, 'square', .025); };
+  const acerto = (k = 0) => sino(660 + k * 110, .25, .04);
+
+  /* texturas de dentro */
+  const texParede = (c1, c2, bol) => repete(texDe(T, 256, 256, (x, w, h) => { x.fillStyle = c1; x.fillRect(0, 0, w, h); x.fillStyle = c2; for (let i = 0; i < 4; i++) x.fillRect(i * 64 + 22, 0, 20, h); if (bol) { x.fillStyle = bol; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { x.beginPath(); x.arc(i * 64 + 52, j * 64 + (i % 2) * 32 + 16, 5, 0, 7); x.fill(); } } }));
+  const texTabuas = c => repete(texDe(T, 256, 256, (x, w, h) => { const base = new T.Color(c); for (let i = 0; i < 8; i++) { const k = base.clone(); k.offsetHSL(0, 0, (r0() - .5) * .08); x.fillStyle = '#' + k.getHexString(); x.fillRect(0, i * 32, w, 32); x.fillStyle = 'rgba(0,0,0,.25)'; x.fillRect(0, i * 32, w, 2); const o = r0() * w; x.fillRect(o, i * 32, 2, 32); for (let j = 0; j < 6; j++) { x.fillStyle = `rgba(60,30,10,${.05 + r0() * .08})`; x.fillRect(r0() * w, i * 32 + 4 + r0() * 24, 20 + r0() * 50, 1); } } }));
+  const texXadrez = (a, b) => repete(texDe(T, 128, 128, (x, w) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { x.fillStyle = (i + j) % 2 ? a : b; x.fillRect(i * 32, j * 32, 32, 32); } }));
+  const texGelo = repete(texDe(T, 512, 512, (x, w, h) => { const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#d8f0ff'); g.addColorStop(1, '#a9d8f5'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 1.5; for (let i = 0; i < 90; i++) { x.beginPath(); const px = r0() * w, py = r0() * h; x.moveTo(px, py); x.bezierCurveTo(px + r0() * 80 - 40, py + r0() * 40, px + r0() * 120 - 60, py + r0() * 40, px + r0() * 160 - 80, py + r0() * 60 - 30); x.stroke(); } }));
+  const texJanela = texDe(T, 256, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0b1636'); g.addColorStop(1, '#30508a'); x.fillStyle = g; x.fillRect(0, 0, w, h); for (let i = 0; i < 60; i++) { x.fillStyle = 'rgba(255,255,255,.85)'; x.beginPath(); x.arc(r0() * w, r0() * h, 1 + r0() * 2.5, 0, 7); x.fill(); } x.fillStyle = '#eef3fb'; x.beginPath(); x.moveTo(0, h); x.quadraticCurveTo(w * .3, h * .72, w * .6, h * .86); x.quadraticCurveTo(w * .85, h * .78, w, h * .84); x.lineTo(w, h); x.fill(); x.strokeStyle = '#3a2416'; x.lineWidth = 16; x.strokeRect(0, 0, w, h); x.lineWidth = 8; x.beginPath(); x.moveTo(w / 2, 0); x.lineTo(w / 2, h); x.moveTo(0, h / 2); x.lineTo(w, h / 2); x.stroke(); });
+  const texQuadro = texDe(T, 512, 256, (x, w, h) => { x.fillStyle = '#1f3a2c'; x.fillRect(0, 0, w, h); x.strokeStyle = '#8a5a2a'; x.lineWidth = 18; x.strokeRect(0, 0, w, h); x.fillStyle = 'rgba(255,255,255,.88)'; x.font = '900 64px Nunito,sans-serif'; x.textAlign = 'center'; x.fillText('A B C  1 2 3', w / 2, 100); x.font = '900 52px Nunito,sans-serif'; x.fillText('🔴🟢🔴🟢 ?', w / 2, 190); });
+  const pisoM = {}, paredeM = {};
+  const placaA = (txt, w, h, cor, fundo, pai) => { const W = 1024, H = Math.round(1024 * h / w); const t = texDe(T, W, H, (x) => { x.fillStyle = fundo; x.fillRect(0, 0, W, H); x.strokeStyle = '#e8c77a'; x.lineWidth = 12; x.strokeRect(8, 8, W - 16, H - 16); let fs = H * .62; x.font = `900 ${fs}px Nunito,Georgia,sans-serif`; const tw = x.measureText(txt).width; if (tw > W - 70) { fs *= (W - 70) / tw; x.font = `900 ${fs}px Nunito,Georgia,sans-serif`; } x.textAlign = 'center'; x.textBaseline = 'middle'; x.shadowColor = cor; x.shadowBlur = 16; x.fillStyle = cor; x.fillText(txt, W / 2, H / 2 + 3); });
+    const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: '#ffffff', emissiveIntensity: .9, roughness: .6 })); pai.add(m); return m; };
+  const brilhoB = c => B(c, { toneMapped: false });
+
+  /* luz quente única (fica na cena sempre; só acende dentro) */
+  const luzInt = new T.PointLight('#ffd29a', 0, 34, 1.3); luzInt.position.set(0, -50, 0); cena.add(luzInt);
+  const INT0 = { x: 320, z: 320 };
+  let dentro = null, escondidos = [], fogAntes = null; const colet = [];
+
+  const LUGARES = [
+    { k: 'brinq', casa: 0, nome: 'Loja de Brinquedos', ic: '🧸', w: 16, d: 12, h: 6, par: ['#f9e0e8', '#f4cad8', '#ffffff'], piso: '#b5804e', host: ['Seu Pião', '#2f5a8a'] },
+    { k: 'lanche', casa: 1, nome: 'Lanchonete', ic: '☕', w: 14, d: 12, h: 5.5, par: ['#fff1d6', '#f6dfb0', '#d9534f'], piso: 'xadrez', host: ['Dona Canela', '#8a3a2a'] },
+    { k: 'super', casa: 2, nome: 'Supermercado', ic: '🛒', w: 18, d: 14, h: 6, par: ['#e6f4ea', '#d2ead9'], piso: 'claro', host: ['Dona Ameixa', '#6a3a8a'] },
+    { k: 'escola', casa: 3, nome: 'Escola de Duendes', ic: '✏️', w: 16, d: 12, h: 6, par: ['#fff6c8', '#f7e9a6', '#7ab8e8'], piso: '#9a6a3e', host: ['Professora Pinha', '#2f7a3a'] },
+    { k: 'correio', casa: 4, nome: 'Correio dos Trenós', ic: '✉️', w: 18, d: 13, h: 6.5, par: ['#e3ecfa', '#cfdcf2', '#c4242f'], piso: '#8a5a36', host: ['Carteiro Selinho', '#2a4a9a'] },
+    { k: 'c1', casa: 5, nome: 'Casinha do Bolota', ic: '🏠', w: 12, d: 10, h: 5, par: ['#e9f5e0', '#d6ebc8', '#c4242f'], piso: '#a5703f', host: ['Bolota', '#2f7a3a'], casinha: 1 },
+    { k: 'c2', casa: 6, nome: 'Casinha da Fofa', ic: '🏠', w: 12, d: 10, h: 5, par: ['#fde6ef', '#f7d0e0', '#ffffff'], piso: '#b07a48', host: ['Fofa', '#a03a6a'], casinha: 2 },
+    { k: 'c3', casa: 7, nome: 'Casinha do Tico', ic: '🏠', w: 12, d: 10, h: 5, par: ['#e2eefc', '#cddff6', '#ffd24a'], piso: '#946238', host: ['Tico', '#2f5a8a'], casinha: 3 },
+    { k: 'c4', casa: 8, nome: 'Casinha da Nina', ic: '🏠', w: 12, d: 10, h: 5, par: ['#fff0d8', '#f6dcb2', '#2f7a3a'], piso: '#b98450', host: ['Nina', '#8a6a2a'], casinha: 4 },
+    { k: 'pista', casa: 9, nome: 'Pista de Patinação', ic: '⛸️', w: 26, d: 20, h: 8, par: ['#dceefc', '#c6e2f8', '#ffffff'], piso: 'gelo', host: ['Treinador Gelinho', '#2a6a9a'] },
+    { k: 'c5', casa: 10, nome: 'Casinha do Zuzu', ic: '🏠', w: 12, d: 10, h: 5, par: ['#efe4fb', '#ddccf4', '#ffd24a'], piso: '#a06a3a', host: ['Zuzu', '#6a3a8a'], casinha: 5 },
+    { k: 'noel', nome: 'Casa do Papai Noel', ic: '🎅', w: 22, d: 16, h: 8, par: ['#7a1b22', '#6a141b', '#d7a640'], piso: '#6b4528', host: ['Tilim', '#2f7a3a'] },
+    { k: 'escrit', nome: 'Escritório do Papai Noel', ic: '📚', w: 16, d: 12, h: 7, par: ['#3a5a3a', '#335233', '#d7a640'], piso: '#5a3a22', pai: 'noel' }];
+  const LG = {}; LUGARES.forEach((L, i) => { L.i = i; L.x = INT0.x + i * 60; L.z = INT0.z; LG[L.k] = L; });
+
+  /* a casa majestosa do Papai Noel, ao leste da praça */
+  const NOEL_C = { x: 57, z: -14 };
+  { const g = predio(NOEL_C.x, NOEL_C.z, 18, 12, 13, 1, -Math.PI / 2); chamines.push(g.userData.chamine);
+    const verm = M('#9b1b2a', { roughness: .7 });
+    for (const s of [-1, 1]) { const tw = new T.Group(); tw.position.set(s * 9.6, 0, 3); g.add(tw); add(new T.CylinderGeometry(2, 2.2, 15, 16), verm, 0, 7.5, 0, tw); add(new T.ConeGeometry(2.6, 4.4, 16), telhado, 0, 17.2, 0, tw); add(new T.SphereGeometry(.35, 10, 8), dourado, 0, 19.6, 0, tw); halo('#ffd27a', 2.4, 0, 19.6, 0, tw, .7); solidos.push({ x: NOEL_C.x - 3, z: NOEL_C.z + s * 9.6, r: 2.3 }); }
+    for (const s of [-1, 1]) { add(new T.CylinderGeometry(.28, .28, 4.6, 12), M('#f2efe6'), s * 1.6, 2.3, 6.9, g); add(new T.CylinderGeometry(.3, .3, 4.6, 12, 1, true), M('#c4242f'), s * 1.6, 2.3, 6.9, g).scale.set(1.02, 1, 1.02); }
+    add(new T.BoxGeometry(4.6, .4, 1.6), beiral, 0, 4.8, 6.6, g); add(new T.BoxGeometry(2, 3, .14), M('#5a1a10'), 0, 1.5, 6.08, g);
+    const p = placaA('CASA DO PAPAI NOEL', 9, 1.4, '#ffe9b0', '#5a0f18', g); p.position.set(0, 6.4, 6.14);
+    halo('#ffb860', 7, 0, 2.4, 7, g, .5); const lz = new T.PointLight('#ffb05a', 16, 14, 1.8); lz.position.set(0, 3, 9); g.add(lz);
+    LG.noel.porta = { x: NOEL_C.x - 8.6, z: NOEL_C.z, gx: -1, gz: 0 }; }
+
+  /* placas penduradas e portas de entrada das casas da praça */
+  casasG.forEach((g, ci) => { const L = LUGARES.find(q => q.casa === ci); if (!L) return; const c = casas[ci], d = c[3], gr = c[6], sx = Math.sin(gr), sz = Math.cos(gr);
+    const pl = placaA(L.ic + ' ' + L.nome.toUpperCase(), Math.min(c[2] - .6, 7.2), 1, '#ffe9b0', L.casinha ? '#1f4a32' : '#3a0f14', g); pl.position.set(0, 3.2, d / 2 + .2);
+    L.porta = { x: c[0] + sx * (d / 2 + 1.3), z: c[1] + sz * (d / 2 + 1.3), gx: sx, gz: sz }; });
+
+  /* ---------- montar uma sala (só na primeira visita) ---------- */
+  function montaSala(L) { if (L.g) return L.g; const g = new T.Group(); g.position.set(L.x, 0, L.z); g.visible = false; cena.add(g); L.g = g; L.sol = [];
+    const { w, d, h } = L, at = (x, z) => ({ x: L.x + x, z: L.z + z }); L.at = at;
+    const solido = (x, z, ww, dd) => { const s = { x: L.x + x, z: L.z + z, w: ww, d: dd, int: true }; solidos.push(s); L.sol.push(s); };
+    const solidoR = (x, z, r) => { const s = { x: L.x + x, z: L.z + z, r, int: true }; solidos.push(s); L.sol.push(s); };
+    L.solido = solido; L.solidoR = solidoR;
+    /* chão */
+    let pm; if (L.piso === 'gelo') pm = M('#ffffff', { map: repete(texGelo.clone(), w / 8, d / 8), roughness: .15, metalness: .1 }); else if (L.piso === 'xadrez') pm = M('#ffffff', { map: repete(texXadrez('#c4242f', '#fff4e6').clone(), w / 3, d / 3), roughness: .5 }); else if (L.piso === 'claro') pm = M('#ffffff', { map: repete(texXadrez('#e8e8ee', '#ffffff').clone(), w / 2.5, d / 2.5), roughness: .4 });
+    else { pm = pisoM[L.piso] || (pisoM[L.piso] = M('#ffffff', { map: texTabuas(L.piso), roughness: .75 })); pm = pm.clone(); pm.map = pm.map.clone(); pm.map.needsUpdate = true; pm.map.repeat.set(w / 4, d / 4); }
+    for (const tx of [pm.map]) if (tx) tx.needsUpdate = true;
+    const chaoI = add(new T.PlaneGeometry(w, d), pm, 0, 0, 0, g, false); chaoI.rotation.x = -Math.PI / 2; chaoI.receiveShadow = true;
+    /* paredes, teto, rodapé */
+    const pk = L.par.join(); const pt = paredeM[pk] || (paredeM[pk] = texParede(L.par[0], L.par[1], L.par[2]));
+    const mkP = (len) => { const m = M('#ffffff', { map: pt.clone(), roughness: .9 }); m.map.needsUpdate = true; m.map.repeat.set(len / 3, h / 3); return m; };
+    add(new T.BoxGeometry(w + .6, h, .3), mkP(w), 0, h / 2, -d / 2 - .15, g, false); add(new T.BoxGeometry(w + .6, h, .3), mkP(w), 0, h / 2, d / 2 + .15, g, false);
+    add(new T.BoxGeometry(.3, h, d), mkP(d), -w / 2 - .15, h / 2, 0, g, false); add(new T.BoxGeometry(.3, h, d), mkP(d), w / 2 + .15, h / 2, 0, g, false);
+    add(new T.BoxGeometry(w + .6, .3, d + .6), M(L.k === 'noel' || L.k === 'escrit' ? '#3a2416' : '#f6efe2', { roughness: .9 }), 0, h + .15, 0, g, false);
+    const rod = M('#5a3a22'); add(new T.BoxGeometry(w, .3, .08), rod, 0, .15, -d / 2 + .04, g, false); add(new T.BoxGeometry(w, .3, .08), rod, 0, .15, d / 2 - .04, g, false); add(new T.BoxGeometry(.08, .3, d), rod, -w / 2 + .04, .15, 0, g, false); add(new T.BoxGeometry(.08, .3, d), rod, w / 2 - .04, .15, 0, g, false);
+    /* vigas no teto */
+    for (let x = -w / 2 + 2; x < w / 2; x += 4) add(new T.BoxGeometry(.3, .35, d), madeira, x, h - .18, 0, g, false);
+    /* janelas com neve lá fora */
+    const jm = new T.MeshBasicMaterial({ map: texJanela, toneMapped: false });
+    for (const jx of [-w * .3, w * .3]) { const j = add(new T.PlaneGeometry(2.2, 2.2), jm, jx, h * .52, -d / 2 + .02, g, false); add(new T.BoxGeometry(2.6, .14, .3), madeira, jx, h * .52 - 1.15, -d / 2 + .12, g, false); }
+    /* guirlanda com luzinhas em volta */
+    const gm = M('#1f5a32', { roughness: .9 });
+    for (const [ax, az, len, rot] of [[0, -d / 2 + .25, w, 0], [-w / 2 + .25, 0, d, Math.PI / 2], [w / 2 - .25, 0, d, Math.PI / 2]]) { const gg = add(new T.CylinderGeometry(.16, .16, len, 8), gm, ax, h - .6, az, g, false); gg.rotation.z = Math.PI / 2; gg.rotation.y = rot;
+      for (let k = 0; k < len / 1.2; k++) { const u = -len / 2 + .6 + k * 1.2; add(new T.SphereGeometry(.08, 8, 6), brilhoB(corL[k % 5]), ax + (rot ? 0 : u), h - .78, az + (rot ? u : 0), g, false); } }
+    /* porta de saída (parede +z) */
+    add(new T.BoxGeometry(1.8, 2.8, .14), M('#4a2414'), 0, 1.4, d / 2 - .05, g, false); add(new T.SphereGeometry(.09, 8, 6), dourado, .6, 1.3, d / 2 - .16, g, false);
+    const ps = placaA(L.pai ? '⬅ SALA' : '🚪 VILA', 1.8, .5, '#ffe9b0', '#1f4a32', g); ps.position.set(0, 3.15, d / 2 - .14); ps.rotation.y = Math.PI;
+    add(new T.TorusGeometry(.4, .11, 8, 18), M('#1f5a32'), 0, 2.2, d / 2 - .2, g, false);
+    /* tapete */
+    if (L.piso !== 'gelo') { const tp = add(new T.CircleGeometry(Math.min(w, d) * .15, 32), M(L.par[2] || '#c4242f', { roughness: 1 }), 0, .02, d * .12, g, false); tp.rotation.x = -Math.PI / 2; tp.scale.x = 1.4; }
+    /* anfitrião */
+    if (L.host) { const du = criaDuende(L.host[1]); const r = rotuloNome(L.host[0]); r.position.y = 2.2; du.add(r); g.add(du); L.du = du; du.position.set(0, 0, -d / 2 + 2.2); }
+    MOVEIS[L.k] ? MOVEIS[L.k](L, g) : moveisCasinha(L, g);
+    return g; }
+
+  /* ---------- móveis de cada lugar ---------- */
+  const cores = ['#c4242f', '#2f8a3a', '#2a5ab0', '#e0a020', '#8a3aa0', '#e86a20'];
+  function balcao(L, g, x, z, w, cor = '#7a4a2a', tampo = '#e8d8b8') { add(new T.BoxGeometry(w, 1.05, 1), M(cor), x, .52, z, g); add(new T.BoxGeometry(w + .2, .1, 1.2), M(tampo, { roughness: .4 }), x, 1.1, z, g); L.solido(x, z, w + .3, 1.3); }
+  function estante(L, g, x, z, w, h, rot, itens) { const e = new T.Group(); e.position.set(x, 0, z); e.rotation.y = rot; g.add(e); const mad = M('#6b4528'); add(new T.BoxGeometry(w, h, .6), M('#5a3a22'), 0, h / 2, -.1, e);
+    for (let y = .5; y < h; y += 1.1) { add(new T.BoxGeometry(w, .08, .7), mad, 0, y, 0, e, false); if (itens) itens(e, y, w); }
+    const giroA = Math.abs(Math.sin(rot)) > .5; L.solido(x, z, giroA ? .9 : w + .2, giroA ? w + .2 : .9); return e; }
+  const caixinhas = (e, y, w) => { for (let x = -w / 2 + .35; x < w / 2 - .2; x += .5) { const hh = .3 + r0() * .45; add(new T.BoxGeometry(.38, hh, .38), M(cores[(r0() * 6) | 0], { roughness: .6 }), x, y + .05 + hh / 2, 0, e, false); } };
+  const MOVEIS = {
+    brinq(L, g) { balcao(L, g, 0, -L.d / 2 + 3.4, 5, '#9b1b2a');
+      estante(L, g, -L.w / 2 + .5, -1, 7, 3.6, Math.PI / 2, (e, y, w) => { for (let x = -w / 2 + .5; x < w / 2; x += .9) { const k = (r0() * 3) | 0; if (k === 0) { add(new T.SphereGeometry(.22, 12, 10), M(cores[(r0() * 6) | 0], { roughness: .3 }), x, y + .27, 0, e, false); } else if (k === 1) { add(new T.BoxGeometry(.5, .4, .4), M(cores[(r0() * 6) | 0]), x, y + .24, 0, e, false); add(new T.SphereGeometry(.1, 8, 6), dourado, x, y + .5, 0, e, false); } else { const u = add(new T.SphereGeometry(.2, 12, 10), M('#a8743a'), x, y + .25, 0, e, false); add(new T.SphereGeometry(.13, 10, 8), M('#a8743a'), x, y + .55, 0, e, false); } } });
+      estante(L, g, L.w / 2 - .5, -1, 7, 3.6, -Math.PI / 2, caixinhas);
+      /* trenzinho de brinquedo rodando no chão */
+      const tr = new T.Group(); g.add(tr); L.trem = tr; const tl = add(new T.TorusGeometry(1.8, .06, 6, 40), M('#3a3a44'), 3.5, .05, 1.5, g, false); tl.rotation.x = Math.PI / 2;
+      for (let i = 0; i < 4; i++) { const v = new T.Group(); tr.add(v); add(new T.BoxGeometry(.5, .35, .32), M(i ? cores[i] : '#c4242f'), 0, .25, 0, v); if (!i) add(new T.CylinderGeometry(.08, .1, .3, 8), ferro, .15, .55, 0, v); v.userData.i = i; }
+      L.solidoR(3.5, 1.5, 2.1);
+      /* piões e ursinhos */
+      L.pioes = [-4.5, -2.2].map(x => { const p = add(new T.ConeGeometry(.35, .5, 12), M(x < 0 ? '#e0a020' : '#2a5ab0', { roughness: .3 }), x, .3, 3.2, g); p.rotation.x = Math.PI; return p; });
+      for (const [x, z] of [[-5.5, 4.6], [5.6, 4.4]]) { const u = new T.Group(); u.position.set(x, 0, z); g.add(u); add(new T.SphereGeometry(.55, 14, 12), M('#a8743a', { roughness: 1 }), 0, .55, 0, u); add(new T.SphereGeometry(.38, 14, 12), M('#a8743a', { roughness: 1 }), 0, 1.3, 0, u); for (const s of [-1, 1]) add(new T.SphereGeometry(.14, 10, 8), M('#a8743a'), s * .28, 1.6, 0, u); L.solidoR(x, z, .7); }
+      L.estacao = { x: 0, z: -L.d / 2 + 4.6, txt: '🧸 Jogo da memória com o Seu Pião', faz: () => jogoMemoria(L) }; },
+    lanche(L, g) { balcao(L, g, 0, -L.d / 2 + 3.2, 6, '#c4242f', '#f6efe2');
+      for (let i = 0; i < 5; i++) { const x = -2.4 + i * 1.2; add(new T.CylinderGeometry(.18, .14, .3, 10), M('#ffffff'), x, 1.3, -L.d / 2 + 3.1, g, false); add(new T.CylinderGeometry(.16, .16, .03, 10), M('#5a2a10'), x, 1.44, -L.d / 2 + 3.1, g, false); }
+      add(new T.BoxGeometry(3, 1.4, .1), M('#2a1a12'), 0, 3.6, -L.d / 2 + .1, g, false);
+      const cardapio = placaA('☕ 🍪 🧁 🥛 🍩', 3, 1, '#ffe9b0', '#2a1a12', g); cardapio.position.set(0, 3.6, -L.d / 2 + .17);
+      for (const [x, z] of [[-4, 1], [4, 1], [-4, 4], [4, 4]]) { add(new T.CylinderGeometry(.9, .9, .08, 20), M('#ffffff'), x, .95, z, g); add(new T.CylinderGeometry(.08, .08, .9, 8), ferro, x, .47, z, g); for (const s of [-1, 1]) { add(new T.CylinderGeometry(.35, .35, .1, 14), M('#c4242f'), x + s * 1.3, .55, z, g); add(new T.CylinderGeometry(.05, .05, .5, 6), ferro, x + s * 1.3, .27, z, g); }
+        add(new T.CylinderGeometry(.14, .11, .25, 10), M('#ffffff'), x, 1.12, z, g, false); L.solidoR(x, z, 1); }
+      L.vapor = [-2.4, 0, 2.4].map(x => halo('#ffffff', .6, x, 1.7, -L.d / 2 + 3.1, g, .35));
+      L.estacao = { x: 0, z: -L.d / 2 + 4.4, txt: '☕ Atender os pedidos com a Dona Canela', faz: () => jogoPedido(L) }; },
+    super(L, g) { for (const x of [-5, 0, 5]) { const e = estante(L, g, x, -1, 3, 2.8, 0, caixinhas); const e2 = new T.Group(); e2.position.set(0, 0, -.8); e.add(e2); for (let y = .5; y < 2.8; y += 1.1) caixinhas(e2, y, 3); L.solido(x, -1.4, 3.2, 1.8); }
+      estante(L, g, 0, -L.d / 2 + .6, 10, 3.2, 0, (e, y, w) => { for (let x = -w / 2 + .4; x < w / 2; x += .55) add(new T.SphereGeometry(.2, 10, 8), M(['#c4242f', '#e0c020', '#e86a20', '#2f8a3a'][(r0() * 4) | 0], { roughness: .5 }), x, y + .25, 0, e, false); });
+      balcao(L, g, -5.5, 4, 2.6, '#2a5ab0'); add(new T.BoxGeometry(.6, .5, .4), M('#222'), -5.5, 1.4, 4, g, false);
+      for (const [x, z] of [[3, 4.4], [5, 4.6]]) { const c = new T.Group(); c.position.set(x, 0, z); c.rotation.y = .4; g.add(c); add(new T.BoxGeometry(1, .6, .7), M('#c0c6d0', { metalness: .6, roughness: .3, wireframe: false }), 0, .8, 0, c); for (const [a, b] of [[-.4, -.3], [.4, -.3], [-.4, .3], [.4, .3]]) add(new T.SphereGeometry(.08, 6, 6), ferro, a, .1, b, c, false); add(new T.CylinderGeometry(.03, .03, .8, 6), ferro, .5, 1, 0, c).rotation.x = Math.PI / 2; L.solidoR(x, z, .7); }
+      L.du.position.set(-5.5, 0, 5.3); L.estacao = { x: -5.5, z: 2.8, txt: '🛒 Fazer as compras da Dona Ameixa', faz: () => jogoMercado(L) }; },
+    escola(L, g) { const q = add(new T.PlaneGeometry(6, 3), new T.MeshStandardMaterial({ map: texQuadro, roughness: .9 }), 0, 3, -L.d / 2 + .05, g, false);
+      add(new T.BoxGeometry(2, .9, 1), M('#7a4a2a'), -4, .45, -L.d / 2 + 2, g); L.solido(-4, -L.d / 2 + 2, 2.2, 1.2); add(new T.SphereGeometry(.18, 10, 8), M('#c4242f'), -4.5, 1, -L.d / 2 + 2, g, false);
+      L.alunos = []; for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) { const x = -3.6 + c * 3.6, z = -.6 + r * 2.8; add(new T.BoxGeometry(1.4, .1, .9), M('#c89a5a'), x, .8, z, g); for (const s of [-1, 1]) add(new T.BoxGeometry(.08, .8, .8), M('#7a4a2a'), x + s * .6, .4, z, g, false); L.solido(x, z, 1.6, 1.1);
+        if ((r + c) % 2 === 0) { const al = criaDuende(cores[(r * 3 + c) % 6]); al.scale.setScalar(.7); al.position.set(x, 0, z + .8); al.rotation.y = Math.PI; g.add(al); L.alunos.push(al); } }
+      for (let i = 0; i < 6; i++) { const lt = add(new T.BoxGeometry(.6, .6, .6), M(cores[i], { roughness: .5 }), L.w / 2 - .7, .3 + (i % 3) * .6, -2 + ((i / 3) | 0) * .7, g); }
+      L.solido(L.w / 2 - .7, -1.6, .8, 1.6);
+      L.du.position.set(1.5, 0, -L.d / 2 + 1.8); L.estacao = { x: 1.5, z: -L.d / 2 + 3, txt: '✏️ Aula de sequências com a Professora Pinha', faz: () => jogoPadrao(L) }; },
+    correio(L, g) { balcao(L, g, 0, -L.d / 2 + 3, 6, '#2a4a9a');
+      for (let i = 0; i < 3; i++) { const t = trenoMini(['#c4242f', '#2f8a3a', '#2a5ab0'][i]); t.position.set(-5 + i * 5, 0, 1.2); g.add(t); L.solido(-5 + i * 5, 1.2, 2.6, 1.4); }
+      for (let i = 0; i < 8; i++) { const s = add(new T.SphereGeometry(.45, 10, 8), M('#c8a870', { roughness: 1 }), -L.w / 2 + 1 + (i % 2) * .9, .4, -3 + i * .6, g); s.scale.y = .8; }
+      L.solido(-L.w / 2 + 1.4, -1, 2, 5.4);
+      estante(L, g, L.w / 2 - .5, -1, 6, 3.4, -Math.PI / 2, (e, y, w) => { for (let x = -w / 2 + .3; x < w / 2; x += .35) add(new T.BoxGeometry(.28, .2, .02), M('#fff8ea'), x, y + .15, .1, e, false); });
+      /* cartinhas voando na esteira */
+      L.cartas = []; const es = add(new T.BoxGeometry(6, .12, .8), M('#333844'), 0, 1.6, -L.d / 2 + 1.2, g, false); for (let i = 0; i < 6; i++) { const c = add(new T.BoxGeometry(.5, .04, .34), M('#fff8ea'), 0, 1.7, -L.d / 2 + 1.2, g, false); add(new T.BoxGeometry(.1, .05, .1), M('#c4242f'), .15, .02, 0, c, false); L.cartas.push(c); }
+      L.estacao = { x: 0, z: -L.d / 2 + 4.2, txt: '✉️ Separar as cartinhas com o Carteiro Selinho', faz: () => jogoCorreio(L) }; },
+    pista(L, g) { /* arquibancada e borda */ const bm = M('#ffffff', { roughness: .6 });
+      for (const [x, z, w, d] of [[0, -L.d / 2 + .6, L.w - 1, .3], [-L.w / 2 + .6, 0, .3, L.d - 1], [L.w / 2 - .6, 0, .3, L.d - 1]]) add(new T.BoxGeometry(w, .9, d), bm, x, .45, z, g);
+      for (let i = 0; i < 3; i++) add(new T.BoxGeometry(L.w - 2, .4, .9), M(cores[i * 2]), 0, 1.4 + i * .5, -L.d / 2 + .1 - i * 0, g, false);
+      add(new T.BoxGeometry(.2, 3, 6), M('#2a5ab0'), -L.w / 2 + .3, 2.5, 0, g, false);
+      L.patin = []; for (let i = 0; i < 3; i++) { const p = criaDuende(cores[i + 2]); g.add(p); L.patin.push(p); }
+      for (let i = 0; i < 6; i++) { const b = add(new T.SphereGeometry(.4, 12, 10), brilhoB(corL2[i % 3]), -L.w / 2 + 3 + i * 4, L.h - 1, (i % 2 ? -3 : 3), g, false); }
+      L.du.position.set(-L.w / 2 + 3, 0, L.d / 2 - 3); L.estacao = { x: -L.w / 2 + 3, z: L.d / 2 - 1.8, txt: '⛸️ Corrida dos flocos de neve!', faz: () => jogoFlocos(L) }; },
+    noel(L, g) { /* lareira grande com meias */ const lx = 0, lz = -L.d / 2 + .9; add(new T.BoxGeometry(6, 4.4, 1.6), texTijoloM, lx, 2.2, lz, g); add(new T.BoxGeometry(6.6, .3, 2), M('#f2efe6'), lx, 4.5, lz + .1, g);
+      add(new T.BoxGeometry(2.8, 2, .3), M('#120806'), lx, 1, lz + .72, g, false); L.fogo = [0, 1, 2].map(i => add(new T.ConeGeometry(.4 - i * .08, 1.2 - i * .2, 8), brilhoB(['#ff7a1a', '#ffb02a', '#ffe07a'][i]), lx - .6 + i * .6, .6, lz + .5, g, false)); halo('#ff9a3a', 4, lx, 1, lz + 1.2, g, .55); L.solido(lx, lz, 6.6, 2);
+      L.meiasG = new T.Group(); L.meiasG.position.set(lx, 4.2, lz + 1.05); g.add(L.meiasG);
+      /* árvore enorme para enfeitar */
+      const av = new T.Group(); av.position.set(-L.w / 2 + 3.6, 0, -1.5); g.add(av); L.arv = av; const vm = M('#1f5a32', { roughness: .9 });
+      for (let i = 0; i < 4; i++) add(new T.ConeGeometry(2.4 - i * .5, 2, 14), vm, 0, 1.6 + i * 1.3, 0, av); add(new T.CylinderGeometry(.3, .35, 1, 8), madeira, 0, .5, 0, av); L.solidoR(av.position.x, av.position.z, 2.4);
+      L.enfeites = new T.Group(); av.add(L.enfeites);
+      /* poltrona do Noel e mesinha do leite */
+      const pt = new T.Group(); pt.position.set(4.6, 0, -2.6); pt.rotation.y = -.6; g.add(pt); add(new T.BoxGeometry(2, .8, 1.8), M('#9b1b2a'), 0, .5, 0, pt); add(new T.BoxGeometry(2, 1.8, .4), M('#9b1b2a'), 0, 1.3, -.7, pt); for (const s of [-1, 1]) add(new T.BoxGeometry(.4, 1.1, 1.8), M('#7a1418'), s * .9, .7, 0, pt); L.solidoR(4.6, -2.6, 1.3);
+      add(new T.CylinderGeometry(.7, .7, .08, 16), madeira, 2.4, .9, -.6, g); add(new T.CylinderGeometry(.08, .08, .9, 8), madeira, 2.4, .45, -.6, g); L.leite = new T.Group(); L.leite.position.set(2.4, .95, -.6); g.add(L.leite); add(new T.CylinderGeometry(.12, .1, .3, 10), M('#ffffff'), 0, .15, 0, L.leite, false); add(new T.CylinderGeometry(.3, .3, .03, 14), M('#e8e2d8'), .3, .02, .1, L.leite, false); L.solidoR(2.4, -.6, .8);
+      if (S.etapa >= 8) { const n = criaNoel(); n.position.set(4.6, .35, -2.4); n.rotation.y = -.6; g.add(n); L.noelP = n; L.du.position.set(-1.6, 0, 1); } else L.du.position.set(-1.6, 0, -L.d / 2 + 2.6);
+      /* porta do escritório (parede leste) */
+      add(new T.BoxGeometry(.14, 2.8, 1.8), M('#4a2414'), L.w / 2 - .05, 1.4, 3, g, false); const pl = placaA('📚 ESCRITÓRIO', 2.4, .55, '#ffe9b0', '#3a0f14', g); pl.position.set(L.w / 2 - .12, 3.2, 3); pl.rotation.y = -Math.PI / 2;
+      for (const [x, z] of [[-L.w / 2 + 1, L.d / 2 - 2], [L.w / 2 - 1, -L.d / 2 + 1.5]]) { add(new T.CylinderGeometry(.18, .18, 2.4, 10), M('#f2efe6'), x, 1.2, z, g); add(new T.ConeGeometry(.3, .5, 10), brilhoB('#ffd27a'), x, 2.6, z, g, false); }
+      L.estacoes = [{ x: -L.w / 2 + 3.6, z: 1.6, txt: '🎄 Enfeitar a árvore do Papai Noel', faz: () => jogoArvore(L) },
+        { x: 2.4, z: .6, txt: '🥛 Deixar leite e biscoito para o Noel', faz: () => deixaLeite(L) },
+        { x: L.w / 2 - 1.4, z: 3, txt: '📚 Entrar no escritório do Papai Noel', faz: () => entra(LG.escrit) },
+        { x: L.du.position.x, z: L.du.position.z + 1.2, txt: S.etapa >= 8 ? '🎅 Falar com o Papai Noel' : '💬 Falar com o Tilim', faz: () => falaTilim(L) }];
+      atualizaMeias(); },
+    escrit(L, g) { /* paredes de livros (instanciados) */ const livro = new T.BoxGeometry(.14, .5, .4), nL = 420, iL = new T.InstancedMesh(livro, M('#ffffff', { roughness: .8 }), nL); const o = new T.Object3D(), c = new T.Color(); let k = 0;
+      const prat = (x0, z0, rot, w) => { const e = estante(L, g, x0, z0, w, 4.6, rot); for (let y = .5; y < 4.4 && k < nL; y += 1.1) for (let u = -w / 2 + .15; u < w / 2 - .1 && k < nL; u += .17) { if (r0() < .1) continue; const hh = .38 + r0() * .2; o.position.set(x0 + Math.cos(rot) * u, y + .05 + hh / 2, z0 - Math.sin(rot) * u); o.rotation.set(0, rot, (r0() - .5) * .1); o.scale.set(1, hh / .5, 1); o.updateMatrix(); iL.setMatrixAt(k, o.matrix); c.set(['#7a1b22', '#1f4a32', '#2a3a7a', '#6b4528', '#c49a3a', '#4a2a5a'][(r0() * 6) | 0]); iL.setColorAt(k, c); k++; } };
+      prat(-L.w / 2 + .5, -.5, Math.PI / 2, 9); prat(L.w / 2 - .5, -.5, -Math.PI / 2, 9); prat(-4.5, -L.d / 2 + .5, 0, 5); prat(4.5, -L.d / 2 + .5, 0, 5); iL.count = k; iL.castShadow = true; g.add(iL); iL.instanceMatrix.needsUpdate = true;
+      /* mesa com o Livro da Lista, globo e pena */
+      add(new T.BoxGeometry(3.4, .14, 1.6), madeira, 0, 1.1, -1.6, g); for (const [a, b] of [[-1.5, -.6], [1.5, -.6], [-1.5, .6], [1.5, .6]]) add(new T.BoxGeometry(.14, 1.1, .14), madeira, a, .55, -1.6 + b, g, false); L.solido(0, -1.6, 3.6, 1.8);
+      L.livro = new T.Group(); L.livro.position.set(0, 1.2, -1.5); g.add(L.livro); add(new T.BoxGeometry(1.2, .14, .8), M('#7a1b22'), 0, .07, 0, L.livro); add(new T.BoxGeometry(1.1, .06, .72), M('#fff6e0'), 0, .16, 0, L.livro, false); L.livroH = halo('#ffd76a', 2.4, 0, .4, 0, L.livro, .6);
+      L.globo = add(new T.SphereGeometry(.4, 16, 12), M('#3a7ab8', { roughness: .4 }), 1.2, 1.6, -1.9, g); add(new T.CylinderGeometry(.06, .1, .3, 8), dourado, 1.2, 1.2, -1.9, g, false);
+      add(new T.CylinderGeometry(.02, .04, .5, 6), M('#ffffff'), -1.1, 1.4, -1.4, g, false).rotation.z = .5;
+      const pol = new T.Group(); pol.position.set(0, 0, -3); g.add(pol); add(new T.BoxGeometry(1.4, .7, 1.2), M('#9b1b2a'), 0, .45, 0, pol); add(new T.BoxGeometry(1.4, 1.8, .3), M('#9b1b2a'), 0, 1.2, -.5, pol);
+      L.estacoes = [{ x: 0, z: -.2, txt: '📖 Abrir o Livro da Lista dos Bonzinhos', faz: () => abreLivro(L) }, { x: -L.w / 2 + 1.6, z: 2.5, txt: '📚 Ler uma historinha', faz: () => historinha() }]; }
+  };
+  const corL2 = ['#ff4a4a', '#ffd24a', '#4ac8ff']; const corL = ['#ff4a4a', '#ffd24a', '#4aff8a', '#4ac8ff', '#ff8af0'];
+  function trenoMini(cor) { const t = new T.Group(); const m = M(cor, { roughness: .4 }); add(new T.BoxGeometry(2.2, .7, 1.1), m, 0, .7, 0, t); add(new T.BoxGeometry(.3, 1.2, 1.1), m, -1, 1, 0, t); for (const s of [-1, 1]) { add(new T.BoxGeometry(2.6, .08, .08), dourado, 0, .15, s * .45, t, false); add(new T.TorusGeometry(.25, .04, 6, 12, Math.PI), dourado, 1.3, .4, s * .45, t, false).rotation.z = -Math.PI / 2; } const sac = add(new T.SphereGeometry(.45, 10, 8), M('#c8a870', { roughness: 1 }), -.3, 1.3, 0, t); return t; }
+  function moveisCasinha(L, g) { const rr = rng(L.casinha * 31 + 5), cm = M(L.par[2] === '#ffffff' ? '#c4242f' : L.par[2]);
+    /* cama, mesinha, lareira pequena, poltrona, arvorezinha, baú */
+    const cama = new T.Group(); cama.position.set(-L.w / 2 + 1.4, 0, -L.d / 2 + 1.8); g.add(cama); add(new T.BoxGeometry(2, .5, 3), madeira, 0, .3, 0, cama); add(new T.BoxGeometry(1.9, .25, 2.9), M('#ffffff'), 0, .65, 0, cama); add(new T.BoxGeometry(1.9, .1, 2), cm, 0, .8, .45, cama, false); add(new T.BoxGeometry(1.2, .25, .5), M('#fff8ea'), 0, .85, -1.1, cama, false); L.solido(cama.position.x, cama.position.z, 2.2, 3.2);
+    add(new T.BoxGeometry(3, 2.6, 1), texTijoloM, L.w / 2 - 2.4, 1.3, -L.d / 2 + .6, g); add(new T.BoxGeometry(1.4, 1, .2), M('#120806'), L.w / 2 - 2.4, .6, -L.d / 2 + 1.05, g, false); L.fogo = [add(new T.ConeGeometry(.3, .7, 8), brilhoB('#ff9a2a'), L.w / 2 - 2.4, .4, -L.d / 2 + 1, g, false)]; halo('#ff9a3a', 2.4, L.w / 2 - 2.4, .6, -L.d / 2 + 1.4, g, .5); L.solido(L.w / 2 - 2.4, -L.d / 2 + .6, 3.2, 1.2);
+    add(new T.CylinderGeometry(.8, .8, .08, 16), madeira, 1, .8, 0, g); add(new T.CylinderGeometry(.08, .08, .8, 6), madeira, 1, .4, 0, g); L.solidoR(1, 0, .9);
+    const av = new T.Group(); av.position.set(-L.w / 2 + 1.2, 0, 2.6); g.add(av); for (let i = 0; i < 3; i++) add(new T.ConeGeometry(.9 - i * .22, 1, 10), M('#1f5a32'), 0, .9 + i * .6, 0, av); add(new T.OctahedronGeometry(.2), brilhoB('#ffd24a'), 0, 2.4, 0, av, false); for (let i = 0; i < 6; i++) add(new T.SphereGeometry(.08, 6, 6), brilhoB(corL[i % 5]), Math.cos(i) * .6, 1 + (i % 3) * .5, Math.sin(i) * .6, av, false); L.solidoR(av.position.x, av.position.z, 1);
+    const bau = add(new T.BoxGeometry(1.4, .8, .8), M('#7a4a2a'), L.w / 2 - 1, .4, 2.2, g); add(new T.BoxGeometry(1.45, .08, .85), dourado, L.w / 2 - 1, .6, 2.2, g, false); L.solido(L.w / 2 - 1, 2.2, 1.5, 1);
+    const pol = new T.Group(); pol.position.set(2.6, 0, -2.2); pol.rotation.y = -.5 + rr(); g.add(pol); add(new T.BoxGeometry(1.2, .6, 1.1), cm, 0, .4, 0, pol); add(new T.BoxGeometry(1.2, 1.2, .25), cm, 0, .9, -.45, pol); L.solidoR(2.6, -2.2, .8);
+    for (let i = 0; i < 3; i++) { const q = add(new T.PlaneGeometry(.9, .7), M(cores[(rr() * 6) | 0]), -2 + i * 2.2, 3.2, -L.d / 2 + .02, g, false); }
+    L.du.position.set(-1, 0, -1.2);
+    /* lugares onde as meias podem se esconder */
+    L.esconde = [[-L.w / 2 + 1.4, -L.d / 2 + 3.8], [L.w / 2 - 2.4, -L.d / 2 + 1.8], [1, 1.2], [-L.w / 2 + 2.6, 2.6], [L.w / 2 - 1, 3.1], [3.6, -2.2], [-3, .6], [L.w / 2 - .8, -.6], [-1.6, -L.d / 2 + .9], [-L.w / 2 + .8, -.4]];
+    L.estacao = { x: L.du.position.x, z: L.du.position.z + 1.1, txt: `💬 Falar com ${L.host[0]}`, faz: () => falaCasinha(L) }; }
+
+  /* ---------- coletáveis 3D (meias, flocos, cartas) ---------- */
+  function meiaMesh(cor) { const m = new T.Group(), c = M(cor, { roughness: .8 }); add(new T.BoxGeometry(.26, .5, .16), c, 0, .25, 0, m, false); add(new T.BoxGeometry(.36, .18, .16), c, .06, -.02, 0, m, false); add(new T.BoxGeometry(.3, .14, .2), M('#ffffff'), 0, .52, 0, m, false); return m; }
+  function flocoMesh() { const m = new T.Group(), b = brilhoB('#e8f6ff'); for (let i = 0; i < 3; i++) add(new T.BoxGeometry(.06, .6, .06), b, 0, 0, 0, m, false).rotation.z = i * Math.PI / 3; return m; }
+  function cartaMesh() { const m = new T.Group(); add(new T.BoxGeometry(.5, .34, .04), M('#fff8ea'), 0, 0, 0, m, false); add(new T.CircleGeometry(.07, 10), brilhoB('#c4242f'), 0, 0, .025, m, false); return m; }
+  function poeColet(L, tipo, x, z, y, aoPegar) { const m = tipo === 'meia' ? meiaMesh(cores[(Math.random() * 6) | 0]) : tipo === 'floco' ? flocoMesh() : cartaMesh(); m.position.set(x, y, z); L.g.add(m); const h = halo(tipo === 'floco' ? '#bfe6ff' : '#ffe08a', 1.5, 0, .2, 0, m, .7); const c = { m, x: L.x + x, z: L.z + z, y, tipo, L, aoPegar, f: Math.random() * 6 }; colet.push(c); return c; }
+  function limpaColet(L) { for (let i = colet.length - 1; i >= 0; i--) if (!L || colet[i].L === L) { colet[i].L.g.remove(colet[i].m); colet.splice(i, 1); } }
+  const quantosColet = (L, tipo) => colet.filter(c => c.L === L && c.tipo === tipo).length;
+
+  /* casinhas: achar as 3 meias escondidas */
+  function escondeMeias(L) { limpaColet(L); L.achadas = 0; const pos = L.esconde.slice().sort(() => Math.random() - .5).slice(0, 3);
+    pos.forEach(([x, z]) => poeColet(L, 'meia', x, z, .5, () => { L.achadas++; ganha('meia'); objInt(); if (L.achadas === 3) setTimeout(() => fala([{ q: L.host[0], t: `Você achou as minhas <b>3 meias</b>! Agora posso pendurar na lareira. Obrigado, ${meuNome()}! 🧦🧦🧦` }]), 700); })); }
+  function falaCasinha(L) { const falta = quantosColet(L, 'meia');
+    if (falta) fala([{ q: L.host[0], t: `Oi, ${meuNome()}! Bem-vindo à minha casinha! 🏠` }, { q: L.host[0], t: `O vento abriu a janela e as minhas <b>meias de Natal</b> voaram pela casa! Ainda faltam <b>${falta}</b>. Você me ajuda a achar? Procure as que brilham! ✨` }]);
+    else fala([{ q: L.host[0], t: 'Obrigado pela ajuda! Quer brincar de novo? Vou esconder as meias outra vez! 🙈', op: ['🙈 Esconde!', 'Agora não'] }], k => { if (k === 0) { escondeMeias(L); objInt(); dica('🔎 Procure as 3 meias brilhando pela casa!'); } }); }
+
+  /* pista: corrida dos flocos */
+  function jogoFlocos(L) { if (quantosColet(L, 'floco')) { dica('❄️ Pegue os flocos brilhando no gelo!'); return; }
+    fala([{ q: 'Treinador Gelinho', t: 'Vamos patinar! Deslize pelo gelo e pegue os <b>8 flocos de neve</b> brilhantes! ⛸️❄️' }], () => { L.flocos = 0; L.tIni = t; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + Math.random() * .4, rx = (L.w / 2 - 3) * (.4 + Math.random() * .6), rz = (L.d / 2 - 3) * (.4 + Math.random() * .6);
+        poeColet(L, 'floco', Math.cos(a) * rx, Math.sin(a) * rz, 1, () => { L.flocos++; acerto(L.flocos % 6); objInt(); if (L.flocos === 8) { const s = Math.round(t - L.tIni); setTimeout(() => { ganha('cachecol'); fala([{ q: 'Treinador Gelinho', t: `Uau! Você pegou todos em <b>${s} segundo${s === 1 ? '' : 's'}</b>! Ganhou um cachecol quentinho! 🧣` }]); fogosT = 3; }, 400); } }); } objInt(); }); }
+
+  /* escritório: cartas voaram da mesa */
+  function espalhaCartas(L) { limpaColet(L); L.cartasAch = 0; const spots = [[-5.5, 3.5], [5.6, 3.8], [-6, -4.3], [6, -4.2], [-2.6, 4.2], [3, 1.6], [-3.6, -1.2]].sort(() => Math.random() - .5).slice(0, 5);
+    spots.forEach(([x, z]) => poeColet(L, 'carta', x, z, .5, () => { L.cartasAch++; acerto(L.cartasAch); objInt(); if (L.cartasAch === 5) dica('✉️ Todas as cartas! Agora abra o Livro da Lista na mesa 📖', 5000); })); }
+  function abreLivro(L) { if (quantosColet(L, 'carta')) { fala([{ q: 'Tilim', t: `Opa! Ainda tem <b>${quantosColet(L, 'carta')} cartinhas</b> no chão. O Papai Noel precisa delas para abrir o livro! Procure as que brilham ✨` }]); return; }
+    const nm = meuNome(); musiquinha([[523, 0], [659, 150], [784, 300], [1047, 450, .8]]);
+    abrePainel(`<h2>📖 Lista dos Bonzinhos</h2><div class="nt-livro"><p>✨ Este ano, na lista dos bonzinhos ✨</p><b>${nm.replace(/[<>&]/g, '')}</b><p>ajudou o Papai Noel e todos os duendes!</p><div style="font-size:34px">⭐🎅⭐</div></div><div class="nt-acoes"><button class="v" data-f="1">Oba! 🎉</button></div>`, e => { if (e.target.closest('[data-f]')) { fechaPainel(); if (!L.livroDado) { L.livroDado = 1; ganha('gorro'); } espalhaCartas(L); objInt(); } }); }
+  const HIST = [['O floquinho medroso', 'Era uma vez um floco de neve que tinha medo de cair do céu. Seus amigos disseram: "Vem com a gente!" Ele pulou, rodopiou e pousou bem no nariz de uma rena. A rena riu tanto que espirrou! E o floquinho nunca mais teve medo. ❄️🦌'],
+    ['A rena que não sabia voar', 'A renazinha Pipoca tentava voar e só pulava. Um dia, ela ajudou um passarinho com frio e ficou tão feliz que... flutuou! Ela descobriu que o segredo de voar é um coração quentinho. 🦌💛'],
+    ['O biscoito fujão', 'Na cozinha do Papai Noel, um biscoito de gengibre saiu correndo da bandeja! Os duendes procuraram por toda parte. Sabe onde ele estava? Dentro da meia, esperando a manhã de Natal! 🍪🧦'],
+    ['O presente mais bonito', 'O Papai Noel perguntou aos duendes: qual é o presente mais bonito? Um disse "um trenzinho", outro "uma boneca". O mais pequeno disse: "um abraço!". E todo mundo se abraçou. 🤗🎁']];
+  function historinha() { const [ti, tx] = HIST[(Math.random() * HIST.length) | 0]; abrePainel(`<h2>📚 ${ti}</h2><div class="nt-livro" style="text-align:left"><p>${tx}</p></div><div class="nt-acoes"><button data-o="1">📚 Outra!</button><button class="c" data-f="1">Fechar</button></div>`, e => { if (e.target.closest('[data-f]')) fechaPainel(); else if (e.target.closest('[data-o]')) historinha(); }); }
+
+  /* casa do Noel: árvore, leite e meias na lareira */
+  function atualizaMeias() { const L = LG.noel; if (!L.meiasG) return; L.meiasG.clear(); const n = Math.min(10, Math.max(3, S.col.meia)); for (let i = 0; i < n; i++) { const m = meiaMesh(cores[i % 6]); m.rotation.z = Math.PI; m.scale.setScalar(1.6); m.position.set(-2.7 + i * (5.4 / Math.max(1, n - 1)), -.1, 0); L.meiasG.add(m); } }
+  function decoraArvore3D(L, lista) { L.enfeites.clear(); const CO = { '🔴': '#e03030', '🟡': '#f0c020', '🔵': '#3070e0', '🟣': '#9a40d0', '⭐': '#ffd24a', '🔔': '#d7a640' }; const P = [[1.4, 1.3, .3], [-1.2, 1.5, 1.4], [.4, 2.8, 1.5], [-1, 2.9, -.8], [.8, 4, -.2], [-.5, 4.3, 1]];
+    lista.forEach((e, i) => { const [x, y, a] = P[i]; add(new T.SphereGeometry(.24, 12, 10), brilhoB(CO[e] || '#ffffff'), Math.cos(a) * (2.1 - y * .3), y, Math.sin(a) * (2.1 - y * .3) + .3, L.enfeites, false); });
+    if (lista.length >= 6) { add(new T.OctahedronGeometry(.45), brilhoB('#ffd24a'), 0, 6.4, 0, L.enfeites, false); halo('#ffd24a', 3, 0, 6.4, 0, L.enfeites, .8); } }
+  function jogoArvore(L) { const OR = ['🔴', '🟡', '🔵', '🟣', '⭐', '🔔']; let lista = [];
+    const desenha = () => abrePainel(`<h2>🎄 Enfeitar a árvore</h2><p>Toque nos enfeites para pendurar! Faltam <b>${6 - lista.length}</b>.</p>
+      <div class="nt-arv">${[0, 1, 2, 3, 4, 5].map(i => `<span style="--i:${i}">${lista[i] || '◌'}</span>`).join('')}<em>${lista.length >= 6 ? '⭐' : ''}</em></div>
+      <div class="nt-grade">${OR.map(o => `<button data-o="${o}">${o}</button>`).join('')}</div><div class="nt-acoes"><button class="c" data-f="1">Fechar</button></div>`, e => {
+        const b = e.target.closest('button'); if (!b) return; if (b.dataset.f) { fechaPainel(); return; } if (b.dataset.o && lista.length < 6) { lista.push(b.dataset.o); acerto(lista.length); decoraArvore3D(L, lista);
+          if (lista.length === 6) { desenha(); setTimeout(() => { fechaPainel(); ganha('presente'); fala([{ q: 'Tilim', t: 'Que árvore linda! O Papai Noel vai adorar! Aqui, um presente para você! 🎁' }]); }, 1100); } else desenha(); } });
+    desenha(); }
+  function deixaLeite(L) { if (S.col.biscoito < 1) { fala([{ q: 'Tilim', t: 'O Papai Noel adora <b>leite com biscoito</b> 🥛🍪! Você ainda não tem biscoito... Ganhe um na <b>Lanchonete</b> da praça e volte aqui!' }]); return; }
+    S.col.biscoito--; salva(); mostraCol(); const b = add(new T.CylinderGeometry(.12, .12, .04, 12), M('#b0703a'), .3, .06, .1, L.leite, false); setTimeout(() => L.leite.remove(b), 4000);
+    flash(.9, 500); setTimeout(() => { flash(0, 900); sino(1568, .6, .05); ganha('presente'); fala([{ q: 'Tilim', t: 'Psiu! Enquanto você piscava, o Papai Noel passou, comeu o biscoito e deixou um <b>presente</b>! Ho ho ho! 🎅🎁' }]); }, 600); }
+  function falaTilim(L) { if (L.noelP) fala([{ q: 'Papai Noel', t: `Ho ho ho! ${meuNome()}! Obrigado por me salvar! 🎅` }, { q: 'Papai Noel', t: 'Fique à vontade na minha casa! Enfeite a árvore, deixe um biscoitinho... e espie o meu escritório! 📚' }]);
+    else fala([{ q: 'Tilim', t: `Olá, ${meuNome()}! Eu sou o Tilim, o ajudante da Casa do Papai Noel. 🎄` }, { q: 'Tilim', t: S.etapa < 8 ? 'O Papai Noel sumiu! Enquanto procuramos, você pode <b>enfeitar a árvore</b> e deixar <b>leite com biscoito</b>. Ele vai adorar quando voltar!' : 'Enfeite a árvore, deixe biscoitos e visite o escritório! 📚' }]); }
+
+  /* ---------- jogos de painel ---------- */
+  function jogoMemoria(L) { const BR = ['🧸', '🚂', '🪀', '⚽', '🪁', '🎨', '🤖', '🦄'].sort(() => Math.random() - .5).slice(0, 4); const C = BR.concat(BR).sort(() => Math.random() - .5).map(e => ({ e, ok: 0 })); let ab = [], trava = false, jog = 0;
+    const desenha = () => abrePainel(`<h2>🧸 Jogo da memória</h2><p>Ache os pares de brinquedos iguais!</p><div class="nt-grade nt-mem">${C.map((c, i) => `<button data-i="${i}" class="${c.ok ? 'par' : ''} ${ab.includes(i) || c.ok ? 'vira' : ''}">${ab.includes(i) || c.ok ? c.e : '🎁'}</button>`).join('')}</div><div class="nt-acoes"><button class="c" data-f="1">Fechar</button></div>`, e => {
+      const b = e.target.closest('button'); if (!b) return; if (b.dataset.f) { fechaPainel(); return; } const i = +b.dataset.i; if (isNaN(i) || trava || C[i].ok || ab.includes(i)) return; ab.push(i); tone(500 + ab.length * 100, .08, 'triangle', .03); desenha();
+      if (ab.length === 2) { jog++; const [a, c] = ab; if (C[a].e === C[c].e) { C[a].ok = C[c].ok = 1; ab = []; acerto(C.filter(q => q.ok).length / 2); setTimeout(desenha, 250); if (C.every(q => q.ok)) setTimeout(() => { fechaPainel(); ganha('presente'); fala([{ q: 'Seu Pião', t: 'Que memória de duende! Achou todos os pares! Leve este presente! 🎁' }]); }, 700); }
+        else { trava = true; setTimeout(() => { ab = []; trava = false; desenha(); }, 900); } } });
+    desenha(); }
+  function jogoPedido(L) { const MENU = ['☕', '🍪', '🧁', '🥛', '🍩', '🍫']; let ronda = 0, ped = [], bandeja = [];
+    const novo = () => { const n = ronda + 1; ped = MENU.slice().sort(() => Math.random() - .5).slice(0, n); bandeja = []; };
+    const desenha = (msg = '') => abrePainel(`<h2>☕ Lanchonete — cliente ${ronda + 1} de 3</h2><div class="nt-pedido"><span class="nt-cli">${['🧝', '🦌', '⛄'][ronda]}</span><div class="nt-balao">Eu quero: ${ped.map(p => `<b class="${bandeja.includes(p) ? 'ok' : ''}">${p}</b>`).join(' ')}</div></div><p>${msg || 'Toque nas comidas que o cliente pediu!'}</p>
+      <div class="nt-grade">${MENU.map(m => `<button data-m="${m}" class="${bandeja.includes(m) ? 'sel' : ''}">${m}</button>`).join('')}</div><div class="nt-acoes"><button class="c" data-f="1">Fechar</button></div>`, e => {
+        const b = e.target.closest('button'); if (!b) return; if (b.dataset.f) { fechaPainel(); return; } const m = b.dataset.m; if (!m || bandeja.includes(m)) return;
+        if (!ped.includes(m)) { errou(); desenha('Hmm, isso não está no pedido! 🤔'); return; } bandeja.push(m); acerto(bandeja.length);
+        if (bandeja.length === ped.length) { desenha('😋 Hummm! Obrigado!'); setTimeout(() => { ronda++; if (ronda >= 3) { fechaPainel(); ganha('biscoito', 2); fala([{ q: 'Dona Canela', t: 'Você é um ótimo garçom! Leve 2 biscoitos fresquinhos! 🍪🍪 (O Papai Noel adora biscoito...)' }]); } else { novo(); desenha(); } }, 900); } else desenha(); });
+    novo(); desenha(); }
+  function jogoMercado(L) { const PR = ['🍎', '🍌', '🥕', '🥚', '🧀', '🍞', '🍊', '🥛']; let ronda = 0, alvo, n, cesta = 0, opc;
+    const novo = () => { opc = PR.slice().sort(() => Math.random() - .5).slice(0, 6); alvo = opc[(Math.random() * 6) | 0]; n = 1 + ronda + ((Math.random() * 2) | 0); cesta = 0; };
+    const desenha = (msg = '') => abrePainel(`<h2>🛒 Lista de compras ${ronda + 1} de 3</h2><div class="nt-balao" style="font-size:26px">Pegue <b style="font-size:40px">${n}</b> ${alvo}<br>${'⚪'.repeat(n - cesta)}${'🟢'.repeat(cesta)}</div><p>${msg || 'Conte direitinho!'}</p>
+      <div class="nt-grade">${opc.map(p => `<button data-p="${p}">${p}</button>`).join('')}</div><div class="nt-cesta">🧺 ${alvo.repeat(cesta)}</div><div class="nt-acoes"><button class="c" data-f="1">Fechar</button></div>`, e => {
+        const b = e.target.closest('button'); if (!b) return; if (b.dataset.f) { fechaPainel(); return; } const p = b.dataset.p; if (!p) return; if (p !== alvo) { errou(); desenha(`Esse é outro! Procure o ${alvo}`); return; }
+        cesta++; acerto(cesta); if (cesta >= n) { desenha(`${['Um', 'Dois', 'Três', 'Quatro'][n - 1]}! Muito bem! 🎉`); setTimeout(() => { ronda++; if (ronda >= 3) { fechaPainel(); ganha('doce'); fala([{ q: 'Dona Ameixa', t: 'Você contou tudo certinho! Tome um pirulito de presente! 🍭' }]); } else { novo(); desenha(); } }, 1000); } else desenha(`${cesta}...`); });
+    novo(); desenha(); }
+  function jogoPadrao(L) { const GR = [['🔴', '🟢'], ['⭐', '🌙'], ['🎅', '🦌', '⛄'], ['🍪', '🥛'], ['🔔', '🎁', '🔔']]; let ronda = 0, seq, resp, opc;
+    const novo = () => { const g = GR[(Math.random() * GR.length) | 0].slice(), u = [...new Set(g)]; const len = g.length === 2 ? 5 : 5; seq = []; for (let i = 0; i < len; i++) seq.push(g[i % g.length]); resp = g[len % g.length]; opc = [...new Set(u.concat(['🎄', '❄️', '🍬'].sort(() => Math.random() - .5)))].slice(0, 3); if (!opc.includes(resp)) opc[2] = resp; opc.sort(() => Math.random() - .5); };
+    const desenha = (msg = '') => abrePainel(`<h2>✏️ Aula ${ronda + 1} de 4: o que vem depois?</h2><div class="nt-seq">${seq.map(s => `<b>${s}</b>`).join('')}<b class="q">?</b></div><p>${msg || 'Olhe a sequência e escolha!'}</p><div class="nt-grade">${opc.map(o => `<button data-o="${o}">${o}</button>`).join('')}</div><div class="nt-acoes"><button class="c" data-f="1">Fechar</button></div>`, e => {
+      const b = e.target.closest('button'); if (!b) return; if (b.dataset.f) { fechaPainel(); return; } const o = b.dataset.o; if (!o) return; if (o !== resp) { errou(); desenha('Quase! Fale a sequência em voz alta e tente de novo 😊'); return; }
+      acerto(ronda + 1); seq.push(resp); desenha('⭐ Isso mesmo!'); setTimeout(() => { ronda++; if (ronda >= 4) { fechaPainel(); ganha('gorro'); (L.alunos || []).forEach(a => a.userData.feliz = 2); fala([{ q: 'Professora Pinha', t: 'Parabéns! Você é um duende-aprendiz! Aqui está o seu <b>gorro de duende</b>! 🎅' }]); } else { novo(); desenha(); } }, 1000); });
+    novo(); desenha(); }
+  function jogoCorreio(L) { const AN = [['🐻', '#c4242f', 'vermelho'], ['🐧', '#2f8a3a', 'verde'], ['🦊', '#2a5ab0', 'azul']]; const C = [0, 1, 2, 0, 1, 2].sort(() => Math.random() - .5).map(a => ({ a, ok: 0 })); let sel = -1;
+    const desenha = (msg = '') => abrePainel(`<h2>✉️ Cartinhas para os trenós</h2><p>${msg || 'Toque numa cartinha e depois no trenó com o <b>mesmo bichinho</b>!'}</p>
+      <div class="nt-grade">${C.map((c, i) => `<button data-i="${i}" class="${c.ok ? 'ok' : ''} ${sel === i ? 'sel' : ''}">✉️<i class="bx">${AN[c.a][0]}</i></button>`).join('')}</div>
+      <div class="nt-sacos">${AN.map(([b, c], k) => `<button data-s="${k}" style="background:${c}"><b>🛷</b>${b}</button>`).join('')}</div><div class="nt-acoes"><button class="c" data-f="1">Fechar</button></div>`, e => {
+        const b = e.target.closest('button'); if (!b) return; if (b.dataset.f) { fechaPainel(); return; } if (b.dataset.i != null) { sel = +b.dataset.i; tone(600, .06, 'triangle', .03); desenha(); return; }
+        if (b.dataset.s != null) { if (sel < 0) { desenha('Primeiro escolha uma cartinha ✉️'); return; } if (C[sel].a === +b.dataset.s) { C[sel].ok = 1; sel = -1; acerto(C.filter(c => c.ok).length); if (C.every(c => c.ok)) { desenha('🛷 Todas no trenó certo!'); setTimeout(() => { fechaPainel(); ganha('presente'); fala([{ q: 'Carteiro Selinho', t: 'As cartinhas vão chegar rapidinho! Obrigado, carteiro-ajudante! 🎁' }]); }, 800); } else desenha('Isso! Próxima cartinha!'); } else { errou(); desenha('Esse trenó é de outro bichinho! 🤔'); } } });
+    desenha(); }
+
+  /* ---------- entrar e sair ---------- */
+  function objInt() { if (!dentro) return; const L = dentro; let t2 = `${L.ic} ${L.nome}`;
+    if (L.casinha) { const f = quantosColet(L, 'meia'); t2 += f ? ` — ache as meias: ${3 - f}/3 🧦` : ' — todas as meias achadas! 🧦'; }
+    else if (L.k === 'pista' && quantosColet(L, 'floco')) t2 += ` — flocos: ${L.flocos}/8 ❄️`;
+    else if (L.k === 'escrit') { const f = quantosColet(L, 'carta'); t2 += f ? ` — cartas no chão: ${5 - f}/5 ✉️` : ' — abra o Livro da Lista 📖'; }
+    objEl.hidden = false; objEl.querySelector('span').textContent = t2; objEl.querySelector('i').style.transform = 'none'; }
+  function entra(L) { if (estado !== 'vila' || L === dentro) return; const de = dentro; flash(1, 220); fechaPainel();
+    setTimeout(() => { montaSala(L); if (de) de.g.visible = false; else { escondidos = []; for (const c of cena.children) if (c.visible && !c.isLight && c !== euG && !LUGARES.some(q => q.g === c) && !Object.values(outros).some(o => o.g === c)) { c.visible = false; escondidos.push(c); }
+        fogAntes = { cor: cena.fog.color.getHex(), d: cena.fog.density, hemi: hemi.intensity, hc: hemi.color.getHex(), hg: hemi.groundColor.getHex(), luar: luar.intensity }; cena.fog.color.set('#2a1a10'); cena.fog.density = .008; hemi.color.set('#ffe2c0'); hemi.groundColor.set('#6a4a30'); hemi.intensity = 1.05; luar.intensity = 0; }
+      L.g.visible = true; dentro = L; luzInt.position.set(L.x, L.h - 1, L.z); luzInt.intensity = L.k === 'pista' ? 70 : 45; luzInt.distance = Math.max(L.w, L.d) * 1.6; luzInt.color.set(L.k === 'pista' ? '#e8f4ff' : '#ffd29a');
+      eu.x = L.x; eu.z = L.z + L.d / 2 - (L.k === 'pista' ? 3 : 2.6); eu.y = 0; eu.vx = eu.vz = 0; eu.yaw = 0; camO.yaw = 0; camO.dReal = null;
+      if (L.casinha && !quantosColet(L, 'meia') && !L.jaVeio) { L.jaVeio = 1; escondeMeias(L); }
+      if (L.k === 'escrit' && !L.jaVeio) { L.jaVeio = 1; espalhaCartas(L); }
+      if (L.k === 'noel') atualizaMeias();
+      cam.fov = cam.aspect < .9 ? 74 : 64; cam.updateProjectionMatrix(); objInt(); flash(0, 500); sino(880, .3, .04); sino(1320, .4, .03);
+      const DICA = { brinq: '🧸 Fale com o Seu Pião no balcão para jogar!', lanche: '☕ A Dona Canela precisa de ajuda com os pedidos!', super: '🛒 A Dona Ameixa tem uma lista de compras!', escola: '✏️ A aula vai começar! Fale com a Professora Pinha.', correio: '✉️ Ajude o Carteiro Selinho com as cartinhas!', pista: '⛸️ O gelo escorrega! Fale com o Treinador Gelinho.', noel: '🎄 Que casa linda! Explore e fale com o Tilim.', escrit: '✉️ Cartinhas caíram no chão! Pegue as que brilham.' };
+      dica(L.casinha ? `🧦 Procure as meias de Natal que brilham pela casa!` : DICA[L.k], 5000); legenda(`${L.ic} ${L.nome}`); setTimeout(() => legenda(''), 2200); }, 240); }
+  function sai() { const L = dentro; if (!L) return; if (L.pai) { const P = LG[L.pai]; flash(1, 220); setTimeout(() => { L.g.visible = false; P.g.visible = true; dentro = P; luzInt.position.set(P.x, P.h - 1, P.z); luzInt.distance = Math.max(P.w, P.d) * 1.6; eu.x = P.x + P.w / 2 - 1.6; eu.z = P.z + 3; eu.yaw = Math.PI / 2; camO.yaw = Math.PI / 2; camO.dReal = null; objInt(); flash(0, 500); }, 240); return; }
+    flash(1, 220); fechaPainel(); setTimeout(() => { L.g.visible = false; dentro = null; for (const c of escondidos) c.visible = true; escondidos = []; if (fogAntes) { cena.fog.color.setHex(fogAntes.cor); cena.fog.density = fogAntes.d; hemi.intensity = fogAntes.hemi; hemi.color.setHex(fogAntes.hc); hemi.groundColor.setHex(fogAntes.hg); luar.intensity = fogAntes.luar; } luzInt.intensity = 0; cam.fov = 62; cam.updateProjectionMatrix();
+      const p = L.porta; eu.x = p.x; eu.z = p.z; eu.y = 0; eu.vx = eu.vz = 0; eu.yaw = Math.atan2(-p.gx, -p.gz); camO.yaw = eu.yaw; camO.dReal = null; atualizaObjetivo(); flash(0, 500); }, 240); }
+
+  /* ações: portas de fora, porta de saída e balcões de dentro */
+  for (const L of LUGARES) { if (L.porta) acoes.push({ id: 'porta-' + L.k, p: () => L.porta, r: 2.4, txt: `🚪 Entrar: ${L.nome}`, ok: () => !dentro, faz: () => entra(L) });
+    acoes.push({ id: 'sai-' + L.k, p: () => ({ x: L.x, z: L.z + L.d / 2 - .8 }), r: 1.6, txt: L.pai ? '⬅ Voltar para a sala' : '🚪 Voltar para a vila', ok: () => dentro === L, faz: sai });
+    acoes.push({ id: 'est-' + L.k, p: () => L.estacao ? { x: L.x + L.estacao.x, z: L.z + L.estacao.z } : { x: 1e9, z: 1e9 }, r: 2.4, get txt() { return L.estacao ? L.estacao.txt : ''; }, ok: () => dentro === L && !!L.estacao, faz: () => L.estacao.faz() });
+    for (let k = 0; k < 4; k++) acoes.push({ id: `est${k}-` + L.k, p: () => L.estacoes && L.estacoes[k] ? { x: L.x + L.estacoes[k].x, z: L.z + L.estacoes[k].z } : { x: 1e9, z: 1e9 }, r: 2.2, get txt() { return L.estacoes && L.estacoes[k] ? L.estacoes[k].txt : ''; }, ok: () => dentro === L && !!(L.estacoes && L.estacoes[k]), faz: () => L.estacoes[k].faz() }); }
+
+  /* animação de dentro (chamada pelo laço) */
+  function tickInt(dt) { for (const u in outros) { const o = outros[u], px = o.g.position.x; o.g.visible = dentro ? Math.abs(px - dentro.x) < dentro.w / 2 + 1 && Math.abs(o.g.position.z - dentro.z) < dentro.d / 2 + 1 : px < 200; }
+    if (!dentro) return; const L = dentro;
+    if (L.du) { L.du.position.y = Math.abs(Math.sin(t * 2.6)) * .08; const dx = eu.x - (L.x + L.du.position.x), dz = eu.z - (L.z + L.du.position.z); L.du.rotation.y = Math.atan2(dx, dz); }
+    if (L.trem) L.trem.children.forEach(v => { const a = t * .8 - v.userData.i * .24; v.position.set(3.5 + Math.cos(a) * 1.8, 0, 1.5 + Math.sin(a) * 1.8); v.rotation.y = -a; });
+    if (L.pioes) L.pioes.forEach((p, i) => { p.rotation.y = t * 9; p.rotation.z = Math.sin(t * 2 + i) * .15; });
+    if (L.vapor) L.vapor.forEach((v, i) => { const k = (t * .6 + i / 3) % 1; v.position.y = 1.6 + k * .8; v.material.opacity = Math.sin(k * Math.PI) * .4; });
+    if (L.fogo) L.fogo.forEach((f, i) => { f.scale.set(1 + Math.sin(t * 13 + i) * .12, 1 + Math.sin(t * 9 + i * 2) * .22, 1); });
+    if (L.alunos) L.alunos.forEach((a, i) => { const fz = a.userData.feliz > 0; if (fz) a.userData.feliz -= dt; a.position.y = fz ? Math.abs(Math.sin(t * 9 + i)) * .3 : Math.abs(Math.sin(t * 2 + i)) * .03; });
+    if (L.cartas) L.cartas.forEach((c, i) => { c.position.x = ((t * .9 + i) % 6) - 3; });
+    if (L.patin) L.patin.forEach((p, i) => { const a = t * (.5 + i * .12) + i * 2, rx = L.w / 2 - 3 - i, rz = L.d / 2 - 3.5 - i * .6; p.position.set(Math.cos(a) * rx, 0, Math.sin(a) * rz); p.rotation.y = -a + Math.PI; p.rotation.z = Math.sin(t * 3 + i) * .12; });
+    if (L.globo) L.globo.rotation.y = t * .4; if (L.livroH) L.livroH.scale.setScalar(2.4 + Math.sin(t * 3) * .3);
+    if (L.noelP) L.noelP.rotation.y = -.6 + Math.sin(t * .7) * .2;
+    for (let i = colet.length - 1; i >= 0; i--) { const c = colet[i]; if (c.L !== L) continue; c.m.rotation.y = t * 2 + c.f; c.m.position.y = c.y + Math.sin(t * 3 + c.f) * .12;
+      if (Math.hypot(c.x - eu.x, c.z - eu.z) < 1.25) { L.g.remove(c.m); colet.splice(i, 1); c.aoPegar && c.aoPegar(); } } }
+  mostraCol();
+
   function derretePorta() { const t0 = performance.now(); musiquinha([[523, 0], [784, 200], [1047, 400, .8]]); const f = () => { const k = (performance.now() - t0) / 1600; portaGelo.scale.y = Math.max(.01, 1 - k); portaGelo.position.y = 3.5 * portaGelo.scale.y; if (Math.random() < .5) fumaca(FORT.x + (Math.random() - .5) * 5, 1 + Math.random() * 3, FORT.z + 15, 1.6, 0, .8, 2); if (k < 1) requestAnimationFrame(f); else { fala([{ q: '🧊 Fortaleza de Gelo', t: 'A porta derreteu! Lá dentro... o <b>Papai Noel</b> está preso numa gaiola de gelo!' }, { q: 'Pipo (pelo rádio)', t: 'Acendam as <b>3 lanternas</b> em volta: o calorzinho derrete a gaiola!' }], () => avanca(6, PISTAS[6].pista)); } }; f(); }
   function derreteGaiola() { const t0 = performance.now(); const f = () => { const k = (performance.now() - t0) / 1800; gaiola.scale.setScalar(Math.max(.01, 1 - k)); if (Math.random() < .6) fumaca(FORT.x + 4 + (Math.random() - .5) * 3, 1 + Math.random() * 3, FORT.z - 4, 1.4, 0, 1, 2); if (k < 1) requestAnimationFrame(f); else {
       fala([{ q: '🎅 Papai Noel', t: 'Ho ho ho! Vocês me salvaram! Obrigado, pequenos detetives!' }, { q: '🎅 Papai Noel', t: 'Mas o Ranzinza está ali no trono, emburrado... vamos conversar com ele?' }], () => avanca(7, PISTAS[7].pista)); } }; f(); }
@@ -516,8 +861,8 @@ export function abrirNatal(ctx) {
   const acaoBt = $('.nt-acao'); acaoBt.addEventListener('click', e => { e.stopPropagation(); if (acaoPerto && !painel && !falando) acaoPerto.faz(); });
   raiz.addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; const k = b.dataset.b;
     if (k === 'sair') sair(); else if (k === 'cam') trocaCam(); else if (k === 'neve') lancaBola(); else if (k === 'pula') pulaT = true;
-    else if (k === 'ajuda') abrePainel(`<h2>❓ Como jogar</h2><p style="text-align:left">${toque ? '🕹️ Bolinha à esquerda: andar. Arraste a tela: girar a câmera.<br>❄️ jogar bola de neve · ⤴️ pular' : '⌨️ Setas ou W A S D: andar · Espaço: pular<br>🖱️ Arraste a tela: girar a câmera · Rodinha: perto/longe<br>E: falar e usar · Q: bola de neve · C: câmera'}<br><br>🔎 O que fazer agora aparece no topo, e a <b>coluna de luz dourada</b> mostra onde ir.<br>📓 No caderno ficam as pistas que você achou.<br>⭐ Tem 12 estrelas douradas escondidas pela vila!</p><div class="nt-acoes"><button data-f="1">Entendi!</button></div>`, e => { if (e.target.closest('[data-f]')) fechaPainel(); });
-    else if (k === 'caderno') { const L = PISTAS.slice(1, 9).map((P, i) => `<li class="${S.etapa > i + 1 ? '' : 'f'}">${S.etapa > i + 1 ? (P.pista || P.t) : '???'}</li>`).join(''); abrePainel(`<h2>📓 Caderno do detetive</h2><div class="nt-caderno"><ol>${L}</ol></div><p>⭐ Estrelas douradas: <b>${S.estrelas.length} de 12</b></p><div class="nt-acoes"><button data-f="1">Fechar</button>${S.etapa >= 8 ? '<button class="v" data-z="1">🔁 Jogar a história de novo</button>' : ''}</div>`, e => { if (e.target.closest('[data-f]')) fechaPainel(); if (e.target.closest('[data-z]')) { S.etapa = 0; S.renas = []; S.letras = []; S.lanternas = []; salva(); fechaPainel(); location.reload(); } }); } });
+    else if (k === 'ajuda') abrePainel(`<h2>❓ Como jogar</h2><p style="text-align:left">${toque ? '🕹️ Bolinha à esquerda: andar. Arraste a tela: girar a câmera.<br>❄️ jogar bola de neve · ⤴️ pular' : '⌨️ Setas ou W A S D: andar · Espaço: pular<br>🖱️ Arraste a tela: girar a câmera · Rodinha: perto/longe<br>E: falar e usar · Q: bola de neve · C: câmera'}<br><br>🔎 O que fazer agora aparece no topo, e a <b>coluna de luz dourada</b> mostra onde ir.<br>📓 No caderno ficam as pistas que você achou.<br>⭐ Tem 12 estrelas douradas escondidas pela vila!<br>🚪 Entre nas lojas, na escola, na pista e nas casinhas: cada lugar tem um joguinho que dá presentes! 🧦🎅🎁</p><div class="nt-acoes"><button data-f="1">Entendi!</button></div>`, e => { if (e.target.closest('[data-f]')) fechaPainel(); });
+    else if (k === 'caderno') { const L = PISTAS.slice(1, 9).map((P, i) => `<li class="${S.etapa > i + 1 ? '' : 'f'}">${S.etapa > i + 1 ? (P.pista || P.t) : '???'}</li>`).join(''); abrePainel(`<h2>📓 Caderno do detetive</h2><div class="nt-caderno"><ol>${L}</ol></div><p>⭐ Estrelas douradas: <b>${S.estrelas.length} de 12</b></p><p>🎒 Seus presentes: <b>${Object.keys(ITENS).map(k => ITENS[k][0] + ' ' + S.col[k]).join(' · ')}</b></p><p style="font-size:13px">Entre nas lojas e casinhas: lá tem joguinhos que dão presentes!</p><div class="nt-acoes"><button data-f="1">Fechar</button>${S.etapa >= 8 ? '<button class="v" data-z="1">🔁 Jogar a história de novo</button>' : ''}</div>`, e => { if (e.target.closest('[data-f]')) fechaPainel(); if (e.target.closest('[data-z]')) { S.etapa = 0; S.renas = []; S.letras = []; S.lanternas = []; salva(); fechaPainel(); location.reload(); } }); } });
 
   /* ---------- rede ---------- */
   function atualizaOutros() { if (!rede) return; const vivos = new Set();
@@ -593,9 +938,9 @@ export function abrirNatal(ctx) {
     else { const cp = Math.cos(camO.pitch); let D = camO.dist;
       /* a câmera não entra nas casas: encurta até o primeiro prédio no caminho */
       for (let k = 1; k <= 14; k++) { const dd = D * k / 14, px = eu.x + Math.sin(camO.yaw) * dd * cp, pz = eu.z + Math.cos(camO.yaw) * dd * cp, py = eu.y + 1.3 + Math.sin(camO.pitch) * dd;
-        if (solidos.some(q => q.r == null ? (Math.abs(px - q.x) < q.w / 2 + .3 && Math.abs(pz - q.z) < q.d / 2 + .3 && py < 12) : q.r > 1 && Math.hypot(px - q.x, pz - q.z) < q.r + .2 && py < 8)) { D = Math.max(1.2, D * (k - 1) / 14); break; } }
+        if (solidos.some(q => q.int ? false : q.r == null ? (Math.abs(px - q.x) < q.w / 2 + .3 && Math.abs(pz - q.z) < q.d / 2 + .3 && py < 12) : q.r > 1 && Math.hypot(px - q.x, pz - q.z) < q.r + .2 && py < 8)) { D = Math.max(1.2, D * (k - 1) / 14); break; } }
       camO.dReal = camO.dReal == null ? D : camO.dReal + (D - camO.dReal) * Math.min(1, dt * (D < camO.dReal ? 14 : 3)); D = camO.dReal;
-      cam.position.set(eu.x + Math.sin(camO.yaw) * D * cp, eu.y + 1.3 + Math.sin(camO.pitch) * D, eu.z + Math.cos(camO.yaw) * D * cp); if (cam.position.y < .4) cam.position.y = .4; cam.lookAt(eu.x, eu.y + 3.6, eu.z); }
+      cam.position.set(eu.x + Math.sin(camO.yaw) * D * cp, eu.y + 1.3 + Math.sin(camO.pitch) * D, eu.z + Math.cos(camO.yaw) * D * cp); if (cam.position.y < .4) cam.position.y = .4; if (dentro) { const L = dentro; cam.position.x = Math.max(L.x - L.w / 2 + .3, Math.min(L.x + L.w / 2 - .3, cam.position.x)); cam.position.z = Math.max(L.z - L.d / 2 + .3, Math.min(L.z + L.d / 2 - .3, cam.position.z)); cam.position.y = Math.min(L.h - .4, cam.position.y + .45); } cam.lookAt(eu.x, eu.y + (dentro ? 2.3 : 3.6), eu.z); }
     luar.position.set(eu.x - 30, 50, eu.z - 40); luar.target.position.set(eu.x, 0, eu.z);
     /* estrelas douradas */
     for (const e of estrelas) if (e.g.visible && Math.hypot(e.x - eu.x, e.z - eu.z) < 1.4) { e.g.visible = false; S.estrelas.push(e.i); salva(); $('.nt-est').textContent = `⭐ ${S.estrelas.length}/12`; musiquinha([[1047, 0], [1319, 90], [1568, 180, .5]]); log(`⭐ Estrela dourada! ${S.estrelas.length}/12`); if (S.estrelas.length === 12) { fogosT = 8; legenda('⭐ Você achou todas as estrelas! ⭐'); setTimeout(() => legenda(''), 4500); } }
@@ -614,8 +959,9 @@ export function abrirNatal(ctx) {
     if (melhor !== acaoPerto) { acaoPerto = melhor; acaoBt.hidden = !melhor; if (melhor) acaoBt.innerHTML = (toque ? '' : '<kbd>E</kbd>') + melhor.txt; }
     if (parado) acaoBt.hidden = true; else if (acaoPerto) acaoBt.hidden = false;
     /* seta e coluna de luz até o objetivo */
-    const P = PISTAS[Math.min(S.etapa, PISTAS.length - 1)], al = P.alvo(); if (al && S.etapa < 8) { farolObj.visible = true; farolObj.position.x = al.x; farolObj.position.z = al.z; const ang = Math.atan2(al.x - eu.x, al.z - eu.z) - Math.atan2(eu.x - cam.position.x, eu.z - cam.position.z); objEl.querySelector('i').style.transform = `rotate(${-ang * 180 / Math.PI - 90 + 180}deg)`; }
+    const P = PISTAS[Math.min(S.etapa, PISTAS.length - 1)], al = P.alvo(); if (al && S.etapa < 8 && !dentro) { farolObj.visible = true; farolObj.position.x = al.x; farolObj.position.z = al.z; const ang = Math.atan2(al.x - eu.x, al.z - eu.z) - Math.atan2(eu.x - cam.position.x, eu.z - cam.position.z); objEl.querySelector('i').style.transform = `rotate(${-ang * 180 / Math.PI - 90 + 180}deg)`; }
     else { farolObj.visible = false; objEl.querySelector('i').style.transform = 'none'; }
+    tickInt(dt);
     /* rede */
     if (rede && rede.conectado()) { const ag = performance.now(), p = [+eu.x.toFixed(2), +eu.z.toFixed(2), +eu.y.toFixed(2)], q = [+eu.yaw.toFixed(2), { parado: 0, andar: 1, pular: 2, patinar: 3 }[eu.modo] || 0, S.etapa, 0, 0, bolaMarca, 0, 'natal'], ck = p.concat(q).join(',');
       if (ck !== ultCh && ag - ultEnv > 110) { rede.enviar({ t: 'pos', z: 'n', p, q }); ultCh = ck; ultEnv = ag; } }
@@ -627,5 +973,5 @@ export function abrirNatal(ctx) {
   function sair() { destroi(); onSair && onSair({ etapa: S.etapa }); }
   function destroi() { cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener('keydown', kd, true); document.removeEventListener('keyup', ku); if (INT) try { INT.fecha(intO); } catch (e) {}
     cena.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); }); R.dispose(); try { R.forceContextLoss(); } catch (e) {} raiz.remove(); }
-  return { recebe, destroi, _dbg: { S, eu, camO, cena, cam, R, outros, acoes, chega, get estado() { return estado; }, atualizaObjetivo, final, jogoFabrica, jogoSinos, jogoPalavra, get acaoPerto() { return acaoPerto; }, fala, abrePainel, fechaPainel, salva, trem, solidos } };
+  return { recebe, destroi, _dbg: { S, eu, camO, cena, cam, R, outros, acoes, chega, entra, sai, LG, get dentro() { return dentro; }, colet, ganha, get estado() { return estado; }, atualizaObjetivo, final, jogoFabrica, jogoSinos, jogoPalavra, get acaoPerto() { return acaoPerto; }, fala, abrePainel, fechaPainel, salva, trem, solidos } };
 }
