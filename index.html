@@ -6445,7 +6445,7 @@ function vlCria(T,wrap){
  const arvore=(x,z,s=1)=>{cil(.18*s,.24*s,1.6*s,M('#7a4f2a'),x,.8*s,z,cena,8);const c=['#3f9a3f','#4fae49','#2f8a3a','#5fbf55'][Math.floor(Math.abs(x*7+z))%4];[[0,2.1,0,1.1],[.5,1.8,.2,.8],[-.45,1.85,-.2,.85]].forEach(([a,b,cc,r])=>add(new T.SphereGeometry(r*s,12,10),M(c),x+a*s,b*s,z+cc*s));sombra(x,0,z,2.6*s,2.6*s)};
  iAmb=cena.children.length;for(let i=0;i<46;i++){const a=i/46*Math.PI*2+Math.random()*.08,r=48+Math.random()*30,ax=Math.cos(a)*r,az=Math.sin(a)*r-6;if(noCanal(ax,az,6))continue;arvore(ax,az,1+Math.random()*.8)}paraAmb(iAmb);
  const ARVORES=[[-4.4,12.3],[VL_ILHAS[2].x+5.5,VL_ILHAS[2].z+3],[VL_ILHAS[0].x-5.5,VL_ILHAS[0].z+3]];ARVORES.forEach(([x,z])=>arvore(x,z,.9));
- arvore(ilhota.x+.4,ilhota.z+3.3,.55);
+ arvore(ilhota.x+3.3,ilhota.z-1.4,.55);
  iAmb=cena.children.length;vlHorizonte(T,cena,{M,add,caixa,cil,anims});paraAmb(iAmb);
  const flor=new T.InstancedMesh(new T.SphereGeometry(.05,6,4).scale(1,.5,1),new T.MeshBasicMaterial({color:'#fff'}),220);const mx=new T.Matrix4(),corF=new T.Color();let fi=0;
  terras.forEach(I=>{for(let k=0;k<55&&fi<220;k++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*(I.r-.6);mx.makeTranslation(I.x+Math.cos(a)*r,.06,I.z+Math.sin(a)*r);flor.setMatrixAt(fi,mx);flor.setColorAt(fi,corF.set(['#ffffff','#ffe14a','#ff7ab0','#b38cff'][fi%4]));fi++}});cena.add(flor);
