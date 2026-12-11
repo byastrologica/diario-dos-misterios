@@ -24,7 +24,8 @@ const CSS = `
 .mar-dlg .ret{flex:none;width:74px;height:74px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:46px;background:radial-gradient(circle at 35% 30%,#fff,#bdf0ff);border:3px solid #49d6ce}
 .mar-dlg .tx{flex:1;font-size:clamp(16px,2.4vw,20px);font-weight:800;line-height:1.35}
 .mar-dlg .tx small{display:block;font-size:14px;color:#219ebc;font-weight:900;margin-bottom:2px}
-.mar-dlg .nx{flex:none;font-size:30px;width:52px;height:52px;border-radius:50%;border:none;background:#ffcf28;color:#142d59;font-weight:900;cursor:pointer}
+.mar-dlg .nx.pisca{animation:marNx 1s ease-in-out infinite}@keyframes marNx{50%{transform:scale(1.18);box-shadow:0 0 0 8px rgba(255,207,40,.35)}}
+.mar-dlg .nx{flex:none;font-size:32px;width:60px;height:60px;border-radius:50%;border:none;background:#ffcf28;color:#142d59;font-weight:900;cursor:pointer}
 .mar-falar{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);font:inherit;font-size:22px;font-weight:900;color:#142d59;background:linear-gradient(135deg,#ffe34f,#ffb21f);border:3px solid #fff;border-radius:999px;padding:12px 22px;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer;animation:marPulsa 1s infinite alternate}
 @keyframes marPulsa{to{transform:translateX(-50%) scale(1.08)}}
 .mar-ctl{position:absolute;right:14px;bottom:24px;display:none;gap:10px;flex-direction:column;align-items:flex-end}
@@ -565,8 +566,8 @@ export function abrirMar(ctx) {
     if (!l) { el.hidden = true; dlg.at = null; const f = dlg.fim; dlg.fim = null; if (f) { f(); salva(); missao(); } return; }
     dlg.at = l; const [ic, n] = QUEM[l[0]]; el.querySelector('.ret').textContent = ic; el.querySelector('.tx').innerHTML = `<small>${n}</small>${l[1]}`; el.hidden = false; fala(l[1]); if (l[2]) l[2]();
     if (npc[l[0]]) npc[l[0]].fala = 1.2;
-    dlg.tm = setTimeout(proxima, Math.max(3400, l[1].length * 78 + 1300)); }
-  $('.mar-dlg').addEventListener('click', e => { e.stopPropagation(); tone(700, .05, 'triangle', .03); proxima(); });
+    const nx = el.querySelector('.nx'); nx.classList.remove('pisca'); dlg.tm = setTimeout(() => nx.classList.add('pisca'), 2500); }
+  $('.mar-dlg').addEventListener('click', e => { e.stopPropagation(); if (!e.target.closest('.nx')) return; tone(700, .05, 'triangle', .03); proxima(); });
   const ditos = new Set();
   function alvo() { /* para onde a seta aponta */
     if (lumeAtivo()) return alvoLume();
