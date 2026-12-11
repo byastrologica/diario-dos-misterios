@@ -21,7 +21,7 @@ const CSS = `
 .mar-missao i{font-style:normal;font-size:20px;opacity:.85}
 .mar-radar{position:absolute;left:10px;top:62px;width:150px;height:150px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 3px #142d59,0 6px 18px rgba(0,0,0,.45);cursor:pointer;transition:width .25s,height .25s;z-index:3}
 .mar-radar.grande{width:min(320px,70vw);height:min(320px,70vw)}
-.mar-mgbar{position:absolute;left:50%;top:128px;transform:translateX(-50%);z-index:4}.mar-mgbar[hidden],.mar-emos[hidden],.mar-cons[hidden],.mar-mira[hidden]{display:none}
+.mar-mgbar{display:none!important}.mar-mgbar[hidden],.mar-emos[hidden],.mar-cons[hidden],.mar-mira[hidden]{display:none}
 .mar-mgbar button{font:inherit;font-size:18px;font-weight:900;border-radius:18px;border:3px solid #fff;background:linear-gradient(135deg,#ffcf28,#ffb21f);color:#142d59;padding:10px 18px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .mar-emos{position:absolute;left:78px;top:206px;display:flex;gap:6px;z-index:6;background:rgba(20,45,89,.88);border:3px solid #ffcf28;padding:6px 8px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .mar-emos button{width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(255,255,255,.22);font-size:23px;cursor:pointer;padding:0}
@@ -42,7 +42,7 @@ const CSS = `
 .mar-dlg .nx.pisca{animation:marNx 1s ease-in-out infinite}@keyframes marNx{50%{transform:scale(1.18);box-shadow:0 0 0 8px rgba(255,207,40,.35)}}
 .mar-dlg .nx.fim{background:#ff6b5e;color:#fff}
 .mar-dlg .nx{flex:none;font-size:28px;width:56px;height:56px;border-radius:50%;border:none;background:#ffcf28;color:#142d59;font-weight:900;cursor:pointer}
-.mar-falar{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);font:inherit;font-size:22px;font-weight:900;color:#142d59;background:linear-gradient(135deg,#ffe34f,#ffb21f);border:3px solid #fff;border-radius:999px;padding:12px 22px;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer;animation:marPulsa 1s infinite alternate}
+.mar-falar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);font:inherit;font-size:20px;font-weight:900;color:#142d59;background:linear-gradient(135deg,#ffe34f,#ffb21f);border:3px solid #fff;border-radius:999px;padding:10px 20px;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer;animation:marPulsa 1s infinite alternate}
 @keyframes marPulsa{to{transform:translateX(-50%) scale(1.08)}}
 .mar-ctl{position:absolute;right:14px;bottom:24px;display:none;gap:10px;flex-direction:column;align-items:flex-end}
 .mar-ctl div{display:flex;gap:10px}
@@ -52,7 +52,7 @@ const CSS = `
 .mar-joy i{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:linear-gradient(135deg,#ffe34f,#ffb21f);box-shadow:0 2px 8px rgba(0,0,0,.3)}
 @media (max-width:700px){.mar .mar-bordo{top:124px}.mar em{display:none}.mar-missao{left:132px;right:8px;transform:none;top:60px;font-size:14px;padding:5px 8px}.mar-missao b{font-size:26px}.mar-missao i{display:none}.mar-bt{padding:7px 10px;font-size:14px}.mar-legenda{top:30%}}
 .mar em{font-style:normal}
-@media (pointer:coarse){.mar .mar-painel{bottom:176px;height:60px;font-size:13px;gap:18px;width:auto;padding:0 18px;border-radius:20px;border-bottom:3px solid #c99a3a}.mar-ctl{display:flex}.mar-joy{display:block}.mar-radar:not(.grande){width:118px;height:118px}.mar-dlg{bottom:180px}.mar-falar{bottom:190px}}
+@media (pointer:coarse){.mar .mar-painel{bottom:176px;height:60px;font-size:13px;gap:18px;width:auto;padding:0 18px;border-radius:20px;border-bottom:3px solid #c99a3a}.mar-ctl{display:flex}.mar-joy{display:block}.mar-radar:not(.grande){width:118px;height:118px}.mar-dlg{bottom:180px}.mar-falar{bottom:196px}}
 .mar-dica{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);background:rgba(20,45,89,.85);border:2px solid #49d6ce;border-radius:14px;padding:7px 14px;font-size:14px;font-weight:800;pointer-events:none;transition:opacity .6s;text-align:center;max-width:90%}
 .mar-cabine{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 46%,transparent 0 37vmin,#3a2a12 37.3vmin,#c99a3a 38.5vmin,#7a5520 41vmin,#1d1408 42vmin)}
 .mar-painel{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(720px,100vw);height:96px;background:linear-gradient(#3b4a5c,#1d2733);border-radius:40px 40px 0 0;border:3px solid #c99a3a;border-bottom:none;display:flex;justify-content:center;gap:28px;align-items:center;font-weight:900;font-size:15px}
@@ -100,8 +100,9 @@ const CSS = `
 @media (max-height:520px){.mar-ferr{left:50%;top:8px;transform:translateX(-50%);flex-direction:row;gap:8px}.mar-ferr .mar-bt{width:44px;height:44px;font-size:21px}.mar-cuida{left:50%;top:60px;transform:translateX(-50%)}}
 .mar-cuida{position:absolute;left:78px;top:206px;display:flex;flex-direction:column;gap:8px;z-index:4;background:rgba(20,45,89,.82);border:3px solid #ffb3e6;border-radius:18px;padding:8px}
 .mar-copi{position:absolute;right:14px;bottom:24px;display:flex;flex-direction:column;gap:8px;align-items:center;z-index:3;background:rgba(20,45,89,.78);border:3px solid #7dff9a;border-radius:20px;padding:8px}.mar-copi[hidden],.mar-petcam[hidden]{display:none}
+.mar-bt.volta{background:linear-gradient(135deg,#ffcf28,#ffb21f)!important;border-color:#fff!important;animation:marNx 1.2s ease-in-out infinite}
 .mar-copi b{font-size:13px;color:#7dff9a}.mar-copi button{width:74px;height:66px;border-radius:18px;border:3px solid #fff;background:linear-gradient(135deg,#2fc9a0,#7dff9a);font-size:28px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}.mar-copi button small{font-size:12px;font-weight:900;color:#142d59}
-.mar-petcam{position:absolute;left:50%;top:128px;transform:translateX(-50%);z-index:4}.mar-petcam button{font:inherit;font-size:18px;font-weight:900;border-radius:18px;border:3px solid #fff;background:linear-gradient(135deg,#ffcf28,#ffb21f);color:#142d59;padding:10px 18px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.mar-petcam{display:none!important}.mar-petcam button{font:inherit;font-size:18px;font-weight:900;border-radius:18px;border:3px solid #fff;background:linear-gradient(135deg,#ffcf28,#ffb21f);color:#142d59;padding:10px 18px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 @media (pointer:coarse){.mar-copi{bottom:180px}}
 .mar-cuida h4{margin:0 0 2px;font-size:15px;text-align:center}
 .mar-cuida button{font:inherit;font-size:17px;font-weight:900;border-radius:14px;border:3px solid #fff;background:linear-gradient(135deg,#ff87ac,#ffb3e6);color:#142d59;padding:9px 14px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.3)}
@@ -1035,12 +1036,12 @@ export function abrirMar(ctx) {
   function lumeMissao() { const at = lumeAtivo();
     lotes.forEach(l => { const v = at && S.e1 >= 5 && S.e2 === 0 && loteLivre(l.i) && !(obra && obra.l === l.i); l.anel.visible = v; l.c.visible = v; l.e.visible = v; });
     cris.forEach(c => { c.g.visible = !S.cris.includes(c.i) && S.e1 <= 3; c.c.visible = S.e1 === 3; });
-    const fs = $('[data-b="sonar"]'), fp = $('[data-b="pet"]'); if (fs) fs.hidden = !S.ferr || estado !== 'mar'; if (fp) fp.hidden = !S.pet || estado !== 'mar'; for (const k of ['mergulho', 'constroi']) { const b = $(`[data-b="${k}"]`); if (b) b.hidden = estado !== 'mar'; } e3Missao(); }
+    const fs = $('[data-b="sonar"]'), fp = $('[data-b="pet"]'); if (fs) fs.hidden = !S.ferr || estado !== 'mar'; if (fp) fp.hidden = !S.pet || estado !== 'mar'; for (const k of ['mergulho', 'constroi']) { const b = $(`[data-b="${k}"]`); if (b) b.hidden = estado !== 'mar'; } if (mg.on || pc.on) for (const k of ['sonar', 'mochila', 'lanterna', 'constroi', 'emobt', 'veiculo', mg.on ? 'pet' : 'mergulho']) { const b = $(`[data-b="${k}"]`); if (b) b.hidden = true; } e3Missao(); }
   function lumePerto(pb) { if (obra || petsAberto || pausaLume()) return null; if (S.e2 >= 4) pb = e3Perto(pb);
     if (S.e1 >= 5 && S.e2 === 0) { let bi = -1, bd = 7.5; lotes.forEach(l => { if (!loteLivre(l.i)) return; const d = Math.hypot(l.x - eu.x, l.z - eu.z); if (d < bd) { bd = d; bi = l.i; } }); if (bi >= 0) return 'lote' + bi; }
     if (!pb && S.casa && S.e2 >= 1) { const L = lotes[S.casa.l]; if (Math.hypot(L.x - eu.x, L.z - eu.z) < 10) return 'casa'; }
     return pb; }
-  function rotuloPerto(pb) { if (pb === 'bau') return '🧰 Abrir o baú'; if (pb.startsWith('lote')) return '🏠 Montar minha casa aqui'; if (pb.startsWith('mina')) return `⛏️ Minerar (${cristaisMina[+pb.slice(4)].golpes}/3)`; if (pb === 'maker') return '🛠️ Abrir a MaréMaker'; if (pb === 'construirq') return '🏗️ Construir o quiosque'; if (pb === 'quiosque') return '🍔 Abrir o quiosque'; if (pb === 'casa') return '🎨 Reformar minha casa'; return `💬 Conversar com ${QUEM[pb][1]}`; }
+  function rotuloPerto(pb) { if (pb === 'bau') return '🧰 Abrir'; if (pb.startsWith('lote')) return '🏠 Morar aqui'; if (pb.startsWith('mina')) return `⛏️ ${cristaisMina[+pb.slice(4)].golpes}/3`; if (pb === 'maker') return '🛠️ Fazer'; if (pb === 'construirq') return '🏗️ Construir'; if (pb === 'quiosque') return '🍔 Abrir'; if (pb === 'casa') return '🎨 Pintar'; return `💬 ${QUEM[pb][1].split(' ').slice(-1)[0]}`; }
   function lumeAcao(id) { if (!id) return true; if (id.startsWith('mina')) { minera(+id.slice(4)); return true; } if (id === 'maker') { abreMaker(); return true; } if (id === 'construirq') { abreConstrucao(); return true; } if (id === 'quiosque') { abreAtendimento(); return true; } if (id.startsWith('lote')) { abreObra(+id.slice(4), true); return true; } if (id === 'casa') { abreObra(S.casa.l, false); return true; } return false; }
   function lumeChegada() { if (S.e2 >= 4) return e3Chegada(); const a = alvoLume();
     if (S.e1 === 0) conversa([['bot', 'Bip bop! Chegamos ao Porto das Bolhas, em Maré-Lume! A Lumi está esperando você.']]);
@@ -1461,7 +1462,7 @@ export function abrirMar(ctx) {
   const escH = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   /* ================= entrar no submarino de um amigo ================= */
   /* ================= bancos: trocar de lugar ================= */
-  function mostraBordo() { const pil = souPiloto(), mar = estado === 'mar'; $('.mar-bordo').hidden = !mar; for (const k of ['.mar-joy', '.mar-ctl']) $(k).hidden = !(pil || pc.on || mg.on) || !mar; if (!pil && !pc.on && !mg.on) { joy = { x: 0, y: 0 }; sobeT = desceT = false; } $('.mar-copi').hidden = pil || !mar || pc.on || mg.on; $('[data-b="emobt"]').hidden = !mar || !MULTI; if (!mar || !MULTI) $('.mar-emos').hidden = true; }
+  function mostraBordo() { const pil = souPiloto(), mar = estado === 'mar'; $('.mar-bordo').hidden = !mar; for (const k of ['.mar-joy', '.mar-ctl']) $(k).hidden = !(pil || pc.on || mg.on) || !mar; if (!pil && !pc.on && !mg.on) { joy = { x: 0, y: 0 }; sobeT = desceT = false; } $('.mar-copi').hidden = pil || !mar || pc.on || mg.on; $('[data-b="emobt"]').hidden = !mar || !MULTI; { const bm = $('[data-b="mergulho"]'), bp = $('[data-b="pet"]'); bm.textContent = mg.on ? '🚢' : '🤿'; bm.classList.toggle('volta', mg.on); bm.setAttribute('aria-label', mg.on ? 'Voltar ao submarino' : 'Sair nadando'); bp.textContent = pc.on ? '🚢' : '🐾'; bp.classList.toggle('volta', pc.on); } if (!mar || !MULTI) $('.mar-emos').hidden = true; }
   function abreAssentos() { raiz.querySelector('.mar-assentos')?.remove();
     const nomes = {}; for (const u in tripu) nomes[tripu[u].lugar] = tripu[u].n;
     const d = document.createElement('div'); d.className = 'mar-assentos';
@@ -1483,7 +1484,7 @@ export function abrirMar(ctx) {
   raiz.addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; e.stopPropagation(); b.blur(); const k = b.dataset.b;
     if (k === 'sair') volta(); else if (k === 'vista') trocaVista(); else if (k === 'peri') abrePeri(); else if (k === 'perifecha') fechaPeri();
     else if (k === 'perizoom') { const F = [40, 22, 12], i = (F.indexOf(peri.fov) + 1) % F.length; peri.fov = F[i]; b.textContent = i === 2 ? '🔎 Afastar' : '🔍 Aproximar'; tone(700 + i * 150, .06, 'triangle', .03); }
-    else if (k === 'sonar') ping(true); else if (k === 'mochila') abreMochila(); else if (k === 'lanterna') ligaLanterna(!lanternaOn); else if (k === 'veiculo') chamaVeic(!veicSegue); else if (k === 'pet') abreCuida(); else if (k === 'comer' || k === 'brincar' || k === 'carinho') cuida(k); else if (k === 'petcam') ligaPetCam(true); else if (k === 'mergulho') abreMergulho(); else if (k === 'mgvolta') voltaSub(); else if (k === 'constroi') ligaConstroi(!cb.on); else if (k === 'emo') { mandaEmo(b.dataset.e); $('.mar-emos').hidden = true; } else if (k === 'emobt') { const p = $('.mar-emos'), r = b.getBoundingClientRect(), rr2 = raiz.getBoundingClientRect(); p.style.top = (r.top - rr2.top) + 'px'; p.style.left = (r.right - rr2.left + 8) + 'px'; p.hidden = !p.hidden; } else if (k === 'petsai') ligaPetCam(false); else if (k === 'rede') lancaRede(); else if (k === 'csonar') ping(true); else if (k === 'cbolha') buzina();
+    else if (k === 'sonar') ping(true); else if (k === 'mochila') abreMochila(); else if (k === 'lanterna') ligaLanterna(!lanternaOn); else if (k === 'veiculo') chamaVeic(!veicSegue); else if (k === 'pet') { if (pc.on) ligaPetCam(false); else abreCuida(); } else if (k === 'comer' || k === 'brincar' || k === 'carinho') cuida(k); else if (k === 'petcam') ligaPetCam(true); else if (k === 'mergulho') { if (mg.on) voltaSub(); else abreMergulho(); } else if (k === 'mgvolta') voltaSub(); else if (k === 'constroi') ligaConstroi(!cb.on); else if (k === 'emo') { mandaEmo(b.dataset.e); $('.mar-emos').hidden = true; } else if (k === 'emobt') { const p = $('.mar-emos'), r = b.getBoundingClientRect(), rr2 = raiz.getBoundingClientRect(); p.style.top = (r.top - rr2.top) + 'px'; p.style.left = (r.right - rr2.left + 8) + 'px'; p.hidden = !p.hidden; } else if (k === 'petsai') ligaPetCam(false); else if (k === 'rede') lancaRede(); else if (k === 'csonar') ping(true); else if (k === 'cbolha') buzina();
     else if (k === 'lugar') abreAssentos(); else if (k === 'pula') { viagem.t0 = performance.now() - DUR * 1000; }
     else if (k === 'ajuda') dica(toque ? 'Mexa a bolinha amarela para pilotar. As setas sobem e descem. Siga a seta amarela para achar a próxima aventura!' : 'Use as setas para pilotar. Espaço sobe, Shift desce. Siga a seta amarela para achar a próxima aventura!', 6000); });
   const falarBt = $('.mar-falar'); falarBt.addEventListener('click', e => { e.stopPropagation(); if (perto) falaCom(perto); });
@@ -1605,7 +1606,7 @@ export function abrirMar(ctx) {
     pb = lumePerto(pb);
     if (pb !== perto) { perto = pb; falarBt.hidden = !pb; if (pb) falarBt.textContent = rotuloPerto(pb); }
     if (pb && !dlg.at && !pausaLume()) { if (lumeAtivo()) { if (lumeAuto(pb)) falaCom(pb); } else { const d = DLG[S.m]; if ((d && d.npc === pb && !ditos.has(S.m)) || (pb === 'bau' && S.m === 8)) falaCom(pb); } }
-    falarBt.hidden = !perto || !!dlg.at;
+    falarBt.hidden = !perto || !!dlg.at; falarBt.style.bottom = toque ? '' : (vista ? '118px' : '');
     /* argolas, conchas, pérolas, moedas */
     lumeQuadro(dt, t, P);
     if (!lumeAtivo() && S.m === 1) { const r = aneis[S.anel]; r.m.rotation.z += dt; if (r.pos.distanceTo(P) < 3.6) passaAnel(); }
@@ -1736,7 +1737,7 @@ export function abrirMar(ctx) {
     pc.on = on; const v = raiz.querySelector('.mar-cuida'); if (v) v.remove(); $('.mar-petcam').hidden = !on;
     if (on) { fovAntes = cam.fov; cam.fov = 72; cam.near = .05; pc.yaw = meuPet.rotation.y; dica(`🐾 Você é o ${S.pet.n}! ${toque ? 'Use a bolinha' : 'Use as setas'} para nadar. Entre pela porta das casas!`, 5000); }
     else { cam.fov = fovAntes; cam.near = vista ? .03 : .1; meuPet.visible = true; }
-    cam.updateProjectionMatrix(); mostraBordo(); tone(on ? 880 : 520, .1, 'triangle', .04); }
+    cam.updateProjectionMatrix(); mostraBordo(); missao(); tone(on ? 880 : 520, .1, 'triangle', .04); }
   function andaCasa(p, yaw, sp, dt, t) { const R = pc.casa; let nx = p.x + Math.sin(yaw) * sp * dt, nz = p.z + Math.cos(yaw) * sp * dt;
       for (const g of [R]) { for (const s of R.sol) { const x0 = R.X + s.x, z0 = R.Z + s.z, hx = s.w / 2 + .35, hz = s.d / 2 + .35; if (Math.abs(nx - x0) < hx && Math.abs(nz - z0) < hz) { if (Math.abs(p.x - x0) >= hx) nx = p.x; else nz = p.z; } }
       nx = Math.max(R.X - R.W / 2 + .5, Math.min(R.X + R.W / 2 - .5, nx)); nz = Math.max(R.Z - R.D / 2 + .5, Math.min(R.Z + R.D / 2 - .3, nz)); p.x = nx; p.z = nz; p.y = Math.abs(sp) > .1 ? Math.abs(Math.sin(t * 9)) * .08 : 0;
@@ -1799,10 +1800,10 @@ export function abrirMar(ctx) {
     if (diverG) cena.remove(diverG); diverG = montaMergulhador(tipo, euU); cena.add(diverG); const rx = Math.cos(eu.yaw), rz = -Math.sin(eu.yaw); eu.x += rx * 3.4; eu.z += rz * 3.4; eu.v = 0; eu.vr = 0; eu.vy = 0; camO.dist0 = camO.dist; camO.dist = 6;
     if (tipo === 'e') { mangueira = new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(), new T.Vector3()]), new T.LineBasicMaterial({ color: '#ffcf28' })); cena.add(mangueira); }
     for (let i = 0; i < 8; i++) setTimeout(() => bolha(eu.x, eu.y + 1, eu.z, 6, .8), i * 90); tone(500, .15, 'triangle', .04); setTimeout(() => tone(330, .2, 'triangle', .04), 140);
-    $('.mar-mgbar').hidden = false; ultCh = ''; mostraBordo(); dica(tipo === 'e' ? '👨‍🚀 Escafandro! Nade com as setas. Entre nas casas pela porta!' : '🤿 Mergulhador! Nade com as setas (2x para frente = turbo). Entre nas casas pela porta!', 5000); }
+    $('.mar-mgbar').hidden = false; ultCh = ''; mostraBordo(); missao(); dica(tipo === 'e' ? '👨‍🚀 Escafandro! Nade com as setas. Entre nas casas pela porta!' : '🤿 Mergulhador! Nade com as setas (2x para frente = turbo). Entre nas casas pela porta!', 5000); }
   function voltaSub() { if (!mg.on) return; if (pc.casa) { saiCasa(); setTimeout(voltaSub, 320); return; } flash(1, 200);
     setTimeout(() => { mg.on = false; if (diverG) { cena.remove(diverG); diverG = null; } if (mangueira) { cena.remove(mangueira); mangueira = null; } Object.assign(eu, { x: sb.x, y: sb.y, z: sb.z, yaw: sb.yaw, v: 0, vr: 0, vy: 0 }); camO.dist = camO.dist0 || 11; if (vistaAntes) { vista = 1; aplicaVista(); }
-      $('.mar-mgbar').hidden = true; ultCh = ''; mostraBordo(); flash(0, 500); tone(660, .1, 'triangle', .04); setTimeout(() => tone(880, .12, 'triangle', .04), 100); }, 210); }
+      $('.mar-mgbar').hidden = true; ultCh = ''; mostraBordo(); missao(); flash(0, 500); tone(660, .1, 'triangle', .04); setTimeout(() => tone(880, .12, 'triangle', .04), 100); }, 210); }
   function mergulhoTick(dt, t) { mg.t += dt;
     if (!souPiloto() && pilotoOutro()) segue(dt, sb); subG.position.set(sb.x, sb.y + Math.sin(t * 1.4) * .08, sb.z); subG.rotation.set(0, sb.yaw, 0, 'YXZ'); subG.userData.hel.rotation.z += dt * 2;
     const pf = peri.aberto || pausaLume() ? 0 : 1, fw = pf * ((tec.w || tec.arrowup ? 1 : 0) - (tec.s || tec.arrowdown ? 1 : 0) - joy.y), vira = pf * ((tec.a || tec.arrowleft ? 1 : 0) - (tec.d || tec.arrowright ? 1 : 0) - joy.x);
