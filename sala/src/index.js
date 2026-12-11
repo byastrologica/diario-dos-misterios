@@ -182,6 +182,15 @@ export class Sala extends DurableObject {
       else if (Array.isArray(x) && Array.isArray(y)) { const st = new Set(y.map(v => JSON.stringify(v))); r[k] = y.concat(x.filter(v => !st.has(JSON.stringify(v)))); }
       else r[k] = x; }
     return r; }
+  /* construções no fundo do mar (multiplayer): blocos guardados como no Mooncraft */
+  async marbCarrega() { if (!this.marB) { this.marB = new Map(); const L = await this.ctx.storage.list({ prefix: 'mb:' }); for (const [k, v] of L) this.marB.set(k.slice(3), v); } return this.marB; }
+  async marbMsg(ws, eu, m) { const B = await this.marbCarrega();
+    if (m.t === 'marb_ini') { ws.send(json({ t: 'marb_mundo', b: [...B.values()] })); return; }
+    const agora = Date.now(); this.rlb = this.rlb || new WeakMap(); const lq = (this.rlb.get(ws) || []).filter(t => agora - t < 1000); if (lq.length >= 20) return; lq.push(agora); this.rlb.set(ws, lq);
+    if (m.t === 'marb_por') { const b = Array.isArray(m.b) ? m.b : [], [x, y, z] = b.slice(0, 3).map(v => Math.round(+v)), id = String(b[3] || '').slice(0, 10), f = String(b[4] || ''), r = Math.round(+b[5]) & 3;
+      if (![x, y, z].every(Number.isFinite) || Math.hypot(x, z) > 230 || y < -70 || y > 80 || !/^[a-z]+$/.test(id) || !['cubo', 'meio', 'pilar', 'cupula', 'placa'].includes(f)) return;
+      const k = x + ',' + y + ',' + z; if (B.has(k) || B.size >= 6000) return; const v = [x, y, z, id, f, r, eu.u]; B.set(k, v); await this.ctx.storage.put('mb:' + k, v); this.paraOutros(eu.u, { t: 'marb_por', b: v }); return; }
+    if (m.t === 'marb_tirar') { const k = String(m.k || '').slice(0, 30); if (!B.has(k)) return; B.delete(k); await this.ctx.storage.delete('mb:' + k); this.paraOutros(eu.u, { t: 'marb_tirar', k }); } }
   async marMsg(ws, eu, m) {
     const s = m.s && typeof m.s === 'object' && !Array.isArray(m.s) ? m.s : null; if (s && JSON.stringify(s).length > 40000) return;
     if (!eu.mm) { eu.mm = 1; ws.serializeAttachment(eu); }
@@ -244,7 +253,7 @@ export class Sala extends DurableObject {
       eu.q = z === 'v' && Array.isArray(m.q)
         ? [eu.ride?.[0] || '', eu.ride?.[1] ?? -1, lim(m.q[2], -1, 4), lim(m.q[3], -1, 1), lim(m.q[4], 0, .55), Number.isInteger(m.q[5]) && m.q[5] >= 0 && m.q[5] <= 2 ? m.q[5] : -1, m.q[6] === 1 ? 1 : m.q[6] === 2 ? 2 : 0]
         : z !== 'v' && Array.isArray(m.q)
-          ? m.q.slice(0, 8).map(v => typeof v === 'string' ? v.slice(0, 40) : lim(v, -1200, 1200))
+          ? m.q.slice(0, 10).map(v => typeof v === 'string' ? v.slice(0, 40) : lim(v, -1200, 1200))
           : null;
       ws.serializeAttachment(eu);
       if (entrouParque) for (const ride of ['barco', 'balao']) {
@@ -311,6 +320,7 @@ export class Sala extends DurableObject {
       this.enviar(para, { t: 'buzz', de: eu.u, n: eu.n || eu.u }); ws.send(json({ t: 'buzz_ok', para })); return;
     }
     if (m.t === 'mar_ini' || m.t === 'mar_s') { await this.marMsg(ws, eu, m); return; }
+    if (m.t === 'marb_ini' || m.t === 'marb_por' || m.t === 'marb_tirar') { await this.marbMsg(ws, eu, m); return; }
     if (m.t === 'lua_ini' || m.t === 'lua_por' || m.t === 'lua_tirar' || m.t === 'lua_limpar') { await this.luaMsg(ws, eu, m); return; }
     if (m.t === 'hist' || m.t === 'hist_bunker' || m.t === 'hist_reinicia' || m.t === 'lua_av') { const agora = Date.now(); this.rlh = this.rlh || new WeakMap(); const lq = (this.rlh.get(ws) || []).filter(t => agora - t < 1000); if (lq.length >= 20) return; lq.push(agora); this.rlh.set(ws, lq); await this.histMsg(ws, eu, m); return; }
     if (m.t === 'emo') { const e = String(m.e || ''); if (['👋', '😂', '❤️', '👍', '🎉', '😮'].includes(e)) this.paraOutros(eu.u, { t: 'emo', u: eu.u, e }); return; }
