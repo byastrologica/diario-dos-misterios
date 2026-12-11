@@ -894,6 +894,7 @@ body.inttreme{animation:inttreme .11s linear 10}@keyframes inttreme{0%{transform
 body.portas-on{overflow:hidden}
 @media (max-height:520px){.porta{--pw:clamp(90px,19vh,160px)}.portas-tit{padding-top:10px;font-size:22px}.portas-fila{margin-bottom:6vh}}
 .intmsgs{position:fixed;top:64px;right:10px;z-index:9500;display:flex;flex-direction:column;gap:8px;width:min(340px,80vw)}.intmsg{display:flex;align-items:flex-start;gap:8px;background:#fff;color:#142d59;border:3px solid #ffcf28;border-radius:18px;padding:8px 8px 8px 12px;box-shadow:0 6px 18px rgba(0,0,0,.35);font-weight:700;font-size:16px;animation:intMsgIn .3s}.intmsg p{margin:0;flex:1;word-break:break-word}.intmsg button{flex:none;width:40px;height:40px;border-radius:50%;border:none;background:#ff6b5e;color:#fff;font-size:20px;font-weight:900;cursor:pointer}@keyframes intMsgIn{from{transform:translateX(40px);opacity:0}}
+@media (pointer:fine) and (max-height:900px){.portas,.smundo{zoom:.75}}
 </style>
 </head>
 <body>
@@ -5076,7 +5077,9 @@ function intAbre(o){INT_ATUAL=o;intPainel()}
 function intFecha(o){if(INT_ATUAL===o){INT_ATUAL=null;INT_CAM.on=false;INT_CAM.k={};const f=$('#intfala');if(f)f.remove();intPainel()}}
 /* botões flutuantes: falar, chamar atenção e as setinhas da câmera (para o celular) */
 /* resolução que se ajusta sozinha: no celular começa mais leve e baixa se o aparelho não der conta (jogo sempre fluido) */
-function prAuto(R,max){const toque=matchMedia('(pointer:coarse)').matches,teto=Math.min(devicePixelRatio||1,toque?Math.min(max,1.3):max),piso=toque?.7:1;let pr=teto,n=0,acc=0;R.setPixelRatio(pr);
+/* notebook (tela baixa, mouse): portas, salão e Velhas Lembranças aparecem como no zoom de 75% */
+const ZOOM_NOTE=()=>matchMedia('(pointer:fine) and (max-height:900px)').matches?.75:1;
+function prAuto(R,max,f=1){const toque=matchMedia('(pointer:coarse)').matches,teto=Math.min(devicePixelRatio||1,toque?Math.min(max,1.3):max)*f,piso=(toque?.7:1)*f;let pr=teto,n=0,acc=0;R.setPixelRatio(pr);
  return dt=>{if(!(dt>0)||dt>.25||document.hidden)return;acc+=dt;n++;if(acc<2)return;const fps=n/acc;n=0;acc=0;if(fps<45&&pr>piso){pr=Math.max(piso,+(pr-.15).toFixed(2));R.setPixelRatio(pr)}}}
 globalThis.prAuto=prAuto;
 /* celular: os emojis ficam guardados num botão 😊 */
@@ -5604,7 +5607,7 @@ function mundoBase(T,cena,opt={}){
   const[hx,hz]=MUNDO_PE[e.t];return Object.assign({},e,{g,rot,hx,hz,perto:false})});
  return{M,add,caixa,cil,sombra,est,W,D,noite,portas,QUADROS,desenhaQuadros,assentos}}
 function mundoCria(T,Z,wrap){
- const R=new T.WebGLRenderer({antialias:!matchMedia('(pointer:coarse)').matches||devicePixelRatio<2,powerPreference:'high-performance'});const prQ=prAuto(R,1.6);R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
+ const R=new T.WebGLRenderer({antialias:!matchMedia('(pointer:coarse)').matches||devicePixelRatio<2,powerPreference:'high-performance'});const prQ=prAuto(R,1.6,ZOOM_NOTE());R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
  wrap.innerHTML='';wrap.appendChild(R.domElement);R.domElement.className='mcanvas';
  const hud=document.createElement('div');hud.className='mhud';wrap.appendChild(hud);
  const cena=new T.Scene();cena.background=new T.Color('#1a1024');cena.fog=new T.Fog('#2a1a30',16,34);
@@ -6315,7 +6318,7 @@ function vlSubMundo(T){
 }
 /* o parque em 3D */
 function vlCria(T,wrap){
- const R=new T.WebGLRenderer({antialias:!matchMedia('(pointer:coarse)').matches||devicePixelRatio<2,powerPreference:'high-performance'});const prQ=prAuto(R,1.6);R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.1;
+ const R=new T.WebGLRenderer({antialias:!matchMedia('(pointer:coarse)').matches||devicePixelRatio<2,powerPreference:'high-performance'});const prQ=prAuto(R,1.6,ZOOM_NOTE());R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.1;
  wrap.innerHTML='';wrap.appendChild(R.domElement);R.domElement.className='mcanvas';document.body.classList.add('mundo-on','vl-on');
  const hud=document.createElement('div');hud.className='mhud';wrap.appendChild(hud);
  const cena=new T.Scene();cena.fog=new T.Fog('#bfe3ff',40,120);
