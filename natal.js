@@ -18,6 +18,7 @@ const CSS = `
 @media (max-width:720px),(pointer:coarse) and (max-height:520px){.nt-bt em{display:none}.nt-bt{padding:8px 11px}}
 .nt-obj{position:absolute;left:10px;top:60px;background:rgba(10,18,40,.6);border:2px solid rgba(232,199,122,.8);border-radius:12px;padding:4px 10px;font-weight:800;font-size:13px;display:flex;gap:7px;align-items:center;pointer-events:none;max-width:min(330px,42vw);line-height:1.25;z-index:3}
 @media (max-height:520px){.nt-obj{top:54px;font-size:12px;padding:3px 8px}}
+.nt-placar{position:absolute;right:10px;top:60px;background:rgba(10,18,40,.65);border:2px solid rgba(232,199,122,.8);border-radius:12px;padding:5px 10px;font-weight:800;font-size:13px;line-height:1.45;pointer-events:none;z-index:3}.nt-placar[hidden]{display:none}
 .nt-obj i{font-style:normal;font-size:17px;color:#ffd77a;display:inline-block;transition:transform .15s}
 .nt-acao{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);font:inherit;font-size:19px;font-weight:900;color:#3a1206;background:linear-gradient(135deg,#ffe7a8,#f2b84b);border:3px solid #fff;border-radius:999px;padding:11px 22px;box-shadow:0 6px 24px rgba(0,0,0,.45);cursor:pointer;white-space:nowrap;z-index:4;animation:ntPulsa 1s infinite alternate}
 .nt-acao kbd{font-family:inherit;background:rgba(58,18,6,.15);border-radius:6px;padding:0 6px;margin-right:6px}
@@ -98,7 +99,7 @@ export function abrirNatal(ctx) {
   raiz.innerHTML = `<canvas></canvas>
    <div class="nt-topo"><div class="nt-marca">🎄 Vila do Natal <small class="nt-est">⭐ 0/12</small> <small class="nt-colc" hidden></small></div><span class="nt-esp"></span>
     <button class="nt-bt" data-b="caderno" aria-label="Caderno de pistas">📓<em> Pistas</em></button><button class="nt-bt" data-b="cam" aria-label="Trocar câmera">📷</button><button class="nt-bt" data-b="ajuda" aria-label="Ajuda">❓</button><button class="nt-bt v" data-b="sair" aria-label="Voltar para a estação">🚂<em> Voltar</em></button></div>
-   <div class="nt-obj" hidden><i>➤</i><span></span></div><div class="nt-dica"></div><div class="nt-leg"></div><div class="nt-log"></div>
+   <div class="nt-obj" hidden><i>➤</i><span></span></div><div class="nt-placar" hidden></div><div class="nt-dica"></div><div class="nt-leg"></div><div class="nt-log"></div>
    <button class="nt-acao" hidden></button>
    <div class="nt-joy"><i></i></div><div class="nt-ctl"><button data-b="neve" aria-label="Jogar bola de neve">❄️</button><button data-b="pula" aria-label="Pular">⤴️</button></div>
    <canvas class="nt-fogos"></canvas><div class="nt-flash"></div>`;
@@ -236,6 +237,7 @@ export function abrirNatal(ctx) {
   for (let i = -3; i <= 3; i++) add(new T.CylinderGeometry(.1, .1, 3.6, 8), ferro, i * 6, 2.3, ZT - 2.2);
   add(new T.BoxGeometry(40, .2, 4.6), M('#3a1a14'), 0, 4.2, ZT - 3.4); add(new T.BoxGeometry(40, .25, 4.8), telhado, 0, 4.4, ZT - 3.4);
   solidos.push({ x: 0, z: ZT + .5, w: 400, d: 2.6 });
+  const tetos = [{ x: 0, z: ZT - 3.4, w: 40.4, d: 5.4 }];
   /* trem */
   const trem = new T.Group(); cena.add(trem); trem.position.set(0, 0, ZT);
   const corTrem = M('#1a1d24', { metalness: .55, roughness: .38 }), corVag = M('#20352a', { metalness: .3, roughness: .45 }), friso = M('#c9a24a', { metalness: .8, roughness: .3 }), roda = M('#7a1418', { metalness: .4, roughness: .5 });
@@ -791,7 +793,7 @@ export function abrirNatal(ctx) {
       dica(L.casinha ? `🧦 Procure as meias de Natal que brilham pela casa!` : DICA[L.k], 5000); legenda(`${L.ic} ${L.nome}`); setTimeout(() => legenda(''), 2200); }, 240); }
   function sai() { const L = dentro; if (!L) return; if (L.pai) { const P = LG[L.pai]; flash(1, 220); setTimeout(() => { L.g.visible = false; P.g.visible = true; dentro = P; luzInt.position.set(P.x, P.h - 1, P.z); luzInt.distance = Math.max(P.w, P.d) * 1.6; eu.x = P.x + P.w / 2 - 1.6; eu.z = P.z + 3; eu.yaw = Math.PI / 2; camO.yaw = Math.PI / 2; camO.dReal = null; objInt(); flash(0, 500); }, 240); return; }
     flash(1, 220); fechaPainel(); setTimeout(() => { L.g.visible = false; dentro = null; for (const c of escondidos) c.visible = true; escondidos = []; if (fogAntes) { cena.fog.color.setHex(fogAntes.cor); cena.fog.density = fogAntes.d; hemi.intensity = fogAntes.hemi; hemi.color.setHex(fogAntes.hc); hemi.groundColor.setHex(fogAntes.hg); luar.intensity = fogAntes.luar; } luzInt.intensity = 0; cam.fov = 62; cam.updateProjectionMatrix();
-      const p = L.porta; eu.x = p.x; eu.z = p.z; eu.y = 0; eu.vx = eu.vz = 0; eu.yaw = Math.atan2(-p.gx, -p.gz); camO.yaw = eu.yaw; camO.dReal = null; atualizaObjetivo(); flash(0, 500); }, 240); }
+      const p = L.porta; eu.x = p.x + p.gx * 1.8; eu.z = p.z + p.gz * 1.8; eu.y = 0; eu.vx = eu.vz = 0; eu.yaw = Math.atan2(-p.gx, -p.gz); camO.yaw = eu.yaw; camO.dReal = null; atualizaObjetivo(); flash(0, 500); }, 240); }
 
   /* ações: portas de fora, porta de saída e balcões de dentro */
   for (const L of LUGARES) { if (L.porta) acoes.push({ id: 'porta-' + L.k, p: () => L.porta, r: 2.4, txt: `🚪 Entrar: ${L.nome}`, ok: () => !dentro, faz: () => entra(L) });
@@ -869,9 +871,11 @@ export function abrirNatal(ctx) {
     for (const p of rede.online()) { if (p.u === rede.eu || p.z !== 'n') continue; vivos.add(p.u); let o = outros[p.u];
       if (!o) { const Bv = monta(p.u), g = new T.Group(); g.add(Bv.g); const rt = rotuloNome(nomeDe(p.n, p.u), '#bff0ff'); rt.position.y = 1.75; g.add(rt); cena.add(g); o = outros[p.u] = { B: Bv, g, n: nomeDe(p.n, p.u), fase: 0, sb: '' }; if (p.p) { g.position.set(p.p[0], p.p[2] || 0, p.p[1]); } log(`👋 ${o.n} chegou na vila!`); }
       if (p.p) o.alvo = { x: p.p[0], z: p.p[1], y: p.p[2] || 0, yaw: +(p.q && p.q[0]) || 0, modo: +(p.q && p.q[1]) || 0 }; }
-    for (const u in outros) if (!vivos.has(u)) { cena.remove(outros[u].g); log(`🚂 ${outros[u].n} voltou para a estação`); delete outros[u]; } }
+    for (const u in outros) if (!vivos.has(u)) { cena.remove(outros[u].g); log(`🚂 ${outros[u].n} voltou para a estação`); delete outros[u]; } mostraPlacar(); }
+  function mostraPlacar() { const el = $('.nt-placar'); if (!el) return; const tot = Object.values(S.col || {}).reduce((a, b) => a + (+b || 0), 0), lin = [`<b>Você</b> ⭐${S.estrelas.length} 🎁${tot}`];
+    for (const u in outros) lin.push(`<b>${String(outros[u].n).replace(/[<>&]/g, '')}</b> ⭐${outros[u].est || 0} 🎁${outros[u].pres || 0}`); el.innerHTML = lin.join('<br>'); el.hidden = lin.length < 2; }
   function recebe(m) { if (!m) return; if (m.t === 'online') { atualizaOutros(); return; }
-    if (m.t === 'pos' && m.z === 'n') { let o = outros[m.u]; if (!o) { atualizaOutros(); o = outros[m.u]; if (!o) return; } if (m.p && m.q) { o.alvo = { x: m.p[0], z: m.p[1], y: m.p[2] || 0, yaw: +m.q[0] || 0, modo: +m.q[1] || 0 };
+    if (m.t === 'pos' && m.z === 'n') { let o = outros[m.u]; if (!o) { atualizaOutros(); o = outros[m.u]; if (!o) return; } if (m.p && m.q) { o.alvo = { x: m.p[0], z: m.p[1], y: m.p[2] || 0, yaw: +m.q[0] || 0, modo: +m.q[1] || 0 }; o.est = +m.q[3] || 0; o.pres = +m.q[4] || 0; mostraPlacar();
         if (typeof m.q[5] === 'string' && m.q[5].startsWith('sb') && m.q[5] !== o.sb) { if (o.sb) jogaBola(o.g.position.x - Math.sin(o.alvo.yaw) * .4, o.g.position.y + 1.3, o.g.position.z - Math.cos(o.alvo.yaw) * .4, o.alvo.yaw, true); o.sb = m.q[5]; } } } }
   const intO = { balao(u, n, x) { const o = outros[u]; if (!o) return false; INT.balao(T, o.g, n, x, 2.2); return true; }, oculto: false };
   if (INT) try { INT.abre(intO); } catch (e) {}
@@ -884,7 +888,7 @@ export function abrirNatal(ctx) {
   setTimeout(() => { tone(392, .7, 'sawtooth', .02); tone(494, .7, 'sawtooth', .015); setTimeout(() => { tone(392, 1.2, 'sawtooth', .02); tone(494, 1.2, 'sawtooth', .015); }, 800); }, 600);
   legenda('Todos a bordo! Próxima parada...');
   function chega() { if (estado !== 'trem') return; estado = 'vila'; pulaBt.remove(); trem.position.x = 0; legenda(''); flash(1, 300); setTimeout(() => flash(0, 900), 320);
-    eu.x = 2; eu.z = ZT - 5; eu.yaw = 0; camO.yaw = 0; atualizaObjetivo(); if (S.etapa >= 8) fimPosicoes(); if (rede && rede.conectado()) atualizaOutros(); dica(toque ? '🕹️ Use a bolinha para andar e arraste a tela para olhar.' : '⌨️ Setas para andar · arraste para olhar · E para falar', 6000);
+    eu.x = 2; eu.z = ZT - 9; eu.yaw = 0; camO.yaw = 0; camO.dReal = null; atualizaObjetivo(); if (S.etapa >= 8) fimPosicoes(); if (rede && rede.conectado()) atualizaOutros(); dica(toque ? '🕹️ Use a bolinha para andar e arraste a tela para olhar.' : '⌨️ Setas para andar · arraste para olhar · E para falar', 6000);
     if (S.etapa === 0) setTimeout(() => { if (S.etapa === 0) dica('👉 O Pipo, o duende, está esperando você na plataforma!'); }, 6500); }
 
   /* ---------- laço ---------- */
@@ -919,7 +923,7 @@ export function abrirNatal(ctx) {
     if (Math.random() < dt * 1.2) fumaca(trem.position.x + 16.8, 5.3, ZT, 1.6, 0, 1.4, 4);
 
     /* andar */
-    const parado = !!(painel || falando);
+    const parado = !!painel;
     let ix = ((tec.d || tec.arrowright) ? 1 : 0) - ((tec.a || tec.arrowleft) ? 1 : 0) + joy.x, iz = ((tec.s || tec.arrowdown) ? 1 : 0) - ((tec.w || tec.arrowup) ? 1 : 0) + joy.y;
     if (parado) ix = iz = 0; const im = Math.min(1, Math.hypot(ix, iz)), gelo = noGelo(eu.x, eu.z), vmax = (tec.shift ? 6.2 : 4.4);
     const cy = Math.cos(camO.yaw), sy = Math.sin(camO.yaw), wx = ix * cy + iz * sy, wz = -ix * sy + iz * cy;
@@ -938,9 +942,9 @@ export function abrirNatal(ctx) {
     else { const cp = Math.cos(camO.pitch); let D = camO.dist;
       /* a câmera não entra nas casas: encurta até o primeiro prédio no caminho */
       for (let k = 1; k <= 14; k++) { const dd = D * k / 14, px = eu.x + Math.sin(camO.yaw) * dd * cp, pz = eu.z + Math.cos(camO.yaw) * dd * cp, py = eu.y + 1.3 + Math.sin(camO.pitch) * dd;
-        if (solidos.some(q => q.int ? false : q.r == null ? (Math.abs(px - q.x) < q.w / 2 + .3 && Math.abs(pz - q.z) < q.d / 2 + .3 && py < 12) : q.r > 1 && Math.hypot(px - q.x, pz - q.z) < q.r + .2 && py < 8)) { D = Math.max(1.2, D * (k - 1) / 14); break; } }
+        if (tetos.some(q => Math.abs(px - q.x) < q.w / 2 && Math.abs(pz - q.z) < q.d / 2) || solidos.some(q => q.int ? false : q.r == null ? (Math.abs(px - q.x) < q.w / 2 + .3 && Math.abs(pz - q.z) < q.d / 2 + .3 && py < 12) : q.r > 1 && Math.hypot(px - q.x, pz - q.z) < q.r + .2 && py < 8)) { D = Math.max(1.2, D * (k - 1) / 14); break; } }
       camO.dReal = camO.dReal == null ? D : camO.dReal + (D - camO.dReal) * Math.min(1, dt * (D < camO.dReal ? 14 : 3)); D = camO.dReal;
-      cam.position.set(eu.x + Math.sin(camO.yaw) * D * cp, eu.y + 1.3 + Math.sin(camO.pitch) * D, eu.z + Math.cos(camO.yaw) * D * cp); if (cam.position.y < .4) cam.position.y = .4; if (dentro) { const L = dentro; cam.position.x = Math.max(L.x - L.w / 2 + .3, Math.min(L.x + L.w / 2 - .3, cam.position.x)); cam.position.z = Math.max(L.z - L.d / 2 + .3, Math.min(L.z + L.d / 2 - .3, cam.position.z)); cam.position.y = Math.min(L.h - .4, cam.position.y + .45); } cam.lookAt(eu.x, eu.y + (dentro ? 2.3 : 3.6), eu.z); }
+      cam.position.set(eu.x + Math.sin(camO.yaw) * D * cp, eu.y + 1.3 + Math.sin(camO.pitch) * D, eu.z + Math.cos(camO.yaw) * D * cp); if (cam.position.y < .4) cam.position.y = .4; if (dentro) { const L = dentro; cam.position.x = Math.max(L.x - L.w / 2 + .3, Math.min(L.x + L.w / 2 - .3, cam.position.x)); cam.position.z = Math.max(L.z - L.d / 2 + .3, Math.min(L.z + L.d / 2 - .3, cam.position.z)); cam.position.y = Math.min(L.h - .4, cam.position.y + .45); } cam.lookAt(eu.x, eu.y + (dentro ? 2.3 : 1.4 + 2.2 * Math.min(1, D / camO.dist)), eu.z); }
     luar.position.set(eu.x - 30, 50, eu.z - 40); luar.target.position.set(eu.x, 0, eu.z);
     /* estrelas douradas */
     for (const e of estrelas) if (e.g.visible && Math.hypot(e.x - eu.x, e.z - eu.z) < 1.4) { e.g.visible = false; S.estrelas.push(e.i); salva(); $('.nt-est').textContent = `⭐ ${S.estrelas.length}/12`; musiquinha([[1047, 0], [1319, 90], [1568, 180, .5]]); log(`⭐ Estrela dourada! ${S.estrelas.length}/12`); if (S.estrelas.length === 12) { fogosT = 8; legenda('⭐ Você achou todas as estrelas! ⭐'); setTimeout(() => legenda(''), 4500); } }
@@ -963,7 +967,7 @@ export function abrirNatal(ctx) {
     else { farolObj.visible = false; objEl.querySelector('i').style.transform = 'none'; }
     tickInt(dt);
     /* rede */
-    if (rede && rede.conectado()) { const ag = performance.now(), p = [+eu.x.toFixed(2), +eu.z.toFixed(2), +eu.y.toFixed(2)], q = [+eu.yaw.toFixed(2), { parado: 0, andar: 1, pular: 2, patinar: 3 }[eu.modo] || 0, S.etapa, 0, 0, bolaMarca, 0, 'natal'], ck = p.concat(q).join(',');
+    if (rede && rede.conectado()) { const ag = performance.now(), p = [+eu.x.toFixed(2), +eu.z.toFixed(2), +eu.y.toFixed(2)], q = [+eu.yaw.toFixed(2), { parado: 0, andar: 1, pular: 2, patinar: 3 }[eu.modo] || 0, S.etapa, S.estrelas.length, Object.values(S.col || {}).reduce((a, b) => a + (+b || 0), 0), bolaMarca, 0, 'natal'], ck = p.concat(q).join(',');
       if (ck !== ultCh && ag - ultEnv > 110) { rede.enviar({ t: 'pos', z: 'n', p, q }); ultCh = ck; ultEnv = ag; } }
     if (finalT >= 0) finalT += dt;
     prQ(dt); R.render(cena, cam); fogos(dt); }
