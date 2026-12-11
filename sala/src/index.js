@@ -174,6 +174,22 @@ export class Sala extends DurableObject {
     }
   }
   /* ===== história compartilhada (bunker → abdução → resgate na Lua) e aventura na Lua: a mesma cena para todo mundo ===== */
+  /* aventura do submarino em modo multiplayer: uma só para todo mundo */
+  async marCarrega() { if (this.marJ === undefined) this.marJ = (await this.ctx.storage.get('marJogo')) || null; return this.marJ; }
+  marMescla(a, b) { const MAX = ['m', 'e1', 'e2', 'e3', 'e4', 'anel', 'anel4', 'blocos'], r = Object.assign({}, a || {});
+    for (const k in b) { const x = b[k], y = r[k]; if (k === 'voz') continue;
+      if (MAX.includes(k) && typeof x === 'number') r[k] = Math.max(+y || 0, x);
+      else if (Array.isArray(x) && Array.isArray(y)) { const st = new Set(y.map(v => JSON.stringify(v))); r[k] = y.concat(x.filter(v => !st.has(JSON.stringify(v)))); }
+      else r[k] = x; }
+    return r; }
+  async marMsg(ws, eu, m) {
+    const s = m.s && typeof m.s === 'object' && !Array.isArray(m.s) ? m.s : null; if (s && JSON.stringify(s).length > 40000) return;
+    if (!eu.mm) { eu.mm = 1; ws.serializeAttachment(eu); }
+    let J = await this.marCarrega();
+    if (m.t === 'mar_ini') { if (!J && s) { J = this.marJ = { s, v: 1 }; await this.ctx.storage.put('marJogo', J); } ws.send(json({ t: 'mar_jogo', s: J ? J.s : null, v: J ? J.v : 0, ini: 1 })); return; }
+    if (!s) return; J = this.marJ = { s: J ? this.marMescla(J.s, s) : s, v: (J ? J.v : 0) + 1 }; await this.ctx.storage.put('marJogo', J);
+    const msg = json({ t: 'mar_jogo', s: J.s, v: J.v, de: eu.u });
+    for (const w of this.ctx.getWebSockets()) { if (w.readyState !== 1) continue; const a = this.quem(w); if (!a.mm) continue; try { w.send(msg); } catch (e) {} } }
   async histCarrega() { if (!this.hist) this.hist = (await this.ctx.storage.get('hist')) || { etapa: 0, pistas: [], v: 0 }; return this.hist; }
   async histGrava() { this.hist.v = (this.hist.v || 0) + 1; await this.ctx.storage.put('hist', this.hist); }
   paraTodos(msg) { const s = json(msg); for (const w of this.ctx.getWebSockets()) { if (w.readyState !== 1) continue; try { w.send(s); } catch (e) {} } }
@@ -294,6 +310,7 @@ export class Sala extends DurableObject {
       eu.zt = agora; ws.serializeAttachment(eu);
       this.enviar(para, { t: 'buzz', de: eu.u, n: eu.n || eu.u }); ws.send(json({ t: 'buzz_ok', para })); return;
     }
+    if (m.t === 'mar_ini' || m.t === 'mar_s') { await this.marMsg(ws, eu, m); return; }
     if (m.t === 'lua_ini' || m.t === 'lua_por' || m.t === 'lua_tirar' || m.t === 'lua_limpar') { await this.luaMsg(ws, eu, m); return; }
     if (m.t === 'hist' || m.t === 'hist_bunker' || m.t === 'hist_reinicia' || m.t === 'lua_av') { const agora = Date.now(); this.rlh = this.rlh || new WeakMap(); const lq = (this.rlh.get(ws) || []).filter(t => agora - t < 1000); if (lq.length >= 20) return; lq.push(agora); this.rlh.set(ws, lq); await this.histMsg(ws, eu, m); return; }
     if (m.t === 'emo') { const e = String(m.e || ''); if (['👋', '😂', '❤️', '👍', '🎉', '😮'].includes(e)) this.paraOutros(eu.u, { t: 'emo', u: eu.u, e }); return; }
