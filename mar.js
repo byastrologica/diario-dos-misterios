@@ -23,7 +23,7 @@ const CSS = `
 .mar-radar.grande{width:min(320px,70vw);height:min(320px,70vw)}
 .mar-mgbar{position:absolute;left:50%;top:128px;transform:translateX(-50%);z-index:4}.mar-mgbar[hidden],.mar-emos[hidden],.mar-cons[hidden],.mar-mira[hidden]{display:none}
 .mar-mgbar button{font:inherit;font-size:18px;font-weight:900;border-radius:18px;border:3px solid #fff;background:linear-gradient(135deg,#ffcf28,#ffb21f);color:#142d59;padding:10px 18px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}
-.mar-emos{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:6px;z-index:3;background:rgba(20,45,89,.6);padding:5px 8px;border-radius:999px}
+.mar-emos{position:absolute;left:78px;top:206px;display:flex;gap:6px;z-index:6;background:rgba(20,45,89,.88);border:3px solid #ffcf28;padding:6px 8px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .mar-emos button{width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(255,255,255,.22);font-size:23px;cursor:pointer;padding:0}
 .mar-emoeco{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:8;pointer-events:none;text-align:center;animation:marEmo 2.2s forwards}.mar-emoeco b{display:block;font-size:80px}.mar-emoeco small{font-weight:900;font-size:18px;text-shadow:0 2px 8px #000}
 @keyframes marEmo{0%{opacity:0;transform:translate(-50%,-30%) scale(.4)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-110%) scale(.8)}}
@@ -32,13 +32,16 @@ const CSS = `
 .mar-cons .pal button.on{border-color:#ffe34f;outline:3px solid #ffe34f;transform:scale(1.08)}
 .mar-cons .ac{display:flex;gap:6px;justify-content:center}.mar-cons .ac button{font:inherit;font-size:12px;font-weight:900;border-radius:14px;border:2px solid #fff;background:#a8f0ff;color:#142d59;padding:4px 10px;cursor:pointer;min-width:62px}.mar-cons .ac button b{display:block;font-size:20px}.mar-cons .ac button.on{background:#ff87ac}
 .mar-mira{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px;border:3px solid rgba(255,255,255,.9);border-radius:50%;box-shadow:0 0 6px #000;pointer-events:none;z-index:3}
-@media (pointer:coarse){.mar-cons{bottom:178px}.mar-emos{bottom:auto;top:118px;left:auto;right:8px;transform:none;flex-direction:column;border-radius:20px}.mar-emos button{width:38px;height:38px;font-size:19px}.mar-radar{width:118px;height:118px}}
-.mar-dlg{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(640px,94vw);display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,rgba(255,255,255,.97),rgba(230,250,255,.97));color:#142d59;border:4px solid #ffcf28;border-radius:24px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.4);cursor:pointer;z-index:5}
-.mar-dlg .ret{flex:none;width:74px;height:74px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:46px;background:radial-gradient(circle at 35% 30%,#fff,#bdf0ff);border:3px solid #49d6ce}
-.mar-dlg .tx{flex:1;font-size:clamp(16px,2.4vw,20px);font-weight:800;line-height:1.35}
+@media (pointer:coarse){.mar-cons{bottom:178px}.mar-emos{flex-wrap:wrap;max-width:150px;border-radius:20px}.mar-emos button{width:40px;height:40px;font-size:20px}.mar-radar{width:118px;height:118px}}
+.mar-dlg{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(430px,88vw);display:flex;gap:10px;align-items:center;background:#fff;color:#142d59;border:4px solid #142d59;border-radius:30px;padding:12px 14px;box-shadow:5px 6px 0 rgba(20,45,89,.35);z-index:5;--cx:40px}
+.mar-dlg:after{content:'';position:absolute;bottom:-22px;left:calc(var(--cx) - 14px);border:14px solid transparent;border-top:22px solid #142d59;border-bottom:0}.mar-dlg:before{content:'';position:absolute;bottom:-15px;left:calc(var(--cx) - 10px);border:10px solid transparent;border-top:17px solid #fff;border-bottom:0;z-index:1}
+.mar-dlg.solto{transform:none;bottom:auto}
+.mar-dlg .ret{flex:none;width:52px;height:52px;font-size:32px!important;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:46px;background:radial-gradient(circle at 35% 30%,#fff,#bdf0ff);border:3px solid #49d6ce}
+.mar-dlg .tx{flex:1;font-size:clamp(19px,2.8vw,24px);font-weight:900;line-height:1.3}
 .mar-dlg .tx small{display:block;font-size:14px;color:#219ebc;font-weight:900;margin-bottom:2px}
 .mar-dlg .nx.pisca{animation:marNx 1s ease-in-out infinite}@keyframes marNx{50%{transform:scale(1.18);box-shadow:0 0 0 8px rgba(255,207,40,.35)}}
-.mar-dlg .nx{flex:none;font-size:32px;width:60px;height:60px;border-radius:50%;border:none;background:#ffcf28;color:#142d59;font-weight:900;cursor:pointer}
+.mar-dlg .nx.fim{background:#ff6b5e;color:#fff}
+.mar-dlg .nx{flex:none;font-size:28px;width:56px;height:56px;border-radius:50%;border:none;background:#ffcf28;color:#142d59;font-weight:900;cursor:pointer}
 .mar-falar{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);font:inherit;font-size:22px;font-weight:900;color:#142d59;background:linear-gradient(135deg,#ffe34f,#ffb21f);border:3px solid #fff;border-radius:999px;padding:12px 22px;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer;animation:marPulsa 1s infinite alternate}
 @keyframes marPulsa{to{transform:translateX(-50%) scale(1.08)}}
 .mar-ctl{position:absolute;right:14px;bottom:24px;display:none;gap:10px;flex-direction:column;align-items:flex-end}
@@ -171,7 +174,7 @@ export function abrirMar(ctx) {
    <div class="mar-legenda"></div><canvas class="mar-radar" width="320" height="320" hidden></canvas>
    <div class="mar-topo" hidden><div class="mar-marca">🌊<em> Maré-Lume</em> <span class="mm-moe">🪙 0</span><span class="mm-col" hidden></span></div><span class="mar-esp"></span>
      <button class="mar-bt am" data-b="ajuda" aria-label="Ajuda">❓</button><button class="mar-bt" data-b="vista" aria-label="Ver de dentro ou de fora do submarino">📷</button><button class="mar-bt" data-b="peri" aria-label="Periscópio">🔭<em> Periscópio</em></button><button class="mar-bt" data-b="sair" aria-label="Voltar ao parque">🏝️<em> Voltar ao parque</em></button></div>
-   <div class="mar-missao" hidden></div><div class="mar-ferr"><button class="mar-bt" data-b="sonar" aria-label="Sonar" hidden>📡</button><button class="mar-bt" data-b="pet" aria-label="Meu bichinho" hidden>🐾</button><button class="mar-bt" data-b="mergulho" aria-label="Sair nadando" hidden>🤿</button><button class="mar-bt" data-b="constroi" aria-label="Construir" hidden>🧱</button><button class="mar-bt" data-b="mochila" aria-label="Mochila" hidden>🎒</button><button class="mar-bt" data-b="lanterna" aria-label="Lanterna" hidden>🔦</button><button class="mar-bt" data-b="veiculo" aria-label="Chamar o meu veículo" hidden>🚗</button></div><div class="mar-log"></div><div class="mar-dica" style="opacity:0"></div>
+   <div class="mar-missao" hidden></div><div class="mar-ferr"><button class="mar-bt" data-b="sonar" aria-label="Sonar" hidden>📡</button><button class="mar-bt" data-b="pet" aria-label="Meu bichinho" hidden>🐾</button><button class="mar-bt" data-b="mergulho" aria-label="Sair nadando" hidden>🤿</button><button class="mar-bt" data-b="constroi" aria-label="Construir" hidden>🧱</button><button class="mar-bt" data-b="emobt" aria-label="Carinhos" hidden>😊</button><button class="mar-bt" data-b="mochila" aria-label="Mochila" hidden>🎒</button><button class="mar-bt" data-b="lanterna" aria-label="Lanterna" hidden>🔦</button><button class="mar-bt" data-b="veiculo" aria-label="Chamar o meu veículo" hidden>🚗</button></div><div class="mar-log"></div><div class="mar-dica" style="opacity:0"></div>
    <button class="mar-falar" hidden>💬 Conversar</button>
    <div class="mar-bordo" hidden><button data-b="lugar">🔄 Trocar de lugar</button></div><div class="mar-olha" style="opacity:0"></div>
    <div class="mar-peri" hidden><canvas width="512" height="512"></canvas><i class="cruz"></i><p>🔭 O parque lá em cima! Arraste para girar.</p><div><button class="mar-bt" data-b="perizoom">🔍 Aproximar</button><button class="mar-bt am" data-b="perifecha">✖ Fechar</button></div></div>
@@ -386,7 +389,7 @@ export function abrirMar(ctx) {
     g.userData.anima = t => { bat.rotation.y = Math.PI / 2 + Math.sin(t * 14) * .35; };
     return g; }
   let rotulosOn = false; const rotulo = (txt, cor = '#142d59') => { const t = canvasTex(512, 96, (x, w, h) => { x.font = '900 46px Nunito,system-ui,"Segoe UI Emoji",sans-serif'; const lw = Math.min(w - 8, x.measureText(txt).width + 44); x.fillStyle = 'rgba(255,255,255,.92)'; rr(x, (w - lw) / 2, 8, lw, h - 16, 36); x.fill(); x.fillStyle = cor; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, w / 2, h / 2 + 2); });
-    const s = new T.Sprite(new T.SpriteMaterial({ map: t, depthTest: false, transparent: true })); s.scale.set(5.6, 1.05, 1); s.renderOrder = 10; rotulos.push(s); return s; };
+    const s = new T.Sprite(new T.SpriteMaterial({ map: t, depthTest: false, transparent: true })); s.scale.set(5.6, 1.05, 1); s.renderOrder = 10; rotulos.push(s); s.userData.perto = 15; return s; };
   const rotulos = [];
   const emojiSprite = (e, tamanho = 1.6) => { const t = canvasTex(128, 128, (x) => { x.font = '96px "Segoe UI Emoji","Apple Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(e, 64, 72); });
     const s = new T.Sprite(new T.SpriteMaterial({ map: t, depthTest: false, transparent: true })); s.scale.set(tamanho, tamanho, 1); s.renderOrder = 11; return s; };
@@ -399,8 +402,8 @@ export function abrirMar(ctx) {
   /* ================= construções da Vila Maré-Lume ================= */
   const solidos = []; /* {x, z, r, h}: o submarino não atravessa */
   const placa = (l1, l2, cor = '#ffcf28', w = 6, h = 2.3) => { const t = canvasTex(512, 200, (x, W, H) => { x.fillStyle = cor; rr(x, 6, 6, W - 12, H - 12, 34); x.fill(); x.lineWidth = 8; x.strokeStyle = '#142d59'; x.stroke(); x.fillStyle = '#142d59'; x.textAlign = 'center'; x.textBaseline = 'middle';
-      x.font = '900 54px Nunito,system-ui,"Segoe UI Emoji",sans-serif'; x.fillText(l1, W / 2, l2 ? 76 : H / 2); if (l2) { x.font = '800 36px Nunito,system-ui,sans-serif'; x.fillText(l2, W / 2, 142); } });
-    return new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t, side: T.DoubleSide })); };
+      let fs = 92; x.font = `900 ${fs}px Nunito,system-ui,"Segoe UI Emoji",sans-serif`; const lw = x.measureText(l1).width; if (lw > W - 50) { fs = Math.floor(fs * (W - 50) / lw); x.font = `900 ${fs}px Nunito,system-ui,"Segoe UI Emoji",sans-serif`; } x.fillText(l1, W / 2, H / 2 + 4); });
+    const g = new T.Group(), m = new T.MeshBasicMaterial({ map: t }); g.add(new T.Mesh(new T.PlaneGeometry(w, h), m)); const tr = new T.Mesh(new T.PlaneGeometry(w, h), m); tr.rotation.y = Math.PI; g.add(tr); return g; };
   /* estação de chegada: plataforma, arcos e o tubo de vidro que sobe até o píer */
   { const g = new T.Group(); g.position.set(DOCA.x, 0, DOCA.z); cena.add(g);
     add(new T.CylinderGeometry(7, 7.5, .8, 32), caustica(M('#cfd8e3', { metalness: .3 })), 0, .4, 0, g); add(new T.TorusGeometry(7, .25, 8, 40), M('#ffcf28', { emissive: '#7a5a00', emissiveIntensity: .4 }), 0, .85, 0, g).rotation.x = Math.PI / 2;
@@ -408,7 +411,7 @@ export function abrirMar(ctx) {
     const tubo = add(new T.CylinderGeometry(2.4, 2.4, SUP - 8, 24, 1, true), new T.MeshStandardMaterial({ color: '#bff3ff', transparent: true, opacity: .22, roughness: .05, metalness: .1, side: T.DoubleSide, depthWrite: false }), 0, (SUP - 8) / 2 + 8, 0, g);
     for (let y = 10; y < SUP; y += 8) add(new T.TorusGeometry(2.5, .14, 6, 24), M('#ffcf28', { metalness: .5 }), 0, y, 0, g).rotation.x = Math.PI / 2;
     for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; add(new T.SphereGeometry(.28, 10, 8), new T.MeshBasicMaterial({ color: i % 2 ? '#ffe34f' : '#7ff5ea' }), Math.cos(a) * 6.6, 1, Math.sin(a) * 6.6, g); }
-    const p = placa('🫧 Porto das Bolhas', 'Maré-Lume', '#7ff5ea', 7, 2.6); p.position.set(0, 10.5, -3.2); p.rotation.y = Math.PI; g.add(p); }
+    const p = placa('🫧 Porto', '', '#7ff5ea', 7, 2.6); p.position.set(0, 10.5, -3.2); p.rotation.y = Math.PI; g.add(p); }
   /* praça com fonte de bolhas */
   const fonte = { x: 0, z: 0 }; { add(new T.CylinderGeometry(4, 4.6, 1.2, 28), caustica(M('#ff87ac')), 0, .6, 0); add(new T.CylinderGeometry(3.3, 3.3, .3, 28), M('#49d6ce', { emissive: '#1f8a90', emissiveIntensity: .4, roughness: .1 }), 0, 1.15, 0);
     add(new T.CylinderGeometry(.6, .9, 4, 12), caustica(M('#ffe34f')), 0, 3, 0); add(new T.SphereGeometry(1.2, 16, 12), M('#ff9f43'), 0, 5.4, 0); solidos.push({ x: 0, z: 0, r: 4.6, h: 7 });
@@ -420,7 +423,7 @@ export function abrirMar(ctx) {
     add(new T.ConeGeometry(.6, 2.2, 16), M('#ffd7c2'), 0, 13.2, 0, g); add(new T.CylinderGeometry(5.6, 6.2, 2.4, 32), caustica(M('#fff1e6')), 0, 1.2, 0, g);
     const porta = add(new T.CircleGeometry(2.2, 24), M('#5a2d1a'), 0, 2.2, -6.25, g); porta.rotation.y = Math.PI; add(new T.TorusGeometry(2.2, .3, 8, 24), M('#ffcf28', { metalness: .5 }), 0, 2.2, -6.3, g);
     add(new T.BoxGeometry(5, 1.2, 1.4), M('#ffcf28'), 0, .6, -7.4, g);
-    const p = placa('🍔 Concha Dourada', 'Lanchonete do Chef Morsa', '#ffcf28', 8, 3); p.position.set(0, 6, -7.4); p.rotation.y = Math.PI; g.add(p);
+    const p = placa('🍔 Lanchonete', '', '#ffcf28', 8, 3); p.position.set(0, 6, -7.4); p.rotation.y = Math.PI; g.add(p);
     for (const [x, z] of [[-9, -7], [9, -7], [-10, 0]]) { add(new T.CylinderGeometry(1.1, 1.1, .2, 16), M('#ffffff'), x, 1.6, z, g); add(new T.CylinderGeometry(.15, .15, 1.6, 8), M('#cccccc'), x, .8, z, g);
       add(new T.SphereGeometry(1.8, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), M('#ff87ac'), x, 3.6, z, g); add(new T.CylinderGeometry(.08, .08, 2, 6), M('#ffffff'), x, 2.6, z, g); }
     solidos.push({ x: L.x, z: L.z + 12, r: 7, h: 14 }); }
@@ -430,7 +433,7 @@ export function abrirMar(ctx) {
     const teto = add(new T.SphereGeometry(7.2, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), M('#3f9b4a'), 0, 6, 0, g); teto.scale.set(1, .55, .8);
     for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; add(new T.CylinderGeometry(1.1, 1.1, .3, 6), M('#58b85a'), Math.cos(a) * 3.6, 8.4, Math.sin(a) * 2.6, g).rotation.x = .3; }
     add(new T.BoxGeometry(2.4, 3.4, .3), M('#2c5d8a'), 0, 1.7, 4.6, g);
-    const p = placa('🐢 Escola de Pilotagem', 'da Dona Tita', '#79c64a', 8, 3); p.position.set(0, 11.5, 2); g.add(p);
+    const p = placa('🐢 Escola', '', '#79c64a', 8, 3); p.position.set(0, 11.5, 2); g.add(p);
     const xadrez = canvasTex(256, 64, (x) => { for (let i = 0; i < 16; i++) for (let j = 0; j < 4; j++) { x.fillStyle = (i + j) % 2 ? '#111' : '#fff'; x.fillRect(i * 16, j * 16, 16, 16); } });
     for (const s of [-1, 1]) add(new T.CylinderGeometry(.35, .35, 8, 10), M('#ff3b4e'), L.x + s * 5 - g.position.x, 4, 14, g); add(new T.BoxGeometry(10.6, 1.4, .4), M('#ffffff', { map: xadrez }), L.x - g.position.x, 8, 14, g);
     for (let i = 0; i < 6; i++) { const c = add(new T.ConeGeometry(.5, 1.3, 12), M(i % 2 ? '#ffffff' : '#ff7a3d'), -7 + i * 2.8, .65, 9.5, g); }
@@ -442,7 +445,7 @@ export function abrirMar(ctx) {
     for (let i = 0; i < 2; i++) { const e = add(new T.TorusGeometry(1.2 - i * .4, .3, 6, 10), M('#8d99a6', { metalness: .7, roughness: .3 }), 4.8 - i * 1.4, 3 + i * 2, 2.5, g); e.userData.gira = i ? -1 : 1; helice.userData.engr = (helice.userData.engr || []).concat(e); }
     helice.position.set(0, 14.4, 0); g.add(helice); add(new T.CylinderGeometry(.2, .2, 1.4, 8), M('#5a6470'), 0, -.6, 0, helice);
     for (let i = 0; i < 3; i++) { const p = add(new T.BoxGeometry(.5, .1, 4), M('#ff3b4e'), 0, 0, 0, helice); p.rotation.y = i * Math.PI * 2 / 3; p.position.set(Math.sin(p.rotation.y) * 2, 0, Math.cos(p.rotation.y) * 2); }
-    const p = placa('🔧 Oficina da Lontra', 'Invenções', '#ff9f43', 7, 2.6); p.position.set(0, 3, 5.2); g.add(p);
+    const p = placa('🔧 Oficina', '', '#ff9f43', 7, 2.6); p.position.set(0, 3, 5.2); g.add(p);
     solidos.push({ x: L.x, z: L.z - 7, r: 5.2, h: 15 }); }
   /* casinhas de blocos */
   [[-20, 24, '#ff87ac', '#b77be8'], [22, 20, '#ffe34f', '#ff6b5e'], [-46, 30, '#49d6ce', '#ffcf28'], [46, 6, '#b77be8', '#ffe34f'], [-10, -48, '#79c64a', '#ff87ac']].forEach(([x, z, c1, c2], i) => {
@@ -594,10 +597,20 @@ export function abrirMar(ctx) {
   };
   const PAPO = { tita: ['Pilote com cuidado, viu?', 'Você já é um ótimo piloto!', 'Que tal dar uma volta pelas algas?'], chef: ['Volte quando quiser um hambúrguer!', 'Ho ho! Hoje a lanchonete está cheia!', 'Cuidado para não comer o hambúrguer todo de uma vez!'], lontra: ['Já acendeu o farol?', 'Estou inventando uma coisa nova…', 'A ciência é divertida!'] };
   const dlg = { fila: [], at: null, tm: 0 };
-  function conversa(linhas, fim) { if (dlg.fim) { const g = dlg.fim; dlg.fim = null; g(); salva(); } dlg.fila = linhas.slice(); dlg.fim = fim || null; proxima(); }
+  /* frases curtas: cada frase vira um balão */
+  function picota(linhas) { const out = []; for (const l of linhas) { const partes = (String(l[1]).match(/[^.!?…]+[.!?…]+[)"”»]?\s*|[^.!?…]+$/g) || [l[1]]).map(p => p.trim()).filter(Boolean); const junta = [];
+      for (const p of partes) { const sem = p.replace(/<[^>]*>/g, ''); if (junta.length && (sem.length < 14 || junta[junta.length - 1].replace(/<[^>]*>/g, '').length < 10)) junta[junta.length - 1] += ' ' + p; else junta.push(p); }
+      junta.forEach((p, i) => out.push(i === 0 ? [l[0], p, l[2]] : [l[0], p])); } return out; }
+  const _pd = new T.Vector3();
+  function posDlg() { const el = $('.mar-dlg'); if (!dlg.at || el.hidden) return; const n = npc[dlg.at[0]], W = raiz.clientWidth, H = raiz.clientHeight;
+    if (n && n.g.visible) { n.g.getWorldPosition(_pd); _pd.y += (n.g.userData.alto || 3.4) * n.g.scale.y; _pd.project(cam);
+      if (_pd.z < 1 && Math.abs(_pd.x) < .95 && _pd.y > -.6 && _pd.y < 1.2) { const sx = (_pd.x + 1) / 2 * W, sy = (1 - _pd.y) / 2 * H, bw = el.offsetWidth, bh = el.offsetHeight;
+        const left = Math.max(8, Math.min(W - bw - 8, sx - bw * .3)), top = Math.max(64, Math.min(H - bh - 30, sy - bh - 26)); el.classList.add('solto'); el.style.left = left + 'px'; el.style.top = top + 'px'; el.style.setProperty('--cx', Math.max(24, Math.min(bw - 24, sx - left)) + 'px'); return; } }
+    el.classList.remove('solto'); el.style.left = ''; el.style.top = ''; el.style.setProperty('--cx', '44px'); }
+  function conversa(linhas, fim) { linhas = picota(linhas); if (dlg.fim) { const g = dlg.fim; dlg.fim = null; g(); salva(); } dlg.fila = linhas.slice(); dlg.fim = fim || null; proxima(); }
   function proxima() { clearTimeout(dlg.tm); const el = $('.mar-dlg'); const l = dlg.fila.shift();
     if (!l) { el.hidden = true; dlg.at = null; const f = dlg.fim; dlg.fim = null; if (f) { f(); salva(); missao(); } return; }
-    dlg.at = l; const [ic, n] = QUEM[l[0]]; el.querySelector('.ret').textContent = ic; el.querySelector('.tx').innerHTML = `<small>${n}</small>${l[1]}`; el.hidden = false; fala(l[1]); if (l[2]) l[2]();
+    dlg.at = l; const [ic, n] = QUEM[l[0]]; el.querySelector('.ret').textContent = ic; el.querySelector('.tx').innerHTML = `<small>${n}</small>${l[1]}`; el.hidden = false; { const b = el.querySelector('.nx'), fim = !dlg.fila.length; b.textContent = fim ? '✕' : '▶'; b.classList.toggle('fim', fim); b.setAttribute('aria-label', fim ? 'Fechar' : 'Continuar'); } posDlg(); fala(l[1]); if (l[2]) l[2]();
     if (npc[l[0]]) npc[l[0]].fala = 1.2;
     const nx = el.querySelector('.nx'); nx.classList.remove('pisca'); dlg.tm = setTimeout(() => nx.classList.add('pisca'), 2500); }
   $('.mar-dlg').addEventListener('click', e => { e.stopPropagation(); if (!e.target.closest('.nx')) return; tone(700, .05, 'triangle', .03); proxima(); });
@@ -792,7 +805,7 @@ export function abrirMar(ctx) {
       const lc = add(new T.OctahedronGeometry(.5, 0), M('#7ff5ea', { emissive: '#29d6cc', emissiveIntensity: 1.2, roughness: .1 }), 3.4, 3.2, fr - .8, g); lc.scale.y = 1.6; lc.userData.vivo = true; anim.push(t => { lc.rotation.y = t; lc.material.emissiveIntensity = 1 + Math.sin(t * 3) * .35; }); }
     if (ex && ex.q) g.add(quiosqueModelo(ex.q.est, ex.q.c, fr));
     if (ex && ex.v) { const v = veiculoModelo(ex.v.t, ex.v.c); v.position.set(-5.6, .25, 1.2); v.rotation.y = .6; g.add(v); anim.push(v.userData.anima); }
-    if (nome) { const r = rotulo(nome); r.position.y = topo + 2.6; g.add(r); }
+    if (nome) { const r = rotulo(nome); r.userData.perto = 22; r.position.y = topo + 2.6; g.add(r); }
     fundir(g); g.userData = { topo, fr, nome, anima: t => anim.forEach(a => a(t)) }; return g; }
   /* junta as peças paradas de mesma cor numa malha só (menos trabalho para o celular) */
   const _mf = new T.Matrix4();
@@ -819,14 +832,14 @@ export function abrirMar(ctx) {
     const ar = add(new T.TorusGeometry(6.5, .6, 12, 36, Math.PI), M('#ff87ac', { roughness: .4 }), 0, 0, 0, g);
     for (let i = 0; i < 9; i++) { const a = i / 8 * Math.PI; add(new T.SphereGeometry(.45, 10, 8), M(['#ffe34f', '#7ff5ea', '#ffffff'][i % 3], { emissive: ['#ffe34f', '#7ff5ea', '#ffffff'][i % 3], emissiveIntensity: .7 }), Math.cos(a) * 6.5, Math.sin(a) * 6.5, .5, g); }
     for (const s of [-1, 1]) add(new T.CylinderGeometry(.7, .9, 4, 12), caustica(M('#f6e7bf')), s * 6.5, -1.5, 0, g);
-    const p = placa('🐚 Bairro das Conchas', 'Casas de Maré-Lume', '#ffb3e6', 8, 3); p.position.set(0, 8, 0); g.add(p);
+    const p = placa('🏠 Casas', '', '#ffb3e6', 8, 3); p.position.set(0, 8, 0); g.add(p);
     fundir(g); for (const s of [-1, 1]) { const q = anelP(TH0, 38); solidos.push({ x: q.x + Math.cos(TH0) * s * 6.5, z: q.z - Math.sin(TH0) * s * 6.5, r: 1.1, h: y + 7 }); } }
   /* berçário dos bichinhos, no meio do bairro */
   const ber = { y: yChao(BR.x, BR.z, 8), bebes: [] };
   { const g = new T.Group(); g.position.set(BR.x, ber.y, BR.z); cena.add(g);
     add(new T.CylinderGeometry(8.4, 8.8, 3, 32), caustica(M('#f3e2b5')), 0, -1, 0, g);
     for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2, h = 1.2 + (i % 3) * .6, cc = ['#ff87ac', '#ff9f43', '#b77be8', '#49d6ce'][i % 4]; add(new T.CylinderGeometry(.35, .45, h, 8), M(cc), Math.cos(a) * 7.8, .5 + h / 2, Math.sin(a) * 7.8, g); add(new T.SphereGeometry(.5, 10, 8), M(cc), Math.cos(a) * 7.8, .5 + h, Math.sin(a) * 7.8, g); }
-    const p = placa('🐾 Berçário dos Bichinhos', 'Adote um amigo!', '#8ff0c8', 7, 2.6); const pa = viradoCentro(PORTAL) + Math.PI; p.position.set(Math.sin(pa) * 9.5, 4.2, Math.cos(pa) * 9.5); p.rotation.y = pa; g.add(p);
+    const p = placa('🐾 Bichinhos', '', '#8ff0c8', 7, 2.6); const pa = viradoCentro(PORTAL) + Math.PI; p.position.set(Math.sin(pa) * 9.5, 4.2, Math.cos(pa) * 9.5); p.rotation.y = pa; g.add(p);
     for (const s of [-1, 1]) add(new T.CylinderGeometry(.15, .15, 4, 6), M('#c99a3a'), Math.sin(pa) * 9.5 + Math.cos(pa) * s * 3.2, 2, Math.cos(pa) * 9.5 - Math.sin(pa) * s * 3.2, g);
     fundir(g); solidos.push({ x: BR.x, z: BR.z, r: 8.6, h: ber.y + 2.6 }); }
   /* lotes para as casas dos jogadores */
@@ -1116,7 +1129,7 @@ export function abrirMar(ctx) {
     add(new T.CylinderGeometry(.08, .08, 5, 6), M('#5a6470'), 2, 10, 0, g); const ant = add(new T.SphereGeometry(.4, 10, 8), M('#ff5f8a', { emissive: '#ff2d6a', emissiveIntensity: 1 }), 2, 12.6, 0, g); ant.userData.vivo = true; engs.push(ant);
     add(new T.CircleGeometry(1.6, 20), M('#5a2d1a'), 0, 1.6, 5.55, g); add(new T.TorusGeometry(1.6, .25, 8, 20), M('#c99a3a', { metalness: .5 }), 0, 1.6, 5.6, g);
     for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, c = ['#ff87ac', '#ffe34f', '#7ff5ea', '#79c64a'][i % 4]; const l = add(new T.SphereGeometry(.28, 8, 6), M(c, { emissive: c, emissiveIntensity: .9 }), Math.cos(a) * 5.6, 5.3, Math.sin(a) * 5.6, g); }
-    const p = placa('⚙️ Oficina Engrenagem Marinha', 'do Fagulha', '#ff9f43', 8, 3); p.position.set(0, 8.4, 5.2); g.add(p);
+    const p = placa('⚙️ Oficina', '', '#ff9f43', 8, 3); p.position.set(0, 8.4, 5.2); g.add(p);
     fundir(g); solidos.push({ x: FG.x, z: FG.z, r: 7, h: fgY + 10.5 }); }
   const banca = new T.Group(); { const g = banca; g.position.set(BANCA.x, BANCA.y, BANCA.z); g.rotation.y = virFG; fgG.add(g);
     add(new T.BoxGeometry(5, 1.8, 2.4), caustica(M('#8a5a2b')), 0, .9, 0, g); add(new T.BoxGeometry(5.3, .3, 2.7), M('#c99a3a', { metalness: .4 }), 0, 1.95, 0, g);
@@ -1124,7 +1137,7 @@ export function abrirMar(ctx) {
     add(new T.BoxGeometry(.3, 2.4, .3), M('#5a6470', { metalness: .6 }), -2.2, 3.2, -.9, g); add(new T.BoxGeometry(2.2, .25, .25), M('#5a6470', { metalness: .6 }), -1.2, 4.3, -.9, g);
     add(new T.ConeGeometry(.5, .8, 10), M('#ffcf28', { emissive: '#ffb21f', emissiveIntensity: .7 }), -.2, 3.8, -.9, g).rotation.x = Math.PI;
     add(new T.CylinderGeometry(.08, .08, .9, 6), M('#8a5a2b'), 1.4, 2.4, .2, g).rotation.z = 1.2; add(new T.BoxGeometry(.5, .35, .35), M('#8d99a6', { metalness: .7 }), 1.8, 2.55, .2, g);
-    const pl = placa('🛠️ MaréMaker', 'bancada de fabricar', '#7ff5ea', 4.6, 1.8); pl.position.set(0, 5.6, -.9); g.add(pl);
+    const pl = placa('🛠️ Fazer', '', '#7ff5ea', 4.6, 1.8); pl.position.set(0, 5.6, -.9); g.add(pl);
     fundir(g); solidos.push({ x: BANCA.x, z: BANCA.z, r: 2.8, h: BANCA.y + 4.5 }); }
   { const lado = virFG + Math.PI / 2, x = BANCA.x + Math.sin(lado) * 4.5, z = BANCA.z + Math.cos(lado) * 4.5; poeNpc('fagulha', criaFagulha(), x, 0, z, '🦀', 'Fagulha'); moveNpc('fagulha', x, z, 2.2); }
 
@@ -1140,7 +1153,7 @@ export function abrirMar(ctx) {
       if (s > 2.6 && tp !== 1) solidos.push({ x, z, r: s * .9, h: y + s * 2.6 }); }
     const ar = new T.Group(), ay = yChao(JC.x, JC.z + 44, 6); ar.position.set(JC.x, ay, JC.z + 44); g.add(ar); add(new T.TorusGeometry(6, .9, 10, 30, Math.PI), caustica(M('#ff6b8a', { roughness: .5 })), 0, 0, 0, ar);
     for (let k = 0; k < 7; k++) add(new T.SphereGeometry(.8, 8, 6), M(cores[k], { roughness: .5 }), Math.cos(k / 6 * Math.PI) * 6, Math.sin(k / 6 * Math.PI) * 6, 0, ar);
-    const pl = placa('🪸 Jardins de Coral', 'bioma', '#ff87ac', 6, 2.3); pl.position.set(0, 8.2, 0); ar.add(pl); fundir(g); }
+    const pl = placa('🪸 Corais', '', '#ff87ac', 6, 2.3); pl.position.set(0, 8.2, 0); ar.add(pl); fundir(g); }
   /* ---------- Minas Prismáticas (bioma novo) ---------- */
   const mpG = novoG(MP, 50), cristaisMina = [];
   { const g = new T.Group(); mpG.add(g); const roch = caustica(M('#5b4a78', { roughness: .9 })), roch2 = caustica(M('#3f3358', { roughness: .9 })); const virMP = Math.atan2(-MP.x, -MP.z);
@@ -1148,7 +1161,7 @@ export function abrirMar(ctx) {
       add(new T.CylinderGeometry(2.5 + (i % 2), 5 + (i % 3), h, 7), i % 2 ? roch : roch2, x, y + h / 2, z, g); add(new T.DodecahedronGeometry(3 + (i % 2), 0), roch, x, y + h, z, g); solidos.push({ x, z, r: 5, h: y + h + 2 }); }
     const ent = new T.Group(), ex = MP.x + Math.sin(virMP) * 30, ez = MP.z + Math.cos(virMP) * 30, ey = yChao(ex, ez, 6); ent.position.set(ex, ey, ez); ent.rotation.y = virMP; g.add(ent);
     add(new T.TorusGeometry(7, 1.3, 8, 20, Math.PI), roch, 0, 0, 0, ent);
-    const pl = placa('💎 Minas Prismáticas', 'bioma', '#b77be8', 6, 2.3); pl.position.set(0, 9.4, 0); ent.add(pl);
+    const pl = placa('💎 Minas', '', '#b77be8', 6, 2.3); pl.position.set(0, 9.4, 0); ent.add(pl);
     let sd = 4321; const r2 = () => { sd = (Math.imul(1664525, sd) + 1013904223) >>> 0; return sd / 4294967296; };
     for (let i = 0; i < 26; i++) { const a = r2() * Math.PI * 2, r = 6 + r2() * 20, x = MP.x + Math.sin(a) * r, z = MP.z + Math.cos(a) * r, y = chao(x, z), c = new T.Color().setHSL(r2(), .8, .62), s = .8 + r2() * 1.6;
       const m = add(new T.OctahedronGeometry(1, 0), M(c.getStyle(), { emissive: c, emissiveIntensity: .7, roughness: .15, metalness: .2 }), x, y + s, z, g); m.scale.set(s * .6, s * 1.8, s * .6); m.rotation.set(r2() * .5, r2() * 3, r2() * .5); }
@@ -1312,7 +1325,7 @@ export function abrirMar(ctx) {
     const hg = add(new T.CylinderGeometry(4.5, 4.5, 9, 20, 1, true, 0, Math.PI), caustica(M('#4f8fe8', { side: T.DoubleSide })), 0, .3, -2, g); hg.rotation.z = Math.PI / 2; hg.rotation.y = Math.PI / 2;
     const xadrez = canvasTex(256, 64, (x) => { for (let i = 0; i < 16; i++) for (let j = 0; j < 4; j++) { x.fillStyle = (i + j) % 2 ? '#111' : '#fff'; x.fillRect(i * 16, j * 16, 16, 16); } });
     for (const s of [-1, 1]) add(new T.CylinderGeometry(.3, .3, 7, 10), M('#ff3b4e'), s * 5.5, 3.5, 4, g); add(new T.BoxGeometry(11.4, 1.2, .3), M('#ffffff', { map: xadrez }), 0, 7, 4, g);
-    const p = placa('🐟 Academia Maré Alta', 'pilotagem e veículos', '#4fb3ff', 8, 3); p.position.set(0, 9.4, 4); g.add(p);
+    const p = placa('🐟 Academia', '', '#4fb3ff', 8, 3); p.position.set(0, 9.4, 4); g.add(p);
     const biruta = add(new T.ConeGeometry(.5, 2, 10, 1, true), M('#ff7a3d', { side: T.DoubleSide }), -6.5, 6, -1, g); biruta.rotation.z = Math.PI / 2; add(new T.CylinderGeometry(.08, .08, 6, 6), M('#5a6470'), -6.5, 3, -1, g);
     fundir(g); solidos.push({ x: AC.x, z: AC.z, r: 6, h: acY + 5 }); }
   { const F = { x: AC.x + Math.sin(virAC) * 9, z: AC.z + Math.cos(virAC) * 9 }; poeNpc('brisa', criaBrisa(), F.x, 0, F.z, '🐟', 'Capitã Brisa'); moveNpc('brisa', F.x, F.z, 2.6); }
@@ -1448,7 +1461,7 @@ export function abrirMar(ctx) {
   const escH = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   /* ================= entrar no submarino de um amigo ================= */
   /* ================= bancos: trocar de lugar ================= */
-  function mostraBordo() { const pil = souPiloto(), mar = estado === 'mar'; $('.mar-bordo').hidden = !mar; for (const k of ['.mar-joy', '.mar-ctl']) $(k).hidden = !(pil || pc.on || mg.on) || !mar; if (!pil && !pc.on && !mg.on) { joy = { x: 0, y: 0 }; sobeT = desceT = false; } $('.mar-copi').hidden = pil || !mar || pc.on || mg.on; $('.mar-emos').hidden = !mar || !MULTI; }
+  function mostraBordo() { const pil = souPiloto(), mar = estado === 'mar'; $('.mar-bordo').hidden = !mar; for (const k of ['.mar-joy', '.mar-ctl']) $(k).hidden = !(pil || pc.on || mg.on) || !mar; if (!pil && !pc.on && !mg.on) { joy = { x: 0, y: 0 }; sobeT = desceT = false; } $('.mar-copi').hidden = pil || !mar || pc.on || mg.on; $('[data-b="emobt"]').hidden = !mar || !MULTI; if (!mar || !MULTI) $('.mar-emos').hidden = true; }
   function abreAssentos() { raiz.querySelector('.mar-assentos')?.remove();
     const nomes = {}; for (const u in tripu) nomes[tripu[u].lugar] = tripu[u].n;
     const d = document.createElement('div'); d.className = 'mar-assentos';
@@ -1470,7 +1483,7 @@ export function abrirMar(ctx) {
   raiz.addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; e.stopPropagation(); b.blur(); const k = b.dataset.b;
     if (k === 'sair') volta(); else if (k === 'vista') trocaVista(); else if (k === 'peri') abrePeri(); else if (k === 'perifecha') fechaPeri();
     else if (k === 'perizoom') { const F = [40, 22, 12], i = (F.indexOf(peri.fov) + 1) % F.length; peri.fov = F[i]; b.textContent = i === 2 ? '🔎 Afastar' : '🔍 Aproximar'; tone(700 + i * 150, .06, 'triangle', .03); }
-    else if (k === 'sonar') ping(true); else if (k === 'mochila') abreMochila(); else if (k === 'lanterna') ligaLanterna(!lanternaOn); else if (k === 'veiculo') chamaVeic(!veicSegue); else if (k === 'pet') abreCuida(); else if (k === 'comer' || k === 'brincar' || k === 'carinho') cuida(k); else if (k === 'petcam') ligaPetCam(true); else if (k === 'mergulho') abreMergulho(); else if (k === 'mgvolta') voltaSub(); else if (k === 'constroi') ligaConstroi(!cb.on); else if (k === 'emo') mandaEmo(b.dataset.e); else if (k === 'petsai') ligaPetCam(false); else if (k === 'rede') lancaRede(); else if (k === 'csonar') ping(true); else if (k === 'cbolha') buzina();
+    else if (k === 'sonar') ping(true); else if (k === 'mochila') abreMochila(); else if (k === 'lanterna') ligaLanterna(!lanternaOn); else if (k === 'veiculo') chamaVeic(!veicSegue); else if (k === 'pet') abreCuida(); else if (k === 'comer' || k === 'brincar' || k === 'carinho') cuida(k); else if (k === 'petcam') ligaPetCam(true); else if (k === 'mergulho') abreMergulho(); else if (k === 'mgvolta') voltaSub(); else if (k === 'constroi') ligaConstroi(!cb.on); else if (k === 'emo') { mandaEmo(b.dataset.e); $('.mar-emos').hidden = true; } else if (k === 'emobt') { const p = $('.mar-emos'), r = b.getBoundingClientRect(), rr2 = raiz.getBoundingClientRect(); p.style.top = (r.top - rr2.top) + 'px'; p.style.left = (r.right - rr2.left + 8) + 'px'; p.hidden = !p.hidden; } else if (k === 'petsai') ligaPetCam(false); else if (k === 'rede') lancaRede(); else if (k === 'csonar') ping(true); else if (k === 'cbolha') buzina();
     else if (k === 'lugar') abreAssentos(); else if (k === 'pula') { viagem.t0 = performance.now() - DUR * 1000; }
     else if (k === 'ajuda') dica(toque ? 'Mexa a bolinha amarela para pilotar. As setas sobem e descem. Siga a seta amarela para achar a próxima aventura!' : 'Use as setas para pilotar. Espaço sobe, Shift desce. Siga a seta amarela para achar a próxima aventura!', 6000); });
   const falarBt = $('.mar-falar'); falarBt.addEventListener('click', e => { e.stopPropagation(); if (perto) falaCom(perto); });
@@ -1624,8 +1637,8 @@ export function abrirMar(ctx) {
     cena.background.copy(corAgua); cena.fog.color.copy(corAgua); cena.fog.far = 175 - Math.max(n * 70, nm * 55); }
   let vivo = true, raf = 0, ult = performance.now();
   function laco(tm) { if (!vivo) return; raf = requestAnimationFrame(laco); const dt = Math.min(.05, (tm - ult) / 1000); ult = tm; const t = tm / 1000; U.uT.value = t;
-    somTick(dt);
-    if (mg.on || pc.on) { const c = cam.position; for (const r of rotulos) { r.getWorldPosition(_ov); r.material.depthTest = true; r.material.opacity = Math.min(1, Math.max(0, (_ov.distanceTo(c) - 5) / 4)); } rotulosOn = true; } else if (rotulosOn) { rotulosOn = false; for (const r of rotulos) { r.material.depthTest = false; r.material.opacity = 1; } }
+    somTick(dt); if (dlg.at) posDlg();
+    { const c = cam.position, perto = mg.on || pc.on, ref = pc.on && meuPet ? meuPet.position : eu; for (const r of rotulos) { if (!r.parent) continue; r.getWorldPosition(_ov); const dPerto = Math.hypot(_ov.x - ref.x, _ov.z - ref.z), lim = r.userData.perto || 15; let o = Math.min(1, Math.max(0, (lim + 4 - dPerto) / 4)); if (perto) o = Math.min(o, Math.max(0, (_ov.distanceTo(c) - 5) / 4)); r.material.opacity = o; r.visible = o > .02; r.material.depthTest = perto; } }
     if (estado === 'viagem') quadroViagem(dt, t); else if (estado === 'mar') { quadroMar(dt, t); redeTick(dt); mgOutrosTick(dt, t); if (pc.on) { petCamTick(dt, t); subG.visible = true; cab.visible = false; } if (mg.on && pc.casa) camCasaMerg(); }
     else if (estado === 'cor') { subG.position.set(P0.x, P0.y, P0.z); subG.rotation.set(0, t * .5, 0); subG.userData.hel.rotation.z += dt * 3; cam.position.set(P0.x + 7, P0.y + 1.5, P0.z + 7); cam.lookAt(P0.x, P0.y + .3, P0.z); }
     if (pc.casa) { cena.background.set('#3a2a1e'); cena.fog.color.set('#3a2a1e'); cena.fog.far = 400; } else agua(cam.position.y, cam.position.x, cam.position.z);
