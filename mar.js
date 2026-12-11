@@ -19,7 +19,20 @@ const CSS = `
 .mar-missao{position:absolute;left:50%;top:62px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(20,45,89,.82);border:3px solid #ffe34f;border-radius:18px;padding:6px 14px 6px 8px;font-weight:900;font-size:16px;cursor:pointer;max-width:min(520px,70vw);box-shadow:0 4px 18px rgba(0,0,0,.35)}
 .mar-missao b{font-size:34px;line-height:1}
 .mar-missao i{font-style:normal;font-size:20px;opacity:.85}
-.mar-radar{position:absolute;left:10px;top:62px;width:132px;height:132px;border-radius:50%;border:3px solid rgba(255,255,255,.75);box-shadow:0 4px 16px rgba(0,0,0,.35);pointer-events:none}
+.mar-radar{position:absolute;left:10px;top:62px;width:150px;height:150px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 3px #142d59,0 6px 18px rgba(0,0,0,.45);cursor:pointer;transition:width .25s,height .25s;z-index:3}
+.mar-radar.grande{width:min(320px,70vw);height:min(320px,70vw)}
+.mar-mgbar{position:absolute;left:50%;top:70px;transform:translateX(-50%);z-index:4}.mar-mgbar[hidden],.mar-emos[hidden],.mar-cons[hidden],.mar-mira[hidden]{display:none}
+.mar-mgbar button{font:inherit;font-size:18px;font-weight:900;border-radius:18px;border:3px solid #fff;background:linear-gradient(135deg,#ffcf28,#ffb21f);color:#142d59;padding:10px 18px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.mar-emos{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:6px;z-index:3;background:rgba(20,45,89,.6);padding:5px 8px;border-radius:999px}
+.mar-emos button{width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(255,255,255,.22);font-size:23px;cursor:pointer;padding:0}
+.mar-emoeco{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:8;pointer-events:none;text-align:center;animation:marEmo 2.2s forwards}.mar-emoeco b{display:block;font-size:80px}.mar-emoeco small{font-weight:900;font-size:18px;text-shadow:0 2px 8px #000}
+@keyframes marEmo{0%{opacity:0;transform:translate(-50%,-30%) scale(.4)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-110%) scale(.8)}}
+.mar-cons{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);z-index:5;background:rgba(20,45,89,.88);border:3px solid #ffcf28;border-radius:20px;padding:8px;display:flex;flex-direction:column;gap:6px;width:min(680px,96vw)}
+.mar-cons .pal{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px}.mar-cons .pal button{flex:none;width:48px;height:48px;border-radius:14px;border:3px solid rgba(255,255,255,.5);background:var(--c);font-size:24px;cursor:pointer;padding:0}
+.mar-cons .pal button.on{border-color:#ffe34f;outline:3px solid #ffe34f;transform:scale(1.08)}
+.mar-cons .ac{display:flex;gap:6px;justify-content:center}.mar-cons .ac button{font:inherit;font-size:12px;font-weight:900;border-radius:14px;border:2px solid #fff;background:#a8f0ff;color:#142d59;padding:4px 10px;cursor:pointer;min-width:62px}.mar-cons .ac button b{display:block;font-size:20px}.mar-cons .ac button.on{background:#ff87ac}
+.mar-mira{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px;border:3px solid rgba(255,255,255,.9);border-radius:50%;box-shadow:0 0 6px #000;pointer-events:none;z-index:3}
+@media (pointer:coarse){.mar-cons{bottom:178px}.mar-emos{bottom:auto;top:118px;left:auto;right:8px;transform:none;flex-direction:column;border-radius:20px}.mar-emos button{width:38px;height:38px;font-size:19px}.mar-radar{width:118px;height:118px}}
 .mar-dlg{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(640px,94vw);display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,rgba(255,255,255,.97),rgba(230,250,255,.97));color:#142d59;border:4px solid #ffcf28;border-radius:24px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.4);cursor:pointer;z-index:5}
 .mar-dlg .ret{flex:none;width:74px;height:74px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:46px;background:radial-gradient(circle at 35% 30%,#fff,#bdf0ff);border:3px solid #49d6ce}
 .mar-dlg .tx{flex:1;font-size:clamp(16px,2.4vw,20px);font-weight:800;line-height:1.35}
@@ -36,7 +49,7 @@ const CSS = `
 .mar-joy i{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:linear-gradient(135deg,#ffe34f,#ffb21f);box-shadow:0 2px 8px rgba(0,0,0,.3)}
 @media (max-width:700px){.mar .mar-bordo{top:124px}.mar em{display:none}.mar-missao{left:132px;right:8px;transform:none;top:60px;font-size:14px;padding:5px 8px}.mar-missao b{font-size:26px}.mar-missao i{display:none}.mar-bt{padding:7px 10px;font-size:14px}.mar-legenda{top:30%}}
 .mar em{font-style:normal}
-@media (pointer:coarse){.mar .mar-painel{bottom:176px;height:60px;font-size:13px;gap:18px;width:auto;padding:0 18px;border-radius:20px;border-bottom:3px solid #c99a3a}.mar-ctl{display:flex}.mar-joy{display:block}.mar-radar{width:110px;height:110px}.mar-dlg{bottom:180px}.mar-falar{bottom:190px}}
+@media (pointer:coarse){.mar .mar-painel{bottom:176px;height:60px;font-size:13px;gap:18px;width:auto;padding:0 18px;border-radius:20px;border-bottom:3px solid #c99a3a}.mar-ctl{display:flex}.mar-joy{display:block}.mar-radar:not(.grande){width:118px;height:118px}.mar-dlg{bottom:180px}.mar-falar{bottom:190px}}
 .mar-dica{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);background:rgba(20,45,89,.85);border:2px solid #49d6ce;border-radius:14px;padding:7px 14px;font-size:14px;font-weight:800;pointer-events:none;transition:opacity .6s;text-align:center;max-width:90%}
 .mar-cabine{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 46%,transparent 0 37vmin,#3a2a12 37.3vmin,#c99a3a 38.5vmin,#7a5520 41vmin,#1d1408 42vmin)}
 .mar-painel{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(720px,100vw);height:96px;background:linear-gradient(#3b4a5c,#1d2733);border-radius:40px 40px 0 0;border:3px solid #c99a3a;border-bottom:none;display:flex;justify-content:center;gap:28px;align-items:center;font-weight:900;font-size:15px}
@@ -155,16 +168,19 @@ export function abrirMar(ctx) {
   if (!document.getElementById('marcss')) { const st = document.createElement('style'); st.id = 'marcss'; st.textContent = CSS; document.head.append(st); }
   const raiz = document.createElement('div'); raiz.className = 'mar'; raiz.setAttribute('role', 'dialog'); raiz.setAttribute('aria-label', 'Maré-Lume');
   raiz.innerHTML = `<div class="mar-cabine" hidden></div><div class="mar-painel" hidden><div>Profundidade<b class="mp-prof">0 m</b></div><div>Velocidade<b class="mp-vel">0</b></div><div>🪙<b class="mp-moe">0</b></div></div>
-   <div class="mar-legenda"></div><canvas class="mar-radar" width="264" height="264" hidden></canvas>
+   <div class="mar-legenda"></div><canvas class="mar-radar" width="320" height="320" hidden></canvas>
    <div class="mar-topo" hidden><div class="mar-marca">🌊<em> Maré-Lume</em> <span class="mm-moe">🪙 0</span><span class="mm-col" hidden></span></div><span class="mar-esp"></span>
      <button class="mar-bt am" data-b="ajuda" aria-label="Ajuda">❓</button><button class="mar-bt" data-b="vista" aria-label="Ver de dentro ou de fora do submarino">📷</button><button class="mar-bt" data-b="peri" aria-label="Periscópio">🔭<em> Periscópio</em></button><button class="mar-bt" data-b="sair" aria-label="Voltar ao parque">🏝️<em> Voltar ao parque</em></button></div>
-   <div class="mar-missao" hidden></div><div class="mar-ferr"><button class="mar-bt" data-b="sonar" aria-label="Sonar" hidden>📡</button><button class="mar-bt" data-b="pet" aria-label="Meu bichinho" hidden>🐾</button><button class="mar-bt" data-b="mochila" aria-label="Mochila" hidden>🎒</button><button class="mar-bt" data-b="lanterna" aria-label="Lanterna" hidden>🔦</button><button class="mar-bt" data-b="veiculo" aria-label="Chamar o meu veículo" hidden>🚗</button></div><div class="mar-log"></div><div class="mar-dica" style="opacity:0"></div>
+   <div class="mar-missao" hidden></div><div class="mar-ferr"><button class="mar-bt" data-b="sonar" aria-label="Sonar" hidden>📡</button><button class="mar-bt" data-b="pet" aria-label="Meu bichinho" hidden>🐾</button><button class="mar-bt" data-b="mergulho" aria-label="Sair nadando" hidden>🤿</button><button class="mar-bt" data-b="constroi" aria-label="Construir" hidden>🧱</button><button class="mar-bt" data-b="mochila" aria-label="Mochila" hidden>🎒</button><button class="mar-bt" data-b="lanterna" aria-label="Lanterna" hidden>🔦</button><button class="mar-bt" data-b="veiculo" aria-label="Chamar o meu veículo" hidden>🚗</button></div><div class="mar-log"></div><div class="mar-dica" style="opacity:0"></div>
    <button class="mar-falar" hidden>💬 Conversar</button>
    <div class="mar-bordo" hidden><button data-b="lugar">🔄 Trocar de lugar</button></div><div class="mar-olha" style="opacity:0"></div>
    <div class="mar-peri" hidden><canvas width="512" height="512"></canvas><i class="cruz"></i><p>🔭 O parque lá em cima! Arraste para girar.</p><div><button class="mar-bt" data-b="perizoom">🔍 Aproximar</button><button class="mar-bt am" data-b="perifecha">✖ Fechar</button></div></div>
    <div class="mar-joy" hidden><i></i></div>
    <div class="mar-ctl" hidden><div><button data-k="luz" aria-label="Farol" hidden>🔦</button><button data-k="sobe" aria-label="Subir">⬆️</button></div><div><button data-k="buzina" aria-label="Buzina de bolhas">🫧</button><button data-k="desce" aria-label="Descer">⬇️</button></div></div>
    <div class="mar-copi" hidden><b>Ajude o piloto!</b><button data-b="rede">🥅<small>Rede</small></button><button data-b="csonar">📡<small>Sonar</small></button><button data-b="cbolha">🫧<small>Bolhas</small></button></div>
+   <div class="mar-mgbar" hidden><button data-b="mgvolta">🚢 Voltar ao submarino</button></div>
+   <div class="mar-emos" hidden>${["👋", "❤️", "😂", "👍", "🎉", "😮"].map(e => `<button data-b="emo" data-e="${e}">${e}</button>`).join("")}</div>
+   <div class="mar-cons" hidden><div class="pal"></div><div class="ac"><button data-c="forma"></button><button data-c="giro"><b>🔄</b>Girar</button><button data-c="tirar"><b>⛏️</b>Tirar</button><button data-c="desf"><b>↩️</b>Desfazer</button><button data-c="sai"><b>✖</b>Sair</button></div></div><i class="mar-mira" hidden></i>
    <div class="mar-petcam" hidden><button data-b="petsai">🚢 Voltar ao submarino</button></div>
    <div class="mar-dlg" hidden><div class="ret"></div><div class="tx"></div><button class="nx" aria-label="Continuar">▶</button></div>
    <button class="mar-bt mar-pula" data-b="pula" hidden>Pular ⏩</button>
@@ -180,9 +196,9 @@ export function abrirMar(ctx) {
   const ls = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
   const LS = 'mar_' + usuario;
   const S = Object.assign({ m: 0, anel: 0, conchas: [], perolas: [], moedas: [], cor: -1, farol: false, faisca: false, voz: true, e1: 0, e2: 0, cris: [], ferr: false, casa: null, viz: [], pet: null, med: [] }, MULTI && ctx.jogo ? JSON.parse(JSON.stringify(ctx.jogo)) : ls.get(LS, {}));
-  if (MULTI) { const v = ls.get(LS, {}).voz; S.voz = v == null ? true : v; }
+  if (MULTI) { const meu = ls.get(LS, {}); S.voz = meu.voz == null ? true : meu.voz; S.pet = meu.pet || null; }
   let marPend = 0, marT = 0;
-  const salva = () => { if (!MULTI) { ls.set(LS, S); return; } marPend = 1; clearTimeout(marT); marT = setTimeout(() => { marPend = 0; try { rede.enviar({ t: 'mar_s', s: S }); } catch (e) {} }, 250); };
+  const salva = () => { if (!MULTI) { ls.set(LS, S); return; } const meu = ls.get(LS, {}); if (JSON.stringify(meu.pet || null) !== JSON.stringify(S.pet)) { meu.pet = S.pet; ls.set(LS, meu); } marPend = 1; clearTimeout(marT); marT = setTimeout(() => { marPend = 0; try { rede.enviar({ t: 'mar_s', s: Object.assign({}, S, { pet: undefined, voz: undefined }) }); } catch (e) {} }, 250); };
   /* voz: tudo que aparece escrito também é falado */
   /* sem narração no submarino: os textos só aparecem na tela */
   const fala = () => {};
@@ -549,7 +565,8 @@ export function abrirMar(ctx) {
   const pilotoOutro = () => { for (const u in tripu) if (tripu[u].lugar === 0) return u; return null; };
   const souPiloto = () => meuLugar === 0;
   function poeTripu(u, p, q, n) { if (!q || q[7] !== 'sub') return; const antes = tripu[u], nome = nomeDe(n, u);
-    const t = tripu[u] = { lugar: Math.max(0, Math.min(3, Math.round(+q[2] || 0))), ly: +q[3] || 0, lp: +q[4] || 0, n: nome, x: p ? +p[0] : 0, z: p ? +p[1] : 0, y: +q[0] || 5, yaw: +q[1] || 0, luz: +q[6] || 0 };
+    const t = tripu[u] = { lugar: Math.max(0, Math.min(3, Math.round(+q[2] || 0))), ly: +q[3] || 0, lp: +q[4] || 0, n: nome, x: p ? +p[0] : 0, z: p ? +p[1] : 0, y: +q[0] || 5, yaw: +q[1] || 0, luz: +q[6] || 0, dv: typeof q[8] === 'string' ? q[8] : '' };
+    lumeOutro(u, q[5], nome);
     if (!antes) { log(`🫧 ${nome} entrou no submarino!`); tone(660, .1, 'triangle', .04); }
     else if (antes.lugar !== t.lugar && t.lugar === 0) log(`🧑‍✈️ ${nome} agora está pilotando`);
     /* dois no mesmo banco: quem tem o nome "maior" troca para um banco livre */
@@ -559,8 +576,8 @@ export function abrirMar(ctx) {
     for (const p of rede.online()) { if (p.u === euU || p.z !== 'm' || !p.q || p.q[7] !== 'sub') continue; vivos.add(p.u); poeTripu(p.u, p.p, p.q, p.n); }
     for (const u in tripu) if (!vivos.has(u)) tiraTripu(u); }
   /* quem não pilota vai junto: o submarino segue o que o piloto manda */
-  function segue(dt) { const P = pilotoOutro(); if (!P) { eu.v *= Math.exp(-dt * 2); eu.vr = 0; return; } const a = tripu[P], k = 1 - Math.exp(-dt * 6);
-    eu.x += (a.x - eu.x) * k; eu.y += (a.y - eu.y) * k; eu.z += (a.z - eu.z) * k; let d = a.yaw - eu.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); eu.vr = d * 2; eu.yaw += d * k; eu.v = 4;
+  function segue(dt, o = eu) { const P = pilotoOutro(); if (!P) { o.v *= Math.exp(-dt * 2); o.vr = 0; return; } const a = tripu[P], k = 1 - Math.exp(-dt * 6);
+    o.x += (a.x - o.x) * k; o.y += (a.y - o.y) * k; o.z += (a.z - o.z) * k; let d = a.yaw - o.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); o.vr = d * 2; o.yaw += d * k; o.v = 4;
     if (a.luz !== (farolOn ? 1 : 0) && subG.userData.farol) { subG.userData.farol.intensity = a.luz ? 60 : 0; subG.userData.cone.visible = !!a.luz; farolOn = !!a.luz; } }
 
   /* ================= conversas e missões ================= */
@@ -880,8 +897,8 @@ export function abrirMar(ctx) {
   function lumeOutro(u, q5, nome) { const [, cod = '', pn = ''] = String(q5 || '').split('|'); let o = outros[u]; if (!o) o = outros[u] = { cod: '' };
     const chave = cod + '|' + pn; if (o.chave === chave) return; o.chave = chave;
     tiraCasa(o.g, o.s); o.g = null; if (o.pet) { cena.remove(o.pet); o.pet = null; }
-    const m = /^([0-7])([0-3])([0-5])([0-3])([0-9a-f])([0-5-])(?:([0-2-])([0-5-]))?(?:([0-2-])([0-5-]))?$/.exec(cod); if (!m) return;
-    const lot = +m[1]; if (!(S.casa && S.casa.l === lot) && !(obra && obra.l === lot)) { o.lot = lot; o.g = casaModelo(+m[2], +m[3], +m[4], parseInt(m[5], 16), '🏠 Casa de ' + nome, { q: m[7] && m[7] !== '-' ? { est: +m[7], c: +m[8] } : null, v: m[9] && m[9] !== '-' ? { t: +m[9], c: +m[10] } : null }); o.s = poeCasa(o.g, lotes[lot].x, lotes[lot].z); } else o.lot = -1;
+    const m = /^([0-7])([0-3])([0-5])([0-3])([0-9a-f])([0-5-])(?:([0-2-])([0-5-]))?(?:([0-2-])([0-5-]))?$/.exec(cod) || (/^----[0-9a-f]([0-5-])/.test(cod) ? [null, '-', 0, 0, 0, '0', /^----[0-9a-f]([0-5-])/.exec(cod)[1]] : null); if (!m) return;
+    const lot = m[1] === '-' ? -1 : +m[1]; if (lot >= 0 && !(S.casa && S.casa.l === lot) && !(obra && obra.l === lot)) { o.lot = lot; o.g = casaModelo(+m[2], +m[3], +m[4], parseInt(m[5], 16), '🏠 Casa de ' + nome, { q: m[7] && m[7] !== '-' ? { est: +m[7], c: +m[8] } : null, v: m[9] && m[9] !== '-' ? { t: +m[9], c: +m[10] } : null }); o.s = poeCasa(o.g, lotes[lot].x, lotes[lot].z); } else o.lot = -1;
     if (m[6] !== '-') { o.pet = criaPet(+m[6]); o.pet.scale.setScalar(1.2); o.pet.position.set(eu.x, eu.y, eu.z); cena.add(o.pet); const nm = limpaNome(pn); if (nm) { const r = rotulo((PETS[+m[6]] || PETS[0])[0] + ' ' + nm); r.position.y = 1.9; r.scale.multiplyScalar(.55); o.pet.add(r); } }
     missao(); }
   function lumeSai(u) { const o = outros[u]; if (!o) return; tiraCasa(o.g, o.s); if (o.pet) cena.remove(o.pet); delete outros[u]; }
@@ -913,7 +930,7 @@ export function abrirMar(ctx) {
     if (S.e1 === 2 && id === 'lumi') { ditosL.add(k); conversa(DL.ferramentas, () => { S.e1 = 3; S.ferr = true; }); return true; }
     if (S.e1 === 4 && id === 'lumi') { ditosL.add(k); conversa(DL.cristais, () => { S.e1 = 5; ganhaMedalha('🫧', 'Explorador das Bolhas', 'Você conheceu a turma e aprendeu a pilotar!', () => conversa(DL.casa)); }); return true; }
     if (S.e1 >= 5 && S.e2 === 1 && VIZ_IDS.includes(id) && !S.viz.includes(id)) { ditosL.add(k); conversa(DL[id], () => presente(id)); return true; }
-    if (S.e1 >= 5 && S.e2 === 2 && id === 'pingo') { ditosL.add(k); conversa(DL.pingo, () => abrePets()); return true; }
+    if (S.e1 >= 5 && (S.e2 === 2 || (S.e2 > 2 && !S.pet)) && id === 'pingo') { ditosL.add(k); conversa(DL.pingo, () => abrePets()); return true; }
     return false; }
   function presente(id) { if (S.viz.includes(id)) return; S.viz.push(id); refazCasa(); const p = casaPos(); bolha(p.x, p.y + 3, p.z, 40, 6); tone(988, .12, 'triangle', .05); setTimeout(() => tone(1318, .2, 'triangle', .05), 140);
     dica('🎁 Presente novo na sua casa!'); ultCh = '';
@@ -966,7 +983,7 @@ export function abrirMar(ctx) {
       if (b.classList.contains('nao')) { if (esc < 0) { d.remove(); petsAberto = false; foco = null; return; } esc = petEsc = -1; nome = ''; passo1(); return; }
       if (b.classList.contains('ok')) { if (!nome) { const inp = d.querySelector('input'); inp.focus(); inp.placeholder = 'Escolha um nome ✨'; return; } d.remove(); adota(esc, nome); } }); }
   let petEsc = -1;
-  function adota(t, nome) { petsAberto = false; foco = null; petEsc = -1; S.pet = { t, n: limpaNome(nome) || 'Bolinha', amor: 0 }; S.e2 = 3; salva(); ultCh = '';
+  function adota(t, nome) { petsAberto = false; foco = null; petEsc = -1; S.pet = { t, n: limpaNome(nome) || 'Bolinha', amor: 0 }; S.e2 = Math.max(S.e2, 3); salva(); ultCh = '';
     poeMeuPet(); const b = ber.bebes[t]; if (b) meuPet.position.copy(b.position); melodia([784, 988, 1175, 1568]); bolha(BR.x, ber.y + 3, BR.z, 30, 4);
     lumeMissao(); missao();
     conversa([['pingo', 'Fiu-fiu-fiuuu! 💖'], ['bot', `Bip! ${S.pet.n} agora faz parte da sua família e vai nadar com você.`], ['bot', 'Toque na patinha 🐾 para dar comida, brincar e fazer carinho.'], ['bot', `Leve ${S.pet.n} para conhecer a sua casa nova!`]]); }
@@ -1004,7 +1021,7 @@ export function abrirMar(ctx) {
   function lumeMissao() { const at = lumeAtivo();
     lotes.forEach(l => { const v = at && S.e1 >= 5 && S.e2 === 0 && loteLivre(l.i) && !(obra && obra.l === l.i); l.anel.visible = v; l.c.visible = v; l.e.visible = v; });
     cris.forEach(c => { c.g.visible = !S.cris.includes(c.i) && S.e1 <= 3; c.c.visible = S.e1 === 3; });
-    const fs = $('[data-b="sonar"]'), fp = $('[data-b="pet"]'); if (fs) fs.hidden = !S.ferr || estado !== 'mar'; if (fp) fp.hidden = !S.pet || estado !== 'mar'; e3Missao(); }
+    const fs = $('[data-b="sonar"]'), fp = $('[data-b="pet"]'); if (fs) fs.hidden = !S.ferr || estado !== 'mar'; if (fp) fp.hidden = !S.pet || estado !== 'mar'; for (const k of ['mergulho', 'constroi']) { const b = $(`[data-b="${k}"]`); if (b) b.hidden = estado !== 'mar'; } e3Missao(); }
   function lumePerto(pb) { if (obra || petsAberto || pausaLume()) return null; if (S.e2 >= 4) pb = e3Perto(pb);
     if (S.e1 >= 5 && S.e2 === 0) { let bi = -1, bd = 7.5; lotes.forEach(l => { if (!loteLivre(l.i)) return; const d = Math.hypot(l.x - eu.x, l.z - eu.z); if (d < bd) { bd = d; bi = l.i; } }); if (bi >= 0) return 'lote' + bi; }
     if (!pb && S.casa && S.e2 >= 1) { const L = lotes[S.casa.l]; if (Math.hypot(L.x - eu.x, L.z - eu.z) < 10) return 'casa'; }
@@ -1430,7 +1447,7 @@ export function abrirMar(ctx) {
   const escH = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   /* ================= entrar no submarino de um amigo ================= */
   /* ================= bancos: trocar de lugar ================= */
-  function mostraBordo() { const pil = souPiloto(), mar = estado === 'mar'; $('.mar-bordo').hidden = !mar; for (const k of ['.mar-joy', '.mar-ctl']) $(k).hidden = !(pil || pc.on) || !mar; if (!pil && !pc.on) { joy = { x: 0, y: 0 }; sobeT = desceT = false; } $('.mar-copi').hidden = pil || !mar || pc.on; }
+  function mostraBordo() { const pil = souPiloto(), mar = estado === 'mar'; $('.mar-bordo').hidden = !mar; for (const k of ['.mar-joy', '.mar-ctl']) $(k).hidden = !(pil || pc.on || mg.on) || !mar; if (!pil && !pc.on && !mg.on) { joy = { x: 0, y: 0 }; sobeT = desceT = false; } $('.mar-copi').hidden = pil || !mar || pc.on || mg.on; $('.mar-emos').hidden = !mar || !MULTI; }
   function abreAssentos() { raiz.querySelector('.mar-assentos')?.remove();
     const nomes = {}; for (const u in tripu) nomes[tripu[u].lugar] = tripu[u].n;
     const d = document.createElement('div'); d.className = 'mar-assentos';
@@ -1452,7 +1469,7 @@ export function abrirMar(ctx) {
   raiz.addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; e.stopPropagation(); b.blur(); const k = b.dataset.b;
     if (k === 'sair') volta(); else if (k === 'vista') trocaVista(); else if (k === 'peri') abrePeri(); else if (k === 'perifecha') fechaPeri();
     else if (k === 'perizoom') { const F = [40, 22, 12], i = (F.indexOf(peri.fov) + 1) % F.length; peri.fov = F[i]; b.textContent = i === 2 ? '🔎 Afastar' : '🔍 Aproximar'; tone(700 + i * 150, .06, 'triangle', .03); }
-    else if (k === 'sonar') ping(true); else if (k === 'mochila') abreMochila(); else if (k === 'lanterna') ligaLanterna(!lanternaOn); else if (k === 'veiculo') chamaVeic(!veicSegue); else if (k === 'pet') abreCuida(); else if (k === 'comer' || k === 'brincar' || k === 'carinho') cuida(k); else if (k === 'petcam') ligaPetCam(true); else if (k === 'petsai') ligaPetCam(false); else if (k === 'rede') lancaRede(); else if (k === 'csonar') ping(true); else if (k === 'cbolha') buzina();
+    else if (k === 'sonar') ping(true); else if (k === 'mochila') abreMochila(); else if (k === 'lanterna') ligaLanterna(!lanternaOn); else if (k === 'veiculo') chamaVeic(!veicSegue); else if (k === 'pet') abreCuida(); else if (k === 'comer' || k === 'brincar' || k === 'carinho') cuida(k); else if (k === 'petcam') ligaPetCam(true); else if (k === 'mergulho') abreMergulho(); else if (k === 'mgvolta') voltaSub(); else if (k === 'constroi') ligaConstroi(!cb.on); else if (k === 'emo') mandaEmo(b.dataset.e); else if (k === 'petsai') ligaPetCam(false); else if (k === 'rede') lancaRede(); else if (k === 'csonar') ping(true); else if (k === 'cbolha') buzina();
     else if (k === 'lugar') abreAssentos(); else if (k === 'pula') { viagem.t0 = performance.now() - DUR * 1000; }
     else if (k === 'ajuda') dica(toque ? 'Mexa a bolinha amarela para pilotar. As setas sobem e descem. Siga a seta amarela para achar a próxima aventura!' : 'Use as setas para pilotar. Espaço sobe, Shift desce. Siga a seta amarela para achar a próxima aventura!', 6000); });
   const falarBt = $('.mar-falar'); falarBt.addEventListener('click', e => { e.stopPropagation(); if (perto) falaCom(perto); });
@@ -1500,17 +1517,23 @@ export function abrirMar(ctx) {
   /* ================= laço do mar ================= */
   const seta = new T.Group(); { const m = new T.MeshStandardMaterial({ color: '#ffe34f', emissive: '#ffb21f', emissiveIntensity: .8 }); const c = add(new T.ConeGeometry(.55, 1.2, 14), m, 0, 0, -.9, seta); c.rotation.x = -Math.PI / 2; const h = add(new T.CylinderGeometry(.2, .2, 1, 10), m, 0, 0, .1, seta); h.rotation.x = Math.PI / 2; seta.renderOrder = 5; cena.add(seta); }
   const radar = $('.mar-radar'), rx = radar.getContext('2d'); let tRadar = 0;
-  function desenhaRadar(t) { const W = 264, c = W / 2, esc = 1.15; rx.clearRect(0, 0, W, W); rx.save(); rx.beginPath(); rx.arc(c, c, c - 2, 0, 7); rx.clip();
-    rx.fillStyle = 'rgba(15,60,100,.82)'; rx.fillRect(0, 0, W, W); rx.strokeStyle = 'rgba(127,255,212,.35)'; rx.lineWidth = 2; for (const r of [40, 80, 120]) { rx.beginPath(); rx.arc(c, c, r, 0, 7); rx.stroke(); }
-    const sw = (t * 1.8) % (Math.PI * 2); rx.fillStyle = 'rgba(127,255,212,.18)'; rx.beginPath(); rx.moveTo(c, c); rx.arc(c, c, c, sw - .5, sw); rx.fill();
-    const pos = (x, z) => { const dx = x - eu.x, dz = z - eu.z, cs = Math.cos(eu.yaw), sn = Math.sin(eu.yaw); let a = (dx * cs - dz * sn) * esc, b = (dx * sn + dz * cs) * esc; const l = Math.hypot(a, b), mx = c - 18; if (l > mx) { a *= mx / l; b *= mx / l; } return [c + a, c + b]; };
-    rx.textAlign = 'center'; rx.textBaseline = 'middle'; const emo = (e, x, z, s = 26) => { const [a, b] = pos(x, z); rx.font = s + 'px "Segoe UI Emoji",sans-serif'; rx.fillText(e, a, b); };
-    emo('🏠', 0, 0, 22); emo('🐚', BAIRRO.x, BAIRRO.z, 24); emo('⚙️', FG.x, FG.z, 22); emo('🪸', JC.x, JC.z, 24); emo('💎', MP.x, MP.z, 24); emo('🐟', AC.x, AC.z, 22); emo('🎐', LUG.agua.x, LUG.agua.z, 24); emo('🌿', LUG.alga.x, LUG.alga.z, 24); emo('⚓', LUG.nau.x, LUG.nau.z, 24); for (const id in npc) emo(PERS[id].ic, npc[id].g.position.x, npc[id].g.position.z, 22);
-    const al = alvo(); if (al) { const [a, b] = pos(al.p.x, al.p.z), r = 12 + Math.sin(t * 6) * 4; rx.strokeStyle = '#ffe34f'; rx.lineWidth = 5; rx.beginPath(); rx.arc(a, b, r, 0, 7); rx.stroke(); }
-    rx.restore(); rx.fillStyle = corSub(); rx.strokeStyle = '#142d59'; rx.lineWidth = 3; rx.beginPath(); rx.moveTo(c, c - 14); rx.lineTo(c + 10, c + 10); rx.lineTo(c, c + 4); rx.lineTo(c - 10, c + 10); rx.closePath(); rx.fill(); rx.stroke(); }
+  function desenhaRadar(t) { const W = 320, c = W / 2, esc = radarGrande ? .8 : 1.3; rx.clearRect(0, 0, W, W); rx.save(); rx.beginPath(); rx.arc(c, c, c - 2, 0, 7); rx.clip();
+    const gr = rx.createRadialGradient(c, c, 10, c, c, c); gr.addColorStop(0, 'rgba(18,90,140,.96)'); gr.addColorStop(1, 'rgba(8,40,80,.96)'); rx.fillStyle = gr; rx.fillRect(0, 0, W, W);
+    rx.strokeStyle = 'rgba(127,255,212,.5)'; rx.lineWidth = 2; for (const r of [52, 104, 150]) { rx.beginPath(); rx.arc(c, c, r, 0, 7); rx.stroke(); } rx.beginPath(); rx.moveTo(c, 0); rx.lineTo(c, W); rx.moveTo(0, c); rx.lineTo(W, c); rx.stroke();
+    const sw = (t * 1.8) % (Math.PI * 2); rx.fillStyle = 'rgba(127,255,212,.22)'; rx.beginPath(); rx.moveTo(c, c); rx.arc(c, c, c, sw - .5, sw); rx.fill();
+    const pos = (x, z) => { const dx = x - eu.x, dz = z - eu.z, cs = Math.cos(eu.yaw), sn = Math.sin(eu.yaw); let a = (dx * cs - dz * sn) * esc, b = (dx * sn + dz * cs) * esc; const l = Math.hypot(a, b), mx = c - 22; let fora = false; if (l > mx) { a *= mx / l; b *= mx / l; fora = true; } return [c + a, c + b, fora]; };
+    rx.textAlign = 'center'; rx.textBaseline = 'middle'; 
+    const emo = (e, x, z, s = 34) => { const [a, b, fora] = pos(x, z); rx.globalAlpha = fora ? .55 : 1; rx.font = (fora ? s * .75 : s) + 'px "Segoe UI Emoji","Apple Color Emoji",sans-serif'; rx.fillText(e, a, b); rx.globalAlpha = 1; };
+    emo('🏠', 0, 0, 30); emo('🐚', BAIRRO.x, BAIRRO.z); emo('⚙️', FG.x, FG.z, 30); emo('🪸', JC.x, JC.z); emo('💎', MP.x, MP.z); emo('🐟', AC.x, AC.z, 30); emo('🎐', LUG.agua.x, LUG.agua.z); emo('🌿', LUG.alga.x, LUG.alga.z); emo('⚓', LUG.nau.x, LUG.nau.z);
+    for (const id in npc) emo(PERS[id].ic, npc[id].g.position.x, npc[id].g.position.z, 28);
+    if (mg.on) emo('🚢', sb.x, sb.z, 32); for (const u in mgOutros) emo('🤿', mgOutros[u].position.x, mgOutros[u].position.z, 26);
+    const al = alvo(); if (al) { const [a, b, fora] = pos(al.p.x, al.p.z), r = 16 + Math.sin(t * 6) * 5; rx.strokeStyle = '#ffe34f'; rx.lineWidth = 7; rx.beginPath(); rx.arc(a, b, r, 0, 7); rx.stroke(); rx.fillStyle = 'rgba(255,227,79,.35)'; rx.fill();
+      if (fora) { const ang = Math.atan2(b - c, a - c); rx.fillStyle = '#ffe34f'; rx.beginPath(); rx.moveTo(a + Math.cos(ang) * 14, b + Math.sin(ang) * 14); rx.lineTo(a + Math.cos(ang + 2.4) * 12, b + Math.sin(ang + 2.4) * 12); rx.lineTo(a + Math.cos(ang - 2.4) * 12, b + Math.sin(ang - 2.4) * 12); rx.fill(); } }
+    rx.restore(); rx.fillStyle = mg.on ? '#ff87ac' : corSub(); rx.strokeStyle = '#fff'; rx.lineWidth = 4; rx.beginPath(); rx.moveTo(c, c - 20); rx.lineTo(c + 14, c + 14); rx.lineTo(c, c + 6); rx.lineTo(c - 14, c + 14); rx.closePath(); rx.stroke(); rx.fill();
+    rx.fillStyle = '#fff'; rx.font = '900 20px system-ui,sans-serif'; rx.font = '22px "Segoe UI Emoji",sans-serif'; rx.fillText(radarGrande ? '➖' : '➕', c, W - 24); }
   let ultEnv = 0, ultCh = '', tFa = 0, buzT = '';
   function animaCabine(t) { if (!cab.visible) return; const usados = new Set();
-    for (const u in tripu) { const m = tripu[u], B = avatarDe(u), Lg = LUGARES[m.lugar] || LUGARES[1]; usados.add(u); B.g.visible = true; B.g.position.set(Lg.x, Lg.y, Lg.z); B.g.rotation.y = Math.PI;
+    for (const u in tripu) { const m = tripu[u], B = avatarDe(u), Lg = LUGARES[m.lugar] || LUGARES[1]; usados.add(u); B.g.visible = !m.dv; B.g.position.set(Lg.x, Lg.y, Lg.z); B.g.rotation.y = Math.PI;
       if (!B.fake && ctx.av && ctx.av.sentado) try { ctx.av.sentado(B, t + m.lugar); } catch (e) {}
       if (B.cab) B.cab.rotation.y = Math.max(-1.3, Math.min(1.3, m.ly || 0)); }
     for (const u in avs) if (!usados.has(u)) avs[u].g.visible = false;
@@ -1519,21 +1542,23 @@ export function abrirMar(ctx) {
     /* passageiro: o submarino é do amigo; as setas e o arrastar só viram a cabeça */
     const sh = (tec.a || tec.arrowleft ? 1 : 0) - (tec.d || tec.arrowright ? 1 : 0), sv = (tec.w || tec.arrowup ? 1 : 0) - (tec.s || tec.arrowdown ? 1 : 0);
     if (peri.aberto) { peri.y += sh * dt * 1.2 * peri.fov / 40; peri.p = Math.max(-.35, Math.min(.45, peri.p + sv * dt * .8)); }
-    if (!souPiloto()) { segue(dt); frente(eu.yaw);
+    if (mg.on) mergulhoTick(dt, t);
+    else if (!souPiloto()) { segue(dt); frente(eu.yaw);
       if (!peri.aberto && !pc.on && (sh || sv)) { olhar.y = Math.max(-2.5, Math.min(2.5, olhar.y + sh * dt * 1.8)); olhar.p = Math.max(-.85, Math.min(.75, olhar.p + sv * dt * 1.2)); }
       subG.position.set(eu.x, eu.y + Math.sin(t * 1.4) * .08, eu.z); subG.rotation.set(0, eu.yaw, -eu.vr * .12, 'YXZ'); subG.userData.hel.rotation.z += dt * (pilotoOutro() ? 7 : 2); }
     else {
     /* pilotar (com o periscópio aberto o submarino fica parado) */
     const pf = peri.aberto || pausaLume() || pc.on ? 0 : 1, fw = pf * ((tec.w || tec.arrowup ? 1 : 0) - (tec.s || tec.arrowdown ? 1 : 0) - joy.y), vira = pf * ((tec.a || tec.arrowleft ? 1 : 0) - (tec.d || tec.arrowright ? 1 : 0) - joy.x);
-    const up = pf * ((tec[' '] || sobeT ? 1 : 0) - (tec.shift || tec.c || desceT ? 1 : 0)), VMAX = 13;
+    const up = pf * ((tec[' '] || sobeT ? 1 : 0) - (tec.shift || tec.c || desceT ? 1 : 0)), VMAX = 13 * vTurbo(); turboJoy();
     eu.v += (Math.max(-.5, Math.min(1, fw)) * VMAX - eu.v) * Math.min(1, dt * 1.5); eu.vr += (Math.max(-1, Math.min(1, vira)) * 1.5 - eu.vr) * Math.min(1, dt * 4); eu.vy += (up * 7 - eu.vy) * Math.min(1, dt * 2.5);
     eu.yaw += eu.vr * dt; frente(eu.yaw); let nx = eu.x + fwd.x * eu.v * dt, nz = eu.z + fwd.z * eu.v * dt;
     for (const s of solidos) { const dx = nx - s.x, dz = nz - s.z, d = Math.hypot(dx, dz), r = s.r + 1.6; if (d < r && eu.y < s.h + 1) { nx = s.x + dx / (d || 1) * r; nz = s.z + dz / (d || 1) * r; eu.v *= .9; } }
     const rr2 = Math.hypot(nx, nz); if (rr2 > 225) { nx *= 225 / rr2; nz *= 225 / rr2; }
-    eu.x = nx; eu.z = nz; eu.y += eu.vy * dt; const ch = chaoR(eu.x, eu.z, 1.6) + 1.7; if (eu.y < ch) { eu.y += (ch - eu.y) * Math.min(1, dt * 10); if (eu.y < ch - 1.5) eu.y = ch - 1.5; eu.vy = Math.max(0, eu.vy); } if (eu.y > SUP - 3) { eu.y = SUP - 3; eu.vy = Math.min(0, eu.vy); }
+    if (temBloco(nx + fwd.x * 1.8 * Math.sign(eu.v || 1), eu.y, nz + fwd.z * 1.8 * Math.sign(eu.v || 1)) || temBloco(nx, eu.y, nz)) { nx = eu.x; nz = eu.z; eu.v *= .3; }
+    eu.x = nx; eu.z = nz; eu.y += eu.vy * dt; if (temBloco(eu.x, eu.y - 1.6, eu.z) && eu.vy < 0) { eu.y -= eu.vy * dt; eu.vy = 0; } const ch = chaoR(eu.x, eu.z, 1.6) + 1.7; if (eu.y < ch) { eu.y += (ch - eu.y) * Math.min(1, dt * 10); if (eu.y < ch - 1.5) eu.y = ch - 1.5; eu.vy = Math.max(0, eu.vy); } if (eu.y > SUP - 3) { eu.y = SUP - 3; eu.vy = Math.min(0, eu.vy); }
     eu.roll += (-eu.vr * .3 - eu.roll) * Math.min(1, dt * 3); eu.pitch += (eu.vy * .05 - eu.pitch) * Math.min(1, dt * 3);
     subG.position.set(eu.x, eu.y + Math.sin(t * 1.4) * .08, eu.z); subG.rotation.set(eu.pitch, eu.yaw, eu.roll, 'YXZ'); subG.userData.hel.rotation.z += dt * (2 + Math.abs(eu.v) * 1.4);
-    if (Math.abs(eu.v) > 2 && Math.random() < dt * Math.abs(eu.v) * .9) bolha(eu.x - fwd.x * 2.6, eu.y + .05, eu.z - fwd.z * 2.6, 1, .3);
+    if (Math.abs(eu.v) > 2 && Math.random() < dt * Math.abs(eu.v) * (turbo ? 3 : .9)) bolha(eu.x - fwd.x * 2.6, eu.y + .05, eu.z - fwd.z * 2.6, turbo ? 3 : 1, .3);
     }
     /* câmera */
     if (INT && INT.CAM.on) { const k = INT.CAM.k; camO.y += ((k.arrowleft ? 1 : 0) - (k.arrowright ? 1 : 0)) * dt * 1.6; camO.p = Math.max(-.15, Math.min(1.25, camO.p + ((k.arrowup ? 1 : 0) - (k.arrowdown ? 1 : 0)) * dt)); camO.solto = 2; }
@@ -1585,8 +1610,8 @@ export function abrirMar(ctx) {
       faisca.position.lerp(alvoF, 1 - Math.exp(-dt * 2.2)); faisca.rotation.y = Math.atan2(alvoF.x - faisca.position.x, alvoF.z - faisca.position.z) || eu.yaw; faisca.userData.anima(t);
       if (Math.random() < dt * 4) bolha(faisca.position.x, faisca.position.y + 1, faisca.position.z, 1, .3); }
     /* rede: eu conto onde estou */
-    if (rede && rede.conectado()) { const ag = performance.now(), p = [+eu.x.toFixed(2), +eu.z.toFixed(2), 0], ol = Math.round(olhar.y * 20) / 20,
-        q = [+eu.y.toFixed(2), +eu.yaw.toFixed(3), meuLugar, vista ? ol : 0, Math.round(olhar.p * 20) / 20, buzT + '|' + lumeCodigo(), farolOn ? 1 : 0, MULTI ? 'sub' : 'solo'], ck = p.concat(q).join(',');
+    if (rede && rede.conectado()) { const ag = performance.now(), fx = mg.on ? sb : eu, p = [+fx.x.toFixed(2), +fx.z.toFixed(2), 0], ol = Math.round(olhar.y * 20) / 20,
+        q = [+fx.y.toFixed(2), +fx.yaw.toFixed(3), meuLugar, vista ? ol : 0, Math.round(olhar.p * 20) / 20, buzT + '|' + lumeCodigo(), farolOn ? 1 : 0, MULTI ? 'sub' : 'solo', mg.on ? `${mg.tipo},${eu.x.toFixed(1)},${eu.y.toFixed(1)},${eu.z.toFixed(1)},${eu.yaw.toFixed(2)}` : ''], ck = p.concat(q).join(',');
       if (ck !== ultCh && ag - ultEnv > 120) { ultCh = ck; ultEnv = ag; rede.enviar({ t: 'pos', z: 'm', p, q }); } }
     if (INT && eu.pertoU !== '') { eu.pertoU = ''; INT.perto(null); }
     tRadar -= dt; if (tRadar < 0) { tRadar = .08; desenhaRadar(t); }
@@ -1597,7 +1622,8 @@ export function abrirMar(ctx) {
     cena.background.copy(corAgua); cena.fog.color.copy(corAgua); cena.fog.far = 175 - Math.max(n * 70, nm * 55); }
   let vivo = true, raf = 0, ult = performance.now();
   function laco(tm) { if (!vivo) return; raf = requestAnimationFrame(laco); const dt = Math.min(.05, (tm - ult) / 1000); ult = tm; const t = tm / 1000; U.uT.value = t;
-    if (estado === 'viagem') quadroViagem(dt, t); else if (estado === 'mar') { quadroMar(dt, t); redeTick(dt); if (pc.on) { petCamTick(dt, t); subG.visible = true; cab.visible = false; } }
+    somTick(dt);
+    if (estado === 'viagem') quadroViagem(dt, t); else if (estado === 'mar') { quadroMar(dt, t); redeTick(dt); mgOutrosTick(dt, t); if (pc.on) { petCamTick(dt, t); subG.visible = true; cab.visible = false; } if (mg.on && pc.casa) camCasaMerg(); }
     else if (estado === 'cor') { subG.position.set(P0.x, P0.y, P0.z); subG.rotation.set(0, t * .5, 0); subG.userData.hel.rotation.z += dt * 3; cam.position.set(P0.x + 7, P0.y + 1.5, P0.z + 7); cam.lookAt(P0.x, P0.y + .3, P0.z); }
     if (pc.casa) { cena.background.set('#3a2a1e'); cena.fog.color.set('#3a2a1e'); cena.fog.far = 400; } else agua(cam.position.y, cam.position.x, cam.position.z);
     animaBolhas(dt); animaAV(t); animaPeixes(t); animaMoedas(t); helice.rotation.y += dt * 2; (helice.userData.engr || []).forEach(e => { e.rotation.z += dt * e.userData.gira; });
@@ -1611,13 +1637,17 @@ export function abrirMar(ctx) {
 
   function volta() { if (estado === 'saindo') return; estado = 'saindo'; calaVoz(); legenda('Subindo para o parque… 🏝️', '', false); flash(1, 900); tone(500, .3, 'triangle', .04);
     setTimeout(() => { destroi(); onSair && onSair(); }, 1000); }
-  function destroi() { if (!vivo) return; vivo = false; clearTimeout(dlg.tm); clearTimeout(dicaT); calaVoz(); document.body.classList.remove('lua-on', 'mar-on'); if (INT) INT.fecha(intO); cancelAnimationFrame(raf);
+  function destroi() { if (!vivo) return; vivo = false; paraSom(); clearTimeout(dlg.tm); clearTimeout(dicaT); calaVoz(); document.body.classList.remove('lua-on', 'mar-on'); if (INT) INT.fecha(intO); cancelAnimationFrame(raf);
     removeEventListener('keydown', kd, true); removeEventListener('keyup', ku, true); removeEventListener('resize', tam); removeEventListener('pointermove', pm); removeEventListener('pointerup', fimArr); removeEventListener('pointercancel', fimArr);
     salva(); cena.traverse(o => { o.geometry?.dispose?.(); [].concat(o.material || []).forEach(m => { m.map?.dispose?.(); m.dispose?.(); }); }); R.dispose(); R.forceContextLoss(); raiz.remove(); }
   const intO = { balao(u, n, x) { if (!tripu[u]) return false; const B = cab.visible ? avatarDe(u) : null; INT.balao(T, B && B.g.visible ? B.g : subG, n, x, B && B.g.visible ? 2.2 : 3.4); return true; }, meuBalao(x) { INT.balao(T, subG, 'Você', x, 3.4); }, podeT: () => estado === 'mar' };
   function recebe(m) { if (!vivo) return;
     if (m.t === 'mar_jogo') { if (MULTI && m.s) aplicaRemoto(m.s); return; }
     if (!MULTI) return;
+    if (m.t === 'emo') { const o = tripu[m.u]; if (!o) return; const g = mgOutros[m.u]; mostraEmo(g ? g.position : subG.position, m.e, o.n); tone(980, .06, 'triangle', .035); return; }
+    if (m.t === 'marb_mundo') { for (const v of m.b || []) poeBlocoMar(...v, false); return; }
+    if (m.t === 'marb_por') { const v = m.b || []; if (poeBlocoMar(...v, false)) tone(700, .03, 'triangle', .015); return; }
+    if (m.t === 'marb_tirar') { tiraBlocoMar(String(m.k || ''), false); return; }
     if (m.t === 'online') { if (estado === 'mar') atualizaOutros(); return; }
     if (m.t === 'pos' && m.z !== 'm') { if (tripu[m.u]) atualizaOutros(); return; }
     if (m.t === 'pos' && m.z === 'm') { if (estado !== 'mar') return; const ant = tripu[m.u]; poeTripu(m.u, m.p, m.q, (rede.online().find(x => x.u === m.u) || {}).n);
@@ -1679,28 +1709,30 @@ export function abrirMar(ctx) {
     interiores.set(g, R); return R; }
   function escondePetiscos(R) { R.petiscos.forEach(p => R.I.remove(p)); R.petiscos = []; const L = [[-4.4, -.8], [4.6, -3.8], [-1.2, -3.8], [4.8, 4], [-4.8, 4.2], [0, -2.5], [-2.6, 1.2], [1, 3.8]].sort(() => Math.random() - .5).slice(0, 3);
     for (const [x, z] of L) { const s = emojiSprite('🍤', .8); s.position.set(x, .5, z); R.I.add(s); R.petiscos.push(s); } }
-  function entraCasa(g) { const i = casas.indexOf(g), R = montaInterior(g, i < 0 ? 0 : i); flash(1, 250);
-    setTimeout(() => { escondidosPet = []; for (const c of cena.children) if (c.visible && !c.isLight && c !== R.I && c !== meuPet) { c.visible = false; escondidosPet.push(c); }
+  function entraCasa(g, at) { at = at || meuPet.position; pc.ator = at; const i = casas.indexOf(g), R = montaInterior(g, i < 0 ? 0 : i); flash(1, 250);
+    setTimeout(() => { escondidosPet = []; for (const c of cena.children) if (c.visible && !c.isLight && c !== R.I && c !== meuPet && c !== diverG) { c.visible = false; escondidosPet.push(c); }
       R.I.visible = true; pc.casa = R; luzCasa.position.set(R.X, R.H - .8, R.Z); luzCasa.intensity = 40; if (!R.petiscos.length) escondePetiscos(R);
-      meuPet.position.set(R.X, 0, R.Z + R.D / 2 - 1.4); pc.yaw = Math.PI; flash(0, 500); tone(880, .1, 'triangle', .04); setTimeout(() => tone(1175, .14, 'triangle', .04), 120);
-      legenda(`🏠 ${R.nome.replace(/^\S+\s/, '') || 'Casinha'}`, `${PETS[S.pet.t][0]} ${S.pet.n} achou 3 petiscos 🍤 escondidos? Procure!`); setTimeout(() => legenda(''), 3200); }, 260); }
+      at.x = R.X; at.y = 0; at.z = R.Z + R.D / 2 - 1.4; pc.yaw = Math.PI; if (at === eu) eu.yaw = 0; flash(0, 500); tone(880, .1, 'triangle', .04); setTimeout(() => tone(1175, .14, 'triangle', .04), 120);
+      legenda(`🏠 ${R.nome.replace(/^\S+\s/, '') || 'Casinha'}`, at === eu ? 'Ache os 3 petiscos 🍤 escondidos! Saia pela porta redonda.' : `${PETS[S.pet.t][0]} ${S.pet.n}: ache os 3 petiscos 🍤 escondidos!`); setTimeout(() => legenda(''), 3200); }, 260); }
   function saiCasa() { const R = pc.casa; if (!R) return; flash(1, 250); setTimeout(() => { R.I.visible = false; for (const c of escondidosPet) c.visible = true; escondidosPet = []; luzCasa.intensity = 0; pc.casa = null;
-      const p = portaDe(R.g), v = new T.Vector3().subVectors(p, R.g.getWorldPosition(new T.Vector3())).setY(0).normalize(); meuPet.position.set(p.x + v.x * 2.5, p.y + 1, p.z + v.z * 2.5); pc.yaw = Math.atan2(v.x, v.z); pc.cd = 2; flash(0, 500); }, 260); }
-  function ligaPetCam(on) { if (on && (!meuPet || !S.pet || estado !== 'mar')) return; if (!on && pc.casa) { saiCasa(); setTimeout(() => ligaPetCam(false), 300); return; }
+      const p = portaDe(R.g), v = new T.Vector3().subVectors(p, R.g.getWorldPosition(new T.Vector3())).setY(0).normalize(); const at = pc.ator || meuPet.position; at.x = p.x + v.x * 2.5; at.y = p.y + 1; at.z = p.z + v.z * 2.5; pc.yaw = Math.atan2(v.x, v.z); if (at === eu) eu.yaw = pc.yaw + Math.PI; pc.cd = 2; flash(0, 500); }, 260); }
+  function ligaPetCam(on) { if (on && (mg.on || !meuPet || !S.pet || estado !== 'mar')) return; if (!on && pc.casa) { saiCasa(); setTimeout(() => ligaPetCam(false), 300); return; }
     pc.on = on; const v = raiz.querySelector('.mar-cuida'); if (v) v.remove(); $('.mar-petcam').hidden = !on;
     if (on) { fovAntes = cam.fov; cam.fov = 72; cam.near = .05; pc.yaw = meuPet.rotation.y; dica(`🐾 Você é o ${S.pet.n}! ${toque ? 'Use a bolinha' : 'Use as setas'} para nadar. Entre pela porta das casas!`, 5000); }
     else { cam.fov = fovAntes; cam.near = vista ? .03 : .1; meuPet.visible = true; }
     cam.updateProjectionMatrix(); mostraBordo(); tone(on ? 880 : 520, .1, 'triangle', .04); }
+  function andaCasa(p, yaw, sp, dt, t) { const R = pc.casa; let nx = p.x + Math.sin(yaw) * sp * dt, nz = p.z + Math.cos(yaw) * sp * dt;
+      for (const g of [R]) { for (const s of R.sol) { const x0 = R.X + s.x, z0 = R.Z + s.z, hx = s.w / 2 + .35, hz = s.d / 2 + .35; if (Math.abs(nx - x0) < hx && Math.abs(nz - z0) < hz) { if (Math.abs(p.x - x0) >= hx) nx = p.x; else nz = p.z; } }
+      nx = Math.max(R.X - R.W / 2 + .5, Math.min(R.X + R.W / 2 - .5, nx)); nz = Math.max(R.Z - R.D / 2 + .5, Math.min(R.Z + R.D / 2 - .3, nz)); p.x = nx; p.z = nz; p.y = Math.abs(sp) > .1 ? Math.abs(Math.sin(t * 9)) * .08 : 0;
+      if (Math.hypot(R.bola.position.x + R.X - p.x, R.bola.position.z + R.Z - p.z) < .8 && Math.abs(sp) > .1) { R.bola.position.x += Math.sin(yaw) * .9; R.bola.position.z += Math.cos(yaw) * .9; R.bola.position.x = Math.max(-5.5, Math.min(5.5, R.bola.position.x)); R.bola.position.z = Math.max(-4.5, Math.min(4.5, R.bola.position.z)); tone(500, .06, 'triangle', .03); }
+      for (let k = R.petiscos.length - 1; k >= 0; k--) { const s = R.petiscos[k]; s.position.y = .5 + Math.sin(t * 3 + k) * .12; if (Math.hypot(s.position.x + R.X - p.x, s.position.z + R.Z - p.z) < .9) { R.I.remove(s); R.petiscos.splice(k, 1); if (S.pet) { S.pet.amor = (S.pet.amor || 0) + 1; salva(); } melodia([784, 1046]);
+        flutua('❤️', _lv.set(p.x, p.y + 1.2, p.z), .8); if (!R.petiscos.length) { legenda(mg.on ? '🎉 Você achou todos os petiscos!' : `🎉 ${S.pet.n} achou todos os petiscos!`, S.pet && !mg.on ? '❤️ +3 de amor' : '🍤🍤🍤'); setTimeout(() => legenda(''), 2600); } else dica(`🍤 Nhac! Faltam ${R.petiscos.length}.`); } }
+      if (nz > R.Z + R.D / 2 - .8 && Math.abs(nx - R.X) < 1.1 && sp > 0) saiCasa(); } }
   function petCamTick(dt, t) { if (!pc.on || !meuPet) return; const p = meuPet.position, R = pc.casa;
     const fw = (tec.w || tec.arrowup ? 1 : 0) - (tec.s || tec.arrowdown ? 1 : 0) - joy.y, vr = (tec.a || tec.arrowleft ? 1 : 0) - (tec.d || tec.arrowright ? 1 : 0) - joy.x, up = (tec[' '] || sobeT ? 1 : 0) - (tec.shift || tec.c || desceT ? 1 : 0);
     pc.yaw += Math.max(-1, Math.min(1, vr)) * dt * 2.2; const sp = Math.max(-.5, Math.min(1, fw)) * (R ? 3.2 : 6);
     let nx = p.x + Math.sin(pc.yaw) * sp * dt, nz = p.z + Math.cos(pc.yaw) * sp * dt;
-    if (R) { for (const s of R.sol) { const x0 = R.X + s.x, z0 = R.Z + s.z, hx = s.w / 2 + .35, hz = s.d / 2 + .35; if (Math.abs(nx - x0) < hx && Math.abs(nz - z0) < hz) { if (Math.abs(p.x - x0) >= hx) nx = p.x; else nz = p.z; } }
-      nx = Math.max(R.X - R.W / 2 + .5, Math.min(R.X + R.W / 2 - .5, nx)); nz = Math.max(R.Z - R.D / 2 + .5, Math.min(R.Z + R.D / 2 - .3, nz)); p.x = nx; p.z = nz; p.y = Math.abs(sp) > .1 ? Math.abs(Math.sin(t * 9)) * .08 : 0;
-      if (Math.hypot(R.bola.position.x + R.X - p.x, R.bola.position.z + R.Z - p.z) < .8 && Math.abs(sp) > .1) { R.bola.position.x += Math.sin(pc.yaw) * .9; R.bola.position.z += Math.cos(pc.yaw) * .9; R.bola.position.x = Math.max(-5.5, Math.min(5.5, R.bola.position.x)); R.bola.position.z = Math.max(-4.5, Math.min(4.5, R.bola.position.z)); tone(500, .06, 'triangle', .03); }
-      for (let k = R.petiscos.length - 1; k >= 0; k--) { const s = R.petiscos[k]; s.position.y = .5 + Math.sin(t * 3 + k) * .12; if (Math.hypot(s.position.x + R.X - p.x, s.position.z + R.Z - p.z) < .9) { R.I.remove(s); R.petiscos.splice(k, 1); S.pet.amor = (S.pet.amor || 0) + 1; salva(); melodia([784, 1046]);
-        flutua('❤️', _lv.set(p.x, p.y + 1.2, p.z), .8); if (!R.petiscos.length) { legenda(`🎉 ${S.pet.n} achou todos os petiscos!`, '❤️ +3 de amor'); setTimeout(() => legenda(''), 2600); } else dica(`🍤 Nhac! Faltam ${R.petiscos.length}.`); } }
-      if (nz > R.Z + R.D / 2 - .8 && Math.abs(nx - R.X) < 1.1 && sp > 0) saiCasa(); }
+    if (R) andaCasa(p, pc.yaw, sp, dt, t);
     else { for (const g of casas) { const c = g.position, dx = nx - c.x, dz = nz - c.z, d = Math.hypot(dx, dz); if (d < 4.6 && p.y < c.y + g.userData.topo) { nx = c.x + dx / d * 4.6; nz = c.z + dz / d * 4.6; } }
       const lx = nx - eu.x, lz = nz - eu.z, ld = Math.hypot(lx, lz); if (ld > 45) { nx = eu.x + lx / ld * 45; nz = eu.z + lz / ld * 45; }
       p.x = nx; p.z = nz; p.y = Math.max(chao(p.x, p.z) + .5, Math.min(SUP - 2, p.y + up * dt * 4)); foraDoSub(p);
@@ -1713,10 +1745,137 @@ export function abrirMar(ctx) {
   const redeM = add(new T.SphereGeometry(1, 20, 14), new T.MeshBasicMaterial({ color: '#7dff9a', wireframe: true, transparent: true, opacity: 0, depthWrite: false, fog: false }), 0, -999, 0);
   function lancaRede() { if (redeT > 0) return; redeT = 2.2; tone(440, .1, 'square', .04); setTimeout(() => tone(660, .14, 'square', .04), 120); dica('🥅 Rede lançada! Ela pega tudo que estiver pertinho.', 2500); }
   function redeTick(dt) { if (redeT <= 0) { redeM.material.opacity = 0; return; } redeT -= dt; const k = 1 - redeT / 2.2; redeM.position.set(eu.x, eu.y, eu.z); redeM.scale.setScalar(2 + k * 12); redeM.rotation.y += dt * 2; redeM.material.opacity = Math.max(0, Math.sin(k * Math.PI)) * .55; }
+  /* ================= turbo: aperta "para frente" 2x ================= */
+  let turbo = false, ultFrente = 0, joyArmado = true;
+  function tocaFrente() { const ag = performance.now(); if (ag - ultFrente < 420 && !turbo) { turbo = true; dica('🚀 TURBO!', 1400); tone(300, .25, 'sawtooth', .035); setTimeout(() => tone(600, .3, 'sawtooth', .03), 120); } ultFrente = ag; }
+  addEventListener('keydown', e => { const k = e.key.toLowerCase(); if ((k === 'w' || k === 'arrowup') && !e.repeat && estado === 'mar') tocaFrente(); }, true);
+  addEventListener('keyup', e => { const k = e.key.toLowerCase(); if (k === 'w' || k === 'arrowup') turbo = false; }, true);
+  function turboJoy() { if (joy.y < -.72) { if (joyArmado) { joyArmado = false; tocaFrente(); } } else if (joy.y > -.3) { joyArmado = true; if (turbo && !(tec.w || tec.arrowup)) turbo = false; } }
+  const vTurbo = () => turbo ? 2 : 1;
+
+  /* ================= mergulhador ou escafandro: sair do submarino nadando ================= */
+  const mg = { on: false, tipo: 'm', t: 0 }, sb = { x: 0, y: 0, z: 0, yaw: 0, v: 0, vr: 0 }; let diverG = null, vistaAntes = 0, mangueira = null;
+  const mgOutros = {};
+  function montaMergulhador(tipo, u) { const g = new T.Group(), corpo = new T.Group(); g.add(corpo); let B = null;
+    try { B = ctx.av && ctx.av.monta ? ctx.av.monta(u) : null; } catch (e) { B = null; }
+    if (!B) { B = { g: new T.Group() }; add(new T.CapsuleGeometry(.25, .55, 4, 10), M('#ff87ac'), 0, .65, 0, B.g); add(new T.SphereGeometry(.27, 14, 10), M('#f2c79c'), 0, 1.35, 0, B.g); }
+    const bx = new T.Box3().setFromObject(B.g), sz = new T.Vector3(); bx.getSize(sz); const H = 1.7, k = sz.y > .1 ? H / sz.y : 1; B.g.scale.multiplyScalar(k); B.g.position.y = -bx.min.y * k - H / 2; corpo.add(B.g);
+    const cab = H * .36, fr = .2;
+    if (tipo === 'e') { /* escafandro de latão */ const lat = M('#d4a017', { metalness: .75, roughness: .3 }), vid = new T.MeshStandardMaterial({ color: '#bff3ff', transparent: true, opacity: .55, roughness: .05, emissive: '#5fd4e8', emissiveIntensity: .3 });
+      add(new T.SphereGeometry(.36, 20, 16), lat, 0, cab, 0, corpo); add(new T.TorusGeometry(.32, .07, 8, 20), lat, 0, cab - .3, 0, corpo).rotation.x = Math.PI / 2;
+      for (const [a, s] of [[0, .17], [Math.PI / 2, .11], [-Math.PI / 2, .11]]) { const w = new T.Group(); w.rotation.y = a; w.position.y = cab; corpo.add(w); add(new T.CircleGeometry(s, 18), vid, 0, 0, .355, w); add(new T.TorusGeometry(s, .03, 6, 18), lat, 0, 0, .36, w); }
+      for (let i = 0; i < 6; i++) add(new T.SphereGeometry(.035, 6, 5), lat, Math.cos(i) * .3, cab - .28, Math.sin(i) * .3, corpo);
+      for (const s of [-1, 1]) add(new T.BoxGeometry(.24, .16, .36), M('#3a3f48', { metalness: .4 }), s * .14, -H / 2 + .08, .04, corpo);
+      const luz = add(new T.CylinderGeometry(.07, .09, .12, 10), M('#fff2c6', { emissive: '#ffd27a', emissiveIntensity: 1.4 }), 0, cab + .3, .22, corpo); luz.rotation.x = Math.PI / 2; }
+    else { /* mergulhador com máscara, cilindro e nadadeiras */ const am = M('#ffcf28', { roughness: .35, metalness: .3 });
+      add(new T.CylinderGeometry(.13, .13, .62, 14), am, 0, .05, -.24, corpo); add(new T.SphereGeometry(.13, 12, 8), am, 0, .36, -.24, corpo);
+      add(new T.BoxGeometry(.36, .17, .1), M('#142d59'), 0, cab + .02, fr, corpo); add(new T.PlaneGeometry(.3, .12), new T.MeshStandardMaterial({ color: '#7ff5ea', emissive: '#29d6cc', emissiveIntensity: .5, roughness: .05 }), 0, cab + .02, fr + .052, corpo);
+      add(new T.CylinderGeometry(.025, .025, .4, 6), M('#ff6b5e'), .16, cab + .2, fr - .05, corpo);
+      for (const s of [-1, 1]) { const n = add(new T.BoxGeometry(.2, .03, .5), M('#ff6b5e', { roughness: .5 }), s * .12, -H / 2 + .03, .22, corpo); n.userData.nad = s; } }
+    g.userData = { corpo, B, tipo }; return g; }
+  function animaMerg(g, t, nadando, dt) { const { corpo, B } = g.userData; corpo.rotation.x += ((nadando ? 1.15 : .15) - corpo.rotation.x) * Math.min(1, dt * 4);
+    const f = Math.sin(t * (nadando ? 9 : 3)) * (nadando ? .5 : .12); if (B.pE) B.pE.rotation.x = f; if (B.pD) B.pD.rotation.x = -f; if (B.bE) B.bE.rotation.x = -2.6 + f * .3; if (B.bD) B.bD.rotation.x = -2.6 - f * .3;
+    corpo.children.forEach(o => { if (o.userData.nad) o.rotation.x = f * .8 * o.userData.nad; }); }
+  function abreMergulho() { if (mg.on || pc.on || estado !== 'mar') return; const v = raiz.querySelector('.mar-pop.mg'); if (v) { v.remove(); return; }
+    const d = document.createElement('div'); d.className = 'mar-pop mg'; d.innerHTML = `<div class="cx"><h2>🤿 Sair nadando!</h2><div class="op"><button data-t="m"><b>🤿</b>Mergulhador<br><small>rápido, com nadadeiras</small></button><button data-t="e"><b>👨‍🚀</b>Escafandro<br><small>capacete de latão e lanterna</small></button></div><button class="nao">Ficar no submarino</button></div>`; raiz.append(d);
+    d.addEventListener('pointerdown', e => e.stopPropagation()); d.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; d.remove(); if (b.dataset.t) mergulha(b.dataset.t); }); }
+  function mergulha(tipo) { Object.assign(sb, { x: eu.x, y: eu.y, z: eu.z, yaw: eu.yaw, v: 0, vr: 0 }); mg.on = true; mg.tipo = tipo; mg.t = 0; vistaAntes = vista; if (vista) { vista = 0; aplicaVista(); }
+    if (diverG) cena.remove(diverG); diverG = montaMergulhador(tipo, euU); cena.add(diverG); const rx = Math.cos(eu.yaw), rz = -Math.sin(eu.yaw); eu.x += rx * 3.4; eu.z += rz * 3.4; eu.v = 0; eu.vr = 0; eu.vy = 0; camO.dist0 = camO.dist; camO.dist = 6;
+    if (tipo === 'e') { mangueira = new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(), new T.Vector3()]), new T.LineBasicMaterial({ color: '#ffcf28' })); cena.add(mangueira); }
+    for (let i = 0; i < 8; i++) setTimeout(() => bolha(eu.x, eu.y + 1, eu.z, 6, .8), i * 90); tone(500, .15, 'triangle', .04); setTimeout(() => tone(330, .2, 'triangle', .04), 140);
+    $('.mar-mgbar').hidden = false; ultCh = ''; mostraBordo(); dica(tipo === 'e' ? '👨‍🚀 Escafandro! Nade com as setas. Entre nas casas pela porta!' : '🤿 Mergulhador! Nade com as setas (2x para frente = turbo). Entre nas casas pela porta!', 5000); }
+  function voltaSub() { if (!mg.on) return; if (pc.casa) { saiCasa(); setTimeout(voltaSub, 320); return; } flash(1, 200);
+    setTimeout(() => { mg.on = false; if (diverG) { cena.remove(diverG); diverG = null; } if (mangueira) { cena.remove(mangueira); mangueira = null; } Object.assign(eu, { x: sb.x, y: sb.y, z: sb.z, yaw: sb.yaw, v: 0, vr: 0, vy: 0 }); camO.dist = camO.dist0 || 11; if (vistaAntes) { vista = 1; aplicaVista(); }
+      $('.mar-mgbar').hidden = true; ultCh = ''; mostraBordo(); flash(0, 500); tone(660, .1, 'triangle', .04); setTimeout(() => tone(880, .12, 'triangle', .04), 100); }, 210); }
+  function mergulhoTick(dt, t) { mg.t += dt;
+    if (!souPiloto() && pilotoOutro()) segue(dt, sb); subG.position.set(sb.x, sb.y + Math.sin(t * 1.4) * .08, sb.z); subG.rotation.set(0, sb.yaw, 0, 'YXZ'); subG.userData.hel.rotation.z += dt * 2;
+    const pf = peri.aberto || pausaLume() ? 0 : 1, fw = pf * ((tec.w || tec.arrowup ? 1 : 0) - (tec.s || tec.arrowdown ? 1 : 0) - joy.y), vira = pf * ((tec.a || tec.arrowleft ? 1 : 0) - (tec.d || tec.arrowright ? 1 : 0) - joy.x);
+    const up = pf * ((tec[' '] || sobeT ? 1 : 0) - (tec.shift || tec.c || desceT ? 1 : 0)); turboJoy();
+    if (pc.casa) { eu.yaw += Math.max(-1, Math.min(1, vira)) * dt * 2.4; const sp = Math.max(-.5, Math.min(1, fw)) * 4 * vTurbo(); andaCasa(eu, eu.yaw + Math.PI, sp, dt, t); eu.v = sp; frente(eu.yaw); }
+    else { const VMAX = (mg.tipo === 'm' ? 16 : 13) * vTurbo(); eu.v += (Math.max(-.5, Math.min(1, fw)) * VMAX - eu.v) * Math.min(1, dt * 3); eu.vr += (Math.max(-1, Math.min(1, vira)) * 2.2 - eu.vr) * Math.min(1, dt * 6); eu.vy += (up * 8 - eu.vy) * Math.min(1, dt * 3);
+      eu.yaw += eu.vr * dt; frente(eu.yaw); let nx = eu.x + fwd.x * eu.v * dt, nz = eu.z + fwd.z * eu.v * dt;
+      for (const s of solidos) { const dx = nx - s.x, dz = nz - s.z, d = Math.hypot(dx, dz), r = s.r + .5; if (d < r && eu.y < s.h + .5) { nx = s.x + dx / (d || 1) * r; nz = s.z + dz / (d || 1) * r; } }
+      const rr2 = Math.hypot(nx, nz); if (rr2 > 225) { nx *= 225 / rr2; nz *= 225 / rr2; }
+      if (temBloco(nx, eu.y - .5, nz) || temBloco(nx, eu.y + .5, nz)) { nx = eu.x; nz = eu.z; eu.v *= .3; }
+      eu.x = nx; eu.z = nz; eu.y += eu.vy * dt; if (temBloco(eu.x, eu.y - .9, eu.z)) { eu.y = (Math.floor((eu.y - .9) / UB) + 1) * UB + .9; eu.vy = Math.max(0, eu.vy); } const ch = chao(eu.x, eu.z) + .95; if (eu.y < ch) { eu.y += (ch - eu.y) * Math.min(1, dt * 10); eu.vy = Math.max(0, eu.vy); } if (eu.y > SUP - 1.5) { eu.y = SUP - 1.5; eu.vy = Math.min(0, eu.vy); }
+      const pv = _ov.set(eu.x, eu.y, eu.z); if (foraDoSub(pv)) { eu.x = pv.x; eu.y = pv.y; eu.z = pv.z; }
+      if (mg.t > 2.5 && Math.hypot(sb.x - eu.x, sb.z - eu.z) < 4.2 && Math.abs(sb.y - eu.y) < 3) { if (!mg.dicaSub) { mg.dicaSub = 1; dica('🚢 Toque em "Voltar ao submarino" para entrar.', 2500); } } else mg.dicaSub = 0;
+      pc.cd = Math.max(0, (pc.cd || 0) - dt); if (!pc.cd) for (const g of casas) { const d = portaDe(g); if (Math.hypot(d.x - eu.x, d.z - eu.z) < 2 && Math.abs(d.y + 1 - eu.y) < 2.6) { entraCasa(g, eu); break; } }
+      if (Math.abs(eu.v) > 3 && Math.random() < dt * 3) bolha(eu.x, eu.y + 1, eu.z, 1, .25); }
+    if (diverG) { diverG.position.set(eu.x, eu.y, eu.z); diverG.rotation.y = eu.yaw + Math.PI; animaMerg(diverG, t, Math.abs(eu.v) > .6, dt); }
+    if (mangueira && diverG) { const a = mangueira.geometry.attributes.position; a.setXYZ(0, sb.x, sb.y + 1, sb.z); a.setXYZ(1, eu.x, eu.y + .9, eu.z); a.needsUpdate = true; mangueira.geometry.computeBoundingSphere(); mangueira.visible = !pc.casa; } }
+  /* câmera dentro das casas (mergulhador): atrás dele, sem atravessar a parede */
+  function camCasaMerg() { const R = pc.casa; if (!R) return; const d = 3.4, px = eu.x - Math.sin(eu.yaw + Math.PI) * 0, b = _ov.set(eu.x + Math.sin(eu.yaw) * d, 2.6, eu.z + Math.cos(eu.yaw) * d);
+    b.x = Math.max(R.X - R.W / 2 + .3, Math.min(R.X + R.W / 2 - .3, b.x)); b.z = Math.max(R.Z - R.D / 2 + .3, Math.min(R.Z + R.D / 2 - .3, b.z)); cam.position.copy(b); cam.lookAt(eu.x, 1.1, eu.z); }
+  /* mergulhadores dos amigos */
+  function mgOutrosTick(dt, t) { for (const u in tripu) { const m = tripu[u], s = m.dv; let g = mgOutros[u];
+      if (!s) { if (g) { cena.remove(g); delete mgOutros[u]; } continue; } const [tp, x, y, z, yaw] = s.split(','); if (!g || g.userData.tipo !== tp) { if (g) cena.remove(g); g = mgOutros[u] = montaMergulhador(tp, u); cena.add(g); g.position.set(+x, +y, +z); }
+      const k = 1 - Math.exp(-dt * 8), px = g.position.x; g.position.x += (+x - g.position.x) * k; g.position.y += (+y - g.position.y) * k; g.position.z += (+z - g.position.z) * k; let dr = (+yaw + Math.PI) - g.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); g.rotation.y += dr * k;
+      const dentroX = +x > 1000; g.visible = pc.casa ? Math.abs(+x - pc.casa.X) < pc.casa.W && Math.abs(+z - pc.casa.Z) < pc.casa.D : !dentroX; animaMerg(g, t, Math.abs(g.position.x - px) > dt * .5, dt); }
+    for (const u in mgOutros) if (!tripu[u]) { cena.remove(mgOutros[u]); delete mgOutros[u]; } }
+
+  /* ================= radar maior e mais fácil de ler ================= */
+  let radarGrande = false;
+  $('.mar-radar').addEventListener('click', e => { e.stopPropagation(); radarGrande = !radarGrande; $('.mar-radar').classList.toggle('grande', radarGrande); tone(radarGrande ? 760 : 540, .06, 'triangle', .03); });
+
+  /* ================= carinhos: tchau, coração... ================= */
+  const EMOS = ['👋', '❤️', '😂', '👍', '🎉', '😮'];
+  function mandaEmo(e) { try { ctx.emo && ctx.emo(e); } catch (er) {} mostraEmo(diverG && mg.on ? diverG.position : subG.position, e, 'Você'); tone(880, .06, 'triangle', .04); }
+  function mostraEmo(p, e, quem) { flutua(e, _lv.set(p.x + (Math.random() - .5), p.y + 3, p.z + (Math.random() - .5)), 1.6); const el = document.createElement('div'); el.className = 'mar-emoeco'; el.innerHTML = `<b>${e}</b>${quem ? `<small>${String(quem).replace(/[<>&]/g, '')}</small>` : ''}`; raiz.append(el); setTimeout(() => el.remove(), 2200); }
+
+  /* ================= sons do fundo do mar (sem narração) ================= */
+  let AU = null;
+  function somOn() { try { return ctx.somOn ? ctx.somOn() : true; } catch (e) { return true; } }
+  function iniciaSom() { if (AU || !somOn()) { if (AU && AU.ac.state === 'suspended') AU.ac.resume(); return; } try { const ac = new (window.AudioContext || window.webkitAudioContext)(), mest = ac.createGain(); mest.gain.value = .5; mest.connect(ac.destination);
+      const ruido = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = ruido.getChannelData(0); let ult = 0; for (let i = 0; i < d.length; i++) { ult = (ult + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = ult * 3.5; }
+      const fonte = ac.createBufferSource(); fonte.buffer = ruido; fonte.loop = true; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420; const ga = ac.createGain(); ga.gain.value = .35; fonte.connect(lp).connect(ga).connect(mest); fonte.start();
+      const mot = ac.createOscillator(); mot.type = 'sawtooth'; mot.frequency.value = 55; const mlp = ac.createBiquadFilter(); mlp.type = 'lowpass'; mlp.frequency.value = 240; const mg2 = ac.createGain(); mg2.gain.value = 0; mot.connect(mlp).connect(mg2).connect(mest); mot.start();
+      AU = { ac, mest, mot, mg: mg2, lp, bolhaT: 1 }; } catch (e) { AU = null; } }
+  addEventListener('pointerdown', iniciaSom, true); addEventListener('keydown', iniciaSom, true);
+  function somTick(dt) { if (!AU) return; const on = somOn() && estado === 'mar' && !document.hidden; AU.mest.gain.value += ((on ? .5 : 0) - AU.mest.gain.value) * Math.min(1, dt * 3);
+    const v = mg.on ? 0 : Math.abs(eu.v); AU.mot.frequency.value = 45 + v * 4 * (turbo ? 1.4 : 1); AU.mg.gain.value += (Math.min(.22, v * .02) - AU.mg.gain.value) * Math.min(1, dt * 4); AU.lp.frequency.value = pc.casa ? 180 : 420;
+    AU.bolhaT -= dt; if (AU.bolhaT < 0 && on) { AU.bolhaT = .6 + Math.random() * 2.4; const n = 2 + (Math.random() * 3 | 0); for (let i = 0; i < n; i++) { const t0 = AU.ac.currentTime + i * .07, o = AU.ac.createOscillator(), g = AU.ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(400 + Math.random() * 500, t0); o.frequency.exponentialRampToValueAtTime(1200 + Math.random() * 600, t0 + .08); g.gain.setValueAtTime(.05, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + .1); o.connect(g).connect(AU.mest); o.start(t0); o.stop(t0 + .12); } } }
+  function paraSom() { if (AU) { try { AU.ac.close(); } catch (e) {} AU = null; } removeEventListener('pointerdown', iniciaSom, true); removeEventListener('keydown', iniciaSom, true); }
+  /* ================= construir no fundo do mar (como no Mooncraft) ================= */
+  const PECAS_MAR = [['coral', '🪸', 'Coral rosa', '#ff7fa8', {}], ['laranja', '🧡', 'Coral laranja', '#ff9a4a', {}], ['areia', '🏖️', 'Areia', '#eed49b', {}], ['pedra', '🪨', 'Pedra', '#8a8fa0', {}],
+    ['concha', '🐚', 'Concha', '#fff0f5', { metalness: .3, roughness: .25 }], ['alga', '🌿', 'Alga', '#3f9b4a', {}], ['cristal', '💎', 'Cristal', '#7ff5ea', { emissive: '#29d6cc', emissiveIntensity: .8, roughness: .1 }],
+    ['madeira', '🪵', 'Madeira', '#8a5a2a', {}], ['ouro', '🪙', 'Ouro', '#ffcf28', { metalness: .8, roughness: .25 }], ['vidro', '🫧', 'Vidro', '#bff3ff', { transparent: true, opacity: .45, roughness: .05 }],
+    ['esponja', '🧽', 'Esponja', '#ffe34f', { roughness: 1 }], ['perola', '⚪', 'Pérola', '#fbf7ff', { metalness: .2, roughness: .15, emissive: '#ffffff', emissiveIntensity: .15 }]];
+  const FORMAS_MAR = [['cubo', '⬛', 'Bloco'], ['meio', '▬', 'Meio'], ['pilar', '▮', 'Pilar'], ['cupula', '◓', 'Cúpula'], ['placa', '▯', 'Parede']];
+  const UB = 2, GEO_MAR = { cubo: new T.BoxGeometry(UB, UB, UB), meio: new T.BoxGeometry(UB, UB / 2, UB).translate(0, -UB / 4, 0), pilar: new T.CylinderGeometry(UB * .3, UB * .3, UB, 12), cupula: new T.SphereGeometry(UB / 2, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, -UB / 2, 0), placa: new T.BoxGeometry(UB, UB, UB * .2) };
+  const matMar = PECAS_MAR.map(([, , , c, o]) => M(c, o));
+  const blocosG = new T.Group(); cena.add(blocosG); const BLK = new Map(); const LSB = 'mar_blocos_' + usuario;
+  const cb = { on: false, peca: 0, forma: 0, giro: 0, tirar: false, desf: [] };
+  const guardaBlocos = () => ls.set(LSB, [...BLK.values()].map(b => b.v));
+  function poeBlocoMar(x, y, z, id, f, r, salvar = true) { const k = x + ',' + y + ',' + z; if (BLK.has(k)) return false; const i = PECAS_MAR.findIndex(p => p[0] === id); if (i < 0 || !GEO_MAR[f]) return false;
+    const m = new T.Mesh(GEO_MAR[f], matMar[i]); m.position.set((x + .5) * UB, (y + .5) * UB, (z + .5) * UB); m.rotation.y = (r & 3) * Math.PI / 2; m.userData.k = k; blocosG.add(m); BLK.set(k, { m, v: [x, y, z, id, f, r & 3] }); if (salvar && !MULTI) guardaBlocos(); return true; }
+  function tiraBlocoMar(k, salvar = true) { const b = BLK.get(k); if (!b) return false; blocosG.remove(b.m); BLK.delete(k); if (salvar && !MULTI) guardaBlocos(); return true; }
+  const temBloco = (x, y, z) => BLK.size > 0 && BLK.has(Math.floor(x / UB) + ',' + Math.floor(y / UB) + ',' + Math.floor(z / UB));
+  if (!MULTI) for (const v of ls.get(LSB, [])) poeBlocoMar(...v, false);
+  else setTimeout(() => { try { rede.enviar({ t: 'marb_ini' }); } catch (e) {} }, 300);
+  const rcB = new T.Raycaster(), ndcB = new T.Vector2();
+  function cliqueConstroi(ex, ey) { const r = cv.getBoundingClientRect(); ndcB.set((ex - r.left) / r.width * 2 - 1, -(ey - r.top) / r.height * 2 + 1); rcB.setFromCamera(ndcB, cam); rcB.far = 45;
+    const hb = rcB.intersectObjects(blocosG.children, false)[0];
+    if (cb.tirar) { if (!hb) return; const k = hb.object.userData.k, v = BLK.get(k).v; if (tiraBlocoMar(k)) { cb.desf.push({ op: 'tira', v }); if (MULTI) rede.enviar({ t: 'marb_tirar', k }); tone(300, .08, 'square', .03); bolha((v[0] + .5) * UB, (v[1] + .5) * UB, (v[2] + .5) * UB, 8, .6); } return; }
+    let ponto, nrm; if (hb) { ponto = hb.point; nrm = hb.face.normal.clone().transformDirection(hb.object.matrixWorld); } else { const ht = rcB.intersectObject(terreno, false)[0]; if (!ht) return; ponto = ht.point; nrm = ht.face ? ht.face.normal.clone() : new T.Vector3(0, 1, 0); }
+    const p = ponto.clone().addScaledVector(nrm, UB / 2).divideScalar(UB), x = Math.floor(p.x), y = Math.floor(p.y), z = Math.floor(p.z);
+    if (Math.hypot(x, z) * UB > 222 || (y + 1) * UB > SUP - 2) return; if (mg.on && Math.abs((x + .5) * UB - eu.x) < 1.3 && Math.abs((z + .5) * UB - eu.z) < 1.3 && Math.abs((y + .5) * UB - eu.y) < 1.8) return;
+    const P = PECAS_MAR[cb.peca], f = FORMAS_MAR[cb.forma][0];
+    if (poeBlocoMar(x, y, z, P[0], f, cb.giro)) { cb.desf.push({ op: 'poe', k: x + ',' + y + ',' + z }); if (cb.desf.length > 300) cb.desf.shift(); if (MULTI) rede.enviar({ t: 'marb_por', b: [x, y, z, P[0], f, cb.giro] }); tone(520 + cb.peca * 40, .06, 'triangle', .04); bolha((x + .5) * UB, (y + .5) * UB, (z + .5) * UB, 4, .5); } }
+  function desfazBloco() { const u = cb.desf.pop(); if (!u) return; if (u.op === 'poe') { if (tiraBlocoMar(u.k) && MULTI) rede.enviar({ t: 'marb_tirar', k: u.k }); } else { const v = u.v; if (poeBlocoMar(...v) && MULTI) rede.enviar({ t: 'marb_por', b: v }); } tone(440, .06, 'triangle', .03); }
+  function montaBarraCons() { const el = $('.mar-cons'); el.querySelector('.pal').innerHTML = PECAS_MAR.map((p, i) => `<button data-cp="${i}" class="${i === cb.peca && !cb.tirar ? 'on' : ''}" title="${p[2]}" style="--c:${p[3]}"><b>${p[1]}</b></button>`).join('');
+    el.querySelector('[data-c="forma"]').innerHTML = `<b>${FORMAS_MAR[cb.forma][1]}</b>${FORMAS_MAR[cb.forma][2]}`; el.querySelector('[data-c="tirar"]').classList.toggle('on', cb.tirar); }
+  function ligaConstroi(on) { cb.on = on; $('.mar-cons').hidden = !on; $('.mar-mira').hidden = !on; if (on) { montaBarraCons(); dica(toque ? '🧱 Toque onde quer colocar o bloco!' : '🧱 Clique onde quer colocar o bloco! (arraste para girar a câmera)', 4500); } tone(on ? 760 : 520, .08, 'triangle', .04); }
+  $('.mar-cons').addEventListener('pointerdown', e => e.stopPropagation());
+  $('.mar-cons').addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; b.blur();
+    if (b.dataset.cp != null) { cb.peca = +b.dataset.cp; cb.tirar = false; tone(600 + cb.peca * 30, .05, 'triangle', .03); }
+    else if (b.dataset.c === 'forma') cb.forma = (cb.forma + 1) % FORMAS_MAR.length; else if (b.dataset.c === 'giro') cb.giro = (cb.giro + 1) & 3;
+    else if (b.dataset.c === 'tirar') cb.tirar = !cb.tirar; else if (b.dataset.c === 'desf') desfazBloco(); else if (b.dataset.c === 'sai') { ligaConstroi(false); return; } montaBarraCons(); });
+  cv.addEventListener('pointerup', e => { if (!cb.on || !arr || Math.hypot(e.clientX - arr.x0, e.clientY - arr.y0) > 8) return; cliqueConstroi(e.clientX, e.clientY); });
   /* chegou a aventura atualizada por outro jogador: junta com a minha */
   const MAXK = ['m', 'e1', 'e2', 'e3', 'e4', 'anel', 'anel4', 'blocos'];
   function aplicaRemoto(s) { if (!s || typeof s !== 'object') return; const antes = JSON.stringify(S), cod = lumeCodigo(), pt = S.pet && S.pet.t;
-    for (const k in s) { if (k === 'voz') continue; const x = s[k], y = S[k];
+    for (const k in s) { if (k === 'voz' || k === 'pet') continue; const x = s[k], y = S[k];
       if (MAXK.includes(k) && typeof x === 'number') S[k] = Math.max(+y || 0, x);
       else if (Array.isArray(x) && Array.isArray(y)) { const st = new Set(y.map(v => JSON.stringify(v))); for (const v of x) if (!st.has(JSON.stringify(v))) y.push(v); }
       else if (!marPend || y === undefined) S[k] = x && typeof x === 'object' ? JSON.parse(JSON.stringify(x)) : x; }
@@ -1727,5 +1886,5 @@ export function abrirMar(ctx) {
   missao(); flash(0, 1200);
   /* se já tem gente no submarino, entra direto nele lá embaixo; senão faz a descida */
   if (ctx.jaNoMar) setTimeout(() => { flash(0, 900); chega(); }, 300); else setTimeout(comeca, 400);
-  return { destroi, volta, recebe, _dbg: { get pet() { return meuPet; }, saiCasa, pc, ligaPetCam, casas, portaDe, lancaRede, get redeT() { return redeT; }, S, eu, tec, npc, aneis, conchas, perolas, bau, moedaPos, get estado() { return estado; }, get perto() { return perto; }, pular: () => { viagem.t0 = performance.now() - DUR * 1000; }, conversa, proxima, missao, falaCom, cena, cam, tripu, cab, get meuLugar() { return meuLugar; }, trocaLugar, abreAssentos, abrePeri, fechaPeri, peri, olhar, get vista() { return vista; }, trocaVista, lume: { lotes, cris, teo, TEO_WP, abreObra, abrePets, adota, ping, cuida, abreCuida, outros, lumeOutro, get obra() { return obra; }, R, bairroG, e3: { pecas, cristaisMina, abreMaker, minera, abreMochila, BANCA, FG, JC, MP, get makerAberto() { return makerAberto; } }, e4: { blocos, aneis4, abreConstrucao, abreAtendimento, abreVeiculo, chamaVeic, get meuVeic() { return meuVeic; } }, get casaMinha() { return casaMinha; }, get meuPet() { return meuPet; }, BR, VIZ, ber, posicionaLume } } };
+  return { destroi, volta, recebe, _dbg: { mg, sb, mergulha, voltaSub, ligaConstroi, cliqueConstroi, BLK, get turbo() { return turbo; }, get pet() { return meuPet; }, saiCasa, pc, ligaPetCam, casas, portaDe, lancaRede, get redeT() { return redeT; }, S, eu, tec, npc, aneis, conchas, perolas, bau, moedaPos, get estado() { return estado; }, get perto() { return perto; }, pular: () => { viagem.t0 = performance.now() - DUR * 1000; }, conversa, proxima, missao, falaCom, cena, cam, tripu, cab, get meuLugar() { return meuLugar; }, trocaLugar, abreAssentos, abrePeri, fechaPeri, peri, olhar, get vista() { return vista; }, trocaVista, lume: { lotes, cris, teo, TEO_WP, abreObra, abrePets, adota, ping, cuida, abreCuida, outros, lumeOutro, get obra() { return obra; }, R, bairroG, e3: { pecas, cristaisMina, abreMaker, minera, abreMochila, BANCA, FG, JC, MP, get makerAberto() { return makerAberto; } }, e4: { blocos, aneis4, abreConstrucao, abreAtendimento, abreVeiculo, chamaVeic, get meuVeic() { return meuVeic; } }, get casaMinha() { return casaMinha; }, get meuPet() { return meuPet; }, BR, VIZ, ber, posicionaLume } } };
 }
