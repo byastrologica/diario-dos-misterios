@@ -21,7 +21,7 @@ const CSS = `
 .mar-missao i{font-style:normal;font-size:20px;opacity:.85}
 .mar-radar{position:absolute;left:10px;top:62px;width:150px;height:150px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 3px #142d59,0 6px 18px rgba(0,0,0,.45);cursor:pointer;transition:width .25s,height .25s;z-index:3}
 .mar-radar.grande{width:min(320px,70vw);height:min(320px,70vw)}
-.mar-mgbar{position:absolute;left:50%;top:70px;transform:translateX(-50%);z-index:4}.mar-mgbar[hidden],.mar-emos[hidden],.mar-cons[hidden],.mar-mira[hidden]{display:none}
+.mar-mgbar{position:absolute;left:50%;top:128px;transform:translateX(-50%);z-index:4}.mar-mgbar[hidden],.mar-emos[hidden],.mar-cons[hidden],.mar-mira[hidden]{display:none}
 .mar-mgbar button{font:inherit;font-size:18px;font-weight:900;border-radius:18px;border:3px solid #fff;background:linear-gradient(135deg,#ffcf28,#ffb21f);color:#142d59;padding:10px 18px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .mar-emos{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:6px;z-index:3;background:rgba(20,45,89,.6);padding:5px 8px;border-radius:999px}
 .mar-emos button{width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(255,255,255,.22);font-size:23px;cursor:pointer;padding:0}
@@ -98,7 +98,7 @@ const CSS = `
 .mar-cuida{position:absolute;left:78px;top:206px;display:flex;flex-direction:column;gap:8px;z-index:4;background:rgba(20,45,89,.82);border:3px solid #ffb3e6;border-radius:18px;padding:8px}
 .mar-copi{position:absolute;right:14px;bottom:24px;display:flex;flex-direction:column;gap:8px;align-items:center;z-index:3;background:rgba(20,45,89,.78);border:3px solid #7dff9a;border-radius:20px;padding:8px}.mar-copi[hidden],.mar-petcam[hidden]{display:none}
 .mar-copi b{font-size:13px;color:#7dff9a}.mar-copi button{width:74px;height:66px;border-radius:18px;border:3px solid #fff;background:linear-gradient(135deg,#2fc9a0,#7dff9a);font-size:28px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}.mar-copi button small{font-size:12px;font-weight:900;color:#142d59}
-.mar-petcam{position:absolute;left:50%;top:70px;transform:translateX(-50%);z-index:4}.mar-petcam button{font:inherit;font-size:18px;font-weight:900;border-radius:18px;border:3px solid #fff;background:linear-gradient(135deg,#ffcf28,#ffb21f);color:#142d59;padding:10px 18px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.mar-petcam{position:absolute;left:50%;top:128px;transform:translateX(-50%);z-index:4}.mar-petcam button{font:inherit;font-size:18px;font-weight:900;border-radius:18px;border:3px solid #fff;background:linear-gradient(135deg,#ffcf28,#ffb21f);color:#142d59;padding:10px 18px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 @media (pointer:coarse){.mar-copi{bottom:180px}}
 .mar-cuida h4{margin:0 0 2px;font-size:15px;text-align:center}
 .mar-cuida button{font:inherit;font-size:17px;font-weight:900;border-radius:14px;border:3px solid #fff;background:linear-gradient(135deg,#ff87ac,#ffb3e6);color:#142d59;padding:9px 14px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.3)}
@@ -385,8 +385,9 @@ export function abrirMar(ctx) {
     const luz = new T.PointLight('#7ff5ea', 2.2, 14, 1.5); luz.position.set(0, 1.5, .6); g.add(luz);
     g.userData.anima = t => { bat.rotation.y = Math.PI / 2 + Math.sin(t * 14) * .35; };
     return g; }
-  const rotulo = (txt, cor = '#142d59') => { const t = canvasTex(512, 96, (x, w, h) => { x.font = '900 46px Nunito,system-ui,"Segoe UI Emoji",sans-serif'; const lw = Math.min(w - 8, x.measureText(txt).width + 44); x.fillStyle = 'rgba(255,255,255,.92)'; rr(x, (w - lw) / 2, 8, lw, h - 16, 36); x.fill(); x.fillStyle = cor; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, w / 2, h / 2 + 2); });
-    const s = new T.Sprite(new T.SpriteMaterial({ map: t, depthTest: false, transparent: true })); s.scale.set(5.6, 1.05, 1); s.renderOrder = 10; return s; };
+  let rotulosOn = false; const rotulo = (txt, cor = '#142d59') => { const t = canvasTex(512, 96, (x, w, h) => { x.font = '900 46px Nunito,system-ui,"Segoe UI Emoji",sans-serif'; const lw = Math.min(w - 8, x.measureText(txt).width + 44); x.fillStyle = 'rgba(255,255,255,.92)'; rr(x, (w - lw) / 2, 8, lw, h - 16, 36); x.fill(); x.fillStyle = cor; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, w / 2, h / 2 + 2); });
+    const s = new T.Sprite(new T.SpriteMaterial({ map: t, depthTest: false, transparent: true })); s.scale.set(5.6, 1.05, 1); s.renderOrder = 10; rotulos.push(s); return s; };
+  const rotulos = [];
   const emojiSprite = (e, tamanho = 1.6) => { const t = canvasTex(128, 128, (x) => { x.font = '96px "Segoe UI Emoji","Apple Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(e, 64, 72); });
     const s = new T.Sprite(new T.SpriteMaterial({ map: t, depthTest: false, transparent: true })); s.scale.set(tamanho, tamanho, 1); s.renderOrder = 11; return s; };
   const npc = {}; for (const [id, f] of [['tita', criaTita], ['chef', criaChef], ['lontra', criaLontra]]) {
@@ -1572,6 +1573,7 @@ export function abrirMar(ctx) {
       $('.mp-prof').textContent = Math.max(0, Math.round(SUP - eu.y)) + ' m'; $('.mp-vel').textContent = Math.round(Math.abs(eu.v)); }
     else { const ay = eu.yaw + camO.y, dist = camO.dist * (cam.aspect < .9 ? 1.5 : 1), des = _v.set(eu.x + Math.sin(ay) * dist * Math.cos(camO.p), eu.y + 1.4 + dist * Math.sin(camO.p), eu.z + Math.cos(ay) * dist * Math.cos(camO.p));
       for (let k = 1; k <= 6; k++) { const f = k / 6, px = eu.x + (des.x - eu.x) * f, pz = eu.z + (des.z - eu.z) * f, py = eu.y + 1.4 + (des.y - eu.y - 1.4) * f, g = chao(px, pz) + 1.2; if (g > py) des.y += (g - py) / f; }
+      if (mg.on) for (let k = 2; k <= 8; k++) { const f = k / 8, px = eu.x + (des.x - eu.x) * f, pz = eu.z + (des.z - eu.z) * f, py = eu.y + 1.4 + (des.y - eu.y - 1.4) * f; if (solidos.some(q => Math.hypot(px - q.x, pz - q.z) < q.r + .4 && py < q.h + .5)) { const f2 = (k - 1) / 8; des.set(eu.x + (des.x - eu.x) * f2, eu.y + 1.4 + (des.y - eu.y - 1.4) * f2 + .8, eu.z + (des.z - eu.z) * f2); break; } }
       cam.position.lerp(des, 1 - Math.exp(-dt * 4)); const cc = chao(cam.position.x, cam.position.z) + 1; if (cam.position.y < cc) cam.position.y = cc; if (cam.position.y > SUP - 1) cam.position.y = SUP - 1;
       cam.lookAt(eu.x + fwd.x * 2, eu.y + 1, eu.z + fwd.z * 2); }
     if (foco) { cab.visible = false; subG.visible = false; const a = foco.a + Math.sin(t * .3) * .35, fr2 = cam.aspect < .9 ? 1.55 : 1; _lv.set(foco.x + Math.sin(a) * foco.r * fr2, foco.y + foco.alto * fr2, foco.z + Math.cos(a) * foco.r * fr2); if (!foco.p) foco.p = cam.position.clone(); foco.p.lerp(_lv, 1 - Math.exp(-dt * 3)); cam.position.copy(foco.p); cam.lookAt(foco.x, foco.y + foco.olha, foco.z); }
@@ -1623,6 +1625,7 @@ export function abrirMar(ctx) {
   let vivo = true, raf = 0, ult = performance.now();
   function laco(tm) { if (!vivo) return; raf = requestAnimationFrame(laco); const dt = Math.min(.05, (tm - ult) / 1000); ult = tm; const t = tm / 1000; U.uT.value = t;
     somTick(dt);
+    if (mg.on || pc.on) { const c = cam.position; for (const r of rotulos) { r.getWorldPosition(_ov); r.material.depthTest = true; r.material.opacity = Math.min(1, Math.max(0, (_ov.distanceTo(c) - 5) / 4)); } rotulosOn = true; } else if (rotulosOn) { rotulosOn = false; for (const r of rotulos) { r.material.depthTest = false; r.material.opacity = 1; } }
     if (estado === 'viagem') quadroViagem(dt, t); else if (estado === 'mar') { quadroMar(dt, t); redeTick(dt); mgOutrosTick(dt, t); if (pc.on) { petCamTick(dt, t); subG.visible = true; cab.visible = false; } if (mg.on && pc.casa) camCasaMerg(); }
     else if (estado === 'cor') { subG.position.set(P0.x, P0.y, P0.z); subG.rotation.set(0, t * .5, 0); subG.userData.hel.rotation.z += dt * 3; cam.position.set(P0.x + 7, P0.y + 1.5, P0.z + 7); cam.lookAt(P0.x, P0.y + .3, P0.z); }
     if (pc.casa) { cena.background.set('#3a2a1e'); cena.fog.color.set('#3a2a1e'); cena.fog.far = 400; } else agua(cam.position.y, cam.position.x, cam.position.z);
@@ -1709,12 +1712,12 @@ export function abrirMar(ctx) {
     interiores.set(g, R); return R; }
   function escondePetiscos(R) { R.petiscos.forEach(p => R.I.remove(p)); R.petiscos = []; const L = [[-4.4, -.8], [4.6, -3.8], [-1.2, -3.8], [4.8, 4], [-4.8, 4.2], [0, -2.5], [-2.6, 1.2], [1, 3.8]].sort(() => Math.random() - .5).slice(0, 3);
     for (const [x, z] of L) { const s = emojiSprite('🍤', .8); s.position.set(x, .5, z); R.I.add(s); R.petiscos.push(s); } }
-  function entraCasa(g, at) { at = at || meuPet.position; pc.ator = at; const i = casas.indexOf(g), R = montaInterior(g, i < 0 ? 0 : i); flash(1, 250);
-    setTimeout(() => { escondidosPet = []; for (const c of cena.children) if (c.visible && !c.isLight && c !== R.I && c !== meuPet && c !== diverG) { c.visible = false; escondidosPet.push(c); }
+  function entraCasa(g, at) { if (pc.casa || pc.trocando) return; pc.trocando = true; at = at || meuPet.position; pc.ator = at; const i = casas.indexOf(g), R = montaInterior(g, i < 0 ? 0 : i); flash(1, 250);
+    setTimeout(() => { pc.trocando = false; for (const c of cena.children) if (c.visible && !c.isLight && c !== R.I && c !== meuPet && c !== diverG) { c.visible = false; escondidosPet.push(c); }
       R.I.visible = true; pc.casa = R; luzCasa.position.set(R.X, R.H - .8, R.Z); luzCasa.intensity = 40; if (!R.petiscos.length) escondePetiscos(R);
       at.x = R.X; at.y = 0; at.z = R.Z + R.D / 2 - 1.4; pc.yaw = Math.PI; if (at === eu) eu.yaw = 0; flash(0, 500); tone(880, .1, 'triangle', .04); setTimeout(() => tone(1175, .14, 'triangle', .04), 120);
       legenda(`🏠 ${R.nome.replace(/^\S+\s/, '') || 'Casinha'}`, at === eu ? 'Ache os 3 petiscos 🍤 escondidos! Saia pela porta redonda.' : `${PETS[S.pet.t][0]} ${S.pet.n}: ache os 3 petiscos 🍤 escondidos!`); setTimeout(() => legenda(''), 3200); }, 260); }
-  function saiCasa() { const R = pc.casa; if (!R) return; flash(1, 250); setTimeout(() => { R.I.visible = false; for (const c of escondidosPet) c.visible = true; escondidosPet = []; luzCasa.intensity = 0; pc.casa = null;
+  function saiCasa() { const R = pc.casa; if (!R || pc.trocando) return; pc.trocando = true; flash(1, 250); setTimeout(() => { pc.trocando = false; R.I.visible = false; for (const c of escondidosPet) c.visible = true; escondidosPet = []; luzCasa.intensity = 0; pc.casa = null;
       const p = portaDe(R.g), v = new T.Vector3().subVectors(p, R.g.getWorldPosition(new T.Vector3())).setY(0).normalize(); const at = pc.ator || meuPet.position; at.x = p.x + v.x * 2.5; at.y = p.y + 1; at.z = p.z + v.z * 2.5; pc.yaw = Math.atan2(v.x, v.z); if (at === eu) eu.yaw = pc.yaw + Math.PI; pc.cd = 2; flash(0, 500); }, 260); }
   function ligaPetCam(on) { if (on && (mg.on || !meuPet || !S.pet || estado !== 'mar')) return; if (!on && pc.casa) { saiCasa(); setTimeout(() => ligaPetCam(false), 300); return; }
     pc.on = on; const v = raiz.querySelector('.mar-cuida'); if (v) v.remove(); $('.mar-petcam').hidden = !on;
