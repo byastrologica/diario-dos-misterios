@@ -83,6 +83,10 @@ const CSS = `
 .mk-rec button:disabled{background:#ddd;color:#888;cursor:default}.mk-rec.feito{opacity:.7}
 @media (max-height:520px){.mar-ferr{left:50%;top:8px;transform:translateX(-50%);flex-direction:row;gap:8px}.mar-ferr .mar-bt{width:44px;height:44px;font-size:21px}.mar-cuida{left:50%;top:60px;transform:translateX(-50%)}}
 .mar-cuida{position:absolute;left:78px;top:206px;display:flex;flex-direction:column;gap:8px;z-index:4;background:rgba(20,45,89,.82);border:3px solid #ffb3e6;border-radius:18px;padding:8px}
+.mar-copi{position:absolute;right:14px;bottom:24px;display:flex;flex-direction:column;gap:8px;align-items:center;z-index:3;background:rgba(20,45,89,.78);border:3px solid #7dff9a;border-radius:20px;padding:8px}.mar-copi[hidden],.mar-petcam[hidden]{display:none}
+.mar-copi b{font-size:13px;color:#7dff9a}.mar-copi button{width:74px;height:66px;border-radius:18px;border:3px solid #fff;background:linear-gradient(135deg,#2fc9a0,#7dff9a);font-size:28px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}.mar-copi button small{font-size:12px;font-weight:900;color:#142d59}
+.mar-petcam{position:absolute;left:50%;top:70px;transform:translateX(-50%);z-index:4}.mar-petcam button{font:inherit;font-size:18px;font-weight:900;border-radius:18px;border:3px solid #fff;background:linear-gradient(135deg,#ffcf28,#ffb21f);color:#142d59;padding:10px 18px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+@media (pointer:coarse){.mar-copi{bottom:180px}}
 .mar-cuida h4{margin:0 0 2px;font-size:15px;text-align:center}
 .mar-cuida button{font:inherit;font-size:17px;font-weight:900;border-radius:14px;border:3px solid #fff;background:linear-gradient(135deg,#ff87ac,#ffb3e6);color:#142d59;padding:9px 14px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.3)}
 .mar-pop{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:3vh;background:linear-gradient(transparent 40%,rgba(10,30,60,.7));z-index:6}
@@ -145,6 +149,8 @@ const semEmoji = s => String(s).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u
 export function abrirMar(ctx) {
   const { T, tone = () => {}, onSair, usuario = 'eu' } = ctx;
   const rede = ctx.rede || null, INT = ctx.int || null;
+  /* multiplayer: todos jogam a mesma aventura (guardada no servidor); individual: progresso próprio, sem ver ninguém */
+  const MULTI = !!rede && ctx.modo !== 'solo';
   document.body.classList.add('lua-on', 'mar-on');
   if (!document.getElementById('marcss')) { const st = document.createElement('style'); st.id = 'marcss'; st.textContent = CSS; document.head.append(st); }
   const raiz = document.createElement('div'); raiz.className = 'mar'; raiz.setAttribute('role', 'dialog'); raiz.setAttribute('aria-label', 'Maré-Lume');
@@ -158,6 +164,8 @@ export function abrirMar(ctx) {
    <div class="mar-peri" hidden><canvas width="512" height="512"></canvas><i class="cruz"></i><p>🔭 O parque lá em cima! Arraste para girar.</p><div><button class="mar-bt" data-b="perizoom">🔍 Aproximar</button><button class="mar-bt am" data-b="perifecha">✖ Fechar</button></div></div>
    <div class="mar-joy" hidden><i></i></div>
    <div class="mar-ctl" hidden><div><button data-k="luz" aria-label="Farol" hidden>🔦</button><button data-k="sobe" aria-label="Subir">⬆️</button></div><div><button data-k="buzina" aria-label="Buzina de bolhas">🫧</button><button data-k="desce" aria-label="Descer">⬇️</button></div></div>
+   <div class="mar-copi" hidden><b>Ajude o piloto!</b><button data-b="rede">🥅<small>Rede</small></button><button data-b="csonar">📡<small>Sonar</small></button><button data-b="cbolha">🫧<small>Bolhas</small></button></div>
+   <div class="mar-petcam" hidden><button data-b="petsai">🚢 Voltar ao submarino</button></div>
    <div class="mar-dlg" hidden><div class="ret"></div><div class="tx"></div><button class="nx" aria-label="Continuar">▶</button></div>
    <button class="mar-bt mar-pula" data-b="pula" hidden>Pular ⏩</button>
    <div class="mar-flash"></div>`;
@@ -171,8 +179,10 @@ export function abrirMar(ctx) {
   addEventListener('resize', tam); tam();
   const ls = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
   const LS = 'mar_' + usuario;
-  const S = Object.assign({ m: 0, anel: 0, conchas: [], perolas: [], moedas: [], cor: -1, farol: false, faisca: false, voz: true, e1: 0, e2: 0, cris: [], ferr: false, casa: null, viz: [], pet: null, med: [] }, ls.get(LS, {}));
-  const salva = () => ls.set(LS, S);
+  const S = Object.assign({ m: 0, anel: 0, conchas: [], perolas: [], moedas: [], cor: -1, farol: false, faisca: false, voz: true, e1: 0, e2: 0, cris: [], ferr: false, casa: null, viz: [], pet: null, med: [] }, MULTI && ctx.jogo ? JSON.parse(JSON.stringify(ctx.jogo)) : ls.get(LS, {}));
+  if (MULTI) { const v = ls.get(LS, {}).voz; S.voz = v == null ? true : v; }
+  let marPend = 0, marT = 0;
+  const salva = () => { if (!MULTI) { ls.set(LS, S); return; } marPend = 1; clearTimeout(marT); marT = setTimeout(() => { marPend = 0; try { rede.enviar({ t: 'mar_s', s: S }); } catch (e) {} }, 250); };
   /* voz: tudo que aparece escrito também é falado */
   /* sem narração no submarino: os textos só aparecem na tela */
   const fala = () => {};
@@ -305,7 +315,7 @@ export function abrirMar(ctx) {
     CARD.forEach(c => { const a = t * c.w + c.f, cx = c.x + Math.cos(a) * c.r, cz = c.z + Math.sin(a) * c.r, cy = Math.max(chao(cx, cz) + 4, c.y + Math.sin(t * .3 + c.f) * 3); fw.set(-Math.sin(a) * Math.sign(c.w), 0, Math.cos(a) * Math.sign(c.w));
       const yaw = Math.atan2(-fw.x, -fw.z);
       for (let i = 0; i < c.n; i++) { const o = offs[k]; _e.set(0, yaw + Math.sin(t * 6 + o[3]) * .15, 0); _q.setFromEuler(_e);
-        _m4.compose(_v.set(cx + o[0] + Math.sin(t + o[3]) * .5, cy + o[1] + Math.sin(t * 1.3 + o[3]) * .4, cz + o[2]), _q, _s.set(1, 1, 1)); peixes.setMatrixAt(k++, _m4); } });
+        _v.set(cx + o[0] + Math.sin(t + o[3]) * .5, cy + o[1] + Math.sin(t * 1.3 + o[3]) * .4, cz + o[2]); if (Math.abs(_v.x - eu.x) < 8 && Math.abs(_v.z - eu.z) < 8) foraDoSub(_v); _m4.compose(_v, _q, _s.set(1, 1, 1)); peixes.setMatrixAt(k++, _m4); } });
     peixes.instanceMatrix.needsUpdate = true; }
 
   /* ================= personagens ================= */
@@ -519,6 +529,12 @@ export function abrirMar(ctx) {
     add(new T.SphereGeometry(.07, 12, 8), new T.MeshBasicMaterial({ color: '#fff3c4', toneMapped: false }), 0, .78, -.5, g);
     g.scale.setScalar(CAB_ESC); return g; }
   const cab = criaCabine();
+  /* bichos e peixes não entram no submarino: empurra para fora de um ovo em volta dele */
+  const OVO = (() => { const b = new T.Box3().setFromObject(cab), b2 = new T.Box3().setFromObject(subG), sz = new T.Vector3(), s2 = new T.Vector3(); b.getSize(sz); b2.getSize(s2); return { lx: Math.max(sz.x, s2.x) / 2 + 1.1, ly: Math.max(sz.y, s2.y) / 2 + .9, lz: Math.max(sz.z, s2.z) / 2 + 1.1 }; })();
+  const _ov = new T.Vector3();
+  function foraDoSub(p) { const dx = p.x - subG.position.x, dy = p.y - subG.position.y, dz = p.z - subG.position.z, c = Math.cos(eu.yaw), s = Math.sin(eu.yaw);
+    const lx = dx * c - dz * s, lz = dx * s + dz * c, k = Math.hypot(lx / OVO.lx, dy / OVO.ly, lz / OVO.lz); if (k >= 1 || k < 1e-4) return false;
+    const f = 1 / k; const nx = lx * f, nz = lz * f; p.x = subG.position.x + nx * c + nz * s; p.z = subG.position.z - nx * s + nz * c; p.y = subG.position.y + dy * f; return true; }
   /* ================= um submarino só, de todo mundo (como o gira-gira, a lua e o balão) =================
      Quem está no fundo do mar está dentro dele. Banco 0 pilota; os outros 3 passeiam. Quem pilota manda a posição. */
   const tripu = {}; let meuLugar = Math.max(0, Math.min(3, Number.isInteger(ctx.lugar) ? ctx.lugar : 0)); const olhar = { y: 0, p: -.05, solto: 0 };
@@ -534,13 +550,12 @@ export function abrirMar(ctx) {
   const souPiloto = () => meuLugar === 0;
   function poeTripu(u, p, q, n) { if (!q || q[7] !== 'sub') return; const antes = tripu[u], nome = nomeDe(n, u);
     const t = tripu[u] = { lugar: Math.max(0, Math.min(3, Math.round(+q[2] || 0))), ly: +q[3] || 0, lp: +q[4] || 0, n: nome, x: p ? +p[0] : 0, z: p ? +p[1] : 0, y: +q[0] || 5, yaw: +q[1] || 0, luz: +q[6] || 0 };
-    lumeOutro(u, q[5], nome);
     if (!antes) { log(`🫧 ${nome} entrou no submarino!`); tone(660, .1, 'triangle', .04); }
     else if (antes.lugar !== t.lugar && t.lugar === 0) log(`🧑‍✈️ ${nome} agora está pilotando`);
     /* dois no mesmo banco: quem tem o nome "maior" troca para um banco livre */
     if (t.lugar === meuLugar && u < euU) { const oc = ocupados(); const livre = [0, 1, 2, 3].find(i => !oc.has(i)); if (livre != null) { meuLugar = livre; ultCh = ''; mostraBordo(); dica(livre === 0 ? 'Esse banco já estava ocupado: agora você pilota!' : 'Esse banco já estava ocupado: você foi para outro lugar!'); } } }
   function tiraTripu(u) { const t = tripu[u]; if (!t) return; delete tripu[u]; lumeSai(u); if (avs[u]) avs[u].g.visible = false; log(`🏝️ ${t.n} voltou para o parque`); }
-  function atualizaOutros() { if (!rede) return; const vivos = new Set();
+  function atualizaOutros() { if (!rede || !MULTI) return; const vivos = new Set();
     for (const p of rede.online()) { if (p.u === euU || p.z !== 'm' || !p.q || p.q[7] !== 'sub') continue; vivos.add(p.u); poeTripu(p.u, p.p, p.q, p.n); }
     for (const u in tripu) if (!vivos.has(u)) tiraTripu(u); }
   /* quem não pilota vai junto: o submarino segue o que o piloto manda */
@@ -760,7 +775,7 @@ export function abrirMar(ctx) {
     if (ex && ex.q) g.add(quiosqueModelo(ex.q.est, ex.q.c, fr));
     if (ex && ex.v) { const v = veiculoModelo(ex.v.t, ex.v.c); v.position.set(-5.6, .25, 1.2); v.rotation.y = .6; g.add(v); anim.push(v.userData.anima); }
     if (nome) { const r = rotulo(nome); r.position.y = topo + 2.6; g.add(r); }
-    fundir(g); g.userData = { topo, fr, anima: t => anim.forEach(a => a(t)) }; return g; }
+    fundir(g); g.userData = { topo, fr, nome, anima: t => anim.forEach(a => a(t)) }; return g; }
   /* junta as peças paradas de mesma cor numa malha só (menos trabalho para o celular) */
   const _mf = new T.Matrix4();
   function fundir(g) { const grupos = new Map(); g.updateMatrixWorld(true); const inv = new T.Matrix4().copy(g.matrixWorld).invert();
@@ -856,7 +871,7 @@ export function abrirMar(ctx) {
   const giftBits = () => (S.viz.includes('coralino') ? 1 : 0) | (S.viz.includes('mare') ? 2 : 0) | (S.viz.includes('nara') ? 4 : 0) | (S.ferr3 && S.ferr3.includes('luminaria') ? 8 : 0);
   const meuNome = () => { try { return nomeDe(null, euU) || usuario; } catch (e) { return usuario; } };
   function refazCasa() { tiraCasa(casaMinha, solidoMinha); casaMinha = null; solidoMinha = null; if (!S.casa) return; const L = lotes[S.casa.l];
-    casaMinha = casaModelo(S.casa.f, S.casa.c, S.casa.e, giftBits(), '🏠 Casa de ' + meuNome(), { q: S.quiosque, v: (S.e4 || 0) >= 6 ? S.veiculo : null }); solidoMinha = poeCasa(casaMinha, L.x, L.z); }
+    casaMinha = casaModelo(S.casa.f, S.casa.c, S.casa.e, giftBits(), (MULTI ? '🏠 Casa da Turma' : '🏠 Casa de ' + meuNome()), { q: S.quiosque, v: (S.e4 || 0) >= 6 ? S.veiculo : null }); solidoMinha = poeCasa(casaMinha, L.x, L.z); }
   const casaPos = () => S.casa ? lotes[S.casa.l].pos : new T.Vector3(BR.x, ber.y + 4, BR.z);
 
   /* ---------- casas e bichinhos dos amigos (vêm junto com a posição do submarino) ---------- */
@@ -928,7 +943,7 @@ export function abrirMar(ctx) {
       const op = b.closest('.op'); if (op) { obra[op.dataset.g] = +b.dataset.v; marca(); previewObra(); tone(520 + (+b.dataset.v) * 90, .07, 'triangle', .04); return; }
       if (b.classList.contains('ok')) { d.remove(); confirmaObra(); } else { d.remove(); cancelaObra(); } }); }
   let previa = null, previaS = null;
-  function previewObra() { tiraCasa(previa, previaS); const L = lotes[obra.l]; previa = casaModelo(obra.f, obra.c, obra.e, giftBits(), '🏠 Casa de ' + meuNome()); previaS = poeCasa(previa, L.x, L.z); }
+  function previewObra() { tiraCasa(previa, previaS); const L = lotes[obra.l]; previa = casaModelo(obra.f, obra.c, obra.e, giftBits(), (MULTI ? '🏠 Casa da Turma' : '🏠 Casa de ' + meuNome())); previaS = poeCasa(previa, L.x, L.z); }
   function cancelaObra() { tiraCasa(previa, previaS); previa = null; obra = null; foco = null; if (casaMinha) casaMinha.visible = true; lumeMissao(); }
   function confirmaObra() { const o = obra; tiraCasa(previa, previaS); previa = null; obra = null; S.casa = { l: o.l, f: o.f, c: o.c, e: o.e }; salva(); refazCasa(); ultCh = '';
     casaMinha.scale.y = .02; obraAnim = 1.4; const L = lotes[o.l]; for (let i = 0; i < 7; i++) setTimeout(() => { bolha(L.x + (Math.random() - .5) * 8, L.y + 1, L.z + (Math.random() - .5) * 8, 12, 2); tone(300 + i * 80, .07, 'square', .03); }, i * 180);
@@ -965,7 +980,7 @@ export function abrirMar(ctx) {
     else { for (let i = 0; i < 3; i++) setTimeout(() => meuPet && flutua('❤️', _lv.set(meuPet.position.x + (Math.random() - .5), meuPet.position.y + 1.2, meuPet.position.z + (Math.random() - .5)), .8), i * 160); petEst.pula = .4; tone(1046, .12, 'triangle', .04); }
     S.pet.amor = (S.pet.amor || 0) + 1; salva(); const h = $('.mar-cuida h4'); if (h) h.textContent = `${PETS[S.pet.t][0]} ${S.pet.n} ❤️ ${S.pet.amor}`; }
   function abreCuida() { const v = raiz.querySelector('.mar-cuida'); if (v) { v.remove(); return; } if (!S.pet) return;
-    const d = document.createElement('div'); d.className = 'mar-cuida'; d.innerHTML = `<h4>${PETS[S.pet.t][0]} ${S.pet.n} ❤️ ${S.pet.amor || 0}</h4><button data-b="comer">🍤 Comida</button><button data-b="brincar">🫧 Brincar</button><button data-b="carinho">❤️ Carinho</button>`; raiz.append(d); }
+    const d = document.createElement('div'); d.className = 'mar-cuida'; d.innerHTML = `<h4>${PETS[S.pet.t][0]} ${S.pet.n} ❤️ ${S.pet.amor || 0}</h4><button data-b="comer">🍤 Comida</button><button data-b="brincar">🫧 Brincar</button><button data-b="carinho">❤️ Carinho</button><button data-b="petcam">📷 Virar o bichinho</button>`; raiz.append(d); }
 
   /* ---------- sonar ---------- */
   const sonarAnel = add(new T.TorusGeometry(1, .12, 6, 40), new T.MeshBasicMaterial({ color: '#7ff5ea', transparent: true, opacity: 0, depthWrite: false, fog: false }), 0, -999, 0); sonarAnel.rotation.x = Math.PI / 2; let sonarT = 1, sonarV = 0;
@@ -1020,19 +1035,19 @@ export function abrirMar(ctx) {
       else if (d <= .6 && dSub < 12) { teo.wi++; tone(660 + teo.wi * 70, .08, 'triangle', .04); if (teo.wi >= TEO_WP.length) { S.e1 = 2; salva(); posicionaLume(); missao(); conversa(DL.teoChegou); } }
       else if (dSub >= 20) { teo.chama -= dt; if (teo.chama < 0) { teo.chama = 7; dica('💜 O Téo está esperando você! Siga a seta.'); } } }
     /* lumicristais */
-    if (S.e1 === 3) { for (const c of cris) if (c.g.visible && c.pos.distanceTo(P) < 4.8) { S.cris.push(c.i); salva(); c.g.visible = false; c.c.visible = false; bolha(c.pos.x, c.pos.y, c.pos.z, 24, 2); melodia([1046, 1318]); flutua('💎', _lv.copy(c.pos));
+    if (S.e1 === 3) { for (const c of cris) if (c.g.visible && c.pos.distanceTo(P) < 4.8 * alc()) { S.cris.push(c.i); salva(); c.g.visible = false; c.c.visible = false; bolha(c.pos.x, c.pos.y, c.pos.z, 24, 2); melodia([1046, 1318]); flutua('💎', _lv.copy(c.pos));
         const n = S.cris.length; if (n >= 5) { S.e1 = 4; salva(); conversa([['bot', 'Bip bip! 🥅 Cinco lumicristais na rede! Leve para a Lumi.']]); } else { legenda(`🥅 Pegou um lumicristal!`, `Faltam ${5 - n}`); setTimeout(() => legenda(''), 1800); } missao(); }
       sonarT -= dt; if (sonarT < 0) { const a = sonarAlvo(), dd = a ? Math.hypot(a.pos.x - eu.x, a.pos.z - eu.z) : 99; sonarT = Math.max(.35, Math.min(2.6, dd / 22)); ping(false); } }
     if (sonarV > 0) { sonarV -= dt * .9; const k = 1 - sonarV; sonarAnel.position.set(eu.x, eu.y, eu.z); sonarAnel.scale.setScalar(1 + k * 22); sonarAnel.material.opacity = Math.max(0, sonarV) * .7; } else sonarAnel.material.opacity = 0;
     /* meu bichinho nada junto */
-    if (meuPet) { const lado = petEst.brinca > 0 ? _lv.set(Math.cos(t * 5) * 3.5, 1.5 + Math.sin(t * 7), Math.sin(t * 5) * 3.5) : _lv.set(-Math.cos(eu.yaw) * 3.2, .6 + Math.sin(t * 2.4) * .35, Math.sin(eu.yaw) * 3.2);
+    if (meuPet && !pc.on) { const lado = petEst.brinca > 0 ? _lv.set(Math.cos(t * 5) * 3.5, 1.5 + Math.sin(t * 7), Math.sin(t * 5) * 3.5) : _lv.set(-Math.cos(eu.yaw) * 3.2, .6 + Math.sin(t * 2.4) * .35, Math.sin(eu.yaw) * 3.2);
       const alvoP = _lv2.set(eu.x + lado.x, eu.y + lado.y, eu.z + lado.z); petEst.brinca -= dt; petEst.pula = Math.max(0, petEst.pula - dt);
-      const ant = _lv3.copy(meuPet.position); meuPet.position.lerp(alvoP, 1 - Math.exp(-dt * (petEst.brinca > 0 ? 6 : 2.4))); meuPet.position.y += Math.sin(petEst.pula * 10) * petEst.pula * .6;
+      const ant = _lv3.copy(meuPet.position); meuPet.position.lerp(alvoP, 1 - Math.exp(-dt * (petEst.brinca > 0 ? 6 : 2.4))); meuPet.position.y += Math.sin(petEst.pula * 10) * petEst.pula * .6; foraDoSub(meuPet.position);
       const mv = alvoP.sub(ant); if (mv.lengthSq() > .01) meuPet.rotation.y = Math.atan2(mv.x, mv.z); meuPet.userData.anima(t);
       if (petEst.brinca > 0 && Math.random() < dt * 10) bolha(meuPet.position.x, meuPet.position.y, meuPet.position.z, 1, .4); }
     /* bichinhos dos amigos */
     let k = 0; for (const u in outros) { const o = outros[u]; if (!o.pet) continue; k++; const s = k % 2 ? 1 : -1, tr = 3.5 + Math.ceil(k / 2) * 2;
-      const alvoO = _lv.set(eu.x - fwd.x * tr + Math.cos(eu.yaw) * s * 1.8, eu.y + .8 + Math.sin(t * 2 + k) * .3, eu.z - fwd.z * tr - Math.sin(eu.yaw) * s * 1.8); o.pet.position.lerp(alvoO, 1 - Math.exp(-dt * 2)); o.pet.rotation.y = eu.yaw + Math.PI; o.pet.userData.anima(t); }
+      const alvoO = _lv.set(eu.x - fwd.x * tr + Math.cos(eu.yaw) * s * 1.8, eu.y + .8 + Math.sin(t * 2 + k) * .3, eu.z - fwd.z * tr - Math.sin(eu.yaw) * s * 1.8); o.pet.position.lerp(alvoO, 1 - Math.exp(-dt * 2)); foraDoSub(o.pet.position); o.pet.rotation.y = eu.yaw + Math.PI; o.pet.userData.anima(t); }
     /* emojis flutuando */
     for (let i = flutuantes.length - 1; i >= 0; i--) { const f = flutuantes[i]; f.t += dt; f.s.position.y += dt * 1.2; f.s.material.opacity = Math.max(0, 1 - f.t / 1.5); if (f.t > 1.5) { cena.remove(f.s); f.s.material.map.dispose(); f.s.material.dispose(); flutuantes.splice(i, 1); } }
     /* levar o bichinho para casa */
@@ -1216,7 +1231,7 @@ export function abrirMar(ctx) {
     /* biomas descobertos */
     if (S.e2 >= 4 && estado === 'mar' && !dlg.at) for (const b of BIOMAS) if (!S.bio.includes(b.id) && Math.hypot(b.x - eu.x, b.z - eu.z) < b.r) { S.bio.push(b.id); salva(); legenda(`📍 ${b.ic} ${b.n}`, `Bioma descoberto! (${S.bio.length} de ${BIOMAS.length})`); melodia([659, 784, 988]); setTimeout(() => legenda(''), 3200); break; }
     /* materiais */
-    if (S.e3 === 1 || S.e3 === 3) for (const p of pecas) { if (!p.g.visible || S.pk3.includes(p.id)) continue; if ((S.e3 === 1) !== (p.tipo !== 'coral')) continue; if (p.pos.distanceTo(P) < 5) {
+    if (S.e3 === 1 || S.e3 === 3) for (const p of pecas) { if (!p.g.visible || S.pk3.includes(p.id)) continue; if ((S.e3 === 1) !== (p.tipo !== 'coral')) continue; if (p.pos.distanceTo(P) < 5 * alc()) {
       S.pk3.push(p.id); S.mat[p.tipo]++; salva(); p.g.visible = false; bolha(p.pos.x, p.pos.y, p.pos.z, 20, 2); melodia([880, 1175]); flutua(MAT[p.tipo][0], _lv.copy(p.pos), 1.3);
       legenda(`🥅 ${MAT[p.tipo][0]} ${MAT[p.tipo][1]}!`, 'Foi para a mochila 🎒'); setTimeout(() => legenda(''), 1800);
       if (S.e3 === 1 && S.mat.ferro >= 3 && S.mat.alga >= 2) { S.e3 = 2; salva(); conversa([['bot', 'Bip! Mochila cheia de materiais! Volte para o Fagulha, na Oficina Engrenagem Marinha.']]); }
@@ -1370,7 +1385,7 @@ export function abrirMar(ctx) {
   function e4Chegada() { const a = alvoE4(); conversa([['bot', S.e4 === 0 ? 'Bip! A Dona Maré, do Bistrô Concha Azul, tem uma ideia para você! Siga a seta.' : 'Bip! Bem-vindo de volta a Maré-Lume! ' + a.t + '.']]); }
   function e4Quadro(dt, t, P) {
     blocos.forEach(b => { if (b.g.visible) b.g.rotation.y += dt; });
-    if (S.e4 === 1) for (const b of blocos) { if (!b.g.visible || S.pk4.includes(b.id) || b.pos.distanceTo(P) > 5) continue; S.pk4.push(b.id); S.blocos++; salva(); b.g.visible = false; bolha(b.pos.x, b.pos.y, b.pos.z, 20, 2); melodia([784, 1046]); flutua('🧱', _lv.copy(b.pos), 1.3);
+    if (S.e4 === 1) for (const b of blocos) { if (!b.g.visible || S.pk4.includes(b.id) || b.pos.distanceTo(P) > 5 * alc()) continue; S.pk4.push(b.id); S.blocos++; salva(); b.g.visible = false; bolha(b.pos.x, b.pos.y, b.pos.z, 20, 2); melodia([784, 1046]); flutua('🧱', _lv.copy(b.pos), 1.3);
       legenda('🥅 Bloco de Coralita!', `${S.blocos} de 4`); setTimeout(() => legenda(''), 1800); if (S.blocos >= 4) { S.e4 = 2; salva(); conversa([['bot', 'Bip! Quatro blocos! Volte para a sua casa e construa o quiosque.']]); } missao(); }
     aneis4.forEach((r, i) => { const vis = S.e4 === 5 && i >= S.anel4; r.m.visible = vis; if (vis) { r.m.material.emissiveIntensity = i === S.anel4 ? .9 : 0; r.m.material.opacity = i === S.anel4 ? .95 : .4; } });
     if (S.e4 === 5 && !dlg.at) { const r = aneis4[S.anel4]; r.m.rotation.z += dt; if (r.pos.distanceTo(P) < 3.8) { S.anel4++; salva(); tone(660 + S.anel4 * 90, .12, 'triangle', .05); bolha(r.pos.x, r.pos.y, r.pos.z, 20, 4); if (S.anel4 >= 6) fimTeste(); else missao(); } }
@@ -1382,6 +1397,7 @@ export function abrirMar(ctx) {
   if (S.pet) poeMeuPet(); refazCasa(); poeMeuVeic();
 
   /* ================= controles ================= */
+  const pc = { on: false, casa: null, yaw: 0 };
   const tec = {}; let joy = { x: 0, y: 0 }, sobeT = false, desceT = false, vista = 0;
   const camO = { y: 0, p: .3, dist: 11, solto: 0 };
   const kd = e => { if (e.target && /input|textarea/i.test(e.target.tagName)) return; const k = e.key.toLowerCase(); if (k === 't') return; tec[k] = true;
@@ -1414,7 +1430,7 @@ export function abrirMar(ctx) {
   const escH = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   /* ================= entrar no submarino de um amigo ================= */
   /* ================= bancos: trocar de lugar ================= */
-  function mostraBordo() { const pil = souPiloto(), mar = estado === 'mar'; $('.mar-bordo').hidden = !mar; for (const k of ['.mar-joy', '.mar-ctl']) $(k).hidden = !pil || !mar; if (!pil) { joy = { x: 0, y: 0 }; sobeT = desceT = false; } }
+  function mostraBordo() { const pil = souPiloto(), mar = estado === 'mar'; $('.mar-bordo').hidden = !mar; for (const k of ['.mar-joy', '.mar-ctl']) $(k).hidden = !(pil || pc.on) || !mar; if (!pil && !pc.on) { joy = { x: 0, y: 0 }; sobeT = desceT = false; } $('.mar-copi').hidden = pil || !mar || pc.on; }
   function abreAssentos() { raiz.querySelector('.mar-assentos')?.remove();
     const nomes = {}; for (const u in tripu) nomes[tripu[u].lugar] = tripu[u].n;
     const d = document.createElement('div'); d.className = 'mar-assentos';
@@ -1436,7 +1452,7 @@ export function abrirMar(ctx) {
   raiz.addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; e.stopPropagation(); b.blur(); const k = b.dataset.b;
     if (k === 'sair') volta(); else if (k === 'vista') trocaVista(); else if (k === 'peri') abrePeri(); else if (k === 'perifecha') fechaPeri();
     else if (k === 'perizoom') { const F = [40, 22, 12], i = (F.indexOf(peri.fov) + 1) % F.length; peri.fov = F[i]; b.textContent = i === 2 ? '🔎 Afastar' : '🔍 Aproximar'; tone(700 + i * 150, .06, 'triangle', .03); }
-    else if (k === 'sonar') ping(true); else if (k === 'mochila') abreMochila(); else if (k === 'lanterna') ligaLanterna(!lanternaOn); else if (k === 'veiculo') chamaVeic(!veicSegue); else if (k === 'pet') abreCuida(); else if (k === 'comer' || k === 'brincar' || k === 'carinho') cuida(k);
+    else if (k === 'sonar') ping(true); else if (k === 'mochila') abreMochila(); else if (k === 'lanterna') ligaLanterna(!lanternaOn); else if (k === 'veiculo') chamaVeic(!veicSegue); else if (k === 'pet') abreCuida(); else if (k === 'comer' || k === 'brincar' || k === 'carinho') cuida(k); else if (k === 'petcam') ligaPetCam(true); else if (k === 'petsai') ligaPetCam(false); else if (k === 'rede') lancaRede(); else if (k === 'csonar') ping(true); else if (k === 'cbolha') buzina();
     else if (k === 'lugar') abreAssentos(); else if (k === 'pula') { viagem.t0 = performance.now() - DUR * 1000; }
     else if (k === 'ajuda') dica(toque ? 'Mexa a bolinha amarela para pilotar. As setas sobem e descem. Siga a seta amarela para achar a próxima aventura!' : 'Use as setas para pilotar. Espaço sobe, Shift desce. Siga a seta amarela para achar a próxima aventura!', 6000); });
   const falarBt = $('.mar-falar'); falarBt.addEventListener('click', e => { e.stopPropagation(); if (perto) falaCom(perto); });
@@ -1504,11 +1520,11 @@ export function abrirMar(ctx) {
     const sh = (tec.a || tec.arrowleft ? 1 : 0) - (tec.d || tec.arrowright ? 1 : 0), sv = (tec.w || tec.arrowup ? 1 : 0) - (tec.s || tec.arrowdown ? 1 : 0);
     if (peri.aberto) { peri.y += sh * dt * 1.2 * peri.fov / 40; peri.p = Math.max(-.35, Math.min(.45, peri.p + sv * dt * .8)); }
     if (!souPiloto()) { segue(dt); frente(eu.yaw);
-      if (!peri.aberto && (sh || sv)) { olhar.y = Math.max(-2.5, Math.min(2.5, olhar.y + sh * dt * 1.8)); olhar.p = Math.max(-.85, Math.min(.75, olhar.p + sv * dt * 1.2)); }
+      if (!peri.aberto && !pc.on && (sh || sv)) { olhar.y = Math.max(-2.5, Math.min(2.5, olhar.y + sh * dt * 1.8)); olhar.p = Math.max(-.85, Math.min(.75, olhar.p + sv * dt * 1.2)); }
       subG.position.set(eu.x, eu.y + Math.sin(t * 1.4) * .08, eu.z); subG.rotation.set(0, eu.yaw, -eu.vr * .12, 'YXZ'); subG.userData.hel.rotation.z += dt * (pilotoOutro() ? 7 : 2); }
     else {
     /* pilotar (com o periscópio aberto o submarino fica parado) */
-    const pf = peri.aberto || pausaLume() ? 0 : 1, fw = pf * ((tec.w || tec.arrowup ? 1 : 0) - (tec.s || tec.arrowdown ? 1 : 0) - joy.y), vira = pf * ((tec.a || tec.arrowleft ? 1 : 0) - (tec.d || tec.arrowright ? 1 : 0) - joy.x);
+    const pf = peri.aberto || pausaLume() || pc.on ? 0 : 1, fw = pf * ((tec.w || tec.arrowup ? 1 : 0) - (tec.s || tec.arrowdown ? 1 : 0) - joy.y), vira = pf * ((tec.a || tec.arrowleft ? 1 : 0) - (tec.d || tec.arrowright ? 1 : 0) - joy.x);
     const up = pf * ((tec[' '] || sobeT ? 1 : 0) - (tec.shift || tec.c || desceT ? 1 : 0)), VMAX = 13;
     eu.v += (Math.max(-.5, Math.min(1, fw)) * VMAX - eu.v) * Math.min(1, dt * 1.5); eu.vr += (Math.max(-1, Math.min(1, vira)) * 1.5 - eu.vr) * Math.min(1, dt * 4); eu.vy += (up * 7 - eu.vy) * Math.min(1, dt * 2.5);
     eu.yaw += eu.vr * dt; frente(eu.yaw); let nx = eu.x + fwd.x * eu.v * dt, nz = eu.z + fwd.z * eu.v * dt;
@@ -1523,6 +1539,7 @@ export function abrirMar(ctx) {
     if (INT && INT.CAM.on) { const k = INT.CAM.k; camO.y += ((k.arrowleft ? 1 : 0) - (k.arrowright ? 1 : 0)) * dt * 1.6; camO.p = Math.max(-.15, Math.min(1.25, camO.p + ((k.arrowup ? 1 : 0) - (k.arrowdown ? 1 : 0)) * dt)); camO.solto = 2; }
     camO.solto -= dt; if (camO.solto < 0) { camO.y *= Math.exp(-dt * 1.2); camO.p += (.3 - camO.p) * Math.min(1, dt * .8); }
     cab.position.copy(subG.position); cab.quaternion.copy(subG.quaternion); cab.visible = !!vista; subG.visible = !vista;
+    if (vista && souPiloto()) { const lh = (tec.j ? 1 : 0) - (tec.l ? 1 : 0), lv = (tec.i ? 1 : 0) - (tec.k ? 1 : 0); if (lh || lv) { olhar.y = Math.max(-2.5, Math.min(2.5, olhar.y + lh * dt * 1.8)); olhar.p = Math.max(-.85, Math.min(.75, olhar.p + lv * dt * 1.2)); olhar.solto = 3; } }
     if (vista) { if (souPiloto()) { olhar.solto -= dt; if (olhar.solto < 0) { olhar.y *= Math.exp(-dt * 1.5); olhar.p += (-.05 - olhar.p) * Math.min(1, dt * 1.5); } }
       cab.updateMatrixWorld(true); const L = LUGARES[meuLugar], cy = Math.cos(olhar.p);
       cam.position.set(L.x, L.y + OLHO, L.z - .02); cab.localToWorld(cam.position);
@@ -1552,11 +1569,11 @@ export function abrirMar(ctx) {
     /* argolas, conchas, pérolas, moedas */
     lumeQuadro(dt, t, P);
     if (!lumeAtivo() && S.m === 1) { const r = aneis[S.anel]; r.m.rotation.z += dt; if (r.pos.distanceTo(P) < 3.6) passaAnel(); }
-    if (!lumeAtivo() && S.m === 3) for (const c of conchas) if (c.g.visible && c.pos.distanceTo(P) < 3.8) pegaConcha(c);
-    if (!lumeAtivo() && S.m === 6) for (const c of perolas) if (c.p.visible && c.pos.distanceTo(P) < 4.2) pegaPerola(c);
+    if (!lumeAtivo() && S.m === 3) for (const c of conchas) if (c.g.visible && c.pos.distanceTo(P) < 3.8 * alc()) pegaConcha(c);
+    if (!lumeAtivo() && S.m === 6) for (const c of perolas) if (c.p.visible && c.pos.distanceTo(P) < 4.2 * alc()) pegaPerola(c);
     conchas.forEach(c => { c.g.rotation.y += dt * 1.5; c.g.position.y = chao(c.pos.x, c.pos.z) + 1.6 + Math.sin(t * 2 + c.i) * .2; });
     perolas.forEach(c => { c.tp.rotation.x = -.5 - Math.abs(Math.sin(t * 1.2 + c.i)) * .6; });
-    moedaPos.forEach(([x, y, z], i) => { if (!S.moedas.includes(i) && Math.abs(x - eu.x) < 3.4 && Math.abs(z - eu.z) < 3.4 && Math.abs(y - eu.y) < 3.4) { S.moedas.push(i); salva(); tone(1320, .06, 'square', .03); setTimeout(() => tone(1760, .1, 'square', .03), 70); bolha(x, y, z, 8, 1); missao();
+    moedaPos.forEach(([x, y, z], i) => { if (!S.moedas.includes(i) && Math.abs(x - eu.x) < 3.4 * alc() && Math.abs(z - eu.z) < 3.4 * alc() && Math.abs(y - eu.y) < 3.4 * alc()) { S.moedas.push(i); salva(); tone(1320, .06, 'square', .03); setTimeout(() => tone(1760, .1, 'square', .03), 70); bolha(x, y, z, 8, 1); missao();
       if (S.moedas.length === moedaPos.length) conversa([['faisca', 'Você achou todas as moedas do mar! Você é um super explorador!']]); } });
     /* baú abrindo */
     if (bau.abre > 0 && bau.abre < 1) { bau.abre = Math.min(1, bau.abre + dt * .5); bau.tampa.rotation.x = -1.9 * bau.abre; bau.brilho.material.opacity = Math.sin(bau.abre * Math.PI) * .8; bau.brilho.scale.setScalar(1 + bau.abre * 2); if (bau.abre > .45 && !S.faisca && !faisca) bau.ovo.visible = true; }
@@ -1569,7 +1586,7 @@ export function abrirMar(ctx) {
       if (Math.random() < dt * 4) bolha(faisca.position.x, faisca.position.y + 1, faisca.position.z, 1, .3); }
     /* rede: eu conto onde estou */
     if (rede && rede.conectado()) { const ag = performance.now(), p = [+eu.x.toFixed(2), +eu.z.toFixed(2), 0], ol = Math.round(olhar.y * 20) / 20,
-        q = [+eu.y.toFixed(2), +eu.yaw.toFixed(3), meuLugar, vista ? ol : 0, Math.round(olhar.p * 20) / 20, buzT + '|' + lumeCodigo(), farolOn ? 1 : 0, 'sub'], ck = p.concat(q).join(',');
+        q = [+eu.y.toFixed(2), +eu.yaw.toFixed(3), meuLugar, vista ? ol : 0, Math.round(olhar.p * 20) / 20, buzT + '|' + lumeCodigo(), farolOn ? 1 : 0, MULTI ? 'sub' : 'solo'], ck = p.concat(q).join(',');
       if (ck !== ultCh && ag - ultEnv > 120) { ultCh = ck; ultEnv = ag; rede.enviar({ t: 'pos', z: 'm', p, q }); } }
     if (INT && eu.pertoU !== '') { eu.pertoU = ''; INT.perto(null); }
     tRadar -= dt; if (tRadar < 0) { tRadar = .08; desenhaRadar(t); }
@@ -1580,9 +1597,9 @@ export function abrirMar(ctx) {
     cena.background.copy(corAgua); cena.fog.color.copy(corAgua); cena.fog.far = 175 - Math.max(n * 70, nm * 55); }
   let vivo = true, raf = 0, ult = performance.now();
   function laco(tm) { if (!vivo) return; raf = requestAnimationFrame(laco); const dt = Math.min(.05, (tm - ult) / 1000); ult = tm; const t = tm / 1000; U.uT.value = t;
-    if (estado === 'viagem') quadroViagem(dt, t); else if (estado === 'mar') quadroMar(dt, t);
+    if (estado === 'viagem') quadroViagem(dt, t); else if (estado === 'mar') { quadroMar(dt, t); redeTick(dt); if (pc.on) { petCamTick(dt, t); subG.visible = true; cab.visible = false; } }
     else if (estado === 'cor') { subG.position.set(P0.x, P0.y, P0.z); subG.rotation.set(0, t * .5, 0); subG.userData.hel.rotation.z += dt * 3; cam.position.set(P0.x + 7, P0.y + 1.5, P0.z + 7); cam.lookAt(P0.x, P0.y + .3, P0.z); }
-    agua(cam.position.y, cam.position.x, cam.position.z);
+    if (pc.casa) { cena.background.set('#3a2a1e'); cena.fog.color.set('#3a2a1e'); cena.fog.far = 400; } else agua(cam.position.y, cam.position.x, cam.position.z);
     animaBolhas(dt); animaAV(t); animaPeixes(t); animaMoedas(t); helice.rotation.y += dt * 2; (helice.userData.engr || []).forEach(e => { e.rotation.z += dt * e.userData.gira; });
     ondasT.offset.set(t * .01, t * .007);
     for (const r of raios) { r.position.set(Math.floor(cam.position.x / 160) * 160 + r.userData.ox, SUP - 45, Math.floor(cam.position.z / 160) * 160 + r.userData.oz); r.material.opacity = .05 + Math.sin(t * .5 + r.userData.f) * .025; }
@@ -1599,6 +1616,8 @@ export function abrirMar(ctx) {
     salva(); cena.traverse(o => { o.geometry?.dispose?.(); [].concat(o.material || []).forEach(m => { m.map?.dispose?.(); m.dispose?.(); }); }); R.dispose(); R.forceContextLoss(); raiz.remove(); }
   const intO = { balao(u, n, x) { if (!tripu[u]) return false; const B = cab.visible ? avatarDe(u) : null; INT.balao(T, B && B.g.visible ? B.g : subG, n, x, B && B.g.visible ? 2.2 : 3.4); return true; }, meuBalao(x) { INT.balao(T, subG, 'Você', x, 3.4); }, podeT: () => estado === 'mar' };
   function recebe(m) { if (!vivo) return;
+    if (m.t === 'mar_jogo') { if (MULTI && m.s) aplicaRemoto(m.s); return; }
+    if (!MULTI) return;
     if (m.t === 'online') { if (estado === 'mar') atualizaOutros(); return; }
     if (m.t === 'pos' && m.z !== 'm') { if (tripu[m.u]) atualizaOutros(); return; }
     if (m.t === 'pos' && m.z === 'm') { if (estado !== 'mar') return; const ant = tripu[m.u]; poeTripu(m.u, m.p, m.q, (rede.online().find(x => x.u === m.u) || {}).n);
@@ -1606,8 +1625,107 @@ export function abrirMar(ctx) {
       if (bz.startsWith('bz') && ant && bz !== ant.bz) { tripu[m.u] && (tripu[m.u].bz = bz); bolha(eu.x, eu.y + 1.6, eu.z, 20, 1.2, 1.4); tone(392, .12, 'square', .03); setTimeout(() => tone(523, .18, 'square', .03), 130); }
       else if (tripu[m.u] && ant) tripu[m.u].bz = ant.bz; return; } }
 
+  /* ================= câmera do bichinho: o pet nada sozinho e entra nas casas ================= */
+  const luzCasa = new T.PointLight('#ffd9a8', 0, 30, 1.2); luzCasa.position.set(0, -999, 0); cena.add(luzCasa);
+  const interiores = new Map(); let escondidosPet = [], fovAntes = 60;
+  const texCanvas = (w, h, f) => { const t = canvasTex(w, h, f); t.colorSpace = T.SRGBColorSpace; return t; };
+  function portaDe(g) { const v = new T.Vector3(0, 0, g.userData.fr + 1.4); g.localToWorld(v); return v; }
+  const nomeCasa = g => g.userData.nome || '';
+  function montaInterior(g, i) { if (interiores.has(g)) return interiores.get(g); const W = 12, D = 10, H = 5, X = 2000 + i * 60, Z = 2000, I = new T.Group(); I.position.set(X, 0, Z); I.visible = false; cena.add(I);
+    let sd = i * 97 + 13; const rr = () => { sd = (sd * 9301 + 49297) % 233280; return sd / 233280; };
+    const cor = new T.Color(['#ffd6e7', '#d6f0ff', '#fff2c6', '#e2fbd8', '#eadcff', '#ffe1cc'][i % 6]);
+    const parede = texCanvas(256, 256, x => { x.fillStyle = cor.getStyle(); x.fillRect(0, 0, 256, 256); x.fillStyle = 'rgba(255,255,255,.55)'; for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) { x.beginPath(); x.arc(a * 64 + 32 + (b % 2) * 16, b * 64 + 32, 7, 0, 7); x.fill(); } });
+    parede.wrapS = parede.wrapT = T.RepeatWrapping; parede.repeat.set(3, 1.3);
+    const piso = texCanvas(256, 256, x => { for (let k = 0; k < 8; k++) { x.fillStyle = k % 2 ? '#c48a55' : '#b67b48'; x.fillRect(0, k * 32, 256, 32); x.fillStyle = 'rgba(0,0,0,.2)'; x.fillRect(0, k * 32, 256, 2); x.fillRect((k * 83) % 256, k * 32, 2, 32); } });
+    piso.wrapS = piso.wrapT = T.RepeatWrapping; piso.repeat.set(3, 2.5);
+    const pm = new T.MeshStandardMaterial({ map: parede, roughness: .9 }), MI = (c, o) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: .7 }, o || {}));
+    const ch = add(new T.PlaneGeometry(W, D), new T.MeshStandardMaterial({ map: piso, roughness: .8 }), 0, 0, 0, I); ch.rotation.x = -Math.PI / 2;
+    add(new T.BoxGeometry(W, H, .2), pm, 0, H / 2, -D / 2, I); add(new T.BoxGeometry(W, H, .2), pm, 0, H / 2, D / 2, I); add(new T.BoxGeometry(.2, H, D), pm, -W / 2, H / 2, 0, I); add(new T.BoxGeometry(.2, H, D), pm, W / 2, H / 2, 0, I);
+    add(new T.BoxGeometry(W, .2, D), MI('#fff8ee'), 0, H, 0, I);
+    const tp = add(new T.CircleGeometry(2.2, 32), MI(['#ff87ac', '#7ff5ea', '#ffe34f', '#b77be8'][i % 4], { roughness: 1 }), 0, .02, .5, I); tp.rotation.x = -Math.PI / 2; tp.scale.x = 1.3;
+    /* janelinhas redondas com o mar lá fora */
+    const mar = texCanvas(128, 128, x => { const gr = x.createRadialGradient(64, 64, 10, 64, 64, 64); gr.addColorStop(0, '#5fd4e8'); gr.addColorStop(1, '#14608c'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); x.font = '34px sans-serif'; x.fillText('🐟', 22, 60); x.fillText('🫧', 76, 96); });
+    for (const jx of [-3.5, 3.5]) { add(new T.CircleGeometry(.8, 24), new T.MeshBasicMaterial({ map: mar }), jx, 3, -D / 2 + .12, I); add(new T.TorusGeometry(.8, .12, 8, 24), MI('#ffcf28', { metalness: .5 }), jx, 3, -D / 2 + .14, I); }
+    /* quadros de família */
+    const nome = nomeCasa(g), dono = (nome.match(/\p{Extended_Pictographic}/u) || ['🏠'])[0], pet = S.pet ? PETS[S.pet.t][0] : '🐾';
+    const fotos = [[dono, '❤️'], ['👨‍👩‍👧', '🏖️'], [dono + pet, '⭐'], ['👵👴', '🌸']];
+    fotos.forEach(([e, f], k) => { const t = texCanvas(128, 160, x => { x.fillStyle = ['#fff6d6', '#e8f7ff', '#ffe8f1', '#eaffe4'][k]; x.fillRect(0, 0, 128, 160); x.font = (e.length > 3 ? 40 : 64) + 'px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(e, 64, 72); x.font = '24px sans-serif'; x.fillText(f, 104, 140); });
+      const qx = k < 2 ? -W / 2 + .12 : W / 2 - .12, qz = k % 2 ? 1.6 : -1.4, ry = k < 2 ? Math.PI / 2 : -Math.PI / 2;
+      const q = add(new T.PlaneGeometry(.9, 1.15), new T.MeshBasicMaterial({ map: t }), qx, 3.1, qz, I); q.rotation.y = ry; const mo = add(new T.BoxGeometry(1.1, 1.35, .06), MI(['#c99a3a', '#ff87ac', '#49d6ce', '#8a5cd6'][k]), qx + (k < 2 ? -.04 : .04), 3.1, qz, I); mo.rotation.y = ry; });
+    const sol = []; const solido = (x, z, w, d) => sol.push({ x, z, w, d });
+    /* cama */
+    const cama = new T.Group(); cama.position.set(-W / 2 + 1.6, 0, -D / 2 + 2); I.add(cama); add(new T.BoxGeometry(2.6, .6, 3.6), MI('#a8743a'), 0, .3, 0, cama); add(new T.BoxGeometry(2.5, .35, 3.5), MI('#ffffff'), 0, .75, 0, cama);
+    add(new T.BoxGeometry(2.55, .15, 2.2), MI(['#ff87ac', '#49d6ce', '#ffcf28', '#8a5cd6'][i % 4]), 0, .95, .65, cama); add(new T.BoxGeometry(1.6, .35, .7), MI('#fff8ee'), 0, 1.05, -1.3, cama); add(new T.BoxGeometry(2.7, 1.6, .2), MI('#8a5a2a'), 0, .8, -1.85, cama); solido(cama.position.x, cama.position.z, 2.8, 3.8);
+    /* mesa com xícaras e cadeiras */
+    add(new T.CylinderGeometry(1, 1, .12, 24), MI('#f6eefc'), 2.6, 1.3, -1.8, I); add(new T.CylinderGeometry(.12, .2, 1.3, 10), MI('#c99a3a'), 2.6, .65, -1.8, I); solido(2.6, -1.8, 2, 2);
+    for (const [cx, cz, cc] of [[2.2, -1.6, '#ff6b5e'], [3, -2, '#49d6ce']]) { add(new T.CylinderGeometry(.12, .1, .2, 12), MI('#ffffff'), cx, 1.46, cz, I); add(new T.TorusGeometry(.07, .02, 6, 10), MI(cc), cx + .14, 1.46, cz, I); }
+    add(new T.SphereGeometry(.2, 12, 10), MI('#ff87ac'), 2.7, 1.55, -1.4, I);
+    for (const s of [-1, 1]) { const cd = new T.Group(); cd.position.set(2.6 + s * 1.5, 0, -1.8); I.add(cd); add(new T.BoxGeometry(.8, .1, .8), MI('#ffcf28'), 0, .8, 0, cd); add(new T.BoxGeometry(.8, .9, .1), MI('#ffcf28'), 0, 1.3, s * .35, cd).rotation.y = Math.PI / 2;
+      for (const [a, b] of [[-.3, -.3], [.3, -.3], [-.3, .3], [.3, .3]]) add(new T.BoxGeometry(.08, .8, .08), MI('#a8743a'), a, .4, b, cd); solido(cd.position.x, cd.position.z, .9, .9); }
+    /* sofá fofinho */
+    const sf = new T.Group(); sf.position.set(2.8, 0, 2.6); sf.rotation.y = Math.PI; I.add(sf); const sc = MI(['#8a5cd6', '#ff6b5e', '#2fc9c0', '#ff87ac'][(i + 1) % 4], { roughness: 1 });
+    add(new T.BoxGeometry(3.2, .6, 1.3), sc, 0, .5, 0, sf); add(new T.BoxGeometry(3.2, 1.1, .35), sc, 0, 1.1, -.55, sf); for (const s of [-1, 1]) add(new T.BoxGeometry(.35, .9, 1.3), sc, s * 1.6, .75, 0, sf); for (const s of [-.75, .75]) add(new T.BoxGeometry(1.4, .22, 1.1), MI('#fff8ee'), s, .9, .05, sf);
+    add(new T.BoxGeometry(.5, .5, .2), MI('#ffe34f'), -.9, 1.15, -.3, sf).rotation.z = .3; solido(2.8, 2.6, 3.6, 1.6);
+    /* estante de livros, brinquedos, planta e abajur */
+    const es = new T.Group(); es.position.set(-W / 2 + .5, 0, 2.6); es.rotation.y = Math.PI / 2; I.add(es); add(new T.BoxGeometry(2.4, 2.6, .5), MI('#8a5a2a'), 0, 1.3, 0, es);
+    for (let y = .5; y < 2.6; y += .8) for (let x = -1; x < 1.05; x += .22) { const hh = .35 + rr() * .2; add(new T.BoxGeometry(.18, hh, .4), MI(['#ff6b5e', '#49d6ce', '#ffcf28', '#8a5cd6', '#79c64a'][(rr() * 5) | 0]), x, y + hh / 2, .1, es); } solido(-W / 2 + .5, 2.6, .8, 2.6);
+    const bola = add(new T.SphereGeometry(.35, 16, 12), MI('#ff6b5e', { roughness: .3 }), -1.4, .35, 2.8, I);
+    for (let k = 0; k < 3; k++) add(new T.BoxGeometry(.45, .45, .45), MI(['#ffcf28', '#49d6ce', '#ff87ac'][k]), -2.6 + k * .2, .22 + k * .45, 3.6, I).rotation.y = k * .4;
+    add(new T.CylinderGeometry(.4, .3, .6, 12), MI('#e07a4a'), W / 2 - .8, .3, -D / 2 + .8, I); for (let k = 0; k < 5; k++) { const a = add(new T.ConeGeometry(.1, 1.6 + k * .2, 6), MI('#3f9b4a'), W / 2 - .8 + Math.cos(k) * .15, 1.4, -D / 2 + .8 + Math.sin(k) * .15, I); a.rotation.z = Math.cos(k * 2) * .2; }
+    add(new T.CylinderGeometry(.05, .05, 2, 8), MI('#c99a3a'), -W / 2 + 3.4, 1, -D / 2 + .6, I); add(new T.ConeGeometry(.5, .5, 16, 1, true), MI('#fff2c6', { emissive: '#ffd27a', emissiveIntensity: .9, side: T.DoubleSide }), -W / 2 + 3.4, 2.1, -D / 2 + .6, I);
+    /* porta de saída */
+    add(new T.CircleGeometry(1.05, 22), MI('#5a2d1a'), 0, 1.15, D / 2 - .12, I).rotation.y = Math.PI; add(new T.TorusGeometry(1.05, .14, 8, 22), MI('#ffcf28', { metalness: .5 }), 0, 1.15, D / 2 - .14, I);
+    const R = { g, I, X, Z, W, D, H, sol, bola, nome, petiscos: [] };
+    interiores.set(g, R); return R; }
+  function escondePetiscos(R) { R.petiscos.forEach(p => R.I.remove(p)); R.petiscos = []; const L = [[-4.4, -.8], [4.6, -3.8], [-1.2, -3.8], [4.8, 4], [-4.8, 4.2], [0, -2.5], [-2.6, 1.2], [1, 3.8]].sort(() => Math.random() - .5).slice(0, 3);
+    for (const [x, z] of L) { const s = emojiSprite('🍤', .8); s.position.set(x, .5, z); R.I.add(s); R.petiscos.push(s); } }
+  function entraCasa(g) { const i = casas.indexOf(g), R = montaInterior(g, i < 0 ? 0 : i); flash(1, 250);
+    setTimeout(() => { escondidosPet = []; for (const c of cena.children) if (c.visible && !c.isLight && c !== R.I && c !== meuPet) { c.visible = false; escondidosPet.push(c); }
+      R.I.visible = true; pc.casa = R; luzCasa.position.set(R.X, R.H - .8, R.Z); luzCasa.intensity = 40; if (!R.petiscos.length) escondePetiscos(R);
+      meuPet.position.set(R.X, 0, R.Z + R.D / 2 - 1.4); pc.yaw = Math.PI; flash(0, 500); tone(880, .1, 'triangle', .04); setTimeout(() => tone(1175, .14, 'triangle', .04), 120);
+      legenda(`🏠 ${R.nome.replace(/^\S+\s/, '') || 'Casinha'}`, `${PETS[S.pet.t][0]} ${S.pet.n} achou 3 petiscos 🍤 escondidos? Procure!`); setTimeout(() => legenda(''), 3200); }, 260); }
+  function saiCasa() { const R = pc.casa; if (!R) return; flash(1, 250); setTimeout(() => { R.I.visible = false; for (const c of escondidosPet) c.visible = true; escondidosPet = []; luzCasa.intensity = 0; pc.casa = null;
+      const p = portaDe(R.g), v = new T.Vector3().subVectors(p, R.g.getWorldPosition(new T.Vector3())).setY(0).normalize(); meuPet.position.set(p.x + v.x * 2.5, p.y + 1, p.z + v.z * 2.5); pc.yaw = Math.atan2(v.x, v.z); pc.cd = 2; flash(0, 500); }, 260); }
+  function ligaPetCam(on) { if (on && (!meuPet || !S.pet || estado !== 'mar')) return; if (!on && pc.casa) { saiCasa(); setTimeout(() => ligaPetCam(false), 300); return; }
+    pc.on = on; const v = raiz.querySelector('.mar-cuida'); if (v) v.remove(); $('.mar-petcam').hidden = !on;
+    if (on) { fovAntes = cam.fov; cam.fov = 72; cam.near = .05; pc.yaw = meuPet.rotation.y; dica(`🐾 Você é o ${S.pet.n}! ${toque ? 'Use a bolinha' : 'Use as setas'} para nadar. Entre pela porta das casas!`, 5000); }
+    else { cam.fov = fovAntes; cam.near = vista ? .03 : .1; meuPet.visible = true; }
+    cam.updateProjectionMatrix(); mostraBordo(); tone(on ? 880 : 520, .1, 'triangle', .04); }
+  function petCamTick(dt, t) { if (!pc.on || !meuPet) return; const p = meuPet.position, R = pc.casa;
+    const fw = (tec.w || tec.arrowup ? 1 : 0) - (tec.s || tec.arrowdown ? 1 : 0) - joy.y, vr = (tec.a || tec.arrowleft ? 1 : 0) - (tec.d || tec.arrowright ? 1 : 0) - joy.x, up = (tec[' '] || sobeT ? 1 : 0) - (tec.shift || tec.c || desceT ? 1 : 0);
+    pc.yaw += Math.max(-1, Math.min(1, vr)) * dt * 2.2; const sp = Math.max(-.5, Math.min(1, fw)) * (R ? 3.2 : 6);
+    let nx = p.x + Math.sin(pc.yaw) * sp * dt, nz = p.z + Math.cos(pc.yaw) * sp * dt;
+    if (R) { for (const s of R.sol) { const x0 = R.X + s.x, z0 = R.Z + s.z, hx = s.w / 2 + .35, hz = s.d / 2 + .35; if (Math.abs(nx - x0) < hx && Math.abs(nz - z0) < hz) { if (Math.abs(p.x - x0) >= hx) nx = p.x; else nz = p.z; } }
+      nx = Math.max(R.X - R.W / 2 + .5, Math.min(R.X + R.W / 2 - .5, nx)); nz = Math.max(R.Z - R.D / 2 + .5, Math.min(R.Z + R.D / 2 - .3, nz)); p.x = nx; p.z = nz; p.y = Math.abs(sp) > .1 ? Math.abs(Math.sin(t * 9)) * .08 : 0;
+      if (Math.hypot(R.bola.position.x + R.X - p.x, R.bola.position.z + R.Z - p.z) < .8 && Math.abs(sp) > .1) { R.bola.position.x += Math.sin(pc.yaw) * .9; R.bola.position.z += Math.cos(pc.yaw) * .9; R.bola.position.x = Math.max(-5.5, Math.min(5.5, R.bola.position.x)); R.bola.position.z = Math.max(-4.5, Math.min(4.5, R.bola.position.z)); tone(500, .06, 'triangle', .03); }
+      for (let k = R.petiscos.length - 1; k >= 0; k--) { const s = R.petiscos[k]; s.position.y = .5 + Math.sin(t * 3 + k) * .12; if (Math.hypot(s.position.x + R.X - p.x, s.position.z + R.Z - p.z) < .9) { R.I.remove(s); R.petiscos.splice(k, 1); S.pet.amor = (S.pet.amor || 0) + 1; salva(); melodia([784, 1046]);
+        flutua('❤️', _lv.set(p.x, p.y + 1.2, p.z), .8); if (!R.petiscos.length) { legenda(`🎉 ${S.pet.n} achou todos os petiscos!`, '❤️ +3 de amor'); setTimeout(() => legenda(''), 2600); } else dica(`🍤 Nhac! Faltam ${R.petiscos.length}.`); } }
+      if (nz > R.Z + R.D / 2 - .8 && Math.abs(nx - R.X) < 1.1 && sp > 0) saiCasa(); }
+    else { for (const g of casas) { const c = g.position, dx = nx - c.x, dz = nz - c.z, d = Math.hypot(dx, dz); if (d < 4.6 && p.y < c.y + g.userData.topo) { nx = c.x + dx / d * 4.6; nz = c.z + dz / d * 4.6; } }
+      const lx = nx - eu.x, lz = nz - eu.z, ld = Math.hypot(lx, lz); if (ld > 45) { nx = eu.x + lx / ld * 45; nz = eu.z + lz / ld * 45; }
+      p.x = nx; p.z = nz; p.y = Math.max(chao(p.x, p.z) + .5, Math.min(SUP - 2, p.y + up * dt * 4)); foraDoSub(p);
+      pc.cd = Math.max(0, (pc.cd || 0) - dt); if (!pc.cd) for (const g of casas) { const d = portaDe(g); if (Math.hypot(d.x - p.x, d.z - p.z) < 1.8 && Math.abs(d.y + 1 - p.y) < 2.5) { entraCasa(g); break; } } }
+    meuPet.rotation.y = pc.yaw; meuPet.userData.anima(t); meuPet.visible = false;
+    const s = meuPet.scale.x; cam.position.set(p.x + Math.sin(pc.yaw) * .25 * s, p.y + .85 * s, p.z + Math.cos(pc.yaw) * .25 * s); cam.lookAt(cam.position.x + Math.sin(pc.yaw) * 4, cam.position.y - .35, cam.position.z + Math.cos(pc.yaw) * 4); }
+
+  /* ================= copiloto e passageiros ajudam: rede, sonar e bolhas ================= */
+  let redeT = 0; const alc = () => redeT > 0 ? 3.2 : 1;
+  const redeM = add(new T.SphereGeometry(1, 20, 14), new T.MeshBasicMaterial({ color: '#7dff9a', wireframe: true, transparent: true, opacity: 0, depthWrite: false, fog: false }), 0, -999, 0);
+  function lancaRede() { if (redeT > 0) return; redeT = 2.2; tone(440, .1, 'square', .04); setTimeout(() => tone(660, .14, 'square', .04), 120); dica('🥅 Rede lançada! Ela pega tudo que estiver pertinho.', 2500); }
+  function redeTick(dt) { if (redeT <= 0) { redeM.material.opacity = 0; return; } redeT -= dt; const k = 1 - redeT / 2.2; redeM.position.set(eu.x, eu.y, eu.z); redeM.scale.setScalar(2 + k * 12); redeM.rotation.y += dt * 2; redeM.material.opacity = Math.max(0, Math.sin(k * Math.PI)) * .55; }
+  /* chegou a aventura atualizada por outro jogador: junta com a minha */
+  const MAXK = ['m', 'e1', 'e2', 'e3', 'e4', 'anel', 'anel4', 'blocos'];
+  function aplicaRemoto(s) { if (!s || typeof s !== 'object') return; const antes = JSON.stringify(S), cod = lumeCodigo(), pt = S.pet && S.pet.t;
+    for (const k in s) { if (k === 'voz') continue; const x = s[k], y = S[k];
+      if (MAXK.includes(k) && typeof x === 'number') S[k] = Math.max(+y || 0, x);
+      else if (Array.isArray(x) && Array.isArray(y)) { const st = new Set(y.map(v => JSON.stringify(v))); for (const v of x) if (!st.has(JSON.stringify(v))) y.push(v); }
+      else if (!marPend || y === undefined) S[k] = x && typeof x === 'object' ? JSON.parse(JSON.stringify(x)) : x; }
+    if (JSON.stringify(S) === antes) return;
+    try { if (lumeCodigo() !== cod) refazCasa(); if (meuPet && (!S.pet || S.pet.t !== pt)) { cena.remove(meuPet); meuPet = null; } if (S.pet && !meuPet) poeMeuPet(); if (S.faisca) poeFaisca();
+      if (S.m >= 9 && !bau.aberto) { bau.aberto = true; bau.tampa.rotation.x = -1.9; if (bau.ovo) bau.ovo.visible = false; }
+      $('[data-k="luz"]').hidden = !S.farol || estado !== 'mar'; if (estado === 'mar') { missao(); e4Missao(); } } catch (e) { console.error(e); } }
   missao(); flash(0, 1200);
   /* se já tem gente no submarino, entra direto nele lá embaixo; senão faz a descida */
   if (ctx.jaNoMar) setTimeout(() => { flash(0, 900); chega(); }, 300); else setTimeout(comeca, 400);
-  return { destroi, volta, recebe, _dbg: { S, eu, tec, npc, aneis, conchas, perolas, bau, moedaPos, get estado() { return estado; }, get perto() { return perto; }, pular: () => { viagem.t0 = performance.now() - DUR * 1000; }, conversa, proxima, missao, falaCom, cena, cam, tripu, cab, get meuLugar() { return meuLugar; }, trocaLugar, abreAssentos, abrePeri, fechaPeri, peri, olhar, get vista() { return vista; }, trocaVista, lume: { lotes, cris, teo, TEO_WP, abreObra, abrePets, adota, ping, cuida, abreCuida, outros, lumeOutro, get obra() { return obra; }, R, bairroG, e3: { pecas, cristaisMina, abreMaker, minera, abreMochila, BANCA, FG, JC, MP, get makerAberto() { return makerAberto; } }, e4: { blocos, aneis4, abreConstrucao, abreAtendimento, abreVeiculo, chamaVeic, get meuVeic() { return meuVeic; } }, get casaMinha() { return casaMinha; }, get meuPet() { return meuPet; }, BR, VIZ, ber, posicionaLume } } };
+  return { destroi, volta, recebe, _dbg: { get pet() { return meuPet; }, saiCasa, pc, ligaPetCam, casas, portaDe, lancaRede, get redeT() { return redeT; }, S, eu, tec, npc, aneis, conchas, perolas, bau, moedaPos, get estado() { return estado; }, get perto() { return perto; }, pular: () => { viagem.t0 = performance.now() - DUR * 1000; }, conversa, proxima, missao, falaCom, cena, cam, tripu, cab, get meuLugar() { return meuLugar; }, trocaLugar, abreAssentos, abrePeri, fechaPeri, peri, olhar, get vista() { return vista; }, trocaVista, lume: { lotes, cris, teo, TEO_WP, abreObra, abrePets, adota, ping, cuida, abreCuida, outros, lumeOutro, get obra() { return obra; }, R, bairroG, e3: { pecas, cristaisMina, abreMaker, minera, abreMochila, BANCA, FG, JC, MP, get makerAberto() { return makerAberto; } }, e4: { blocos, aneis4, abreConstrucao, abreAtendimento, abreVeiculo, chamaVeic, get meuVeic() { return meuVeic; } }, get casaMinha() { return casaMinha; }, get meuPet() { return meuPet; }, BR, VIZ, ber, posicionaLume } } };
 }
