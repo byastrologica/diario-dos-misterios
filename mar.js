@@ -85,8 +85,8 @@ const CSS = `
 .mar-peri p{margin:0;font-weight:900;font-size:17px;text-shadow:0 2px 8px #000;text-align:center}
 .mar-peri div{display:flex;gap:12px}
 .mar-log div{background:rgba(20,45,89,.85);border-left:4px solid #ffe34f;border-radius:8px;padding:5px 10px;font-size:14px;font-weight:800;transition:opacity .6s}
-.mar-ferr{position:absolute;left:12px;top:206px;display:flex;flex-direction:column;gap:10px;z-index:3}
-.mar-ferr .mar-bt{width:56px;height:56px;padding:0;font-size:27px;border-radius:18px}
+.mar-ferr{position:absolute;left:12px;top:222px;display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;max-height:calc(100% - 236px);gap:clamp(6px,1.2vh,10px);z-index:3}
+.mar-ferr .mar-bt{width:clamp(40px,7.2vh,56px);height:clamp(40px,7.2vh,56px);padding:0;font-size:clamp(19px,3.5vh,27px);border-radius:16px}
 .mar-ferr .mar-bt.on{background:linear-gradient(135deg,#7ff5ea,#29d6cc)}
 .mar-mochila p{margin:2px 0;font-weight:800;font-size:15px}.mar-mochila h4{margin:6px 0 2px}
 .lj-cli{display:flex;gap:12px;align-items:center;justify-content:center;margin:6px 0 10px}.lj-cli b{font-size:64px;line-height:1}.lj-cli span{font-weight:900;font-size:19px;background:#fff;border:3px solid #ffe34f;border-radius:18px;padding:8px 14px}.lj-cli i{font-style:normal;font-size:36px;vertical-align:middle}.lj-fim{font-weight:800;font-size:18px}
@@ -1639,7 +1639,7 @@ export function abrirMar(ctx) {
   let vivo = true, raf = 0, ult = performance.now();
   function laco(tm) { if (!vivo) return; raf = requestAnimationFrame(laco); const dt = Math.min(.05, (tm - ult) / 1000); ult = tm; const t = tm / 1000; U.uT.value = t;
     somTick(dt); if (dlg.at) posDlg();
-    { const c = cam.position, perto = mg.on || pc.on, ref = pc.on && meuPet ? meuPet.position : eu; for (const r of rotulos) { if (!r.parent) continue; r.getWorldPosition(_ov); const dPerto = Math.hypot(_ov.x - ref.x, _ov.z - ref.z), lim = r.userData.perto || 15; let o = Math.min(1, Math.max(0, (lim + 4 - dPerto) / 4)); if (perto) o = Math.min(o, Math.max(0, (_ov.distanceTo(c) - 5) / 4)); r.material.opacity = o; r.visible = o > .02; r.material.depthTest = perto; } }
+    { const c = cam.position, perto = mg.on || pc.on, ref = pc.on && meuPet ? meuPet.position : eu; for (const r of rotulos) { if (!r.parent) continue; r.getWorldPosition(_ov); const dPerto = Math.hypot(_ov.x - ref.x, _ov.z - ref.z), lim = r.userData.perto || 15; let o = Math.min(1, Math.max(0, (lim + 4 - dPerto) / 4)); o = Math.min(o, Math.max(0, (_ov.distanceTo(c) - (perto ? 5 : 6)) / 4)); r.material.opacity = o; r.visible = o > .02; r.material.depthTest = perto; } }
     if (estado === 'viagem') quadroViagem(dt, t); else if (estado === 'mar') { quadroMar(dt, t); redeTick(dt); mgOutrosTick(dt, t); if (pc.on) { petCamTick(dt, t); subG.visible = true; cab.visible = false; } if (mg.on && pc.casa) camCasaMerg(); }
     else if (estado === 'cor') { subG.position.set(P0.x, P0.y, P0.z); subG.rotation.set(0, t * .5, 0); subG.userData.hel.rotation.z += dt * 3; cam.position.set(P0.x + 7, P0.y + 1.5, P0.z + 7); cam.lookAt(P0.x, P0.y + .3, P0.z); }
     if (pc.casa) { cena.background.set('#3a2a1e'); cena.fog.color.set('#3a2a1e'); cena.fog.far = 400; } else agua(cam.position.y, cam.position.x, cam.position.z);
