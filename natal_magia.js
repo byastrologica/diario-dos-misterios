@@ -56,7 +56,13 @@ export function criaMagia(P) {
   function varal(a, b, queda = 1, esp = .35, pal = QUENTE, k = 2.4) { const n = Math.max(2, Math.round(a.distanceTo(b) / esp)); for (let i = 0; i <= n; i++) { const f = i / n; luz(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f - Math.sin(f * Math.PI) * queda, a.z + (b.z - a.z) * f, pal[i % pal.length], k); } }
   /* contorno de luz numa casa (telhado, cumeeira, quinas, porta e pingentes) */
   let nCasa = 0;
-  function casa(g, w, d, h) { g.updateMatrixWorld(true); const pal = nCasa++ % 4 === 2 ? CLASSICA : QUENTE, L = (x, y, z) => g.localToWorld(V(x, y, z)), rh = Math.min(w, d) * .42, y0 = h + .3, ex = w / 2 + .32, ez = d / 2 + .44;
+  const guirM = new T.MeshStandardMaterial({ color: '#1f6a34', roughness: .9 }), lacoM = new T.MeshStandardMaterial({ color: '#d11a2a', roughness: .45, emissive: '#3a0508' });
+  function enfeites(g, w, d, h) { const ez = d / 2 + .16, y = h - .25, pts = []; for (let k = 0; k <= 16; k++) { const f = k / 16, x = -w / 2 + .3 + f * (w - .6); pts.push(V(x, y - Math.abs(Math.sin(f * Math.PI * 3)) * .55, ez)); }
+    mesh(fofo(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 64, .14, 7), .03, 16), guirM, 0, 0, 0, g);
+    for (let k = 0; k <= 3; k++) { const x = -w / 2 + .3 + k / 3 * (w - .6); const b = new T.Group(); b.position.set(x, y + .05, ez + .1); g.add(b); for (const s of [-1, 1]) { const l = mesh(new T.ConeGeometry(.13, .26, 8), lacoM, s * .13, 0, 0, b); l.rotation.z = s * Math.PI / 2; } mesh(new T.SphereGeometry(.07, 8, 6), lacoM, 0, 0, 0, b); for (const s of [-1, 1]) { const f2 = mesh(new T.BoxGeometry(.07, .3, .02), lacoM, s * .06, -.2, 0, b); f2.rotation.z = s * .3; } }
+    const co = mesh(fofo(new T.TorusGeometry(.42, .14, 10, 26), .04, 14), guirM, 0, 3.15, d / 2 + .2, g); for (let k = 0; k < 7; k++) { const a = k / 7 * 6.28; mesh(new T.SphereGeometry(.06, 8, 6), lacoM, Math.cos(a) * .42, 3.15 + Math.sin(a) * .42, d / 2 + .34, g); }
+    const lc = new T.Group(); lc.position.set(0, 2.78, d / 2 + .34); g.add(lc); for (const s of [-1, 1]) { const l = mesh(new T.ConeGeometry(.12, .24, 8), lacoM, s * .12, 0, 0, lc); l.rotation.z = s * Math.PI / 2; } }
+  function casa(g, w, d, h) { g.updateMatrixWorld(true); enfeites(g, w, d, h); const pal = nCasa++ % 4 === 2 ? CLASSICA : QUENTE, L = (x, y, z) => g.localToWorld(V(x, y, z)), rh = Math.min(w, d) * .42, y0 = h + .3, ex = w / 2 + .32, ez = d / 2 + .44;
     for (const s of [-1, 1]) { linha(L(-ex, y0 - .02, s * ez), L(ex, y0 - .02, s * ez), .28, pal); for (const sx of [-1, 1]) linha(L(sx * ex, y0, s * ez), L(sx * ex, y0 + rh, 0), .28, pal); }
     linha(L(-ex, y0 + rh + .04, 0), L(ex, y0 + rh + .04, 0), .28, pal);
     for (const sx of [-1, 1]) linha(L(sx * (w / 2 + .04), .4, d / 2 + .06), L(sx * (w / 2 + .04), h, d / 2 + .06), .3, pal);
@@ -69,6 +75,8 @@ export function criaMagia(P) {
   function poste(x, z, h = 4.2) { for (let i = 0; i < 26; i++) { const f = i / 26, a = f * 8 * Math.PI; luz(x + Math.cos(a) * .17, .3 + f * (h - .5), z + Math.sin(a) * .17, QUENTE[i % 4], 2.2); } }
   let pontos = null, corBase = null;
   const disco = tex(64, 64, (x, w) => { const g = x.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.3, 'rgba(255,255,255,.85)'); g.addColorStop(.6, 'rgba(255,255,255,.18)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, w); }, false);
+  function pontosEm(pai, lista, tam = .22) { const p = [], c = []; for (const [x, y, z, cor, k = 2.4] of lista) { _c.set(cor); p.push(x, y, z); c.push(_c.r * k, _c.g * k, _c.b * k); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3));
+    const m = new T.Points(g, new T.PointsMaterial({ size: tam, sizeAttenuation: true, vertexColors: true, map: disco, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); m.frustumCulled = false; pai.add(m); return m; }
   function montaLuzes() { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(LZ.p, 3)); corBase = new Float32Array(LZ.c); g.setAttribute('color', new T.Float32BufferAttribute(LZ.c, 3));
     pontos = new T.Points(g, new T.PointsMaterial({ size: .2, sizeAttenuation: true, vertexColors: true, map: disco, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); pontos.frustumCulled = false; cena.add(pontos); }
   function piscam(t) { if (!pontos) return; const c = pontos.geometry.attributes.color, n = c.count; for (let k = 0; k < 60; k++) { const i = (Math.random() * n) | 0, f = .55 + Math.random() * .6; c.array[i * 3] = corBase[i * 3] * f; c.array[i * 3 + 1] = corBase[i * 3 + 1] * f; c.array[i * 3 + 2] = corBase[i * 3 + 2] * f; } c.needsUpdate = true; }
@@ -76,15 +84,15 @@ export function criaMagia(P) {
   /* ================= materiais realistas ================= */
   const cache = {};
   const veludo = c => cache['v' + c] || (cache['v' + c] = new T.MeshPhysicalMaterial({ color: c, roughness: .78, sheen: 1, sheenRoughness: .45, sheenColor: new T.Color(c).lerp(new T.Color('#ffffff'), .45) }));
-  const peleM = (c = '#f0c3a2') => cache['p' + c] || (cache['p' + c] = new T.MeshPhysicalMaterial({ color: c, roughness: .52, sheen: .6, sheenRoughness: .5, sheenColor: new T.Color('#ff9a8a'), clearcoat: .06, clearcoatRoughness: .6 }));
+  const peleM = (c = '#f0c3a2') => cache['p' + c] || (cache['p' + c] = new T.MeshPhysicalMaterial({ color: c, roughness: .55, sheen: .25, sheenRoughness: .6, sheenColor: new T.Color('#ffd8c8'), emissive: new T.Color(c).multiplyScalar(.32) }));
   const pelo = cache.pelo = new T.MeshPhysicalMaterial({ color: '#f6f2ea', roughness: 1, sheen: 1, sheenRoughness: .9, sheenColor: new T.Color('#ffffff') });
   const ouro = new T.MeshPhysicalMaterial({ color: '#e7b850', metalness: .95, roughness: .22, clearcoat: .4 });
   const couro = new T.MeshPhysicalMaterial({ color: '#1a1210', roughness: .32, clearcoat: .8, clearcoatRoughness: .25 });
   const couroM = new T.MeshPhysicalMaterial({ color: '#5a3420', roughness: .55, clearcoat: .3 });
-  const branco = new T.MeshPhysicalMaterial({ color: '#ffffff', roughness: .1, clearcoat: 1 });
-  const corada = new T.MeshBasicMaterial({ color: '#ff6a6a', transparent: true, opacity: .22, depthWrite: false });
+  const branco = new T.MeshPhysicalMaterial({ color: '#ffffff', roughness: .15, clearcoat: 1, emissive: '#6a6a6a' });
+  const corada = new T.MeshStandardMaterial({ color: '#ff9a9a', transparent: true, opacity: .28, depthWrite: false, roughness: .8 });
   const listras = (a, b) => cache['l' + a + b] || (cache['l' + a + b] = (() => { const t = tex(32, 64, (x, w, h) => { for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? a : b; x.fillRect(0, i * 8, w, 8); } }); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(1, 2); return new T.MeshPhysicalMaterial({ map: t, roughness: .85, sheen: .8, sheenColor: new T.Color('#ffffff') }); })());
-  const irisTex = c => cache['i' + c] || (cache['i' + c] = tex(64, 64, (x, w) => { const g = x.createRadialGradient(w / 2, w / 2, 2, w / 2, w / 2, w / 2); g.addColorStop(0, '#000'); g.addColorStop(.3, '#000'); g.addColorStop(.36, c); g.addColorStop(.85, new T.Color(c).multiplyScalar(.55).getStyle()); g.addColorStop(1, '#1a1008'); x.fillStyle = g; x.fillRect(0, 0, w, w); for (let i = 0; i < 40; i++) { x.strokeStyle = 'rgba(255,255,255,.12)'; const a = i / 40 * 6.28; x.beginPath(); x.moveTo(w / 2 + Math.cos(a) * 12, w / 2 + Math.sin(a) * 12); x.lineTo(w / 2 + Math.cos(a) * 28, w / 2 + Math.sin(a) * 28); x.stroke(); } }));
+  const irisTex = c => cache['i' + c] || (cache['i' + c] = tex(64, 64, (x, w) => { const g = x.createRadialGradient(w / 2, w / 2, 2, w / 2, w / 2, w / 2); g.addColorStop(0, '#0a0604'); g.addColorStop(.42, '#0a0604'); g.addColorStop(.48, c); g.addColorStop(.9, new T.Color(c).multiplyScalar(.7).getStyle()); g.addColorStop(1, '#2a1a10'); x.fillStyle = g; x.fillRect(0, 0, w, w); for (let i = 0; i < 40; i++) { x.strokeStyle = 'rgba(255,255,255,.12)'; const a = i / 40 * 6.28; x.beginPath(); x.moveTo(w / 2 + Math.cos(a) * 12, w / 2 + Math.sin(a) * 12); x.lineTo(w / 2 + Math.cos(a) * 28, w / 2 + Math.sin(a) * 28); x.stroke(); } }));
   /* superfície fofinha (pelúcia, barba, pompom): empurra os vértices com um ruído */
   function fofo(geo, amp = .02, freq = 30) { const p = geo.attributes.position, n = geo.attributes.normal, v = V(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const k = Math.sin(v.x * freq + 1.3) * Math.sin(v.y * freq * 1.3 + .7) * Math.sin(v.z * freq * .9 + 2.1); p.setXYZ(i, v.x + n.getX(i) * k * amp, v.y + n.getY(i) * k * amp, v.z + n.getZ(i) * k * amp); } geo.computeVertexNormals(); return geo; }
   /* gorro curvo (cai para trás, como pano de verdade) */
@@ -96,7 +104,7 @@ export function criaMagia(P) {
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); g.userData.ponta = centro[segs]; return g; }
   /* barrado em zigue-zague (gola e barra da túnica do duende) */
   function zigue(r, y, alt, n, fora = 0) { const pos = []; for (let k = 0; k < n; k++) { const a0 = k / n * 6.283, a1 = (k + 1) / n * 6.283, am = (a0 + a1) / 2; pos.push(Math.sin(a0) * r, y, Math.cos(a0) * r, Math.sin(am) * (r + fora), y - alt, Math.cos(am) * (r + fora), Math.sin(a1) * r, y, Math.cos(a1) * r); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); return g; }
-  function olho(pai, x, y, z, r, cor) { const g = new T.Group(); g.position.set(x, y, z); pai.add(g); mesh(new T.SphereGeometry(r, 16, 12), branco, 0, 0, 0, g); const ir = mesh(new T.CircleGeometry(r * .62, 20), new T.MeshPhysicalMaterial({ map: irisTex(cor), roughness: .15, clearcoat: 1 }), 0, 0, r * .985, g); mesh(new T.SphereGeometry(r * .16, 8, 6), new T.MeshBasicMaterial({ color: '#ffffff' }), r * .25, r * .28, r * 1.02, g); return g; }
+  function olho(pai, x, y, z, r, cor) { const g = new T.Group(); g.position.set(x, y, z); pai.add(g); mesh(new T.SphereGeometry(r, 16, 12), branco, 0, 0, 0, g); const ir = mesh(new T.CircleGeometry(r * .7, 20), new T.MeshPhysicalMaterial({ map: irisTex(cor), roughness: .2, clearcoat: 1, emissive: '#ffffff', emissiveMap: irisTex(cor), emissiveIntensity: .25 }), 0, 0, r * .985, g); mesh(new T.SphereGeometry(r * .2, 8, 6), new T.MeshBasicMaterial({ color: '#ffffff' }), r * .25, r * .28, r * 1.02, g); return g; }
 
   /* ================= 🧝 duende realista ================= */
   const OLHOS = ['#3a7ad0', '#3a8a4a', '#7a4a20', '#4a6a8a'], CABELOS = ['#6a3a1a', '#c48a3a', '#3a2010', '#a05a2a'];
@@ -117,7 +125,7 @@ export function criaMagia(P) {
     /* cabeça */
     const cab = new T.Group(); cab.position.set(0, 1.2, 0); g.add(cab); const cr = mesh(new T.SphereGeometry(.19, 28, 22), pe, 0, 0, 0, cab, true); cr.scale.set(1, 1.04, .98);
     mesh(new T.SphereGeometry(.1, 16, 12), pe, 0, -.1, .06, cab).scale.set(1.2, .8, 1);
-    const corOlho = OLHOS[Math.floor(r() * 4)]; for (const s of [-1, 1]) { const o = olho(cab, s * .066, .025, .145, .034, corOlho); o.rotation.y = s * .18;
+    const corOlho = OLHOS[Math.floor(r() * 4)]; for (const s of [-1, 1]) { const o = olho(cab, s * .068, .03, .142, .04, corOlho); o.rotation.y = s * .18;
       const sb = mesh(new T.TorusGeometry(.04, .008, 6, 12, Math.PI * .8), new T.MeshStandardMaterial({ color: CABELOS[Math.floor(r() * 4)], roughness: .9 }), s * .068, .075, .165, cab); sb.rotation.z = Math.PI * .1 + (s < 0 ? 0 : 0); sb.rotation.x = -.2;
       const bo = mesh(new T.CircleGeometry(.04, 16), corada, s * .1, -.035, .158, cab); bo.rotation.y = s * .55;
       const ore = mesh(new T.ConeGeometry(.045, .2, 10), pe, s * .2, .03, -.02, cab); ore.scale.z = .35; ore.rotation.set(0, s * .4, -s * 1.15); }
@@ -191,10 +199,28 @@ export function criaMagia(P) {
     /* arvorezinha iluminada no meio, e os varais de luz dela até os postes da borda */
     const av = new T.Group(); av.position.set(0, 0, 0); g.add(av); const agul = new T.MeshStandardMaterial({ color: '#1d4a2c', roughness: .9 }); mesh(new T.CylinderGeometry(.22, .3, 1, 10), new T.MeshStandardMaterial({ color: '#4a2c18' }), 0, .5, 0, av, true);
     for (let k = 0; k < 5; k++) { const r = 2.2 * (1 - k / 5.4), y = .8 + k * 1.15; mesh(new T.ConeGeometry(r, 1.9, 16), agul, 0, y + .95, 0, av, true); } arvoreLuzes(av, 7, 2.3, .8);
-    const top = V(L.x, 7.4, L.z); luz(top.x, top.y + .3, top.z, '#fff2c8', 6); for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; let d = Math.atan2(Math.sin(a - ent), Math.cos(a - ent)); if (Math.abs(d) < gap + .1) continue; const x = Math.cos(a) * (R0 + 1.1), z = Math.sin(a) * (R0 + 1.1);
+    const top = V(L.x, 7.4, L.z), thC = ent + Math.PI; luz(top.x, top.y + .3, top.z, '#fff2c8', 6); for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; let d = Math.atan2(Math.sin(a - ent), Math.cos(a - ent)), dc = Math.atan2(Math.sin(a - thC), Math.cos(a - thC)); if (Math.abs(d) < gap + .1 || Math.abs(dc) < .8) continue; const x = Math.cos(a) * (R0 + 1.1), z = Math.sin(a) * (R0 + 1.1);
       mesh(new T.CylinderGeometry(.07, .09, 4.6, 8), new T.MeshStandardMaterial({ color: '#1c1e24', metalness: .6, roughness: .4 }), x, 2.3, z, g, true); varal(top, V(L.x + x, 4.6, L.z + z), 1.1, .32, QUENTE, 2.6); }
     /* placa */ const pl = P.placa('⛸️ PISTA DE PATINAÇÃO', 6, 1, '#123a5a'); const ax = Math.cos(ent) * (R0 + .02), az = Math.sin(ent) * (R0 + .02); pl.position.set(ax, 5, az); pl.lookAt(g.localToWorld(V(ax * 3, 5, az * 3))); g.add(pl);
     /* bancos */ for (const k of [-1, 1]) { const a = ent + k * .7, x = Math.cos(a) * (R0 + 2.2), z = Math.sin(a) * (R0 + 2.2); const b = new T.Group(); b.position.set(x, 0, z); b.rotation.y = -a - Math.PI / 2; g.add(b); mesh(new T.BoxGeometry(2, .1, .5), new T.MeshStandardMaterial({ color: '#7a4a2a' }), 0, .5, 0, b, true); mesh(new T.BoxGeometry(2, .5, .08), new T.MeshStandardMaterial({ color: '#7a4a2a' }), 0, .8, -.24, b, true); for (const s of [-.9, .9]) mesh(new T.BoxGeometry(.08, .5, .5), new T.MeshStandardMaterial({ color: '#1c1e24' }), s, .25, 0, b); }
+    /* casinha coberta sobre a pista: o gelo passa por dentro dela (um túnel de patinação) */
+    { const rc = 8.5, cx = Math.cos(thC) * rc, cz = Math.sin(thC) * rc, cs = new T.Group(); cs.position.set(cx, 0, cz); cs.rotation.y = -thC - Math.PI / 2; g.add(cs);
+      const Lh = 7.4, Dh = 6, Hh = 3.8, parede = new T.MeshStandardMaterial({ color: '#c4242f', roughness: .7 }), branca = new T.MeshStandardMaterial({ color: '#f6f1e6', roughness: .6 }), verde = new T.MeshStandardMaterial({ color: '#1f6a34', roughness: .7 }), neve = new T.MeshStandardMaterial({ color: '#f4f8ff', roughness: .85 }),
+        janela = new T.MeshStandardMaterial({ color: '#ffcf7a', emissive: '#ffb347', emissiveIntensity: 1.6 });
+      for (const sz of [-1, 1]) { mesh(new T.BoxGeometry(Lh, Hh, .3), parede, 0, Hh / 2, sz * Dh / 2, cs, true); mesh(new T.BoxGeometry(Lh + .1, .3, .4), branca, 0, .15, sz * Dh / 2, cs); mesh(new T.BoxGeometry(Lh + .1, .25, .4), branca, 0, Hh - .1, sz * Dh / 2, cs);
+        for (const x of [-2.2, 0, 2.2]) { mesh(new T.BoxGeometry(1.1, 1.3, .1), janela, x, 2.1, sz * (Dh / 2 + .16), cs); mesh(new T.BoxGeometry(1.3, .14, .16), branca, x, 1.4, sz * (Dh / 2 + .18), cs); for (const xs of [-.75, .75]) mesh(new T.BoxGeometry(.32, 1.4, .08), verde, x + xs, 2.1, sz * (Dh / 2 + .2), cs); } }
+      for (const sx of [-1, 1]) { for (const sz of [-1, 1]) mesh(new T.BoxGeometry(.5, Hh, .5), branca, sx * Lh / 2, Hh / 2, sz * (Dh / 2 - .1), cs, true); mesh(new T.BoxGeometry(.5, .6, Dh), branca, sx * Lh / 2, Hh - .3, 0, cs, true);
+        const sh = new T.Shape(); sh.moveTo(-Dh / 2 - .3, 0); sh.lineTo(Dh / 2 + .3, 0); sh.lineTo(0, 2.3); sh.closePath(); const ge = mesh(new T.ExtrudeGeometry(sh, { depth: .25, bevelEnabled: false }), parede, sx * Lh / 2 - .12, Hh, 0, cs, true); ge.rotation.y = Math.PI / 2;
+        const placa2 = P.placa('⛸️ CASINHA DO GELO', 2.8, .55, '#1f4a32'); placa2.position.set(sx * (Lh / 2 + .3), Hh + .75, 0); placa2.rotation.y = sx > 0 ? Math.PI / 2 : -Math.PI / 2; cs.add(placa2); }
+      for (const sz of [-1, 1]) { const tl = mesh(new T.BoxGeometry(Lh + 1, .22, 3.9), neve, 0, Hh + 1.15, sz * 1.62, cs, true); tl.rotation.x = sz * .65; }
+      mesh(new T.BoxGeometry(Lh, .12, Dh), new T.MeshStandardMaterial({ color: '#3a2418', roughness: .8 }), 0, Hh - .02, 0, cs);
+      cs.updateMatrixWorld(true); const W2 = (x, y, z) => cs.localToWorld(V(x, y, z));
+      for (const sx of [-1, 1]) { for (let k = 0; k <= 22; k++) { const a = k / 22; const p = a < .5 ? W2(sx * (Lh / 2 + .3), .2 + a * 2 * (Hh - .3), -Dh / 2 + .3) : W2(sx * (Lh / 2 + .3), .2 + (1 - a) * 2 * (Hh - .3), Dh / 2 - .3); luz(p.x, p.y, p.z, QUENTE[k % 4], 2.6); }
+        linha(W2(sx * (Lh / 2 + .3), Hh, -Dh / 2 + .3), W2(sx * (Lh / 2 + .3), Hh, Dh / 2 - .3), .28); linha(W2(sx * (Lh / 2 + .3), Hh + .1, -Dh / 2 - .3), W2(sx * (Lh / 2 + .3), Hh + 2.35, 0), .28); linha(W2(sx * (Lh / 2 + .3), Hh + .1, Dh / 2 + .3), W2(sx * (Lh / 2 + .3), Hh + 2.35, 0), .28); }
+      linha(W2(-Lh / 2 - .5, Hh + 2.4, 0), W2(Lh / 2 + .5, Hh + 2.4, 0), .28); for (const sz of [-1, 1]) linha(W2(-Lh / 2 - .5, Hh + .05, sz * (Dh / 2 + .4)), W2(Lh / 2 + .5, Hh + .05, sz * (Dh / 2 + .4)), .28);
+      for (const z of [-1.4, 0, 1.4]) varal(W2(-Lh / 2 + .3, Hh - .15, z), W2(Lh / 2 - .3, Hh - .15, z), .35, .3, QUENTE, 2.2);
+      const lz = new T.PointLight('#ffcf8a', 14, 9, 1.6); lz.position.set(0, Hh - .6, 0); cs.add(lz);
+      for (const sz of [-1, 1]) for (let x = -Lh / 2; x <= Lh / 2 + .01; x += 1.2) { const p = W2(x, 0, sz * Dh / 2); P.solidos.push({ x: p.x, z: p.z, r: .42 }); } }
     P.solidos.push({ x: L.x, z: L.z, r: 2.5 }); return { g, R0, ent }; }
   /* gelo espelhado: reflete as luzes (um retrato do céu e da vila tirado uma vez) */
   function geloEspelho(L, malha) { cubo = new T.WebGLCubeRenderTarget(256, { type: T.HalfFloatType }); const cc = new T.CubeCamera(.5, 260, cubo); cc.position.set(L.x, 1.2, L.z); cena.add(cc); const vis = malha.visible; malha.visible = false; cc.update(R, cena); malha.visible = vis; cena.remove(cc);
@@ -211,7 +237,7 @@ export function criaMagia(P) {
     { n: 'Pinheirinho', cor: '#3a6a2a', jeito: 'sonhador', faz: 'pendurando luzinhas numa casa', fixo: [14, -8.8, -2.5], modo: 'alto' },
     { n: 'Biscoito', cor: '#c4242f', jeito: 'falante e curioso', faz: 'passeando pela rua do leste', rota: { ida: [[8, 2.2], [26, 2.2]], v: .5 } },
     { n: 'Cocada', cor: '#a3162a', jeito: 'corajosa e alegre', faz: 'patinando na pista de gelo', rota: { circ: [40, 14, 8.5, .45] }, modo: 'patinar' },
-    { n: 'Tilinha', cor: '#2f7a3a', jeito: 'delicada e gentil', faz: 'patinando na pista de gelo', rota: { circ: [40, 14, 5.2, -.55] }, modo: 'patinar' },
+    { n: 'Tilinha', cor: '#2f7a3a', jeito: 'delicada e gentil', faz: 'patinando na pista de gelo', rota: { circ: [40, 14, 4.1, -.55] }, modo: 'patinar' },
     { n: 'Gelinho', cor: '#2a6a9a', jeito: 'professor de patinação, paciente', faz: 'ensinando a patinar na entrada da pista', fixo: [26.6, 9.4, -1.9] },
     { n: 'Estrelinha', cor: '#d7a640', jeito: 'aventureira', faz: 'convidando para o Parque das Renas', fixo: [-46.5, 1.6, -1.57], modo: 'acenar' }];
   const RESERVA = { oi: ['Oi! Que bom te ver! 👋', 'Olá, amiguinho! 🎄', 'Feliz Natal! ✨', 'Oi oi! Tudo bem? 😊'], falas: [
@@ -229,10 +255,14 @@ export function criaMagia(P) {
       const nar = mesh(new T.ConeGeometry(.035, .2, 10), new T.MeshStandardMaterial({ color: '#ff7a1a' }), 0, 1.4, .25, b); nar.rotation.x = Math.PI / 2; for (const s of [-1, 1]) mesh(new T.SphereGeometry(.025, 8, 6), couro, s * .07, 1.46, .18, b); mesh(new T.TorusGeometry(.2, .05, 8, 18), veludo('#c4242f'), 0, 1.22, 0, b).rotation.x = Math.PI / 2; }
     if (item === 'mesa') { const b = new T.Group(); b.position.set(0, 0, .6); g.add(b); mesh(new T.BoxGeometry(1.4, .06, .7), new T.MeshStandardMaterial({ color: '#8a5a32' }), 0, .7, 0, b, true); for (const [x, z] of [[-.6, -.28], [.6, -.28], [-.6, .28], [.6, .28]]) mesh(new T.BoxGeometry(.06, .7, .06), new T.MeshStandardMaterial({ color: '#6a4528' }), x, .35, z, b);
       ['#c4242f', '#2f7a3a', '#d7a640', '#2a4a9a'].forEach((c, k) => { const p = mesh(new T.BoxGeometry(.24, .2, .24), veludo(c), -.45 + k * .3, .83, (k % 2) * .1, b, true); mesh(new T.BoxGeometry(.25, .21, .04), ouro, 0, 0, 0, p); }); } }
-  function balao(txt) { const c = document.createElement('canvas'); c.width = 640; c.height = 150; const x = c.getContext('2d'); x.font = '800 40px Nunito,"Segoe UI Emoji",sans-serif'; const tw = Math.min(600, x.measureText(txt).width + 50);
-    x.fillStyle = 'rgba(255,250,240,.96)'; x.strokeStyle = '#8a5a2a'; x.lineWidth = 5; x.beginPath(); x.roundRect ? x.roundRect((640 - tw) / 2, 8, tw, 100, 40) : x.rect((640 - tw) / 2, 8, tw, 100); x.fill(); x.stroke(); x.beginPath(); x.moveTo(300, 106); x.lineTo(320, 140); x.lineTo(340, 106); x.fill();
-    x.fillStyle = '#3a1a0a'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, 320, 60, 580); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace;
-    const s = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, depthWrite: false })); s.scale.set(2.4, .56, 1); s.position.y = 2.15; return s; }
+  function balao(txt) { const W = 1024, F = '900 56px Nunito,"Segoe UI Emoji",sans-serif', m = document.createElement('canvas').getContext('2d'); m.font = F;
+    const lin = []; let l = ''; for (const p of String(txt).split(/\s+/)) { const t2 = l ? l + ' ' + p : p; if (m.measureText(t2).width > 880 && l) { lin.push(l); l = p; } else l = t2; } if (l) lin.push(l); lin.splice(4);
+    const H = 70 + lin.length * 68 + 46, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.font = F; const tw = Math.min(1000, Math.max(...lin.map(q => x.measureText(q).width)) + 90), x0 = (W - tw) / 2, bh = H - 48;
+    x.fillStyle = 'rgba(255,251,242,.97)'; x.strokeStyle = '#a0662a'; x.lineWidth = 7; x.beginPath(); x.roundRect ? x.roundRect(x0, 6, tw, bh, 46) : x.rect(x0, 6, tw, bh); x.fill(); x.stroke();
+    x.beginPath(); x.moveTo(W / 2 - 26, bh + 2); x.lineTo(W / 2, H - 4); x.lineTo(W / 2 + 26, bh + 2); x.closePath(); x.fill(); x.beginPath(); x.moveTo(W / 2 - 26, bh + 5); x.lineTo(W / 2, H - 4); x.lineTo(W / 2 + 26, bh + 5); x.stroke();
+    x.fillStyle = '#140600'; x.textAlign = 'center'; x.textBaseline = 'middle'; lin.forEach((q, k) => x.fillText(q, W / 2, 6 + 35 + 34 + k * 68 - 34 + (bh - 70 - lin.length * 68) / 2 + 34, 980));
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace;
+    const sp = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, depthWrite: false, depthTest: false, toneMapped: false })); const larg = 2.3; sp.scale.set(larg, larg * H / W, 1); sp.position.y = 1.6 + sp.scale.y / 2; sp.renderOrder = 30; return sp; }
   function criaNPCs() { DEF.forEach((D, i) => { const d = criaDuende(D.cor, i + 3); cena.add(d); pegaItem(d, D.item);
       const nome = P.rotuloNome ? P.rotuloNome(D.n, '#ffe9b0') : null; if (nome) { nome.position.y = 1.9; nome.scale.multiplyScalar(.7); d.add(nome); }
       const N = { ...D, i, d, fase: i * 1.7, hist: [], perto: false, oiT: 0, bal: null, balT: 0, x: 0, z: 0, ry: 0 }; npcs.push(N);
@@ -254,24 +284,77 @@ export function criaMagia(P) {
     if (conv && Math.hypot(eu.x - conv.N.d.position.x, eu.z - conv.N.d.position.z) > 6) fechaConversa(); }
   function fala(N, txt, seg = 4) { if (N.bal) { N.d.remove(N.bal); N.bal.material.map.dispose(); } N.bal = balao(txt); N.d.add(N.bal); N.balT = seg; }
   /* ===== conversa (IA da família, com falas de reserva) ===== */
-  const SIS = N => `Você é ${N.n}, um duende da Vila do Natal num jogo para crianças. Seu jeito: ${N.jeito}. Agora você está ${N.faz}. Você conversa com ${P.meuNome()}, uma criança de 4 a 6 anos que está aprendendo a ler.
-Regras: responda SÓ com JSON assim: {"fala":"...","opcoes":["...","...","..."]}.
-"fala": no máximo 2 frases bem curtas e simples (até 14 palavras no total), em português do Brasil, alegres e carinhosas, sobre o Natal, a vila, a sua tarefa, neve, animais, brincadeiras, cores ou sentimentos bons. Use 1 emoji. Faça perguntas simples às vezes.
-"opcoes": 3 respostas curtinhas que a criança pode tocar (até 4 palavras cada, começando com 1 emoji).
-Nunca peça dados pessoais (endereço, escola, sobrenome, telefone), não fale de assuntos tristes, assustadores, de adultos ou de compras, e não prometa presentes de verdade. Se a criança quiser sair, despeça-se com carinho.`;
+  const FATOS = `O que EXISTE de verdade nesta Vila do Natal (fale só disso): a árvore de Natal gigante na praça, coberta de luzinhas; a estação com o trem a vapor; a Fábrica de Brinquedos; a Torre do Sino (dá para subir e ver a vila lá de cima); o Estábulo das renas; a pista de patinação no lago congelado, com uma casinha coberta por onde se patina; a barraquinha de chocolate quente do Gengibre; a Casa do Papai Noel; o Parque das Renas com a montanha-russa Trenó Relâmpago, a roda-gigante e a Casa dos Espelhos; neve, bonecos de neve, pinheiros, sinos, presentes e muitas crianças brincando. Os duendes daqui: Bolinha, Faísca, Gengibre, Sininho, Floco, Laço, Pinheirinho, Biscoito, Cocada, Tilinha, Gelinho e Estrelinha.`;
+  const SIS = N => `Você é ${N.n}, um duende da Vila do Natal num jogo para crianças pequenas. Seu jeito: ${N.jeito}. Agora você está ${N.faz}. Você conversa com ${P.meuNome()}, uma criança de 4 a 6 anos que está aprendendo a ler.
+${FATOS}
+Regras importantes:
+- Responda SÓ com JSON: {"fala":"...","opcoes":["...","...","..."]}.
+- "fala": 1 ou 2 frases bem curtas (até 14 palavras), em português do Brasil, alegres, com 1 emoji. Responda DIRETAMENTE ao que a criança acabou de tocar, como numa conversa de verdade.
+- Fale só do que existe na lista acima, da sua tarefa, ou de gostos simples da criança (cor, bicho, brincadeira, comida de Natal). NUNCA invente lugares, objetos, festas, horários, outros personagens, segredos ou planos ("vamos agora", "te espero amanhã", "vou te dar"). Não diga que algo vai acontecer no jogo.
+- Se fizer uma pergunta, as "opcoes" devem ser respostas possíveis a ESSA pergunta. Se não perguntar, as opções são reações simples ("😊 Legal!", "❓ Por quê?", "👋 Tchau!").
+- "opcoes": exatamente 3, até 4 palavras cada, começando com 1 emoji.
+- Nunca peça dados pessoais, não fale de nada triste, assustador, de adultos ou de compras, e não prometa presentes. Se a criança quiser sair, despeça-se com carinho.`;
   function abreConversa(N) { if (conv) fechaConversa(); conv = { N, passo: 0 }; N.hist = []; convEl = document.createElement('div'); convEl.className = 'mg-conv'; raiz.append(convEl); convEl.addEventListener('pointerdown', e => e.stopPropagation());
-    convEl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); if (b.dataset.tc != null) { fechaConversa(); return; } responde(b.textContent); }); proxima('👋 Oi! (a criança chegou perto de você)'); }
-  function mostra(N, fala2, ops, carregando) { if (!convEl) return; convEl.innerHTML = `<h4>🧝 ${N.n} <button class="tc" data-tc="1">Tchau 👋</button></h4><p>${carregando ? '<span class="pt"><span>●</span> <span>●</span> <span>●</span></span>' : esc(fala2)}</p><div class="mg-ops">${carregando ? '' : ops.map(o => `<button>${esc(o)}</button>`).join('')}</div>`; }
+    convEl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); if (b.dataset.tc != null) { fechaConversa(); return; } responde(b.textContent); }); if (P.vira) P.vira(N.d.position.x, N.d.position.z); proxima('👋 Oi!'); }
+  function mostra(N, fala2, ops, carregando) { if (!convEl) return; convEl.innerHTML = `<h4>🧝 Conversando com ${N.n} <button class="tc" data-tc="1">Tchau 👋</button></h4><div class="mg-ops">${carregando ? '<span class="pt" style="font-size:22px"><span>●</span> <span>●</span> <span>●</span></span>' : ops.map(o => `<button>${esc(o)}</button>`).join('')}</div>`; }
   const esc = s => String(s).replace(/[<>&]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c]);
-  async function proxima(txtCrianca) { const c = conv; if (!c) return; const N = c.N; N.hist.push({ role: 'user', parts: [{ text: txtCrianca }] }); mostra(N, '', [], true);
-    let res = null; if (P.ia && P.ia.tem && P.ia.tem()) { try { const txt = await Promise.race([P.ia.fala(SIS(N), N.hist.slice(-10)), new Promise((_, rj) => setTimeout(() => rj(new Error('tempo')), 14000))]);
+  async function proxima(txtCrianca) { const c = conv; if (!c) return; const N = c.N; N.hist.push({ role: 'user', parts: [{ text: txtCrianca }] }); mostra(N, '', [], true); fala(N, '💭 …', 30);
+    let res = null; if (c.passo > 0 && P.ia && P.ia.tem && P.ia.tem()) { try { const txt = await Promise.race([P.ia.fala(SIS(N), N.hist.slice(-10)), new Promise((_, rj) => setTimeout(() => rj(new Error('tempo')), 14000))]);
         const j = JSON.parse(String(txt).replace(/^```(json)?/i, '').replace(/```\s*$/, '').trim()); if (j && j.fala) { res = { fala: String(j.fala).slice(0, 170), opcoes: (Array.isArray(j.opcoes) ? j.opcoes : []).slice(0, 3).map(s => String(s).slice(0, 34)).filter(Boolean) }; N.hist.push({ role: 'model', parts: [{ text: JSON.stringify(res) }] }); } } catch (e) { res = null; } }
-    if (conv !== c) return; if (!res) { const k = c.passo === 0 ? null : RESERVA.falas[(N.i + c.passo) % RESERVA.falas.length]; res = k ? { fala: k[0], opcoes: k[1] } : { fala: `Oi, ${P.meuNome()}! Eu sou ${N.n}. Estou ${N.faz}! ✨`, opcoes: ['😊 Oi!', '❓ O que é isso?', '🎄 Feliz Natal!'] }; N.hist.push({ role: 'model', parts: [{ text: JSON.stringify(res) }] }); }
-    if (!res.opcoes.length) res.opcoes = ['😊 Legal!', '❓ Por quê?', '👋 Tchau!']; c.passo++; mostra(N, res.fala, res.opcoes); fala(N, res.fala.length > 34 ? res.fala.slice(0, 32) + '…' : res.fala, 5); tone(1318, .05, 'sine', .02); }
+    if (conv !== c) return; if (c.passo === 0) { res = { fala: `Oi, ${P.meuNome()}! Eu sou ${N.n}. Estou ${N.faz}! ✨`, opcoes: ['😊 Oi!', '❓ Posso ajudar?', '🎄 Feliz Natal!'] }; N.hist.push({ role: 'model', parts: [{ text: JSON.stringify(res) }] }); } if (!res) { const k = c.passo === 0 ? null : RESERVA.falas[(N.i + c.passo) % RESERVA.falas.length]; res = k ? { fala: k[0], opcoes: k[1] } : { fala: `Oi, ${P.meuNome()}! Eu sou ${N.n}. Estou ${N.faz}! ✨`, opcoes: ['😊 Oi!', '❓ O que é isso?', '🎄 Feliz Natal!'] }; N.hist.push({ role: 'model', parts: [{ text: JSON.stringify(res) }] }); }
+    if (!res.opcoes.length) res.opcoes = ['😊 Legal!', '❓ Por quê?', '👋 Tchau!']; c.passo++; mostra(N, res.fala, res.opcoes); fala(N, res.fala, 60); tone(1318, .05, 'sine', .02); }
   function responde(txt) { if (!conv) return; tone(880, .05, 'triangle', .03); if (/tchau/i.test(txt)) { const N = conv.N; fala(N, 'Tchau! Volte sempre! 👋', 3); fechaConversa(); return; } proxima(txt); }
-  function fechaConversa() { if (convEl) convEl.remove(); convEl = null; conv = null; }
+  /* câmera da conversa: mostra o duende e o balão de pertinho */
+  const _cc = V(), _cd = V();
+  function camConversa(cam, dt) { if (!conv) return false; const E = conv.N.d.position, K = P.eu; _cd.set(K.x - E.x, 0, K.z - E.z); if (_cd.lengthSq() < .01) _cd.set(0, 0, 1); _cd.normalize();
+    _cc.set(E.x + _cd.x * 3.3 - _cd.z * .9, 1.75, E.z + _cd.z * 3.3 + _cd.x * .9); if (!conv.cp) conv.cp = _cc.clone(); else conv.cp.lerp(_cc, 1 - Math.exp(-dt * 4)); cam.position.copy(conv.cp); cam.up.set(0, 1, 0); cam.lookAt(E.x, 1.75, E.z); return true; }
+  function fechaConversa() { if (conv && conv.N.bal && conv.N.balT > 6) conv.N.balT = 2.5; if (convEl) convEl.remove(); convEl = null; conv = null; }
 
-  function tick(dt, t) { piscam(t); tickNPCs(dt, t); }
+  /* ================= 👧🧒 100 crianças brincando pela vila (todo mundo vê as mesmas, no relógio) ================= */
+  const KIDS = [], RINK = [40, 14]; let KM = null;
+  function criaCriancas(n = 100) { const r = rng(2024), pick = a => a[Math.floor(r() * a.length)];
+    const PELE = ['#f6d2b4', '#eec09a', '#d8a078', '#b07a52', '#7a4a2e', '#f0c8a8'], CAS = ['#c4242f', '#2f7a3a', '#2a5ab0', '#f4f1ea', '#e0a830', '#8a3ab0', '#e86a2a', '#1f8a8a', '#d23a6a'], CAB = ['#2a1a10', '#6a3a1a', '#c48a3a', '#141414', '#a05a2a', '#e0c070'], GOR = ['#c4242f', '#2f7a3a', '#f4f1ea', '#2a5ab0', '#e8c040', '#d23a6a'], CAL = ['#2a3048', '#3a2a2a', '#1f3a5a', '#4a4a52', '#5a3a6a'];
+    const mk = (geo, mat, q) => { const m = new T.InstancedMesh(geo, mat, q); m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.castShadow = true; m.frustumCulled = false; cena.add(m); return m; };
+    const mat = (o = {}) => new T.MeshStandardMaterial(Object.assign({ color: '#ffffff', roughness: .75 }, o));
+    const g = { perna: new T.CapsuleGeometry(.075, .26, 4, 8).translate(0, -.2, 0), tronco: new T.CapsuleGeometry(.17, .26, 4, 12), braco: new T.CapsuleGeometry(.055, .24, 4, 8).translate(0, -.16, 0), cab: new T.SphereGeometry(.18, 16, 12), cabelo: new T.SphereGeometry(.188, 14, 10, 0, Math.PI * 2, 0, Math.PI * .58),
+      gorro: new T.ConeGeometry(.19, .32, 14).translate(0, .16, 0), pom: new T.SphereGeometry(.065, 10, 8), cach: new T.TorusGeometry(.13, .05, 8, 16).rotateX(Math.PI / 2), olho: new T.SphereGeometry(.028, 8, 6), bota: new T.BoxGeometry(.13, .09, .2) };
+    KM = { pE: mk(g.perna, mat(), n), pD: mk(g.perna, mat(), n), tr: mk(g.tronco, mat({ roughness: .85 }), n), bE: mk(g.braco, mat({ roughness: .85 }), n), bD: mk(g.braco, mat({ roughness: .85 }), n), cab: mk(g.cab, mat({ roughness: .6, emissive: '#3a2a20' }), n),
+      cabelo: mk(g.cabelo, mat({ roughness: .9 }), n), gorro: mk(g.gorro, mat({ roughness: .9 }), n), pom: mk(g.pom, mat({ color: '#ffffff', roughness: 1 }), n), cach: mk(g.cach, mat({ roughness: .9 }), n), olho: mk(g.olho, new T.MeshBasicMaterial({ color: '#1a120c' }), n * 2), btE: mk(g.bota, mat({ color: '#3a2418', roughness: .5 }), n), btD: mk(g.bota, mat({ color: '#3a2418', roughness: .5 }), n) };
+    const cor = new T.Color(); const pinta = (m, i, c) => m.setColorAt(i, cor.set(c));
+    /* quem faz o quê */
+    const LACOS = [[[-3, 40], [-3, 15], [3, 15], [3, 40]], [[15, -3], [26, -3], [26, 3], [15, 3]], [[-15, 3], [-26, 3], [-26, -3], [-15, -3]], [[3, -15], [3, -23], [-3, -23], [-3, -15]], Array.from({ length: 24 }, (_, k) => [Math.cos(k / 24 * 6.283) * 11.2, Math.sin(k / 24 * 6.283) * 11.2])];
+    const GRUPOS = [[-7, 20], [7, 26], [19.5, 0], [-19.5, 0], [0, -19.5], [27, 7.5]], PULA = [[-11, 21], [12, 21]];
+    for (let i = 0; i < n; i++) { const k = { i, s: .82 + r() * .26, fase: r() * 100 };
+      if (i < 36) { k.tipo = 'andar'; k.laco = LACOS[i % 5]; k.vel = .9 + r() * .5; k.off = r(); }
+      else if (i < 48) { k.tipo = 'correr'; k.r = 9.2 + (i % 2) * .3; k.off = Math.floor((i - 36) / 2) / 6 + (i % 2) * .025; }
+      else if (i < 66) { const gi = Math.floor((i - 48) / 3), a = (i - 48) % 3 / 3 * 6.283 + gi; k.tipo = 'conversar'; k.c = GRUPOS[gi]; k.x = k.c[0] + Math.cos(a) * .75; k.z = k.c[1] + Math.sin(a) * .75; }
+      else if (i < 78) { k.tipo = 'patinar'; k.r = i < 85 && i < 73 ? 7.8 + (i % 3) * .7 : 3.5 + (i % 2) * .7; k.off = r(); k.w = (k.r > 6 ? .55 : .7) * (1 + r() * .25); }
+      else if (i < 88) { k.tipo = 'roda'; k.off = (i - 78) / 10; }
+      else { const p = PULA[i % 2], a = r() * 6.283; k.tipo = 'pular'; k.x = p[0] + Math.cos(a) * 1.6; k.z = p[1] + Math.sin(a) * 1.6; k.c = p; }
+      pinta(KM.pE, i, pick(CAL)); KM.pD.setColorAt(i, cor); const ca = pick(CAS); pinta(KM.tr, i, ca); pinta(KM.bE, i, ca); pinta(KM.bD, i, ca); pinta(KM.cab, i, pick(PELE)); pinta(KM.cabelo, i, pick(CAB)); const go = pick(GOR); pinta(KM.gorro, i, go); pinta(KM.cach, i, pick(GOR.filter(c => c !== go))); pinta(KM.pom, i, '#ffffff');
+      KIDS.push(k); }
+    Object.values(KM).forEach(m => { if (m.instanceColor) m.instanceColor.needsUpdate = true; }); }
+  const _km = new T.Matrix4(), _kr = new T.Matrix4(), _kp = new T.Matrix4(), _ke = new T.Euler(), _kq = new T.Quaternion(), _kv = V(), _ks = V();
+  function noLaco(L, d) { let tot = 0; const seg = []; for (let k = 0; k < L.length; k++) { const a = L[k], b = L[(k + 1) % L.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); seg.push([a, b, l]); tot += l; } d = ((d % tot) + tot) % tot; for (const [a, b, l] of seg) { if (d <= l) { const f = d / l; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, Math.atan2(b[0] - a[0], b[1] - a[1])]; } d -= l; } return [L[0][0], L[0][1], 0]; }
+  function tickKids(dt, t) { if (!KM) return; const vis = !P.dentro(); for (const m of Object.values(KM)) m.visible = vis; if (!vis) return; const ag = Date.now() / 1000, eu = P.eu;
+    for (const k of KIDS) { let x = k.x, z = k.z, ry = 0, y = 0, pe = 0, br = 0, bAbre = .15, pulo = 0, cabY = 0, cabX = 0, bDz = 0;
+      if (k.tipo === 'andar') { [x, z, ry] = noLaco(k.laco, ag * k.vel + k.off * 200); const w = Math.sin(ag * 7 * k.vel + k.fase); pe = w * .55; br = -w * .5; y = Math.abs(w) * .03; }
+      else if (k.tipo === 'correr') { const a = ag * .33 + k.off * 6.283; x = Math.cos(a) * k.r; z = Math.sin(a) * k.r; ry = Math.atan2(-Math.sin(a), Math.cos(a)); const w = Math.sin(ag * 13 + k.fase); pe = w * .95; br = -w * .9; y = Math.abs(w) * .09; }
+      else if (k.tipo === 'conversar') { ry = Math.atan2(k.c[0] - x, k.c[1] - z); const fala = Math.sin(ag * .7 + k.fase) > .3; cabX = Math.sin(ag * 3 + k.fase) * .08; if (fala) { bDz = 1.2 + Math.sin(ag * 5 + k.fase) * .5; br = -.4; } y = Math.abs(Math.sin(ag * 1.5 + k.fase)) * .015; }
+      else if (k.tipo === 'patinar') { const a = ag * k.w / k.r * 4 * (k.r > 6 ? .25 : .3) + k.off * 6.283; x = RINK[0] + Math.cos(a) * k.r; z = RINK[1] + Math.sin(a) * k.r; ry = Math.atan2(-Math.sin(a), Math.cos(a)); const w = Math.sin(ag * 2.6 + k.fase); pe = w * .3; bAbre = .9; br = 0; }
+      else if (k.tipo === 'roda') { const a = ag * .12 + k.off * 6.283; x = Math.cos(a) * 7.4; z = Math.sin(a) * 7.4; ry = Math.atan2(-x, -z); const w = Math.sin(ag * 4 + k.i); pe = w * .3; bAbre = 1.25; y = Math.abs(w) * .02; }
+      else { const f = (ag * .9 + k.fase) % 2; ry = Math.atan2(k.c[0] - x, k.c[1] - z) + Math.sin(ag * .3 + k.fase) * .6; if (f < .6) { pulo = Math.sin(f / .6 * Math.PI) * .35; bAbre = 2.4; pe = -.4; } else if (f < 1.2) { br = -2.6 + (f - .6) * 4; } y = pulo; }
+      /* acena quando a criança do jogador chega perto */
+      if (eu && (k.tipo === 'conversar' || k.tipo === 'pular') && Math.hypot(eu.x - x, eu.z - z) < 3) { ry = Math.atan2(eu.x - x, eu.z - z); bDz = 2.5 + Math.sin(ag * 10) * .35; br = 0; }
+      const s2 = k.s; _kq.setFromAxisAngle(Y, ry); _km.compose(_kv.set(x, y, z), _kq, _ks.set(s2, s2, s2));
+      const poe = (m, i, ox, oy, oz, rx = 0, rz = 0) => { _ke.set(rx, 0, rz); _kp.makeRotationFromEuler(_ke).setPosition(ox, oy, oz); _kr.multiplyMatrices(_km, _kp); m.setMatrixAt(i, _kr); };
+      const i = k.i; poe(KM.pE, i, -.09, .44, 0, pe); poe(KM.pD, i, .09, .44, 0, -pe); poe(KM.btE, i, -.09 , .05 + Math.max(0, -pe) * .0, .04 + Math.sin(pe) * .38 * 0, 0); poe(KM.btD, i, .09, .05, .04);
+      { _ke.set(pe, 0, 0); _kp.makeRotationFromEuler(_ke).setPosition(-.09, .44, 0); _kr.multiplyMatrices(_km, _kp); _kp.makeTranslation(0, -.39, .04); _kr.multiply(_kp); KM.btE.setMatrixAt(i, _kr); _ke.set(-pe, 0, 0); _kp.makeRotationFromEuler(_ke).setPosition(.09, .44, 0); _kr.multiplyMatrices(_km, _kp); _kp.makeTranslation(0, -.39, .04); _kr.multiply(_kp); KM.btD.setMatrixAt(i, _kr); }
+      poe(KM.tr, i, 0, .66, 0); poe(KM.cach, i, 0, .9, 0); poe(KM.bE, i, -.22, .86, 0, br, -bAbre); poe(KM.bD, i, .22, .86, 0, -br * (bDz ? 0 : 1), bDz || bAbre);
+      poe(KM.cab, i, 0, 1.12 + cabY, 0, cabX); poe(KM.cabelo, i, 0, 1.13, -.01, cabX - .15); poe(KM.gorro, i, 0, 1.2, -.02, cabX - .25); poe(KM.pom, i, 0, 1.5, -.12, cabX - .25);
+      poe(KM.olho, i * 2, -.065, 1.13, .165, cabX); poe(KM.olho, i * 2 + 1, .065, 1.13, .165, cabX); }
+    for (const m of Object.values(KM)) m.instanceMatrix.needsUpdate = true; }
+  function tick(dt, t) { piscam(t); tickNPCs(dt, t); tickKids(dt, t); }
   function destroi() { if (bloom) bloom.destroi(); if (cubo) cubo.dispose(); fechaConversa(); }
-  return { render, criaDuende, criaNoel, animaDuende, casa, arvoreLuzes, pinheiro, poste, varal, linha, luz, montaLuzes, pista, geloEspelho, criaNPCs, tick, destroi, conversando: () => !!conv, npcs, QUENTE, _bloom: bloom };
+  return { render, camConversa, criaCriancas, pontosEm, criaDuende, criaNoel, animaDuende, casa, arvoreLuzes, pinheiro, poste, varal, linha, luz, montaLuzes, pista, geloEspelho, criaNPCs, tick, destroi, conversando: () => !!conv, npcs, QUENTE, _bloom: bloom };
 }
