@@ -1,3 +1,4 @@
+import { criaParque } from './natal_parque.js';
 /* Vila do Natal: uma vila de tijolos numa noite de neve, com trem a vapor, árvore gigante, fábrica de brinquedos,
    torre do sino, estábulo das renas, lago congelado e a fortaleza de gelo do Ranzinza.
    História: o Ranzinza (um bichinho de neve peludo e emburrado) sequestrou o Papai Noel. As crianças seguem as pistas
@@ -166,12 +167,12 @@ export function abrirNatal(ctx) {
   { const p = add(new T.CircleGeometry(15, 48), M('#ffffff', { map: (() => { const t = texRua.clone(); t.needsUpdate = true; t.repeat.set(3, 3); return t; })(), roughness: .95 }), 0, .025, 0, cena, false); p.rotation.x = -Math.PI / 2; p.receiveShadow = true; }
   /* morros em volta (fecham a vila) */
   const morroM = M('#e4ebf7', { roughness: .95, flatShading: true });
-  for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, r = 118 + r0() * 30, s = 22 + r0() * 26; const m = add(new T.IcosahedronGeometry(1, 2), morroM, Math.cos(a) * r, -s * .25, Math.sin(a) * r, cena, false); m.scale.set(s * 1.6, s * (.5 + r0() * .5), s * 1.3); m.rotation.y = r0() * 6; }
+  for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, oeste = Math.cos(a) < -.35 && Math.sin(a) < .55, r = 118 + r0() * 30 + (oeste ? 52 : 0), s = 22 + r0() * 26, baixo = Math.sin(a) > .25 && Math.cos(a) > -.3 ? .38 : 1; const m = add(new T.IcosahedronGeometry(1, 2), morroM, Math.cos(a) * r, -s * .25, Math.sin(a) * r, cena, false); m.scale.set(s * 1.6, s * (.5 + r0() * .5) * baixo, s * 1.3); m.rotation.y = r0() * 6; }
   /* pinheiros nevados (instanciados) */
   const pinGeo = new T.ConeGeometry(1, 2.6, 9), neveGeo = new T.ConeGeometry(.62, 1.1, 9), troncoGeo = new T.CylinderGeometry(.14, .2, .8, 6);
   const pinM = M('#1b3b2c', { roughness: .9 }), neveM = M('#eef3fb', { roughness: .8 }), troncoM = M('#4a3020');
-  const pinheiros = []; { const rr = rng(21); for (let i = 0; i < 340; i++) { const a = rr() * Math.PI * 2, r = 62 + rr() * 62, x = Math.cos(a) * r, z = Math.sin(a) * r; if (z > 34 && Math.abs(x) < 120 && z < 60) continue; if (Math.hypot(x - 57, z + 14) < 16) continue; pinheiros.push([x, z, .9 + rr() * 1.6, rr() * 6]); }
-    for (const [x, z] of [[-30, 32], [-36, 26], [24, 34], [34, 30], [-44, -6], [44, -30], [-40, -34], [12, -40], [-14, -42], [50, 6]]) pinheiros.push([x, z, 1.2 + rr() * .6, rr() * 6]); }
+  const pinheiros = []; { const rr = rng(21); for (let i = 0; i < 340; i++) { const a = rr() * Math.PI * 2, r = 62 + rr() * 62, x = Math.cos(a) * r, z = Math.sin(a) * r; if (z > 34 && Math.abs(x) < 120 && z < 60) continue; if (Math.hypot(x - 57, z + 14) < 16) continue; if (x < -44 && z > -106 && z < 44) continue; pinheiros.push([x, z, .9 + rr() * 1.6, rr() * 6]); }
+    for (const [x, z] of [[-30, 32], [-36, 26], [24, 34], [34, 30], [44, -30], [12, -40], [-14, -42], [50, 6]]) pinheiros.push([x, z, 1.2 + rr() * .6, rr() * 6]); }
   const nP = pinheiros.length, iPin = new T.InstancedMesh(pinGeo, pinM, nP * 3), iNev = new T.InstancedMesh(neveGeo, neveM, nP * 3), iTr = new T.InstancedMesh(troncoGeo, troncoM, nP);
   { const o = new T.Object3D(); pinheiros.forEach(([x, z, s, ry], i) => { o.rotation.set(0, ry, 0); o.position.set(x, .4 * s, z); o.scale.setScalar(s); o.updateMatrix(); iTr.setMatrixAt(i, o.matrix);
       for (let k = 0; k < 3; k++) { const kk = 1 - k * .24; o.position.set(x, s * (1.5 + k * 1.15), z); o.scale.set(s * kk * 1.25, s * kk, s * kk * 1.25); o.updateMatrix(); iPin.setMatrixAt(i * 3 + k, o.matrix); o.position.y += s * .78 * kk; o.scale.set(s * kk * 1.05, s * kk * .85, s * kk * 1.05); o.updateMatrix(); iNev.setMatrixAt(i * 3 + k, o.matrix); } });
@@ -407,6 +408,7 @@ export function abrirNatal(ctx) {
   function empurra(p, raio = .4) { for (const s of solidos) { if (s.r != null) { const dx = p.x - s.x, dz = p.z - s.z, d = Math.hypot(dx, dz), m = s.r + raio; if (d < m && d > 1e-4) { p.x = s.x + dx / d * m; p.z = s.z + dz / d * m; } }
       else { const hx = s.w / 2 + raio, hz = s.d / 2 + raio, dx = p.x - s.x, dz = p.z - s.z; if (Math.abs(dx) < hx && Math.abs(dz) < hz) { const px = hx - Math.abs(dx), pz = hz - Math.abs(dz); if (px < pz) p.x = s.x + Math.sign(dx || 1) * hx; else p.z = s.z + Math.sign(dz || 1) * hz; } } }
     if (dentro) { const L = dentro, mx = L.w / 2 - .5, mz = L.d / 2 - .5; p.x = Math.max(L.x - mx, Math.min(L.x + mx, p.x)); p.z = Math.max(L.z - mz, Math.min(L.z + mz, p.z)); return; }
+    if (PQ && PQ.limite(p)) return;
     const d = Math.hypot(p.x, p.z); if (d > 92) { p.x *= 92 / d; p.z *= 92 / d; } if (p.z > ZT - 1.4) p.z = ZT - 1.4; }
   const noGelo = (x, z) => dentro ? dentro.piso === 'gelo' : Math.hypot(x - LAGO.x, z - LAGO.z) < LAGO.r;
 
@@ -531,7 +533,8 @@ export function abrirNatal(ctx) {
     { k: 'pista', casa: 9, nome: 'Pista de Patinação', ic: '⛸️', w: 26, d: 20, h: 8, par: ['#dceefc', '#c6e2f8', '#ffffff'], piso: 'gelo', host: ['Treinador Gelinho', '#2a6a9a'] },
     { k: 'c5', casa: 10, nome: 'Casinha do Zuzu', ic: '🏠', w: 12, d: 10, h: 5, par: ['#efe4fb', '#ddccf4', '#ffd24a'], piso: '#a06a3a', host: ['Zuzu', '#6a3a8a'], casinha: 5 },
     { k: 'noel', nome: 'Casa do Papai Noel', ic: '🎅', w: 22, d: 16, h: 8, par: ['#7a1b22', '#6a141b', '#d7a640'], piso: '#6b4528', host: ['Tilim', '#2f7a3a'] },
-    { k: 'escrit', nome: 'Escritório do Papai Noel', ic: '📚', w: 16, d: 12, h: 7, par: ['#3a5a3a', '#335233', '#d7a640'], piso: '#5a3a22', pai: 'noel' }];
+    { k: 'escrit', nome: 'Escritório do Papai Noel', ic: '📚', w: 16, d: 12, h: 7, par: ['#3a5a3a', '#335233', '#d7a640'], piso: '#5a3a22', pai: 'noel' },
+    { k: 'espelhos', nome: 'Casa dos Espelhos', ic: '🪞', w: 19.2, d: 14.4, h: 3.1, par: ['#120a22', '#120a22'], piso: 'xadrez' }];
   const LG = {}; LUGARES.forEach((L, i) => { L.i = i; L.x = INT0.x + i * 60; L.z = INT0.z; LG[L.k] = L; });
 
   /* a casa majestosa do Papai Noel, ao leste da praça */
@@ -550,8 +553,10 @@ export function abrirNatal(ctx) {
     const pl = placaA(L.ic + ' ' + L.nome.toUpperCase(), Math.min(c[2] - .6, 7.2), 1, '#ffe9b0', L.casinha ? '#1f4a32' : '#3a0f14', g); pl.position.set(0, 3.2, d / 2 + .2);
     L.porta = { x: c[0] + sx * (d / 2 + 1.3), z: c[1] + sz * (d / 2 + 1.3), gx: sx, gz: sz }; });
 
+  /* ---------- Parque das Renas: montanha-russa, roda-gigante e casa dos espelhos ---------- */
+  let PQ = null;
   /* ---------- montar uma sala (só na primeira visita) ---------- */
-  function montaSala(L) { if (L.g) return L.g; const g = new T.Group(); g.position.set(L.x, 0, L.z); g.visible = false; cena.add(g); L.g = g; L.sol = [];
+  function montaSala(L) { if (L.g) return L.g; if (L.monta) return L.monta(L); const g = new T.Group(); g.position.set(L.x, 0, L.z); g.visible = false; cena.add(g); L.g = g; L.sol = [];
     const { w, d, h } = L, at = (x, z) => ({ x: L.x + x, z: L.z + z }); L.at = at;
     const solido = (x, z, ww, dd) => { const s = { x: L.x + x, z: L.z + z, w: ww, d: dd, int: true }; solidos.push(s); L.sol.push(s); };
     const solidoR = (x, z, r) => { const s = { x: L.x + x, z: L.z + z, r, int: true }; solidos.push(s); L.sol.push(s); };
@@ -784,20 +789,20 @@ export function abrirNatal(ctx) {
     setTimeout(() => { montaSala(L); if (de) de.g.visible = false; else { escondidos = []; for (const c of cena.children) if (c.visible && !c.isLight && c !== euG && !LUGARES.some(q => q.g === c) && !Object.values(outros).some(o => o.g === c)) { c.visible = false; escondidos.push(c); }
         fogAntes = { cor: cena.fog.color.getHex(), d: cena.fog.density, hemi: hemi.intensity, hc: hemi.color.getHex(), hg: hemi.groundColor.getHex(), luar: luar.intensity }; cena.fog.color.set('#2a1a10'); cena.fog.density = .008; hemi.color.set('#ffe2c0'); hemi.groundColor.set('#6a4a30'); hemi.intensity = 1.05; luar.intensity = 0; }
       L.g.visible = true; dentro = L; luzInt.position.set(L.x, L.h - 1, L.z); luzInt.intensity = L.k === 'pista' ? 70 : 45; luzInt.distance = Math.max(L.w, L.d) * 1.6; luzInt.color.set(L.k === 'pista' ? '#e8f4ff' : '#ffd29a');
-      eu.x = L.x; eu.z = L.z + L.d / 2 - (L.k === 'pista' ? 3 : 2.6); eu.y = 0; eu.vx = eu.vz = 0; eu.yaw = 0; camO.yaw = 0; camO.dReal = null;
+      eu.x = L.x + (L.spawn ? L.spawn.x : 0); eu.z = L.z + (L.spawn ? L.spawn.z : L.d / 2 - (L.k === 'pista' ? 3 : 2.6)); eu.y = 0; eu.vx = eu.vz = 0; eu.yaw = 0; camO.yaw = 0; camO.dReal = null;
       if (L.casinha && !quantosColet(L, 'meia') && !L.jaVeio) { L.jaVeio = 1; escondeMeias(L); }
       if (L.k === 'escrit' && !L.jaVeio) { L.jaVeio = 1; espalhaCartas(L); }
       if (L.k === 'noel') atualizaMeias();
       cam.fov = cam.aspect < .9 ? 74 : 64; cam.updateProjectionMatrix(); objInt(); flash(0, 500); sino(880, .3, .04); sino(1320, .4, .03);
       const DICA = { brinq: '🧸 Fale com o Seu Pião no balcão para jogar!', lanche: '☕ A Dona Canela precisa de ajuda com os pedidos!', super: '🛒 A Dona Ameixa tem uma lista de compras!', escola: '✏️ A aula vai começar! Fale com a Professora Pinha.', correio: '✉️ Ajude o Carteiro Selinho com as cartinhas!', pista: '⛸️ O gelo escorrega! Fale com o Treinador Gelinho.', noel: '🎄 Que casa linda! Explore e fale com o Tilim.', escrit: '✉️ Cartinhas caíram no chão! Pegue as que brilham.' };
-      dica(L.casinha ? `🧦 Procure as meias de Natal que brilham pela casa!` : DICA[L.k], 5000); legenda(`${L.ic} ${L.nome}`); setTimeout(() => legenda(''), 2200); }, 240); }
+      dica(L.casinha ? `🧦 Procure as meias de Natal que brilham pela casa!` : L.dica || DICA[L.k], 5000); legenda(`${L.ic} ${L.nome}`); setTimeout(() => legenda(''), 2200); if (L.aoEntrar) L.aoEntrar(); }, 240); }
   function sai() { const L = dentro; if (!L) return; if (L.pai) { const P = LG[L.pai]; flash(1, 220); setTimeout(() => { L.g.visible = false; P.g.visible = true; dentro = P; luzInt.position.set(P.x, P.h - 1, P.z); luzInt.distance = Math.max(P.w, P.d) * 1.6; eu.x = P.x + P.w / 2 - 1.6; eu.z = P.z + 3; eu.yaw = Math.PI / 2; camO.yaw = Math.PI / 2; camO.dReal = null; objInt(); flash(0, 500); }, 240); return; }
-    flash(1, 220); fechaPainel(); setTimeout(() => { L.g.visible = false; dentro = null; for (const c of escondidos) c.visible = true; escondidos = []; if (fogAntes) { cena.fog.color.setHex(fogAntes.cor); cena.fog.density = fogAntes.d; hemi.intensity = fogAntes.hemi; hemi.color.setHex(fogAntes.hc); hemi.groundColor.setHex(fogAntes.hg); luar.intensity = fogAntes.luar; } luzInt.intensity = 0; cam.fov = 62; cam.updateProjectionMatrix();
+    flash(1, 220); fechaPainel(); setTimeout(() => { if (L.aoSair) L.aoSair(); L.g.visible = false; dentro = null; for (const c of escondidos) c.visible = true; escondidos = []; if (fogAntes) { cena.fog.color.setHex(fogAntes.cor); cena.fog.density = fogAntes.d; hemi.intensity = fogAntes.hemi; hemi.color.setHex(fogAntes.hc); hemi.groundColor.setHex(fogAntes.hg); luar.intensity = fogAntes.luar; } luzInt.intensity = 0; cam.fov = 62; cam.updateProjectionMatrix();
       const p = L.porta; eu.x = p.x + p.gx * 1.8; eu.z = p.z + p.gz * 1.8; eu.y = 0; eu.vx = eu.vz = 0; eu.yaw = Math.atan2(-p.gx, -p.gz); camO.yaw = eu.yaw; camO.dReal = null; atualizaObjetivo(); flash(0, 500); }, 240); }
 
   /* ações: portas de fora, porta de saída e balcões de dentro */
   for (const L of LUGARES) { if (L.porta) acoes.push({ id: 'porta-' + L.k, p: () => L.porta, r: 2.4, txt: `🚪 Entrar: ${L.nome}`, ok: () => !dentro, faz: () => entra(L) });
-    acoes.push({ id: 'sai-' + L.k, p: () => ({ x: L.x, z: L.z + L.d / 2 - .8 }), r: 1.6, txt: L.pai ? '⬅ Voltar para a sala' : '🚪 Voltar para a vila', ok: () => dentro === L, faz: sai });
+    acoes.push({ id: 'sai-' + L.k, p: () => L.saiPos ? { x: L.x + L.saiPos.x, z: L.z + L.saiPos.z } : { x: L.x, z: L.z + L.d / 2 - .8 }, r: 1.6, txt: L.pai ? '⬅ Voltar para a sala' : '🚪 Voltar para a vila', ok: () => dentro === L, faz: sai });
     acoes.push({ id: 'est-' + L.k, p: () => L.estacao ? { x: L.x + L.estacao.x, z: L.z + L.estacao.z } : { x: 1e9, z: 1e9 }, r: 2.4, get txt() { return L.estacao ? L.estacao.txt : ''; }, ok: () => dentro === L && !!L.estacao, faz: () => L.estacao.faz() });
     for (let k = 0; k < 4; k++) acoes.push({ id: `est${k}-` + L.k, p: () => L.estacoes && L.estacoes[k] ? { x: L.x + L.estacoes[k].x, z: L.z + L.estacoes[k].z } : { x: 1e9, z: 1e9 }, r: 2.2, get txt() { return L.estacoes && L.estacoes[k] ? L.estacoes[k].txt : ''; }, ok: () => dentro === L && !!(L.estacoes && L.estacoes[k]), faz: () => L.estacoes[k].faz() }); }
 
@@ -817,6 +822,7 @@ export function abrirNatal(ctx) {
     for (let i = colet.length - 1; i >= 0; i--) { const c = colet[i]; if (c.L !== L) continue; c.m.rotation.y = t * 2 + c.f; c.m.position.y = c.y + Math.sin(t * 3 + c.f) * .12;
       if (Math.hypot(c.x - eu.x, c.z - eu.z) < 1.25) { L.g.remove(c.m); colet.splice(i, 1); c.aoPegar && c.aoPegar(); } } }
   mostraCol();
+  PQ = criaParque({ T, cena, cam, R, add, M, B, halo, tone, sino, dica, legenda, flash, log, raiz, toque, criaRena, rotuloNome, solidos, acoes, eu, euG, euB, camO, usuario, rede, outros, ganha, hemi, luar, LG, luzInt, somOn: ctx.somOn, dentro: () => dentro, sai: () => sai() });
 
   function derretePorta() { const t0 = performance.now(); musiquinha([[523, 0], [784, 200], [1047, 400, .8]]); const f = () => { const k = (performance.now() - t0) / 1600; portaGelo.scale.y = Math.max(.01, 1 - k); portaGelo.position.y = 3.5 * portaGelo.scale.y; if (Math.random() < .5) fumaca(FORT.x + (Math.random() - .5) * 5, 1 + Math.random() * 3, FORT.z + 15, 1.6, 0, .8, 2); if (k < 1) requestAnimationFrame(f); else { fala([{ q: '🧊 Fortaleza de Gelo', t: 'A porta derreteu! Lá dentro... o <b>Papai Noel</b> está preso numa gaiola de gelo!' }, { q: 'Pipo (pelo rádio)', t: 'Acendam as <b>3 lanternas</b> em volta: o calorzinho derrete a gaiola!' }], () => avanca(6, PISTAS[6].pista)); } }; f(); }
   function derreteGaiola() { const t0 = performance.now(); const f = () => { const k = (performance.now() - t0) / 1800; gaiola.scale.setScalar(Math.max(.01, 1 - k)); if (Math.random() < .6) fumaca(FORT.x + 4 + (Math.random() - .5) * 3, 1 + Math.random() * 3, FORT.z - 4, 1.4, 0, 1, 2); if (k < 1) requestAnimationFrame(f); else {
@@ -852,7 +858,7 @@ export function abrirNatal(ctx) {
     if (k === 'q' || k === 'f') lancaBola(); if (k === 'escape') { if (painel) fechaPainel(); } if (k === 'c') trocaCam(); };
   const ku = e => { tec[e.key.toLowerCase()] = false; };
   document.addEventListener('keydown', kd, true); document.addEventListener('keyup', ku);
-  const trocaCam = () => { camO.prim = !camO.prim; euB.g.visible = !camO.prim; };
+  const trocaCam = () => { if (PQ && PQ.trocaCam()) return; if (dentro && dentro.k === 'espelhos') return; camO.prim = !camO.prim; euB.g.visible = !camO.prim; };
   let arr = null; cv.addEventListener('pointerdown', e => { arr = { id: e.pointerId, x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); });
   cv.addEventListener('pointermove', e => { if (!arr || e.pointerId !== arr.id) return; camO.yaw -= (e.clientX - arr.x) * .006; camO.pitch = Math.max(-.4, Math.min(1.1, camO.pitch + (e.clientY - arr.y) * .004)); arr.x = e.clientX; arr.y = e.clientY; });
   const solta = () => { arr = null; }; cv.addEventListener('pointerup', solta); cv.addEventListener('pointercancel', solta);
@@ -922,29 +928,31 @@ export function abrirNatal(ctx) {
       prQ(dt); R.render(cena, cam); fogos(dt); return; }
     if (Math.random() < dt * 1.2) fumaca(trem.position.x + 16.8, 5.3, ZT, 1.6, 0, 1.4, 4);
 
+    /* brinquedos do parque (andam no relógio) e o passeio de quem está num deles */
+    PQ.tick(dt, t); const passeando = PQ.quadroPasseio(dt, t);
     /* andar */
-    const parado = !!painel;
+    const parado = !!painel || passeando;
     let ix = ((tec.d || tec.arrowright) ? 1 : 0) - ((tec.a || tec.arrowleft) ? 1 : 0) + joy.x, iz = ((tec.s || tec.arrowdown) ? 1 : 0) - ((tec.w || tec.arrowup) ? 1 : 0) + joy.y;
     if (parado) ix = iz = 0; const im = Math.min(1, Math.hypot(ix, iz)), gelo = noGelo(eu.x, eu.z), vmax = (tec.shift ? 6.2 : 4.4);
     const cy = Math.cos(camO.yaw), sy = Math.sin(camO.yaw), wx = ix * cy + iz * sy, wz = -ix * sy + iz * cy;
     const ax = im > .05 ? wx / Math.hypot(wx, wz) * im * vmax : 0, az = im > .05 ? wz / Math.hypot(wx, wz) * im * vmax : 0, kk = gelo ? 1.2 : 12;
     eu.vx += (ax - eu.vx) * Math.min(1, dt * kk); eu.vz += (az - eu.vz) * Math.min(1, dt * kk);
-    eu.x += eu.vx * dt; eu.z += eu.vz * dt; empurra(eu); const vel = Math.hypot(eu.vx, eu.vz);
+    if (passeando) eu.vx = eu.vz = eu.vy = 0; else { eu.x += eu.vx * dt; eu.z += eu.vz * dt; empurra(eu); } const vel = Math.hypot(eu.vx, eu.vz);
     if (vel > .3 && im > .05) { const alvoY = Math.atan2(-eu.vx, -eu.vz); let d = alvoY - eu.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); eu.yaw += d * Math.min(1, dt * 10); }
-    if ((tec[' '] || pulaT) && eu.y <= 0 && !parado) { eu.vy = 5.2; tone(520, .08, 'triangle', .02); } pulaT = false; eu.vy -= 14 * dt; eu.y = Math.max(0, eu.y + eu.vy * dt); if (eu.y <= 0) eu.vy = 0;
+    if ((tec[' '] || pulaT) && eu.y <= 0 && !parado) { eu.vy = 5.2; tone(520, .08, 'triangle', .02); } pulaT = false; if (!passeando) { eu.vy -= 14 * dt; eu.y = Math.max(0, eu.y + eu.vy * dt); if (eu.y <= 0) eu.vy = 0; }
     eu.modo = eu.y > .05 ? 'pular' : vel > .5 ? (gelo ? 'patinar' : 'andar') : 'parado';
     if (vel > .5 && !gelo) { passo += dt * vel; if (passo > 1.4) { passo = 0; tone(90 + Math.random() * 30, .05, 'triangle', .008); } }
-    euG.position.set(eu.x, eu.y, eu.z); euG.rotation.y = eu.yaw + Math.PI; if (!euB.fake && ctx.av && ctx.av.anima) ctx.av.anima(euB, t, eu.modo === 'patinar' ? 'dancar' : eu.modo === 'pular' ? 'pular' : eu.modo);
-    if (eu.modo === 'patinar') euG.rotation.z = Math.sin(t * 3) * .12; else euG.rotation.z = 0;
+    if (!passeando) { euG.position.set(eu.x, eu.y, eu.z); euG.rotation.y = eu.yaw + Math.PI; } if (!euB.fake && ctx.av && ctx.av.anima) ctx.av.anima(euB, t, eu.modo === 'patinar' ? 'dancar' : eu.modo === 'pular' ? 'pular' : eu.modo);
+    if (!passeando) { if (eu.modo === 'patinar') euG.rotation.z = Math.sin(t * 3) * .12; else euG.rotation.z = 0; }
     /* câmera em 3ª pessoa (ou 1ª) */
-    if (!arr && vel > 1.2 && !camO.prim) { let d = eu.yaw - camO.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); camO.yaw += d * dt * .8; }
+    if (!passeando) { if (!arr && vel > 1.2 && !camO.prim) { let d = eu.yaw - camO.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); camO.yaw += d * dt * .8; }
     if (camO.prim) { cam.position.set(eu.x, eu.y + 1.45, eu.z); _v.set(eu.x - Math.sin(camO.yaw) * 5, eu.y + 1.45 - (camO.pitch - .2) * 4, eu.z - Math.cos(camO.yaw) * 5); cam.lookAt(_v); eu.yaw = camO.yaw; }
     else { const cp = Math.cos(camO.pitch); let D = camO.dist;
       /* a câmera não entra nas casas: encurta até o primeiro prédio no caminho */
       for (let k = 1; k <= 14; k++) { const dd = D * k / 14, px = eu.x + Math.sin(camO.yaw) * dd * cp, pz = eu.z + Math.cos(camO.yaw) * dd * cp, py = eu.y + 1.3 + Math.sin(camO.pitch) * dd;
         if (tetos.some(q => Math.abs(px - q.x) < q.w / 2 && Math.abs(pz - q.z) < q.d / 2) || solidos.some(q => q.int ? false : q.r == null ? (Math.abs(px - q.x) < q.w / 2 + .3 && Math.abs(pz - q.z) < q.d / 2 + .3 && py < 12) : q.r > 1 && Math.hypot(px - q.x, pz - q.z) < q.r + .2 && py < 8)) { D = Math.max(1.2, D * (k - 1) / 14); break; } }
       camO.dReal = camO.dReal == null ? D : camO.dReal + (D - camO.dReal) * Math.min(1, dt * (D < camO.dReal ? 14 : 3)); D = camO.dReal;
-      cam.position.set(eu.x + Math.sin(camO.yaw) * D * cp, eu.y + 1.3 + Math.sin(camO.pitch) * D, eu.z + Math.cos(camO.yaw) * D * cp); if (cam.position.y < .4) cam.position.y = .4; if (dentro) { const L = dentro; cam.position.x = Math.max(L.x - L.w / 2 + .3, Math.min(L.x + L.w / 2 - .3, cam.position.x)); cam.position.z = Math.max(L.z - L.d / 2 + .3, Math.min(L.z + L.d / 2 - .3, cam.position.z)); cam.position.y = Math.min(L.h - .4, cam.position.y + .45); } cam.lookAt(eu.x, eu.y + (dentro ? 2.3 : 1.4 + 2.2 * Math.min(1, D / camO.dist)), eu.z); }
+      cam.position.set(eu.x + Math.sin(camO.yaw) * D * cp, eu.y + 1.3 + Math.sin(camO.pitch) * D, eu.z + Math.cos(camO.yaw) * D * cp); if (cam.position.y < .4) cam.position.y = .4; if (dentro) { const L = dentro; cam.position.x = Math.max(L.x - L.w / 2 + .3, Math.min(L.x + L.w / 2 - .3, cam.position.x)); cam.position.z = Math.max(L.z - L.d / 2 + .3, Math.min(L.z + L.d / 2 - .3, cam.position.z)); cam.position.y = Math.min(L.h - .4, cam.position.y + .45); } cam.lookAt(eu.x, eu.y + (dentro ? 2.3 : 1.4 + 2.2 * Math.min(1, D / camO.dist)), eu.z); } }
     luar.position.set(eu.x - 30, 50, eu.z - 40); luar.target.position.set(eu.x, 0, eu.z);
     /* estrelas douradas */
     for (const e of estrelas) if (e.g.visible && Math.hypot(e.x - eu.x, e.z - eu.z) < 1.4) { e.g.visible = false; S.estrelas.push(e.i); salva(); $('.nt-est').textContent = `⭐ ${S.estrelas.length}/12`; musiquinha([[1047, 0], [1319, 90], [1568, 180, .5]]); log(`⭐ Estrela dourada! ${S.estrelas.length}/12`); if (S.estrelas.length === 12) { fogosT = 8; legenda('⭐ Você achou todas as estrelas! ⭐'); setTimeout(() => legenda(''), 4500); } }
@@ -970,12 +978,12 @@ export function abrirNatal(ctx) {
     if (rede && rede.conectado()) { const ag = performance.now(), p = [+eu.x.toFixed(2), +eu.z.toFixed(2), +eu.y.toFixed(2)], q = [+eu.yaw.toFixed(2), { parado: 0, andar: 1, pular: 2, patinar: 3 }[eu.modo] || 0, S.etapa, S.estrelas.length, Object.values(S.col || {}).reduce((a, b) => a + (+b || 0), 0), bolaMarca, 0, 'natal'], ck = p.concat(q).join(',');
       if (ck !== ultCh && ag - ultEnv > 110) { rede.enviar({ t: 'pos', z: 'n', p, q }); ultCh = ck; ultEnv = ag; } }
     if (finalT >= 0) finalT += dt;
-    prQ(dt); R.render(cena, cam); fogos(dt); }
+    prQ(dt); PQ.preRender(); R.render(cena, cam); fogos(dt); }
   let passo = 0;
   raf = requestAnimationFrame(laco);
 
   function sair() { destroi(); onSair && onSair({ etapa: S.etapa }); }
-  function destroi() { cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener('keydown', kd, true); document.removeEventListener('keyup', ku); if (INT) try { INT.fecha(intO); } catch (e) {}
+  function destroi() { try { PQ && PQ.destroi(); } catch (e) {} cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener('keydown', kd, true); document.removeEventListener('keyup', ku); if (INT) try { INT.fecha(intO); } catch (e) {}
     cena.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); }); R.dispose(); try { R.forceContextLoss(); } catch (e) {} raiz.remove(); }
-  return { recebe, destroi, _dbg: { S, eu, camO, cena, cam, R, outros, acoes, chega, entra, sai, LG, get dentro() { return dentro; }, colet, ganha, get estado() { return estado; }, atualizaObjetivo, final, jogoFabrica, jogoSinos, jogoPalavra, get acaoPerto() { return acaoPerto; }, fala, abrePainel, fechaPainel, salva, trem, solidos } };
+  return { recebe, destroi, _dbg: { get PQ() { return PQ; }, S, eu, camO, cena, cam, R, outros, acoes, chega, entra, sai, LG, get dentro() { return dentro; }, colet, ganha, get estado() { return estado; }, atualizaObjetivo, final, jogoFabrica, jogoSinos, jogoPalavra, get acaoPerto() { return acaoPerto; }, fala, abrePainel, fechaPainel, salva, trem, solidos } };
 }
