@@ -1,3 +1,4 @@
+import { criaMontanha } from './natal_montanha.js';
 import { criaParque } from './natal_parque.js';
 import { criaMagia } from './natal_magia.js';
 /* Vila do Natal: uma vila de tijolos numa noite de neve, com trem a vapor, árvore gigante, fábrica de brinquedos,
@@ -17,6 +18,7 @@ const CSS = `
 .nt-esp{flex:1}
 .nt-bt{border:2px solid #e8c77a;background:linear-gradient(135deg,#1d3a2a,#0f2418);color:#fff6e0;font:inherit;font-weight:900;font-size:14px;border-radius:999px;padding:8px 14px;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.4)}
 .nt-bt.v{background:linear-gradient(135deg,#9b1b2a,#5a0f18)}
+.nt-bt.off{opacity:.55;filter:grayscale(1)}
 @media (max-width:720px),(pointer:coarse) and (max-height:520px){.nt-bt em{display:none}.nt-bt{padding:8px 11px}}
 .nt-obj{position:absolute;left:10px;top:60px;background:rgba(10,18,40,.6);border:2px solid rgba(232,199,122,.8);border-radius:12px;padding:4px 10px;font-weight:800;font-size:13px;display:flex;gap:7px;align-items:center;pointer-events:none;max-width:min(330px,42vw);line-height:1.25;z-index:3}
 @media (max-height:520px){.nt-obj{top:54px;font-size:12px;padding:3px 8px}}
@@ -97,10 +99,11 @@ export function abrirNatal(ctx) {
   const { T, tone = () => {}, onSair, usuario = 'eu' } = ctx;
   const rede = ctx.rede || null, INT = ctx.int || null, toque = matchMedia('(pointer:coarse)').matches;
   if (!document.getElementById('nt-css')) { const st = document.createElement('style'); st.id = 'nt-css'; st.textContent = CSS; document.head.append(st); }
+  let NT_AC = null;
   const raiz = document.createElement('div'); raiz.className = 'nt'; raiz.setAttribute('role', 'dialog'); raiz.setAttribute('aria-label', 'Vila do Natal');
   raiz.innerHTML = `<canvas></canvas>
    <div class="nt-topo"><div class="nt-marca">🎄 Vila do Natal <small class="nt-est">⭐ 0/12</small> <small class="nt-colc" hidden></small></div><span class="nt-esp"></span>
-    <button class="nt-bt" data-b="caderno" aria-label="Caderno de pistas">📓<em> Pistas</em></button><button class="nt-bt" data-b="cam" aria-label="Trocar câmera">📷</button><button class="nt-bt" data-b="ajuda" aria-label="Ajuda">❓</button><button class="nt-bt v" data-b="sair" aria-label="Voltar para a estação">🚂<em> Voltar</em></button></div>
+    <button class="nt-bt" data-b="caderno" aria-label="Caderno de pistas">📓<em> Pistas</em></button><button class="nt-bt" data-b="cam" aria-label="Trocar câmera">📷</button><button class="nt-bt" data-b="som" aria-label="Ligar ou desligar o som">🔔</button><button class="nt-bt" data-b="ajuda" aria-label="Ajuda">❓</button><button class="nt-bt v" data-b="sair" aria-label="Voltar para a estação">🚂<em> Voltar</em></button></div>
    <div class="nt-obj" hidden><i>➤</i><span></span></div><div class="nt-placar" hidden></div><div class="nt-dica"></div><div class="nt-leg"></div><div class="nt-log"></div>
    <button class="nt-acao" hidden></button>
    <div class="nt-joy"><i></i></div><div class="nt-ctl"><button data-b="neve" aria-label="Jogar bola de neve">❄️</button><button data-b="pula" aria-label="Pular">⤴️</button></div>
@@ -556,7 +559,7 @@ export function abrirNatal(ctx) {
     L.porta = { x: c[0] + sx * (d / 2 + 1.3), z: c[1] + sz * (d / 2 + 1.3), gx: sx, gz: sz }; });
 
   /* ---------- Parque das Renas: montanha-russa, roda-gigante e casa dos espelhos ---------- */
-  let PQ = null;
+  let PQ = null, MT = null;
   /* ---------- montar uma sala (só na primeira visita) ---------- */
   function montaSala(L) { if (L.g) return L.g; if (L.monta) return L.monta(L); const g = new T.Group(); g.position.set(L.x, 0, L.z); g.visible = false; cena.add(g); L.g = g; L.sol = [];
     const { w, d, h } = L, at = (x, z) => ({ x: L.x + x, z: L.z + z }); L.at = at;
@@ -824,8 +827,13 @@ export function abrirNatal(ctx) {
     for (let i = colet.length - 1; i >= 0; i--) { const c = colet[i]; if (c.L !== L) continue; c.m.rotation.y = t * 2 + c.f; c.m.position.y = c.y + Math.sin(t * 3 + c.f) * .12;
       if (Math.hypot(c.x - eu.x, c.z - eu.z) < 1.25) { L.g.remove(c.m); colet.splice(i, 1); c.aoPegar && c.aoPegar(); } } }
   mostraCol();
-  Object.assign(MGP, { vira: (x, z) => { const y = Math.atan2(x - eu.x, z - eu.z); eu.yaw = y + Math.PI; camO.yaw = eu.yaw; }, acoes, eu, dentro: () => dentro, ocupado: () => !!painel || !!(PQ && PQ.ocupado && PQ.ocupado()), meuNome, ia: ctx.ia || null, fumaca }); MG.pista(LAGO); MG.criaNPCs(); MG.criaCriancas(100);
+  Object.assign(MGP, { vira: (x, z) => { const y = Math.atan2(x - eu.x, z - eu.z); eu.yaw = y + Math.PI; camO.yaw = eu.yaw; }, acoes, eu, dentro: () => dentro, ocupado: () => !!painel || !!(PQ && PQ.ocupado && PQ.ocupado()) || !!(MT && MT.ocupado()), meuNome, ia: ctx.ia || null, fumaca }); MG.pista(LAGO); MG.criaNPCs(); MG.criaCriancas(100);
   PQ = criaParque({ mg: MG, TOR, morros, fala: l => fala(l), sentado: !!(ctx.av && ctx.av.sentado), T, cena, cam, R, add, M, B, halo, tone, sino, dica, legenda, flash, log, raiz, toque, criaRena, rotuloNome, solidos, acoes, eu, euG, euB, camO, usuario, rede, outros, ganha, hemi, luar, LG, luzInt, somOn: ctx.somOn, dentro: () => dentro, sai: () => sai(), entra: L => entra(L) });
+  /* o som da vila começa ligado; o 🔔 do topo desliga */
+  if (ctx.somSet) ctx.somSet(true); mostraSom();
+  raiz.addEventListener('pointerdown', acordaAudio, { passive: true });
+  document.addEventListener('keydown', acordaAudio, { passive: true, once: true });
+  MT = criaMontanha({ T, cena, cam, R, add, M, B, halo, tone, dica, legenda, flash, raiz, acoes, eu, euG, euB, camO, solidos, hemi, sentado: !!(ctx.av && ctx.av.sentado), somOn: ctx.somOn, dentro: () => dentro });
   MG.montaLuzes(); try { MG.geloEspelho(LAGO, LAGO.malha); } catch (e) {}
 
   function derretePorta() { const t0 = performance.now(); musiquinha([[523, 0], [784, 200], [1047, 400, .8]]); const f = () => { const k = (performance.now() - t0) / 1600; portaGelo.scale.y = Math.max(.01, 1 - k); portaGelo.position.y = 3.5 * portaGelo.scale.y; if (Math.random() < .5) fumaca(FORT.x + (Math.random() - .5) * 5, 1 + Math.random() * 3, FORT.z + 15, 1.6, 0, .8, 2); if (k < 1) requestAnimationFrame(f); else { fala([{ q: '🧊 Fortaleza de Gelo', t: 'A porta derreteu! Lá dentro... o <b>Papai Noel</b> está preso numa gaiola de gelo!' }, { q: 'Pipo (pelo rádio)', t: 'Acendam as <b>3 lanternas</b> em volta: o calorzinho derrete a gaiola!' }], () => avanca(6, PISTAS[6].pista)); } }; f(); }
@@ -862,7 +870,12 @@ export function abrirNatal(ctx) {
     if (k === 'q' || k === 'f') lancaBola(); if (k === 'escape') { if (painel) fechaPainel(); } if (k === 'c') trocaCam(); };
   const ku = e => { tec[e.key.toLowerCase()] = false; };
   document.addEventListener('keydown', kd, true); document.addEventListener('keyup', ku);
-  const trocaCam = () => { if (PQ && PQ.trocaCam()) return; if (dentro && dentro.k === 'espelhos') return; camO.prim = !camO.prim; euB.g.visible = !camO.prim; };
+  /* ---------- som: ligado ao entrar na vila, com botão para desligar ---------- */
+  function somOn() { return !!(ctx.somOn ? ctx.somOn() : true); }
+  function mostraSom() { const b = raiz.querySelector('[data-b="som"]'); if (!b) return; const on = somOn(); b.textContent = on ? '🔔' : '🔕'; b.classList.toggle('off', !on); b.setAttribute('aria-label', on ? 'Som ligado (toque para desligar)' : 'Som desligado (toque para ligar)'); }
+  function poeSom(v) { if (ctx.somSet) ctx.somSet(v); mostraSom(); if (v) { acordaAudio(); tone(880, .09, 'triangle', .05); } dica(v ? '🔔 Som ligado' : '🔕 Som desligado', 1600); }
+  function acordaAudio() { try { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; NT_AC = NT_AC || new A(); if (NT_AC.state === 'suspended') NT_AC.resume(); } catch (e) {} }
+  const trocaCam = () => { if (MT && MT.trocaCam()) return; if (PQ && PQ.trocaCam()) return; if (dentro && dentro.k === 'espelhos') return; camO.prim = !camO.prim; euB.g.visible = !camO.prim; };
   let arr = null; cv.addEventListener('pointerdown', e => { arr = { id: e.pointerId, x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); });
   cv.addEventListener('pointermove', e => { if (!arr || e.pointerId !== arr.id) return; camO.yaw -= (e.clientX - arr.x) * .006; camO.pitch = Math.max(-.4, Math.min(1.1, camO.pitch + (e.clientY - arr.y) * .004)); arr.x = e.clientX; arr.y = e.clientY; });
   const solta = () => { arr = null; }; cv.addEventListener('pointerup', solta); cv.addEventListener('pointercancel', solta);
@@ -872,7 +885,7 @@ export function abrirNatal(ctx) {
     const fim = () => { jid = null; joy = { x: 0, y: 0 }; ji.style.transform = ''; }; jz.addEventListener('pointerup', fim); jz.addEventListener('pointercancel', fim); }
   const acaoBt = $('.nt-acao'); acaoBt.addEventListener('click', e => { e.stopPropagation(); if (acaoPerto && !painel && !falando) acaoPerto.faz(); });
   raiz.addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; const k = b.dataset.b;
-    if (k === 'sair') sair(); else if (k === 'cam') trocaCam(); else if (k === 'neve') lancaBola(); else if (k === 'pula') pulaT = true;
+    if (k === 'sair') sair(); else if (k === 'cam') trocaCam(); else if (k === 'som') poeSom(!somOn()); else if (k === 'neve') lancaBola(); else if (k === 'pula') pulaT = true;
     else if (k === 'ajuda') abrePainel(`<h2>❓ Como jogar</h2><p style="text-align:left">${toque ? '🕹️ Bolinha à esquerda: andar. Arraste a tela: girar a câmera.<br>❄️ jogar bola de neve · ⤴️ pular' : '⌨️ Setas ou W A S D: andar · Espaço: pular<br>🖱️ Arraste a tela: girar a câmera · Rodinha: perto/longe<br>E: falar e usar · Q: bola de neve · C: câmera'}<br><br>🔎 O que fazer agora aparece no topo, e a <b>coluna de luz dourada</b> mostra onde ir.<br>📓 No caderno ficam as pistas que você achou.<br>⭐ Tem 12 estrelas douradas escondidas pela vila!<br>🚪 Entre nas lojas, na escola, na pista e nas casinhas: cada lugar tem um joguinho que dá presentes! 🧦🎅🎁</p><div class="nt-acoes"><button data-f="1">Entendi!</button></div>`, e => { if (e.target.closest('[data-f]')) fechaPainel(); });
     else if (k === 'caderno') { const L = PISTAS.slice(1, 9).map((P, i) => `<li class="${S.etapa > i + 1 ? '' : 'f'}">${S.etapa > i + 1 ? (P.pista || P.t) : '???'}</li>`).join(''); abrePainel(`<h2>📓 Caderno do detetive</h2><div class="nt-caderno"><ol>${L}</ol></div><p>⭐ Estrelas douradas: <b>${S.estrelas.length} de 12</b></p><p>🎒 Seus presentes: <b>${Object.keys(ITENS).map(k => ITENS[k][0] + ' ' + S.col[k]).join(' · ')}</b></p><p style="font-size:13px">Entre nas lojas e casinhas: lá tem joguinhos que dão presentes!</p><div class="nt-acoes"><button data-f="1">Fechar</button>${S.etapa >= 8 ? '<button class="v" data-z="1">🔁 Jogar a história de novo</button>' : ''}</div>`, e => { if (e.target.closest('[data-f]')) fechaPainel(); if (e.target.closest('[data-z]')) { S.etapa = 0; S.renas = []; S.letras = []; S.lanternas = []; salva(); fechaPainel(); location.reload(); } }); } });
 
@@ -933,7 +946,7 @@ export function abrirNatal(ctx) {
     if (Math.random() < dt * 1.2) fumaca(trem.position.x + 16.8, 5.3, ZT, 1.6, 0, 1.4, 4);
 
     /* brinquedos do parque (andam no relógio) e o passeio de quem está num deles */
-    PQ.tick(dt, t); const passeando = PQ.quadroPasseio(dt, t);
+    PQ.tick(dt, t); MT.tick(dt, t); const passeando = PQ.quadroPasseio(dt, t) || MT.quadroPasseio(dt, t);
     /* andar */
     const parado = !!painel || passeando || MG.conversando();
     let ix = ((tec.d || tec.arrowright) ? 1 : 0) - ((tec.a || tec.arrowleft) ? 1 : 0) + joy.x, iz = ((tec.s || tec.arrowdown) ? 1 : 0) - ((tec.w || tec.arrowup) ? 1 : 0) + joy.y;
@@ -946,7 +959,7 @@ export function abrirNatal(ctx) {
     if ((tec[' '] || pulaT) && eu.y <= 0 && !parado) { eu.vy = 5.2; tone(520, .08, 'triangle', .02); } pulaT = false; if (!passeando) { eu.vy -= 14 * dt; eu.y = Math.max(0, eu.y + eu.vy * dt); if (eu.y <= 0) eu.vy = 0; }
     eu.modo = eu.y > .05 ? 'pular' : vel > .5 ? (gelo ? 'patinar' : 'andar') : 'parado';
     if (vel > .5 && !gelo) { passo += dt * vel; if (passo > 1.4) { passo = 0; tone(90 + Math.random() * 30, .05, 'triangle', .008); } }
-    if (!passeando) { euG.position.set(eu.x, eu.y, eu.z); euG.rotation.y = eu.yaw + Math.PI; } if (!euB.fake && ctx.av && ctx.av.anima) ctx.av.anima(euB, t, eu.modo === 'patinar' ? 'dancar' : eu.modo === 'pular' ? 'pular' : eu.modo); if (passeando && PQ.sentado && ctx.av && ctx.av.sentado) ctx.av.sentado(euB, t);
+    if (!passeando) { euG.position.set(eu.x, eu.y, eu.z); euG.rotation.y = eu.yaw + Math.PI; } if (!euB.fake && ctx.av && ctx.av.anima) ctx.av.anima(euB, t, eu.modo === 'patinar' ? 'dancar' : eu.modo === 'pular' ? 'pular' : eu.modo); if (passeando && (PQ.sentado || MT.sentado) && ctx.av && ctx.av.sentado) ctx.av.sentado(euB, t);
     if (!passeando) { if (eu.modo === 'patinar') euG.rotation.z = Math.sin(t * 3) * .12; else euG.rotation.z = 0; }
     /* câmera em 3ª pessoa (ou 1ª) */
     if (!passeando) { if (!arr && vel > 1.2 && !camO.prim) { let d = eu.yaw - camO.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); camO.yaw += d * dt * .8; }
@@ -987,7 +1000,7 @@ export function abrirNatal(ctx) {
   raf = requestAnimationFrame(laco);
 
   function sair() { destroi(); onSair && onSair({ etapa: S.etapa }); }
-  function destroi() { try { PQ && PQ.destroi(); MG.destroi(); } catch (e) {} cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener('keydown', kd, true); document.removeEventListener('keyup', ku); if (INT) try { INT.fecha(intO); } catch (e) {}
+  function destroi() { try { MT && MT.destroi(); PQ && PQ.destroi(); MG.destroi(); } catch (e) {} cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener('keydown', kd, true); document.removeEventListener('keyup', ku); if (INT) try { INT.fecha(intO); } catch (e) {}
     cena.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); }); R.dispose(); try { R.forceContextLoss(); } catch (e) {} raiz.remove(); }
-  return { recebe, destroi, _dbg: { MG, get PQ() { return PQ; }, S, eu, camO, cena, cam, R, outros, acoes, chega, entra, sai, LG, get dentro() { return dentro; }, colet, ganha, get estado() { return estado; }, atualizaObjetivo, final, jogoFabrica, jogoSinos, jogoPalavra, get acaoPerto() { return acaoPerto; }, fala, abrePainel, fechaPainel, salva, trem, solidos } };
+  return { recebe, destroi, _dbg: { get MT() { return MT; }, MG, get PQ() { return PQ; }, S, eu, camO, cena, cam, R, outros, acoes, chega, entra, sai, LG, get dentro() { return dentro; }, colet, ganha, get estado() { return estado; }, atualizaObjetivo, final, jogoFabrica, jogoSinos, jogoPalavra, get acaoPerto() { return acaoPerto; }, fala, abrePainel, fechaPainel, salva, trem, solidos } };
 }
