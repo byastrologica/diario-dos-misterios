@@ -173,6 +173,42 @@ export class Sala extends DurableObject {
       const msg = { t: 'lua_tirados', ks, u: eu.u }; this.paraLua(eu.u, msg); ws.send(json(msg)); return;
     }
   }
+  /* Mooncraft: Fazenda da Lua (canteiros de todo mundo), Templo da Lua (ladrões que o Guardião enfrenta) e cura do Médico */
+  async fazMsg(ws, eu, m) {
+    if (!this.faz) this.faz = (await this.ctx.storage.get('luaFaz')) || {};
+    const P = this.faz, agora = Date.now(), ev = String(m.ev || ''), i = Math.round(+m.i), TIPOS = ['morango', 'cenoura', 'tomate', 'alface', 'milho', 'abobora'];
+    if (ev === 'ini') { ws.send(json({ t: 'lua_faz', ev: 'tudo', p: P, agora })); return; }
+    if (!(i >= 0 && i < 200)) return; const k = String(i), v = P[k];
+    if (ev === 'plantar') { const tipo = String(m.tipo || ''); if (v || !TIPOS.includes(tipo)) return; P[k] = [tipo, agora, 0, eu.u]; }
+    else if (ev === 'regar') { if (!v || v[2]) return; v[2] = agora; }
+    else if (ev === 'colher') { if (!v) return; const pr = (v[2] ? (v[2] - v[1]) + 2 * Math.max(0, agora - v[2]) : agora - v[1]) / 60000; if (pr < .9) return; delete P[k]; }
+    else return;
+    await this.ctx.storage.put('luaFaz', P);
+    this.paraLua(eu.u, { t: 'lua_faz', ev: 'p', i, v: P[k] || null, u: eu.u, n: eu.n || eu.u, agora });
+  }
+  tplMsg(ws, eu, m) {
+    const T = this.tpl || (this.tpl = { prox: 0, volta: 0, lad: null, nid: 1 }), agora = Date.now(), ev = String(m.ev || '');
+    const pub = () => ({ t: 'lua_tpl', ev: 'estado', lad: T.lad, prox: T.prox, volta: T.volta, agora });
+    if (T.lad && agora - T.lad.t0 > 90000) { T.lad = null; T.prox = agora + 60000; }
+    if (ev === 'estado') { ws.send(json(pub())); return; }
+    if (ev === 'tick') {
+      if (!T.prox) { T.prox = agora + 15000; this.paraLuaTodos(pub(), eu.u); return; }
+      if (!T.lad && agora >= T.prox && agora >= T.volta) { const n = 3 + Math.floor(Math.random() * 2);
+        T.lad = { id: T.nid++, t0: agora, a: Array.from({ length: n }, (_, k) => ({ id: k + 1, ang: Math.round((k / n * 6.28 + Math.random() * .8) * 100) / 100 })), presos: [] };
+        this.paraLuaTodos({ t: 'lua_tpl', ev: 'ladroes', lad: T.lad, agora }, eu.u); }
+      return; }
+    if (ev === 'prende') { const L = T.lad, id = Math.round(+m.id); if (!L || L.id !== Math.round(+m.lid) || !L.a.some(a => a.id === id) || L.presos.includes(id)) return; L.presos.push(id);
+      this.paraLuaTodos({ t: 'lua_tpl', ev: 'prende', lid: L.id, id, u: eu.u, agora }, eu.u);
+      if (L.presos.length >= L.a.length) { T.lad = null; T.prox = agora + 120000; this.paraLuaTodos({ t: 'lua_tpl', ev: 'salvo', u: eu.u, n: eu.n || eu.u, prox: T.prox, agora }, eu.u); }
+      return; }
+    if (ev === 'roubou') { const L = T.lad; if (!L || L.id !== Math.round(+m.lid) || agora - L.t0 < 48000) return; T.lad = null; T.volta = agora + 60000; T.prox = T.volta + 30000;
+      this.paraLuaTodos({ t: 'lua_tpl', ev: 'roubou', volta: T.volta, prox: T.prox, agora }, eu.u); }
+  }
+  curaMsg(eu, m) {
+    const agora = Date.now(); this.curaT = this.curaT || new Map(); if (agora - (this.curaT.get(eu.u) || 0) < 4000) return; this.curaT.set(eu.u, agora);
+    const para = [...new Set((Array.isArray(m.para) ? m.para : []).slice(0, 8).map(x => String(x).toLowerCase()))];
+    for (const u of para) if (u && u !== eu.u) this.enviar(u, { t: 'lua_cura', de: eu.u, n: eu.n || eu.u });
+  }
   /* ===== história compartilhada (bunker → abdução → resgate na Lua) e aventura na Lua: a mesma cena para todo mundo ===== */
   /* aventura do submarino em modo multiplayer: uma só para todo mundo */
   async marCarrega() { if (this.marJ === undefined) this.marJ = (await this.ctx.storage.get('marJogo')) || null; return this.marJ; }
@@ -323,6 +359,8 @@ export class Sala extends DurableObject {
     if (m.t === 'marb_ini' || m.t === 'marb_por' || m.t === 'marb_tirar') { await this.marbMsg(ws, eu, m); return; }
     if (m.t === 'lua_ini' || m.t === 'lua_por' || m.t === 'lua_tirar' || m.t === 'lua_limpar') { await this.luaMsg(ws, eu, m); return; }
     if (m.t === 'hist' || m.t === 'hist_bunker' || m.t === 'hist_reinicia' || m.t === 'lua_av') { const agora = Date.now(); this.rlh = this.rlh || new WeakMap(); const lq = (this.rlh.get(ws) || []).filter(t => agora - t < 1000); if (lq.length >= 20) return; lq.push(agora); this.rlh.set(ws, lq); await this.histMsg(ws, eu, m); return; }
+    if (m.t === 'lua_faz' || m.t === 'lua_tpl' || m.t === 'lua_cura') { const agora = Date.now(); this.rlx = this.rlx || new WeakMap(); const lq = (this.rlx.get(ws) || []).filter(t => agora - t < 1000); if (lq.length >= 12) return; lq.push(agora); this.rlx.set(ws, lq);
+      if (m.t === 'lua_faz') await this.fazMsg(ws, eu, m); else if (m.t === 'lua_tpl') this.tplMsg(ws, eu, m); else this.curaMsg(eu, m); return; }
     if (m.t === 'emo') { const e = String(m.e || ''); if (['👋', '😂', '❤️', '👍', '🎉', '😮'].includes(e)) this.paraOutros(eu.u, { t: 'emo', u: eu.u, e }); return; }
     await this.carregar();
     if (m.t === 'ola') {
