@@ -593,7 +593,7 @@ body.jr .pbody{font-size:19px}body.jr .pbody h3{font-size:clamp(24px,3.4vw,32px)
 #pCard{display:inline-flex;align-items:center;gap:5px;width:auto;padding:0 10px}#pCard[hidden]{display:none}#pCard b{color:var(--lamp);font-size:16px}
 [data-level="3"]{--bg:#141233;--bg2:#221d4d;--moss:#2e2766;--line:#463d8f;--muted:#c9c2ee;--pink:#ff7eb6;--lamp:#ffd166;--sky:#7ee8fa}
 [data-level="3"] .top{background:rgba(20,18,51,.92)}
-.reg.m4{border-style:dashed}
+.reg.m4{border-color:#e8414e;background:linear-gradient(135deg,#7a1622,#1f5a32);color:#fff}
 .e7w{display:grid;grid-template-columns:1fr 1fr;gap:10px}.e7{width:100%;cursor:crosshair;border-radius:14px}@media(max-width:700px){.e7w{grid-template-columns:1fr}}
 .gal{position:relative;height:190px;background:linear-gradient(#2d1f5e,#463d8f);border-radius:16px;overflow:hidden;margin:8px 0;border:3px solid var(--lamp)}
 .tgt{position:absolute;left:0;top:0;width:70px;height:70px;border-radius:50%;border:0;padding:0;cursor:crosshair;background:radial-gradient(circle,#fff 0 18%,#ff4d6d 19% 38%,#fff 39% 58%,#ff4d6d 59% 78%,#fff 79%);display:grid;place-items:center;transition:filter .2s}
@@ -2191,14 +2191,14 @@ function renderRegions(){let r=$('#regions');if(!r){$('#heroText').insertAdjacen
  r.innerHTML=`<button class="reg ${(S.level||1)===1?'on':''}" data-lv="1">Vale Sussurro<small>Módulo 1 · ${nDone1()}/12 etapas</small></button>
  <button class="reg ${S.level===2?'on':''} ${o?'':'lock'}" data-lv="2">Monte Aurora${o?'':' · trancado'}<small>Módulo 2 · ${o?nDone2():0}/12 etapas</small></button>
  <button class="reg ${S.level===3?'on':''} ${o3?'':'lock'}" data-lv="3">Parque Arco-Íris${o3?'':' · trancado'}<small>Módulo 3 · ${o3?nDone3():0}/12 etapas</small></button>
- <button class="reg lock m4" data-lv="4">Módulo 4 · ???<small>Chega 12/12, ao meio-dia</small></button>`}
+ <button class="reg m4" data-lv="4">🎄 Vila Natal<small>Módulo 4 · aberta!</small></button>`}
 function goLoc(id){(S.level===3&&lv3Open()?openLoc3:S.level===2&&lv2Open()?openLoc2:openLoc)(id)}
 let mapLv=0;
 function renderAll(){nvBody();const three=S.level===3&&lv3Open(),two=!three&&S.level===2&&lv2Open();S.level=three?3:two?2:1;renderRegions();document.documentElement.dataset.level=three?'3':two?'2':'1';
  const sig=three?3:two?2:'1'+!!S.vaultOpen+!!S.bossWon;if(mapLv!==sig){mapLv=sig;three?drawMap3():two?drawMap2():drawMap()}
  renderTop();renderTopLv(two);if(three){renderTopLv3();renderNodes3();renderCards3();guideLine3()}else if(two){renderNodes2();renderCards2();guideLine2()}else{renderNodes();renderCards();owlLine()}try{renderFab()}catch(e){}try{cardCheck();renderXbar();checkMedals()}catch(e){}}
 $('main').addEventListener('click',e=>{const b=e.target.closest('.reg');if(!b)return;const lv=+b.dataset.lv;
- if(lv===4){teaser4();return}
+ if(lv===4){vaiM4();return}
  if(lv===3&&!lv3Open()){sfx.bad();toast('O Parque Arco-Íris abre quando você firmar a luz do Farol da Aurora (Módulo 2).');return}
  if(lv===2&&!lv2Open()){sfx.bad();toast('O Monte Aurora aparece quando você vencer o chefão do Vale Sussurro.');return}
  if(S.level!==lv){S.level=lv;save();renderAll();sfx.ok();if(lv===2)enterL2();if(lv===3)enterL3()}});
@@ -2691,7 +2691,7 @@ const HELP={
  paciencia:'Paciência. Leve todas as cartas para as 4 casas de cima, do Ás até o Rei, cada naipe na sua casa. Nas 7 colunas, uma carta pode ir em cima de outra que seja 1 número maior e de cor diferente (um 6 vermelho vai em cima de um 7 preto). Só um Rei pode ocupar uma coluna vazia. Toque no monte para virar uma carta nova; quando ele acabar, toque de novo para recomeçar o monte. Toque numa carta para escolher e depois toque onde quer colocar. Desfazer volta a jogada. Todo embaralhamento deste jogo tem solução.',
  atelie:'Ateliê da Ita. Escolha chapéu, casco, cores, óculos e acessório. Os itens com cadeado abrem quando você conquista cristais no Monte Aurora. Ao salvar, a Ita vira o ícone do rádio flutuante.'};
 const placeName=k=>({eclipso:'Lua do Eclipso (chefão do Vale)',paciencia:'Paciência da Aurora (desafio final do Monte Aurora)',atelie:'Ateliê da Ita'})[k]||LOC[k]?.name||LOC2[k]?.name||k;
-const MANUAL=()=>`Módulo 3, Parque Arco-Íris (acolhimento e identificação), guiado pelo Pierrô: abre depois da Paciência do Monte Aurora. São 12 etapas, livres (só a Batalha Naval final espera todas as outras): Espelho Mágico (7 erros), Tiro ao Alvo (tabuada), Pescaria das Palavras, Boca do Palhaço, Carrossel das Emoções, Pular Corda do Ritmo, Baile de Máscaras, Corrida Caça-Palavras, Palavras Cruzadas, Casa dos Espelhos (labirinto espelhado), Camarim do Pierrô (quem eu sou) e, no fim, a Batalha Naval contra o Capitão Tormenta. Cada etapa dá um ingresso dourado com uma frase; a batalha precisa dos 11 ingressos. O Módulo 4 é um mistério, com lançamento previsto para sábado, 12/12/2026, ao meio-dia. Cartas Trunfo: servem para pular uma etapa cansativa (fica liberada com metade dos pontos). Ganha-se uma a cada 3 etapas vencidas, a cada 3 dias seguidos no Enigma do dia e acertando tudo na Revisão relâmpago; guarda até 3; não valem no Cofre, Lua do Eclipso, Farol e Paciência. Dentro do desafio, a carta aparece no alto da janela. Se o jogo perceber cansaço e não houver carta, oferece pular dessa vez (uma vez por dia). Extras no mapa: Enigma do dia (3 perguntas por dia; cada dia seguido aumenta a chama), Revisão relâmpago (as perguntas erradas voltam a partir do dia seguinte, valendo pontos em dobro), Modo Turbo (60 segundos de perguntas dos lugares já vencidos; libera depois de 3 etapas) e Medalhas (aba no Diário). O jogo tem módulos, e cada módulo tem 12 etapas que a criança faz na ordem que quiser; só a batalha final de cada módulo (Lua do Eclipso, Paciência da Aurora e Batalha Naval) espera todas as outras etapas. O Cofre precisa das 7 páginas e o Farol precisa dos cristais. Módulo 1, Vale Sussurro (curiosidade e raciocínio): Loja, Coreto, Floresta, Biblioteca, Ponte dos Idiomas, Lago, Torre, Observatório, Caverna, Planetário, Cofre e, por último, o chefão Eclipso no xadrez. Módulo 2, Monte Aurora (razão, emoção e paciência): Escola, Museu, Oficina do X, Padaria, Estação dos Idiomas, Anfiteatro, Cascata das Notas, Prisma das Cores, Jardim da Calma, Círculo da Fogueira, Farol e Paciência; dez etapas dão cristais com palavras. Na trilha do Monte Aurora o Farol pede as 10 palavras dos cristais em ordem: O CORAJOSO, depois RESPIRA, SENTE, ESCUTA, PENSA (em qualquer ordem), depois E SÓ DEPOIS DECIDE; depois é preciso ler a frase em voz alta (ou um adulto aprova) e vencer a Paciência. No Diário há a página Presentes valiosos, com os personagens ganhos e os jogos especiais (xadrez e paciência). No mapa, embaixo da coruja, o botão Ateliê dos Amigos abre o lugar onde se cria e se muda o visual da Ita, do Pierrô e dos próximos amigos. O botão Menu tem o cartão de detetive, o ranking, renovar desafios e salvar progresso. Há um botão "?" no topo de cada desafio que explica as regras.
+const MANUAL=()=>`Módulo 3, Parque Arco-Íris (acolhimento e identificação), guiado pelo Pierrô: abre depois da Paciência do Monte Aurora. São 12 etapas, livres (só a Batalha Naval final espera todas as outras): Espelho Mágico (7 erros), Tiro ao Alvo (tabuada), Pescaria das Palavras, Boca do Palhaço, Carrossel das Emoções, Pular Corda do Ritmo, Baile de Máscaras, Corrida Caça-Palavras, Palavras Cruzadas, Casa dos Espelhos (labirinto espelhado), Camarim do Pierrô (quem eu sou) e, no fim, a Batalha Naval contra o Capitão Tormenta. Cada etapa dá um ingresso dourado com uma frase; a batalha precisa dos 11 ingressos. O Módulo 4 é a Vila Natal, já aberta: no Salão de Jogos, pegue o teleférico até a porta da Vila Natal (ou toque em Vila Natal no topo do mapa). Cartas Trunfo: servem para pular uma etapa cansativa (fica liberada com metade dos pontos). Ganha-se uma a cada 3 etapas vencidas, a cada 3 dias seguidos no Enigma do dia e acertando tudo na Revisão relâmpago; guarda até 3; não valem no Cofre, Lua do Eclipso, Farol e Paciência. Dentro do desafio, a carta aparece no alto da janela. Se o jogo perceber cansaço e não houver carta, oferece pular dessa vez (uma vez por dia). Extras no mapa: Enigma do dia (3 perguntas por dia; cada dia seguido aumenta a chama), Revisão relâmpago (as perguntas erradas voltam a partir do dia seguinte, valendo pontos em dobro), Modo Turbo (60 segundos de perguntas dos lugares já vencidos; libera depois de 3 etapas) e Medalhas (aba no Diário). O jogo tem módulos, e cada módulo tem 12 etapas que a criança faz na ordem que quiser; só a batalha final de cada módulo (Lua do Eclipso, Paciência da Aurora e Batalha Naval) espera todas as outras etapas. O Cofre precisa das 7 páginas e o Farol precisa dos cristais. Módulo 1, Vale Sussurro (curiosidade e raciocínio): Loja, Coreto, Floresta, Biblioteca, Ponte dos Idiomas, Lago, Torre, Observatório, Caverna, Planetário, Cofre e, por último, o chefão Eclipso no xadrez. Módulo 2, Monte Aurora (razão, emoção e paciência): Escola, Museu, Oficina do X, Padaria, Estação dos Idiomas, Anfiteatro, Cascata das Notas, Prisma das Cores, Jardim da Calma, Círculo da Fogueira, Farol e Paciência; dez etapas dão cristais com palavras. Na trilha do Monte Aurora o Farol pede as 10 palavras dos cristais em ordem: O CORAJOSO, depois RESPIRA, SENTE, ESCUTA, PENSA (em qualquer ordem), depois E SÓ DEPOIS DECIDE; depois é preciso ler a frase em voz alta (ou um adulto aprova) e vencer a Paciência. No Diário há a página Presentes valiosos, com os personagens ganhos e os jogos especiais (xadrez e paciência). No mapa, embaixo da coruja, o botão Ateliê dos Amigos abre o lugar onde se cria e se muda o visual da Ita, do Pierrô e dos próximos amigos. O botão Menu tem o cartão de detetive, o ranking, renovar desafios e salvar progresso. Há um botão "?" no topo de cada desafio que explica as regras.
 ${Object.entries(HELP).map(([k,v])=>`- ${placeName(k)}: ${v}`).join('\n')}`;
 
 /* ----- Rostos dos personagens ----- */
@@ -4120,7 +4120,7 @@ function renderCards3(){$('#cards').innerHTML=LOCS3.map((l,ix)=>{const done=isDo
  const st=done?(l.id==='naval'?'Capitão Tormenta vencido ✓':`Ingresso dourado ✓ · "${l.frase}"`):open?'Aberto: clique para brincar':`Batalha final: complete todas as etapas (faltam ${faltamAntes(SEQ3,LOC3,isDone3,l.id).length})`;
  return `<button class="card ${done?'done':open?'':'locked'}" data-id="${l.id}"><h3>${esc(l.name)}</h3><span class="tag">Etapa ${ix+1} de 12 · ${FASES3[l.id]}</span><span class="tag">${esc(l.type)}</span><span class="tag" style="font-style:italic">${esc(RUM3[l.id][0])}</span><span class="st">${esc(st)}</span></button>`}).join('')}
 function guideLine3(){const nick=S.player?.nick||'amigo';const pn=pieLook().name;let t;const nx=nextStage(SEQ3,LOC3,isDone3,isOpen3);
- if(L3().finished)t=rot1('pie1',[`O parque voltou a sorrir, ${nick}! Pode brincar de novo quando quiser.`,'Obrigado por cuidar do parque e de você mesmo. Que tal uma revanche no lago?',`O Módulo 4 chega sábado, dia 12/12, ao meio-dia. Aguarde!`]);
+ if(L3().finished)t=rot1('pie1',[`O parque voltou a sorrir, ${nick}! Pode brincar de novo quando quiser.`,'Obrigado por cuidar do parque e de você mesmo. Que tal uma revanche no lago?',`A Vila Natal já abriu! Pegue o teleférico no Salão de Jogos.`]);
  else if(nx){const i=SEQ3.indexOf(nx.id)+1;t=rot1('pie2',[`Etapa ${i} de 12 · ${FASES3[nx.id]}: ${nx.name}.`,`Vamos juntos, ${nick}? Agora é ${nx.name}.`,`Como está o seu coração hoje? Quando quiser, a próxima parada é ${nx.name}.`])}
  else t='Escolha um brinquedo no mapa.';
  $('#owlLine').textContent=t;renderVsb()}
@@ -5227,11 +5227,11 @@ const ILHAS_MOD=[
  {lv:1,n:'Vale do Sussurro',ic:'🦉',c:'#9c87ff',x:5.7,y:4.8,z:45,r:2.3},
  {lv:2,n:'Monte Aurora',ic:'🏔️',c:'#ffb17c',x:1.9,y:4.8,z:46,r:2.3},
  {lv:3,n:'Parque Arco-Íris',ic:'🌈',c:'#ff78c4',x:-1.9,y:4.8,z:46,r:2.3},
- {lv:4,n:'Módulo 4',ic:'🚧',c:'#ffc65a',x:-5.7,y:4.8,z:45,r:2.3}
+ {lv:4,n:'Vila Natal',ic:'🎄',c:'#e8414e',x:-5.7,y:4.8,z:45,r:2.3}
 ];
-const ilhaAcesa=lv=>{try{return lv===1||(lv===2&&lv2Open())||(lv===3&&lv3Open())}catch(e){return lv===1}};
+const ilhaAcesa=lv=>{try{return lv===1||lv===4||(lv===2&&lv2Open())||(lv===3&&lv3Open())}catch(e){return lv===1}};
 function irModulo(lv){
- if(lv===4){IR_DIARIO=true;closePanel();teaser4();return}
+ if(lv===4){closePanel();vaiM4();return}
  if(lv===3&&!lv3Open()){sfx.bad();toast('O Parque Arco-Íris acende quando você firmar a luz do Farol da Aurora (Módulo 2).');return}
  if(lv===2&&!lv2Open()){sfx.bad();toast('O Monte Aurora acende quando você vencer o chefão do Vale Sussurro.');return}
  IR_DIARIO=true;closePanel();if(S.level!==lv){S.level=lv;save();renderAll()}sfx.ok();if(lv===2)enterL2();if(lv===3)enterL3()}
@@ -5366,7 +5366,7 @@ function mundoTeleferico(T,cena,{D,fundo=-26,nuvens=true}={}){
  for(const s of [-1,1]){const b=new T.Group();b.position.set(s*5.4,0,33.6);b.rotation.y=s*Math.PI/2;G.add(b);box(1.8,.1,.5,mCorr,0,.48,0,b);box(1.8,.45,.08,mCorr,0,.78,-.24,b);for(const x of [-.75,.75])box(.08,.48,.46,mEsc,x,.24,0,b)}
  /* ---------- portais das ilhas ---------- */
  const destinos=ILHAS_MOD.map(I=>{
-  const acesa=ilhaAcesa(I.lv),obra=I.lv===4,g=new T.Group();g.position.set(I.x,0,zPortas);G.add(g);
+  const acesa=ilhaAcesa(I.lv),obra=false,g=new T.Group();g.position.set(I.x,0,zPortas);G.add(g);
   const cor=new T.Color(I.c),mCor=mat(acesa?I.c:'#7c7590',{emissive:acesa?I.c:'#000',emissiveIntensity:acesa?.22:0}),mPed=mat('#efe6dc',{roughness:.75});
   box(3.3,.14,1.2,mPed,0,.07,-.35,g);box(2.9,.14,.8,mPed,0,.2,-.15,g);
   for(const s of [-1,1]){box(.46,3.0,.56,mPed,s*1.55,1.6,0,g);box(.56,.16,.64,mCor,s*1.55,.18,0,g);box(.56,.16,.64,mCor,s*1.55,3.12,0,g);
@@ -5765,7 +5765,7 @@ function mundoCria(T,Z,wrap){
  PORTAS.levantar={porta:'levantar',txt:'levantar',rot:{visible:true}};
  function senta(a){if(ocupado(a.i)){toast('Esse lugar já está ocupado.');return}paraMovimento();fechaMenu();sentado=a;Object.assign(eu,{x:a.x,z:a.z,yaw:a.yaw,pitch:-.1});tone(520,.06,'triangle',.04);sinc(true)}
  function levanta(){const a=sentado;if(!a)return;sentado=null;paraMovimento();const z0=eu.z;eu.x=a.x-Math.sin(a.yaw)*.8;eu.z=a.z-Math.cos(a.yaw)*.8;eu.yaw=a.yaw;colide(eu,z0);tone(420,.06,'triangle',.04);sinc(true)}
- const PORTAS_ILHAS=cabo.destinos.map(I=>controle('destino',I.lv===4?'ver a data do Módulo 4':'entrar em '+I.n,I.lv));
+ const PORTAS_ILHAS=cabo.destinos.map(I=>controle('destino','entrar em '+I.n,I.lv));
  function paraMovimento(){
   for(const k in tec)tec[k]=false;
   vaiPara=null;pad.f=pad.v=0;joy={x:0,y:0};olhar=null;
@@ -5815,13 +5815,13 @@ function mundoCria(T,Z,wrap){
  function abreDestinos(){
   if(viagem||eu.z<cabo.pisoIlhas)return;
   menu=controle('destinos','destinos');const m=$h('#mmenu');m.hidden=false;
-  m.innerHTML=`<h3>🚪 Portas das ilhas</h3><div class="mlist">${ILHAS_MOD.map(I=>`<button class="btn ${ilhaAcesa(I.lv)?'main':'mlock'}" data-ilha="${I.lv}">${I.lv===4?`🚧 Módulo 4 · Em construção<br><small>${M4_DATA}</small>`:`${ilhaAcesa(I.lv)?I.ic:'🔒'} ${I.n}`}</button>`).join('')}</div><button class="btn ghost" data-m="fechar">Voltar à estação</button>`;
+  m.innerHTML=`<h3>🚪 Portas das ilhas</h3><div class="mlist">${ILHAS_MOD.map(I=>`<button class="btn ${ilhaAcesa(I.lv)?'main':'mlock'}" data-ilha="${I.lv}">${ilhaAcesa(I.lv)?I.ic:'🔒'} ${I.n}</button>`).join('')}</div><button class="btn ghost" data-m="fechar">Voltar à estação</button>`;
   m.querySelector('button')?.focus()
  }
  function vaiModulo(lv){
   if(viagem||eu.z<cabo.pisoIlhas)return;
   if(lv!==4){if(ilhaAcesa(lv))fechaMenu();irModulo(lv);return}
-  if(m4Liberado()){fechaMenu();vaiM4();return}
+  {fechaMenu();vaiM4();return}
   menu=controle('obra','em construção');const m=$h('#mmenu');m.hidden=false;
   m.innerHTML=`<h3>🚧 Módulo 4</h3><div class="mportaobra">Em construção</div><p>Lançamento previsto para <b>${M4_DATA}</b>, no horário de Brasília.</p><form class="m4senha" style="display:flex;flex-direction:column;gap:6px;margin:0 0 6px"><input id="m4s" type="password" placeholder="🔑 Digite a senha" autocomplete="off" aria-label="Senha" style="display:block;width:100%;box-sizing:border-box;min-height:48px;font:inherit;font-size:20px;font-weight:700;padding:10px 14px;border-radius:14px;border:3px solid #e6bf65;background:#fff;color:#2b1a10"><button class="btn" type="submit" style="min-height:44px;font-size:17px;padding:8px 14px;background:#2f7d45;color:#fff;border-color:#2f7d45">🔓 Entrar</button></form><button class="btn main" data-h="destinos">Ver os outros destinos</button><button class="btn ghost" data-m="fechar">Voltar à estação</button>`;
   m.querySelector('.m4senha').onsubmit=e=>{e.preventDefault();const v=(m.querySelector('#m4s').value||'').trim().toLowerCase();if(v==='jesus'){try{localStorage.setItem('m4_chave','1')}catch(er){}fechaMenu();vaiM4()}else{sfx.bad();toast('Senha errada.');m.querySelector('#m4s').value=''}};
