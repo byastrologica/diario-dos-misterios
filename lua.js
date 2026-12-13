@@ -381,12 +381,15 @@ export function abrirLua(ctx) {
   const sstep = k => k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k);
   /* castelo do Rei Alien: a 60° da base, na direção para onde a gente olha ao pousar */
   const D_CAST = new T.Vector3(0, Math.cos(1.05), -Math.sin(1.05)).normalize();
+  /* Templo da Lua (à direita de quem pousa) e Fazenda da Lua (atrás), pertinho do planalto */
+  const D_TEMP = new T.Vector3(Math.sin(.4), Math.cos(.4), 0).normalize(), D_FAZ = new T.Vector3(-Math.sin(.17), Math.cos(.37), Math.sin(.33)).normalize();
   const crateras = []; { const r = rng(3); for (let i = 0; i < 160; i++) { const d = new T.Vector3(r() * 2 - 1, r() * 2 - 1, r() * 2 - 1).normalize(); const rm = 4 + Math.pow(r(), 2) * 38, a = rm / R_LUA;
-      if (Math.acos(d.y) < TH_P + BANDA + a + .02 || d.angleTo(D_CAST) < .12 + a) continue; crateras.push({ d, a, rm, c: Math.cos(a * 1.35) }); } }
+      if (Math.acos(d.y) < TH_P + BANDA + a + .02 || d.angleTo(D_CAST) < .12 + a || d.angleTo(D_TEMP) < .1 + a || d.angleTo(D_FAZ) < .1 + a) continue; crateras.push({ d, a, rm, c: Math.cos(a * 1.35) }); } }
   function raioBruto(d) {
     let h = N3(d, 5, 4) * 10 + N3(d, 38, 2) * 1.1;
     for (const c of crateras) { const cs = d.dot(c.d); if (cs < c.c) continue; const q = Math.acos(Math.min(1, cs)) / c.a; h += q < 1 ? -(1 - q * q) * c.rm * .22 : 0; h += Math.exp(-Math.pow((q - 1) / .16, 2)) * c.rm * .09; }
     const ac = d.angleTo(D_CAST); if (ac < .12) { const k = sstep((ac - .08) / .04); h = 2 * (1 - k) + h * k; } /* praça plana do castelo */
+    for (const [D0, r0, h0] of [[D_TEMP, .062, 1], [D_FAZ, .07, 1]]) { const a2 = d.angleTo(D0); if (a2 < r0) { const k = sstep((a2 - (r0 - .025)) / .025); h = h0 * (1 - k) + h * k; } } /* praças planas do templo e da fazenda */
     return R_LUA + h;
   }
   function raioEm(d) { const th = Math.acos(Math.min(1, d.y)); if (th >= TH_P + BANDA) return raioBruto(d); const plano = R_LUA / Math.max(.2, d.y); if (th <= TH_P) return plano; const k = sstep((th - TH_P) / BANDA); return plano * (1 - k) + raioBruto(d) * k; }
@@ -451,7 +454,7 @@ export function abrirLua(ctx) {
   /* ---------- bases alienígenas: cada uma guarda 5 diamantes num campo de força; acerte o núcleo para abrir ---------- */
   const basesAbertas = new Set(ls.get(LSB, []));
   const bases = []; { const r = rng(77), M = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: .4, ...o });
-    for (let b = 0; b < 8; b++) { let d; do { d = dirAleatoria(r); } while (d.angleTo(D_CAST) < .3);
+    for (let b = 0; b < 8; b++) { let d; do { d = dirAleatoria(r); } while (d.angleTo(D_CAST) < .3 || d.angleTo(D_TEMP) < .14 || d.angleTo(D_FAZ) < .14);
       const g = new T.Group(), frente = new T.Vector3(1, 0, 0); poeNoChao(g, d.clone(), frente);
       const plat = new T.Mesh(new T.CylinderGeometry(4.2, 4.6, .5, 6), M('#3d2766')); plat.position.y = .1; g.add(plat);
       const casa = new T.Mesh(new T.SphereGeometry(1.8, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), M('#7a4bd6', { metalness: .3 })); casa.position.set(-1.6, .35, 0); g.add(casa);
@@ -586,7 +589,7 @@ export function abrirLua(ctx) {
     const s = new T.Sprite(new T.SpriteMaterial({ map: canvasTex(T, c), transparent: true, depthWrite: false })); s.scale.set(1.4, .32, 1); return s; }
   /* amigos na Lua: posição (x, y, z) e para onde olham (f) */
   const outros = {};
-  const alvoDe = (p, q) => ({ pos: new T.Vector3(+p[0] || 0, q ? +q[0] || 0 : 0, +p[1] || 0), f: q && q.length >= 4 ? new T.Vector3(+q[1] || 0, +q[2] || 0, +q[3] || -1) : new T.Vector3(0, 0, -1), jato: q ? (q.length >= 5 ? q[4] : q[2]) : 0, classe: q && q.length >= 6 ? CLASSE_NUM[q[5]] || '' : '' });
+  const alvoDe = (p, q) => ({ pos: new T.Vector3(+p[0] || 0, q ? +q[0] || 0 : 0, +p[1] || 0), f: q && q.length >= 4 ? new T.Vector3(+q[1] || 0, +q[2] || 0, +q[3] || -1) : new T.Vector3(0, 0, -1), jato: q ? (q.length >= 5 ? q[4] : q[2]) : 0, classe: q && q.length >= 6 ? CLASSE_NUM[q[5]] || '' : '', vidas: q && q.length >= 7 && Number.isFinite(+q[6]) ? Math.max(0, Math.min(5, +q[6])) : null });
   function atualizaOutros() {
     if (!rede) return; const vivos = new Set();
     for (const p of rede.online()) { if (p.u === rede.eu || p.z !== 'l') continue; vivos.add(p.u); let o = outros[p.u];
@@ -624,7 +627,7 @@ export function abrirLua(ctx) {
     const F = FORMAS[forma];
     barra.innerHTML = hot.map((pi, i) => { const p = PECAS[pi]; return `<button class="lua-p ${i === slot && modo === 'por' ? 'on' : ''}" data-s="${i}" title="${p.n}"><kbd>${i + 1}</kbd><i style="${amostra(p)}">${p.ic || ''}</i>${p.n.split(' ')[0]}</button>`; }).join('') +
       `<span class="lua-sep"></span><button class="lua-p" data-m="forma" title="Trocar forma (F)"><b>${F[1]}</b>${F[2]}</button><button class="lua-p" data-m="girar" title="Girar peça (R)"><b>↻</b>Girar</button>` +
-      `<button class="lua-p ${modo === 'tirar' ? 'on' : ''}" data-m="tirar" title="Tirar peça (Q)"><b>✖</b>Tirar</button><button class="lua-p" data-m="desfaz" title="Desfazer (Z)"><b>↶</b>Voltar</button><button class="lua-p" data-m="painel" title="Caixa de peças (E)"><b>🎨</b>Peças</button><button class="lua-p ${arma ? 'on' : ''}" data-m="arma" title="Arma (B)"><b>${classe ? CLASSES[classe].ic : '🫧'}</b>${classe ? CLASSES[classe].n : 'Bolhas'}</button>${classe === 'feiticeiro' ? '<button class="lua-p" data-m="especial" title="Explosão de luz (X)"><b>✨</b>Feitiço</button>' : ''}`;
+      `<button class="lua-p ${modo === 'tirar' ? 'on' : ''}" data-m="tirar" title="Tirar peça (Q)"><b>✖</b>Tirar</button><button class="lua-p" data-m="desfaz" title="Desfazer (Z)"><b>↶</b>Voltar</button><button class="lua-p" data-m="painel" title="Caixa de peças (E)"><b>🎨</b>Peças</button><button class="lua-p ${arma ? 'on' : ''}" data-m="arma" title="Arma (B)"><b>${classe ? (CLASSES[classe].bt || [CLASSES[classe].ic])[0] : '🫧'}</b>${classe ? (CLASSES[classe].bt || [0, CLASSES[classe].n])[1] : 'Bolhas'}</button>${ESPECIAL[classe] ? `<button class="lua-p" data-m="especial" title="${ESPECIAL[classe][2]} (X)"><b>${classe === 'fazendeiro' ? SEM[semente].e : ESPECIAL[classe][0]}</b>${ESPECIAL[classe][1]}</button>` : ''}`;
     $('.lua-cri').textContent = '💎 ' + saldo();
   }
   function montaPainel() {
@@ -647,7 +650,7 @@ export function abrirLua(ctx) {
     else if (b.dataset.m === 'tirar') modo = modo === 'tirar' ? 'por' : 'tirar'; else if (b.dataset.m === 'girar') girar(); else if (b.dataset.m === 'desfaz') desfaz();
     else if (b.dataset.m === 'painel') { abrePainel(painel.hidden); }
     else if (b.dataset.m === 'arma') { armar(!arma); return; }
-    else if (b.dataset.m === 'especial') { explosaoLuz(); return; }
+    else if (b.dataset.m === 'especial') { especial(); return; }
     if (b.dataset.s || b.dataset.m === 'forma') arma = false, $('.lua-mira').classList.remove('arma');
     tone(700, .04, 'triangle', .03); montaBarra(); });
   const AJUDA_PC = '<b>Andar:</b> W A S D · <b>olhar:</b> arraste com o mouse (ou ← →; <b>L</b> trava o mouse) · <b>Espaço</b> pula — segure no ar para a <b>mochila a jato</b><br><b>Clique</b> coloca onde o cursor aponta · <b>botão direito</b> tira · <b>rodinha</b> ou <b>1–9</b> trocam a peça · <b>E</b> caixa de peças · <b>F</b> forma · <b>R</b> gira · <b>G</b> copia a peça que você mira · <b>Z</b> desfaz · <b>V</b> câmera · <b>/</b> comandos';
@@ -670,7 +673,7 @@ export function abrirLua(ctx) {
   function comando(t) {
     const [c0, ...args] = t.replace(/^\//, '').toLowerCase().split(/\s+/); const c = c0.normalize('NFD').replace(/[̀-ͯ]/g, '');
     if (c === 'ajuda' || c === 'help') log('Comandos: /voar /andar /base /dia /noite /camera /peca <nome> /classe <nome> /limpar');
-    else if (c === 'classe') { const q = (args[0] || '').toLowerCase(), k = Object.keys(CLASSES).find(x => x.startsWith(q.slice(0, 3))); if (!q || q === 'nenhuma') trocaClasse(''); else if (k) trocaClasse(k); else log('Classes: alien, ciborgue, feiticeiro, anjo (compre na loja do bunker)'); }
+    else if (c === 'classe') { const q = (args[0] || '').toLowerCase(), k = Object.keys(CLASSES).find(x => x.startsWith(q.normalize('NFD').replace(/[\u0300-\u036f]/g, '').slice(0, 3))); if (!q || q === 'nenhuma') trocaClasse(''); else if (k) trocaClasse(k); else log('Classes: alien, ciborgue, feiticeiro, anjo, caçador, médico, guardião, fazendeiro (compre na loja do bunker)'); }
     else if (c === 'voar') { voar = true; eu.vy = 0; $('[data-k="desce"]').hidden = false; log('🕊️ Modo voo: Espaço sobe, Shift desce. /andar volta ao normal'); }
     else if (c === 'andar') { voar = false; $('[data-k="desce"]').hidden = true; log('🚶 Andando com a gravidade da Lua'); }
     else if (c === 'base') { eu.x = 0; eu.z = 3; eu.y = chaoEm(0, 3, 99); eu.vy = 0; eu.f.set(0, 0, -1); eu.up.set(0, 1, 0); log('📍 De volta ao lugar do pouso'); }
@@ -690,7 +693,7 @@ export function abrirLua(ctx) {
     if (e.repeat) return;
     if (k === ' ') pula();
     if (k === 'b') armar(!arma);
-    if (k === 'x' && classe === 'feiticeiro') explosaoLuz();
+    if (k === 'x') especial();
     if (/^[1-9]$/.test(k)) { slot = +k - 1; modo = 'por'; if (arma) armar(false); montaBarra(); if (!painel.hidden) montaPainel(); }
     if (k === 'r') girar();
     if (k === 'q') { modo = modo === 'tirar' ? 'por' : 'tirar'; montaBarra(); }
@@ -752,7 +755,8 @@ export function abrirLua(ctx) {
   }
 
   function acao(m) {
-    if (estado !== 'lua') return;
+    if (estado !== 'lua' || tun.on) return;
+    if (m !== 'tirar' && fazClique()) return;
     if (arma && m !== 'tirar') { atira(); return; }
     const a = mirando(); if (!a) { tone(180, .05, 'square', .02); return; }
     if (a.fora) { tone(180, .05, 'square', .02); log('🏗️ Só dá para construir no planalto da Base Lunar (dentro do anel de luzes).'); return; }
@@ -771,7 +775,7 @@ export function abrirLua(ctx) {
   function contaGotas() { const a = mirando(); if (!a || !a.tirar) return; const b = blocos.get(a.tirar); if (!liberada(b.p)) return;
     let i = hot.indexOf(b.p); if (i < 0) { hot[slot] = b.p; i = slot; ls.set('lua_hot_' + usuario, hot.map(i => PECAS[i].id)); }
     slot = i; forma = Math.max(0, FORMAS.findIndex(f => f[0] === b.f)); giro = b.r; modo = 'por'; montaBarra(); log('🎯 Copiou: ' + PECAS[b.p].n + ' · ' + FORMAS[forma][2]); tone(900, .05, 'triangle', .04); }
-  function pula() { if (estado !== 'lua' || voar || !eu.chao) return; eu.vy = 3.1; eu.chao = false; eu.tAr = 0; tone(330, .12, 'sine', .04); poeira(eu.x, eu.y, eu.z, 10); }
+  function pula() { if (estado !== 'lua' || voar || !eu.chao || tun.on) return; eu.vy = 3.1; eu.chao = false; eu.tAr = 0; tone(330, .12, 'sine', .04); poeira(eu.x, eu.y, eu.z, 10); }
   function pegaCristal(c) {
     c.vis = false; colT[c.i] = Date.now(); nCristais++; ls.set(LSC, nCristais); ls.set(LSCT, colT); const g = { position: c.pos, userData: { c: c.c } };
     [880, 1109, 1319, 1760].forEach((f, i) => setTimeout(() => tone(f, .09, 'triangle', .05), i * 70));
@@ -855,8 +859,9 @@ export function abrirLua(ctx) {
     m.position.copy(de); lua.add(m); orbes.push({ m, v, t: 0, meu: P0 === _P }); if (P0 === _P) tone(520, .06, 'square', .02); }
   /* (o tiro de cada classe fica mais abaixo, em atira) */
   /* ===== classes (compradas na loja do bunker): cada uma tem a sua arma ===== */
-  const CLASSES = { alien: { n: 'Alien', ic: '👽', num: 1 }, ciborgue: { n: 'Ciborgue', ic: '🤖', num: 2 }, feiticeiro: { n: 'Feiticeiro', ic: '🧙', num: 3 }, anjo: { n: 'Anjo', ic: '😇', num: 4 } };
-  const CLASSE_NUM = ['', 'alien', 'ciborgue', 'feiticeiro', 'anjo'];
+  const CLASSES = { alien: { n: 'Alien', ic: '👽', num: 1 }, ciborgue: { n: 'Ciborgue', ic: '🤖', num: 2 }, feiticeiro: { n: 'Feiticeiro', ic: '🧙', num: 3 }, anjo: { n: 'Anjo', ic: '😇', num: 4 },
+    cacador: { n: 'Caçador', ic: '🗺️', num: 5, bt: ['⛏️', 'Pá'] }, medico: { n: 'Médico', ic: '🩺', num: 6, bt: ['💗', 'Remédio'] }, guardiao: { n: 'Guardião', ic: '🛡️', num: 7, bt: ['🔱', 'Lança'] }, fazendeiro: { n: 'Fazendeiro', ic: '🧑‍🌾', num: 8, bt: ['🍅', 'Tomate'] } };
+  const CLASSE_NUM = ['', 'alien', 'ciborgue', 'feiticeiro', 'anjo', 'cacador', 'medico', 'guardiao', 'fazendeiro'];
   const LSK = 'lua_classes_' + usuario; const minhas = ls.get(LSK, { tem: [], usa: '' }) || { tem: [], usa: '' };
   let classe = CLASSES[minhas.usa] && (minhas.tem || []).includes(minhas.usa) ? minhas.usa : '';
   let ultEspecial = -1e9;
@@ -871,6 +876,10 @@ export function abrirLua(ctx) {
       for (let k = 0; k < 3; k++) add(new T.TorusGeometry(.07 + k * .015, .012, 6, 18), M('#b06bff', { emissive: '#b06bff', emissiveIntensity: 1.4 }), 0, 0, -.12 - k * .06); add(new T.SphereGeometry(.06, 12, 10), M('#ffffff', { emissive: '#a7fff0', emissiveIntensity: 2 }), 0, 0, -.25); }
     else if (classe === 'anjo') { const ouro = M('#ffd96a', { metalness: .6, roughness: .25, emissive: '#ffb800', emissiveIntensity: .6 }); const arco = add(new T.TorusGeometry(.26, .018, 8, 30, Math.PI), ouro, 0, 0, -.2); arco.rotation.z = Math.PI / 2;
       const corda = add(new T.CylinderGeometry(.004, .004, .52, 4), M('#ffffff', { emissive: '#ffffff', emissiveIntensity: 1 }), -.02, 0, -.2); const fl = add(new T.CylinderGeometry(.01, .01, .45, 6), M('#fff6d0', { emissive: '#ffe9a0', emissiveIntensity: 1.2 }), .1, 0, -.25); fl.rotation.x = Math.PI / 2; add(new T.ConeGeometry(.03, .08, 8), ouro, .1, 0, -.5).rotation.x = -Math.PI / 2; }
+    else if (classe === 'cacador') { const cabo = add(new T.CylinderGeometry(.022, .026, .8, 8), M('#9a6a3a'), 0, -.02, -.12); cabo.rotation.x = -1.25; const lam = add(new T.BoxGeometry(.2, .025, .24), M('#b8c2cc', { metalness: .8, roughness: .3 }), 0, -.15, -.5); lam.rotation.x = -.35; add(new T.TorusGeometry(.05, .014, 6, 14), M('#5a3a1a'), 0, .13, .25).rotation.y = Math.PI / 2; }
+    else if (classe === 'medico') { const c = add(new T.CylinderGeometry(.06, .075, .32, 14), M('#ff8fc4'), 0, 0, -.05); c.rotation.x = Math.PI / 2; const br = M('#ffffff', { emissive: '#ffffff', emissiveIntensity: .4 }); add(new T.BoxGeometry(.03, .1, .1), br, 0, .08, -.05); add(new T.BoxGeometry(.03, .03, .2), br, 0, .08, -.05); add(new T.SphereGeometry(.085, 14, 10), M('#ff3b7a', { emissive: '#ff2a6a', emissiveIntensity: 1, transparent: true, opacity: .85 }), 0, 0, -.25); }
+    else if (classe === 'guardiao') { const ouro = M('#ffd36a', { metalness: .7, roughness: .25, emissive: '#7a5200', emissiveIntensity: .4 }); const h = add(new T.CylinderGeometry(.018, .018, .9, 8), M('#8a5a2a'), .02, -.04, -.18); h.rotation.x = Math.PI / 2; add(new T.ConeGeometry(.05, .18, 10), ouro, .02, -.04, -.7).rotation.x = -Math.PI / 2; add(new T.TorusGeometry(.04, .012, 6, 12), ouro, .02, -.04, -.58); }
+    else if (classe === 'fazendeiro') { const v = M('#3fbf6a', { metalness: .3, roughness: .4 }); const c = add(new T.CylinderGeometry(.09, .1, .18, 16), v, 0, -.04, -.08); const b = add(new T.CylinderGeometry(.012, .02, .26, 8), v, 0, .02, -.26); b.rotation.x = -1.1; add(new T.TorusGeometry(.07, .014, 6, 16), v, 0, .07, -.02).rotation.y = Math.PI / 2; add(new T.SphereGeometry(.05, 10, 8), M('#ff3b4e', { roughness: .35 }), .12, .06, -.2); }
     else { const c = add(new T.CylinderGeometry(.05, .07, .3, 14), M('#ffcf28'), 0, 0, -.04); c.rotation.x = Math.PI / 2; add(new T.SphereGeometry(.08, 14, 10), M('#bff4ff', { transparent: true, opacity: .7 }), 0, 0, -.22); }
   }
   montaArma();
@@ -888,13 +897,26 @@ export function abrirLua(ctx) {
     if (c === 'anjo') { const aur = add(new T.TorusGeometry(.2, .03, 8, 28), M('#ffe27a', { emissive: '#ffd000', emissiveIntensity: 1.6 }), 0, 1.86, 0); aur.rotation.x = Math.PI / 2;
       const asaM = M('#ffffff', { emissive: '#fff4d8', emissiveIntensity: .5, side: T.DoubleSide }); for (const sx of [-1, 1]) { const asa = new T.Group(); asa.position.set(sx * .12, 1.15, .22); asa.rotation.y = sx * .5; x.add(asa); A.asas = (A.asas || []).concat(asa);
         for (let k = 0; k < 3; k++) { const p = new T.Mesh(new T.SphereGeometry(.28 - k * .05, 12, 8), asaM); p.scale.set(1.5, .55, .12); p.position.set(sx * (.3 + k * .18), .05 - k * .13, 0); p.rotation.z = sx * (.3 + k * .2); asa.add(p); } } }
+    if (c === 'cacador') { const marrom = M('#8a5a2a'); add(new T.CylinderGeometry(.42, .42, .03, 24), marrom, 0, 1.6, 0); add(new T.CylinderGeometry(.21, .24, .2, 20), marrom, 0, 1.72, 0); add(new T.CylinderGeometry(.245, .245, .05, 20), M('#3a2410'), 0, 1.65, 0);
+      const rolo = add(new T.CylinderGeometry(.06, .06, .42, 10), M('#f2dfb0'), 0, 1.22, .38); rolo.rotation.z = Math.PI / 2; add(new T.CylinderGeometry(.05, .05, .1, 10), M('#ffe14a', { emissive: '#ffd000', emissiveIntensity: 1.2 }), .24, .7, -.16);
+      const b = A.bracos[1] || A.bracos[0]; add(new T.CylinderGeometry(.02, .02, .7, 6), M('#9a6a3a'), 0, -.35, -.05, b); add(new T.BoxGeometry(.16, .2, .03), M('#b8c2cc', { metalness: .8 }), 0, -.75, -.05, b); }
+    if (c === 'medico') { const verm = M('#ff2a3a', { emissive: '#aa0010', emissiveIntensity: .4 }); add(new T.BoxGeometry(.24, .07, .07), verm, 0, 1.66, 0); add(new T.BoxGeometry(.07, .07, .24), verm, 0, 1.66, 0);
+      add(new T.BoxGeometry(.06, .2, .02), verm, 0, .98, .39); add(new T.BoxGeometry(.2, .06, .02), verm, 0, .98, .39); const es = add(new T.TorusGeometry(.17, .015, 6, 24, Math.PI * 1.5), M('#5b6474', { metalness: .6 }), 0, 1.12, -.08); es.rotation.x = Math.PI / 2 - .3;
+      const b = A.bracos[1] || A.bracos[0]; add(new T.BoxGeometry(.2, .16, .1), M('#ffffff'), 0, -.48, -.04, b); add(new T.BoxGeometry(.08, .03, .105), verm, 0, -.48, -.04, b); }
+    if (c === 'guardiao') { const ouro = M('#ffd36a', { metalness: .7, roughness: .25, emissive: '#7a5200', emissiveIntensity: .4 }); add(new T.BoxGeometry(.06, .2, .5), M('#e8344e'), 0, 1.74, .02); add(new T.TorusGeometry(.29, .025, 6, 30, Math.PI), ouro, 0, 1.38, 0).rotation.y = Math.PI / 2;
+      const e = A.bracos[0]; const esc = add(new T.CylinderGeometry(.24, .24, .04, 24), ouro, -.06, -.3, -.02, e); esc.rotation.z = Math.PI / 2; add(new T.TorusGeometry(.1, .025, 6, 16, Math.PI * 1.4), M('#ffffff', { emissive: '#bfe8ff', emissiveIntensity: .8 }), -.09, -.3, -.02, e).rotation.y = Math.PI / 2;
+      const d = A.bracos[1] || e; add(new T.CylinderGeometry(.018, .018, 1.3, 8), M('#8a5a2a'), 0, -.2, -.05, d); add(new T.ConeGeometry(.045, .16, 10), ouro, 0, .53, -.05, d); }
+    if (c === 'fazendeiro') { const palha = M('#f2d06b', { roughness: .9 }); add(new T.CylinderGeometry(.46, .46, .03, 26), palha, 0, 1.6, 0); add(new T.CylinderGeometry(.2, .23, .2, 20), palha, 0, 1.72, 0); add(new T.CylinderGeometry(.235, .235, .05, 20), M('#e8344e'), 0, 1.65, 0);
+      for (const sx of [-.1, .1]) add(new T.BoxGeometry(.05, .4, .02), M('#3a6ad0'), sx, .92, -.25); const b = A.bracos[1] || A.bracos[0]; add(new T.CylinderGeometry(.08, .09, .16, 14), M('#3fbf6a', { metalness: .3 }), 0, -.5, -.08, b); add(new T.CylinderGeometry(.01, .015, .2, 6), M('#3fbf6a'), 0, -.46, -.22, b).rotation.x = -1; }
   }
   vesteClasse(EU, classe);
   function trocaClasse(c) { if (c && !(minhas.tem || []).includes(c)) { log(`🔒 Compre a classe ${CLASSES[c].n} na loja do bunker (embaixo da toalha do piquenique).`); return; }
-    classe = c; minhas.usa = c; ls.set(LSK, minhas); montaArma(); vesteClasse(EU, c); montaBarra(); log(c ? `${CLASSES[c].ic} Agora você é ${CLASSES[c].n}!` : '🫧 Lança-bolhas comum'); }
+    classe = c; minhas.usa = c; ls.set(LSK, minhas); montaArma(); vesteClasse(EU, c); montaBarra(); log(c ? `${CLASSES[c].ic} Agora você é ${CLASSES[c].n}!` : '🫧 Lança-bolhas comum');
+    if (c !== 'cacador') mapaEl.hidden = true; const dc = DICA_CLASSE[c]; if (dc) { legenda(dc[0], dc[1]); setTimeout(() => legenda(''), 5200); } }
   /* acerta alienígenas, o Rei Alien e os núcleos das bases perto de um ponto; devolve true se acertou */
   const _hp = new T.Vector3();
   function acertaEm(p, raio, dano) {
+    if (tplAcerta(p, raio)) return true;
     for (const a of aliens) { if (a.preso) continue; if (p.distanceTo(_hp.copy(a.g.position).addScaledVector(upEm(a.g.position), 1)) < raio) { prende(a); if (avOn() && a.id > 0) pede('prende', { id: a.id }); return true; } }
     if (chefe && p.distanceTo(_hp.copy(chefe.g.position).addScaledVector(castelo.up, 3)) < raio + 1.8) { chefe.ferido = .25; tone(300, .12, 'square', .05); if (avOn()) pede('acerta', { n: dano }); else { chefe.vida -= dano; atualizaChefe(); if (chefe.vida <= 0) venceChefe(); } return true; }
     for (const B of bases) { if (B.aberta) continue; B.nucleo.getWorldPosition(_hp); if (p.distanceTo(_hp) < raio + .4) { B.vida -= dano; B.nucleo.scale.setScalar(1.35); setTimeout(() => B.nucleo.scale.setScalar(1), 120); tone(420 - B.vida * 20, .1, 'square', .04); if (B.vida <= 0) abreBase(B); else log(`🛸 Núcleo da base: faltam ${B.vida}`); return true; } }
@@ -905,6 +927,10 @@ export function abrirLua(ctx) {
     let m, vel = 17, raio = 1, dano = 1;
     if (tipo === 'luz') { m = new T.Mesh(new T.OctahedronGeometry(.16, 0), matLuz()); const sp = new T.Sprite(new T.SpriteMaterial({ map: brilho, color: '#fff1a0', blending: T.AdditiveBlending, transparent: true, depthWrite: false })); sp.scale.setScalar(1.2); m.add(sp); vel = 22; raio = 1.6; dano = 2; }
     else if (tipo === 'flecha') { m = new T.Group(); const c = new T.Mesh(new T.CylinderGeometry(.025, .025, .7, 6), matLuz()); c.rotation.x = Math.PI / 2; m.add(c); const p = new T.Mesh(new T.ConeGeometry(.07, .18, 8), new T.MeshBasicMaterial({ color: '#ffd96a' })); p.rotation.x = -Math.PI / 2; p.position.z = -.42; m.add(p); const sp = new T.Sprite(new T.SpriteMaterial({ map: brilho, color: '#fff1c0', blending: T.AdditiveBlending, transparent: true, depthWrite: false })); sp.scale.setScalar(.8); m.add(sp); m.quaternion.setFromUnitVectors(new T.Vector3(0, 0, -1), dir); m.material = { dispose() {} }; vel = 26; raio = 1.4; dano = 2; }
+    else if (tipo === 'lanca') { m = new T.Group(); const c = new T.Mesh(new T.CylinderGeometry(.03, .03, .9, 6), new T.MeshBasicMaterial({ color: '#ffe9a0' })); c.rotation.x = Math.PI / 2; m.add(c); const p = new T.Mesh(new T.ConeGeometry(.08, .24, 8), new T.MeshBasicMaterial({ color: '#ffd36a' })); p.rotation.x = -Math.PI / 2; p.position.z = -.55; m.add(p); const sp = new T.Sprite(new T.SpriteMaterial({ map: brilho, color: '#ffe27a', blending: T.AdditiveBlending, transparent: true, depthWrite: false })); sp.scale.setScalar(1); m.add(sp); m.quaternion.setFromUnitVectors(new T.Vector3(0, 0, -1), dir); m.material = { dispose() {} }; vel = 20; raio = 1.4; dano = 2; }
+    else if (tipo === 'terra') { m = new T.Mesh(new T.DodecahedronGeometry(.2, 0), new T.MeshStandardMaterial({ color: '#a8835a', roughness: 1 })); vel = 15; raio = 1.1; }
+    else if (tipo === 'tomate') { m = new T.Mesh(new T.SphereGeometry(.17, 12, 10), new T.MeshStandardMaterial({ color: '#ff3b4e', roughness: .35 })); vel = 16; raio = 1.1; }
+    else if (tipo === 'cura') { m = new T.Mesh(geoBol, new T.MeshStandardMaterial({ color: '#ffb3d6', transparent: true, opacity: .55, emissive: '#ff6aa8', emissiveIntensity: .5, depthWrite: false })); raio = 1.15; }
     else { m = new T.Mesh(geoBol, matBol()); if (tipo === 'ciborgue') raio = 1.2; }
     m.position.copy(origem); lua.add(m); bolhasT.push({ m, v: dir.clone().multiplyScalar(vel), t: 0, raio, dano, tipo });
   }
@@ -920,6 +946,7 @@ export function abrirLua(ctx) {
   function explosaoLuz() {
     const ag = performance.now(); if (ag - ultEspecial < 8000) { log(`✨ O feitiço de luz recarrega em ${Math.ceil((8000 - (ag - ultEspecial)) / 1000)}s`); return; } ultEspecial = ag;
     const centro = _P.clone().addScaledVector(eu.up, 1); let n = 0; for (const a of aliens) if (!a.preso && a.g.position.distanceTo(centro) < 9) { prende(a); if (avOn() && a.id > 0) pede('prende', { id: a.id }); n++; }
+    for (const a of tpl.al) if (!a.preso && !a.foge && a.g.position.distanceTo(centro) < 9) tplAcerta(a.g.position.clone().addScaledVector(upEm(a.g.position), .9), .5);
     if (chefe && chefe.g.position.distanceTo(centro) < 14) acertaEm(chefe.g.position.clone().addScaledVector(castelo.up, 3), 1, 3);
     for (const B of bases) if (!B.aberta && B.nucleo.getWorldPosition(_hp).distanceTo(centro) < 9) acertaEm(_hp.clone(), .5, 3);
     const s = new T.Sprite(new T.SpriteMaterial({ map: brilho, color: '#fff6a8', blending: T.AdditiveBlending, transparent: true, depthWrite: false })); s.position.copy(centro); lua.add(s);
@@ -927,14 +954,19 @@ export function abrirLua(ctx) {
     [784, 988, 1175, 1568].forEach((f, i) => setTimeout(() => tone(f, .18, 'triangle', .05), i * 60)); log(n ? `✨ Explosão de luz! ${n} alienígena(s) presos` : '✨ Explosão de luz!');
   }
   function atira() {
-    const agora = performance.now(), cd = classe === 'ciborgue' ? 170 : classe === 'alien' ? 380 : classe === 'feiticeiro' ? 300 : classe === 'anjo' ? 420 : 220;
-    if (agora - ultTiro < cd || estado !== 'lua') return; ultTiro = agora;
+    const agora = performance.now(), cd = classe === 'ciborgue' ? 170 : classe === 'alien' ? 380 : classe === 'feiticeiro' ? 300 : classe === 'anjo' ? 420 : classe === 'guardiao' ? 380 : 220;
+    if (agora - ultTiro < cd || estado !== 'lua' || tun.on) return; ultTiro = agora;
+    if (classe === 'cacador' && (tesPerto() || !(ataque || chefe || tpl.lad))) { cavar(); return; }
     const dir = new T.Vector3(); cam.getWorldDirection(dir); const rt = new T.Vector3().crossVectors(dir, cam.up).normalize();
     const base = cam.position.clone().addScaledVector(dir, .8).addScaledVector(cam.up, -.25);
     if (classe === 'ciborgue') { for (const s of [-1, 1]) disparo(base.clone().addScaledVector(rt, s * .45), dir, 'ciborgue'); [700, 900].forEach((f, i) => setTimeout(() => tone(f, .05, 'square', .03), i * 40)); }
     else if (classe === 'feiticeiro') { disparo(base, dir, 'luz'); tone(1175, .12, 'triangle', .04); setTimeout(() => tone(1568, .1, 'triangle', .03), 60); }
     else if (classe === 'alien') raioAlien(base, dir);
     else if (classe === 'anjo') { for (const s of [-.06, 0, .06]) disparo(base.clone(), dir.clone().addScaledVector(rt, s).normalize(), 'flecha'); [1319, 1568, 2093].forEach((f, i) => setTimeout(() => tone(f, .08, 'sine', .03), i * 40)); }
+    else if (classe === 'guardiao') { disparo(base, dir, 'lanca'); tone(660, .08, 'triangle', .04); setTimeout(() => tone(990, .07, 'triangle', .03), 50); }
+    else if (classe === 'cacador') { disparo(base, dir, 'terra'); tone(220, .06, 'triangle', .04); }
+    else if (classe === 'fazendeiro') { disparo(base, dir, 'tomate'); tone(400, .06, 'sine', .04); }
+    else if (classe === 'medico') { disparo(base, dir, 'cura'); tone(1047 + Math.random() * 200, .07, 'sine', .035); }
     else { disparo(base, dir, 'bolha'); tone(900 + Math.random() * 250, .06, 'sine', .035); }
     armaG.position.z = -.55; setTimeout(() => { armaG.position.z = -.6; }, 80);
   }
@@ -1013,9 +1045,376 @@ export function abrirLua(ctx) {
     const v = $('[data-l="voltar"]'); v.textContent = '🍦 Levar o sorveteiro para a Terra'; v.classList.add('amarelo');
   }
   function proximoAlvo() { const p = castelo.centro.distanceTo(_P) > 45 && pistas.find(x => !hist.pistas[x.i]); return p ? { pos: p.g.position, nome: `Pista ${p.i + 1} de 5` } : { pos: castelo.centro, nome: 'Castelo do Rei Alien' }; }
+  /* ================= classes novas: caçador de tesouros, médico, guardião do templo e fazendeiro ================= */
+  let srvOff = 0; const agoraS = () => Date.now() + srvOff;
+  const est2 = document.createElement('style'); est2.textContent = `
+.lua-tes{background:rgba(70,40,10,.75);border:2px solid #ffcf6a;padding:5px 10px;border-radius:12px;display:flex;align-items:center;gap:6px;max-width:230px}
+.lua-tes i{display:inline-block;font-style:normal;font-size:22px;color:#ffcf6a;transition:transform .15s}
+.lua-tpl{background:rgba(40,20,90,.75);border:2px solid #c9b8ff;padding:5px 10px;border-radius:12px;max-width:250px}
+.lua-mapa{position:absolute;inset:0;display:grid;place-items:center;z-index:6;background:rgba(10,5,20,.45)}
+.lua-mapa>div{background:radial-gradient(#fbecc8,#e9cf98);color:#4a2a10;border-radius:18px;padding:12px;box-shadow:0 10px 40px #000a,inset 0 0 30px #b9874a;display:flex;flex-direction:column;align-items:center;gap:8px;font:800 18px Nunito,system-ui,sans-serif;max-width:94vw}
+.lua-mapa canvas{width:min(340px,78vw,62vh);height:min(340px,78vw,62vh);border-radius:50%}
+.lua-mapa button,.lua-tun button{border:none;border-radius:999px;padding:10px 18px;font:900 17px Nunito,system-ui,sans-serif;background:#8a4dff;color:#fff;cursor:pointer;min-height:44px}
+.lua-tun{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px;align-items:center;z-index:4;background:rgba(20,10,30,.6);padding:6px 10px;border-radius:999px;font:900 17px Nunito,system-ui,sans-serif;color:#ffe9a0}
+.lua-tun button.off{background:#555}`;
+  raiz.append(est2);
+  hudA.insertAdjacentHTML('beforeend', '<div class="lua-tes" hidden><i>➤</i><span></span></div><div class="lua-tpl" hidden></div>');
+  const tesHud = hudA.querySelector('.lua-tes'), tplHud = hudA.querySelector('.lua-tpl');
+  const LSC2 = () => { ls.set(LSC, nCristais); montaBarra(); };
+  const ganha = (n, txt, sub) => { nCristais += n; LSC2(); legenda(txt, sub); setTimeout(() => legenda(''), 3800); [784, 988, 1175, 1568].forEach((f, i) => setTimeout(() => tone(f, .12, 'triangle', .05), i * 80)); };
+  const _q = new T.Vector3(), _pv = new T.Vector3(), _ax = new T.Vector3();
+  const praBaseDe = up => EIXO_Y.clone().addScaledVector(up, -EIXO_Y.dot(up)).normalize();
+  /* um lugar com eixos próprios no chão da esfera (templo e fazenda) */
+  function lugar(D) { const up = D.clone(), O = chaoPonto(D.clone()), g = new T.Group(); g.position.copy(O); orienta(g, up, praBaseDe(up)); lua.add(g); g.updateMatrixWorld();
+    const ex = new T.Vector3(1, 0, 0).transformDirection(g.matrixWorld), ez = new T.Vector3(0, 0, 1).transformDirection(g.matrixWorld), _l = new T.Vector3();
+    return { g, up, O, ex, ez, local(p) { _l.copy(p).sub(O); return { x: _l.dot(ex), y: _l.dot(up), z: _l.dot(ez) }; }, mundo(x, y, z, a = new T.Vector3()) { return a.copy(O).addScaledVector(ex, x).addScaledVector(up, y).addScaledVector(ez, z); } }; }
+  const textoTex = (txt, w = 512, h = 128, fundo = '#2a1650', cor = '#ffe9a0') => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = fundo; x.beginPath(); x.roundRect ? x.roundRect(4, 4, w - 8, h - 8, 26) : x.rect(4, 4, w - 8, h - 8); x.fill(); x.lineWidth = 6; x.strokeStyle = cor; x.stroke(); x.fillStyle = cor; x.font = `900 ${Math.round(h * .42)}px Nunito,"Segoe UI Emoji",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, w / 2, h / 2 + 3, w - 30); return canvasTex(T, c); };
+  /* placas na beirada do planalto apontando para o templo e a fazenda */
+  for (const [D, txt] of [[D_TEMP, '🏛️ Templo'], [D_FAZ, '🌱 Fazenda']]) { const h = new T.Vector3(D.x, 0, D.z).normalize(), g = new T.Group(); g.position.set(h.x * (PLAN - 3), 0, h.z * (PLAN - 3)); g.lookAt(h.x * PLAN * 2, 0, h.z * PLAN * 2); lua.add(g);
+    const poste = new T.Mesh(new T.CylinderGeometry(.07, .09, 2.4, 8), new T.MeshStandardMaterial({ color: '#8a5a2a' })); poste.position.y = 1.2; g.add(poste);
+    const tx = textoTex(txt + ' ➜', 512, 128, '#fff4d8', '#5a2a10'); for (const s of [1, -1]) { const p = new T.Mesh(new T.PlaneGeometry(2.2, .55), new T.MeshBasicMaterial({ map: tx })); p.position.set(0, 2.15, s * .03); if (s < 0) p.rotation.y = Math.PI; g.add(p); } }
+
+  /* ---------------- 🏛️ Templo da Lua (o Guardião protege o cristal dos alienígenas ladrões) ---------------- */
+  const templo = (() => {
+    const L = lugar(D_TEMP), g = L.g, M = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: .45, ...o });
+    const marmore = M('#f6f0ff', { roughness: .3 }), lilas = M('#b9a4ff'), ouro = M('#ffd36a', { metalness: .7, roughness: .25, emissive: '#7a5200', emissiveIntensity: .35 });
+    const add = (geo, mat, x, y, z, pai = g) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; pai.add(m); return m; };
+    add(new T.CylinderGeometry(12.5, 13, .6, 48), lilas, 0, -.2, 0); add(new T.CylinderGeometry(10.6, 11, .5, 48), marmore, 0, -.05, 0);
+    const COL = [];
+    for (let k = 0; k < 10; k++) { const a = (k + .5) / 10 * Math.PI * 2, x = Math.sin(a) * 8, z = Math.cos(a) * 8; COL.push([x, z]);
+      add(new T.BoxGeometry(1.4, .4, 1.4), marmore, x, .4, z); add(new T.CylinderGeometry(.5, .58, 6.4, 18), marmore, x, 3.6, z); add(new T.BoxGeometry(1.3, .35, 1.3), ouro, x, 6.95, z);
+      for (let j = 0; j < 3; j++) add(new T.TorusGeometry(.53, .05, 6, 18), ouro, x, 1.4 + j * 2.2, z).rotation.x = Math.PI / 2; }
+    const anel = add(new T.TorusGeometry(8, .5, 10, 56), marmore, 0, 7.4, 0); anel.rotation.x = Math.PI / 2;
+    const anel2 = add(new T.TorusGeometry(8, .18, 8, 56), ouro, 0, 7.95, 0); anel2.rotation.x = Math.PI / 2;
+    const cupula = add(new T.SphereGeometry(8.1, 40, 16, 0, Math.PI * 2, 0, Math.PI / 2), M('#cbb8ff', { transparent: true, opacity: .32, roughness: .08, metalness: .2, side: T.DoubleSide, depthWrite: false }), 0, 7.6, 0); cupula.castShadow = false;
+    add(new T.ConeGeometry(.4, 2, 12), ouro, 0, 16.6, 0);
+    const lua2 = add(new T.TorusGeometry(.9, .22, 10, 28, Math.PI * 1.3), ouro, 0, 18.4, 0); lua2.rotation.z = .6;
+    /* altar e o Cristal da Lua */
+    add(new T.CylinderGeometry(2.3, 2.5, .5, 32), lilas, 0, .25, 0); add(new T.CylinderGeometry(1.5, 1.7, .5, 32), marmore, 0, .75, 0); add(new T.CylinderGeometry(.5, .6, 1.4, 16), ouro, 0, 1.7, 0);
+    const cristal = add(new T.OctahedronGeometry(.85, 0), M('#aef0ff', { emissive: '#6fd8ff', emissiveIntensity: 1.6, roughness: .1, metalness: .1, flatShading: true }), 0, 3.6, 0); cristal.scale.y = 1.6;
+    const brilhoC = new T.Sprite(new T.SpriteMaterial({ map: brilho, color: '#bfeaff', blending: T.AdditiveBlending, transparent: true, depthWrite: false })); brilhoC.scale.setScalar(5); brilhoC.position.set(0, 3.6, 0); g.add(brilhoC);
+    const feixe = new T.Mesh(new T.CylinderGeometry(.7, .7, 140, 14, 1, true), new T.MeshBasicMaterial({ color: '#c8b4ff', transparent: true, opacity: .16, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide })); feixe.position.y = 72; g.add(feixe);
+    /* braseiros na entrada */
+    const chamas = []; for (const s of [-1, 1]) { add(new T.CylinderGeometry(.12, .16, 1.3, 10), ouro, s * 3, .65, -11); add(new T.CylinderGeometry(.5, .25, .4, 14), ouro, s * 3, 1.45, -11);
+      const f = new T.Sprite(new T.SpriteMaterial({ map: brilho, color: '#ffb347', blending: T.AdditiveBlending, transparent: true, depthWrite: false })); f.scale.setScalar(1.6); f.position.set(s * 3, 2, -11); g.add(f); chamas.push(f); }
+    const placa = add(new T.PlaneGeometry(7, 1.75), new T.MeshBasicMaterial({ map: textoTex('🏛️ TEMPLO DA LUA', 512, 128, '#3a2470', '#ffe9a0') }), 0, 9.1, -8.2); placa.rotation.y = Math.PI; placa.castShadow = false;
+    return { ...L, cristal, brilhoC, feixe, chamas, temCristal: true,
+      colide() { const q = L.local(_P); if (Math.abs(q.x) > 16 || Math.abs(q.z) > 16 || q.y > 8) return; let nx = q.x, nz = q.z;
+        for (const [cx, cz] of COL) { const d = Math.hypot(nx - cx, nz - cz); if (d < .95) { nx = cx + (nx - cx) / (d || 1) * .95; nz = cz + (nz - cz) / (d || 1) * .95; } }
+        const r = Math.hypot(nx, nz); if (r < 2.5 && q.y < 3) { nx = nx / (r || 1) * 2.5; nz = nz / (r || 1) * 2.5; }
+        if (nx !== q.x || nz !== q.z) { L.mundo(nx, q.y, nz, _q); eu.x = _q.x; eu.y = _q.y; eu.z = _q.z; } } };
+  })();
+  /* ladrões do templo: a mesma cena para todo mundo (o servidor decide quando vêm e quem prendeu) */
+  const TPL_DUR = 50000, tpl = { lad: null, prox: 0, volta: 0, al: [], pediuR: 0, tick: 0, aviso: '' };
+  const tplOn = () => !!(rede && rede.conectado());
+  function tplLadroes(lad) { tplLimpa(); tpl.lad = lad; for (const a of lad.a) { const g = criaAlien(.9, false); const saco = new T.Mesh(new T.SphereGeometry(.32, 12, 10), new T.MeshStandardMaterial({ color: '#a8743a', roughness: .9 })); saco.position.set(.42, .9, .15); g.add(saco);
+      tpl.al.push({ id: a.id, ang: a.ang, g, preso: 0, bol: null }); if ((lad.presos || []).includes(a.id)) tplPrende(tpl.al[tpl.al.length - 1], true); }
+    if (templo.local(_P).y < 40 && _P.distanceTo(templo.O) < 60) { legenda('🏛️ Ladrões no templo!', 'Prenda os alienígenas antes que eles peguem o Cristal da Lua!'); setTimeout(() => legenda(''), 3800); sirene(); armar(true); } }
+  function tplLimpa() { for (const a of tpl.al) { descarta(a.g); if (a.bol) lua.remove(a.bol); } tpl.al.length = 0; tpl.lad = null; }
+  function tplPrende(a, quieto) { if (a.preso) return; a.preso = .001; a.bol = new T.Mesh(new T.SphereGeometry(1.15, 18, 12), matBol(.55)); a.bol.position.copy(a.g.position); lua.add(a.bol); if (!quieto) { tone(1250, .1, 'triangle', .05); setTimeout(() => tone(1600, .08, 'triangle', .04), 90); } }
+  function tplAcerta(p, raio) { if (!tpl.lad) return false; for (const a of tpl.al) { if (a.preso) continue; if (p.distanceTo(_hp.copy(a.g.position).addScaledVector(upEm(a.g.position), .9)) < raio) { tplPrende(a); if (tplOn()) rede.enviar({ t: 'lua_tpl', ev: 'prende', lid: tpl.lad.id, id: a.id }); else if (tpl.al.every(x => x.preso)) tplSalvo(); return true; } } return false; }
+  function tplSalvo(quem) { for (const a of tpl.al) tplPrende(a, true); const lad = tpl.lad; tpl.lad = null; setTimeout(() => { if (!tpl.lad) tplLimpa(); }, 4200);
+    if (!tplOn()) tpl.prox = Date.now() + 120000;
+    if (_P.distanceTo(templo.O) < 50 && lad) ganha(5, quem ? `🏛️ ${quem} salvou o Cristal da Lua! +5 💎` : '🏛️ Você salvou o Cristal da Lua! +5 💎', 'Os ladrões foram presos nas bolhas.'); }
+  function tplRoubou(volta) { tpl.volta = volta; templo.temCristal = false; const lad = tpl.lad; tpl.lad = null;
+    for (const a of tpl.al) if (!a.preso) a.foge = 1; setTimeout(() => { if (!tpl.lad) tplLimpa(); }, 6000);
+    if (lad && _P.distanceTo(templo.O) < 60) { legenda('😢 Os ladrões levaram o Cristal da Lua!', 'Não tem problema: ele volta daqui a 1 minuto.'); setTimeout(() => legenda(''), 4200); tone(200, .4, 'sawtooth', .04); } }
+  function tplQuadro(dt, tS) {
+    const ag = agoraS(), perto = _P.distanceTo(templo.O) < 32, guarda = classe === 'guardiao' && perto && estado === 'lua';
+    if (!templo.temCristal && ag >= tpl.volta) { templo.temCristal = true; if (_P.distanceTo(templo.O) < 60) log('💎 O Cristal da Lua voltou para o altar!'); }
+    templo.cristal.visible = templo.brilhoC.visible = templo.feixe.visible = templo.temCristal;
+    templo.cristal.rotation.y += dt * .8; templo.cristal.position.y = 3.6 + Math.sin(tS * 1.4) * .15; templo.brilhoC.material.opacity = .7 + Math.sin(tS * 3) * .2;
+    templo.chamas.forEach((f, i) => f.scale.setScalar(1.4 + Math.sin(tS * 13 + i * 2) * .2 + Math.random() * .15));
+    /* aviso quando chega no templo */
+    const av = !perto ? '' : classe === 'guardiao' ? 'g' : 'v'; if (av !== tpl.aviso) { tpl.aviso = av;
+      if (av === 'g') { legenda('🛡️ Você é o Guardião do Templo!', 'Alienígenas ladrões vão tentar pegar o Cristal da Lua. Prenda eles!'); setTimeout(() => legenda(''), 5000); }
+      else if (av === 'v') { legenda('🏛️ Templo da Lua', 'Um Guardião 🛡️ protege o cristal. (A classe fica na loja do bunker.)'); setTimeout(() => legenda(''), 4500); } }
+    /* o guardião no templo chama os ladrões (o servidor decide a hora) */
+    if (guarda) { tpl.tick -= dt; if (tpl.tick <= 0) { tpl.tick = 3;
+      if (tplOn()) rede.enviar({ t: 'lua_tpl', ev: 'tick' });
+      else { const n = Date.now(); if (!tpl.prox) tpl.prox = n + 15000; else if (!tpl.lad && n >= tpl.prox && n >= tpl.volta) { const k = 3 + Math.floor(Math.random() * 2); tplLadroes({ id: 1, t0: n, a: Array.from({ length: k }, (_, j) => ({ id: j + 1, ang: j / k * 6.28 + Math.random() * .8 })), presos: [] }); } } } }
+    /* HUD */
+    const mostra = !!tpl.lad || guarda; tplHud.hidden = !mostra;
+    if (tpl.lad) { const f = tpl.al.filter(a => !a.preso).length, s = Math.max(0, Math.ceil((tpl.lad.t0 + TPL_DUR - ag) / 1000)); tplHud.textContent = `🏛️ Ladrões no templo! Faltam ${f} · ${s}s`; }
+    else if (guarda) { const s = Math.max(0, Math.ceil((Math.max(tpl.prox, tpl.volta) - ag) / 1000)); tplHud.textContent = !templo.temCristal ? `🛡️ O cristal volta em ${s}s` : tpl.prox ? `🛡️ Guardando o templo · ladrões em ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : '🛡️ Guardando o templo'; }
+    /* os ladrões voam até o cristal */
+    for (const a of tpl.al) { const g = a.g;
+      if (a.preso) { a.preso += dt; const u2 = upEm(g.position).clone(); g.position.addScaledVector(u2, dt * 2.2); g.rotateY(dt * 2); a.bol.position.copy(g.position).addScaledVector(u2, 1); a.bol.material.opacity = Math.max(0, .55 - a.preso * .13); continue; }
+      if (a.foge) { a.foge += dt; g.position.addScaledVector(templo.up, dt * 6); g.rotateY(dt * 3); continue; }
+      const k = tpl.lad ? Math.max(0, Math.min(1, (ag - tpl.lad.t0) / TPL_DUR)) : 1, e = k * k * (3 - 2 * k), R0 = 32 * (1 - e) + 1.4 * e;
+      templo.mundo(Math.sin(a.ang + k * 1.5) * R0, 16 * (1 - e) + 4 * e + Math.sin(tS * 2 + a.ang) * .3, Math.cos(a.ang + k * 1.5) * R0, g.position);
+      orienta(g, templo.up, _t.copy(templo.O).sub(g.position));
+      if (k >= 1 && tpl.lad) { if (!tplOn()) tplRoubou(Date.now() + 60000); else if (performance.now() - tpl.pediuR > 3000) { tpl.pediuR = performance.now(); rede.enviar({ t: 'lua_tpl', ev: 'roubou', lid: tpl.lad.id }); } } }
+  }
+  /* 🛡️ escudo do guardião */
+  const esc = { t: 0, cd: -1e9, m: new T.Mesh(new T.SphereGeometry(3, 28, 18), new T.MeshStandardMaterial({ color: '#ffe27a', transparent: true, opacity: .22, emissive: '#ffcc33', emissiveIntensity: .6, depthWrite: false, side: T.DoubleSide })) };
+  esc.m.visible = false; lua.add(esc.m);
+  function escudo() { const ag = performance.now(); if (ag - esc.cd < 14000) { log(`🛡️ O escudo recarrega em ${Math.ceil((14000 - (ag - esc.cd)) / 1000)}s`); return; } esc.cd = ag; esc.t = 7; [523, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, .16, 'triangle', .05), i * 70)); log('🛡️ Escudo de luz! Nada te acerta por 7 segundos'); }
+
+  /* ---------------- 🩺 Médico: cura a si mesmo devagarinho e cura a turma toda de uma vez ---------------- */
+  const med = { cd: -1e9, regen: 0 };
+  function curar() { const ag = performance.now(); if (ag - med.cd < 10000) { log(`💖 A cura recarrega em ${Math.ceil((10000 - (ag - med.cd)) / 1000)}s`); return; } med.cd = ag;
+    vidas = 5; hudVidas(); const para = []; for (const u in outros) if (outros[u].A.g.position.distanceTo(_P) < 12) para.push(u);
+    if (para.length && rede && rede.conectado()) rede.enviar({ t: 'lua_cura', para });
+    brilhoCura(_P); [659, 880, 1175, 1319].forEach((f, i) => setTimeout(() => tone(f, .14, 'sine', .05), i * 70));
+    log(para.length ? `💖 Você curou você e ${para.length} amigo(s)!` : '💖 Vidas cheias de novo!'); }
+  function brilhoCura(P) { const u = upEm(P), c = P.clone().addScaledVector(u, 1); const f = P.clone().addScaledVector(eu.f, 1.4).addScaledVector(u, .3); poeira(f.x, f.y, f.z, 10, '#ff7ab8', 1.2); poeira(f.x, f.y, f.z, 6, '#7dff9a', 1);
+    const s = new T.Sprite(new T.SpriteMaterial({ map: brilho, color: '#ff9ad0', blending: T.AdditiveBlending, transparent: true, depthWrite: false })); s.position.copy(c); lua.add(s);
+    let t = 0; const an = () => { t += 1 / 60; s.scale.setScalar(1 + t * 18); s.material.opacity = Math.max(0, 1 - t * 2); if (t < .5 && vivo) requestAnimationFrame(an); else { lua.remove(s); s.material.dispose(); } }; an(); }
+  /* corações em cima dos amigos (só o médico vê) */
+  function coracoes(o, n) { if (o.vidN === n) return; o.vidN = n; if (o.vidS) { o.A.g.remove(o.vidS); o.vidS.material.map.dispose(); o.vidS.material.dispose(); o.vidS = null; } if (n == null) return;
+    const c = document.createElement('canvas'); c.width = 320; c.height = 64; const x = c.getContext('2d'); x.font = '44px "Segoe UI Emoji","Apple Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText((n <= 2 ? '🆘' : '') + '❤️'.repeat(Math.max(0, n)) + '🤍'.repeat(Math.max(0, 5 - n)), 160, 34);
+    o.vidS = new T.Sprite(new T.SpriteMaterial({ map: canvasTex(T, c), transparent: true, depthWrite: false })); o.vidS.scale.set(1.5, .3, 1); o.vidS.position.y = 2.32; o.A.g.add(o.vidS); }
+
+  /* ---------------- 🗺️ Caçador de tesouros: pá, mapa e lanterna; cava no X e desce para túneis com baús ---------------- */
+  const LST = 'lua_tes_' + usuario, TES_VOLTA = 600000; let tesCav = ls.get(LST, {}) || {};
+  const TES = []; { const r = rng(404); let tent = 0; while (TES.length < 12 && tent++ < 5000) { const d = dirAleatoria(r), th = Math.acos(d.y); if (th > .8 || d.angleTo(D_CAST) < .2 || d.angleTo(D_TEMP) < .12 || d.angleTo(D_FAZ) < .12 || TES.some(q => q.d.angleTo(d) < .08)) continue;
+      const pos = chaoPonto(d.clone()), g = new T.Group(); poeNoChao(g, d.clone(), eixoC); lua.add(g);
+      const xM = new T.MeshStandardMaterial({ color: '#ff3b3b', emissive: '#c00000', emissiveIntensity: .7 }); for (const s of [1, -1]) { const b = new T.Mesh(new T.BoxGeometry(2.2, .08, .38), xM); b.position.y = .06; b.rotation.y = s * Math.PI / 4; g.add(b); }
+      const monte = new T.Mesh(new T.SphereGeometry(.9, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshStandardMaterial({ color: '#c9b39a', roughness: 1 })); monte.scale.y = .35; g.add(monte);
+      const brilhoX = new T.Sprite(new T.SpriteMaterial({ map: brilho, color: '#ffd36a', blending: T.AdditiveBlending, transparent: true, depthWrite: false })); brilhoX.scale.setScalar(2.4); brilhoX.position.y = .8; g.add(brilhoX);
+      const buraco = new T.Mesh(new T.CircleGeometry(.9, 24), new T.MeshBasicMaterial({ color: '#241634' })); buraco.rotation.x = -Math.PI / 2; buraco.position.y = .04; g.add(buraco);
+      TES.push({ i: TES.length, d, pos, g, marca: [monte, brilhoX, ...g.children.filter(o => o.material === xM)], buraco }); } }
+  const tesLivre = q => !(q.i in tesCav) || Date.now() - tesCav[q.i] > TES_VOLTA;
+  const tesPerto = () => TES.find(q => tesLivre(q) && q.pos.distanceTo(_P) < 3.6);
+  const tun = { on: false, cena: null, q: null, x: 0, z: 0, cel: null, baus: [], saiu: false, luz: true, cav: 0, abertos: 0, spot: null, cris: [], ent: [0, 0] };
+  const tunHud = document.createElement('div'); tunHud.className = 'lua-tun'; tunHud.hidden = true; tunHud.innerHTML = '<span class="lua-tunb">💰 0/0</span><button data-t="luz">🔦 Lanterna</button><button data-t="sobe">⬆ Subir</button>'; raiz.append(tunHud);
+  tunHud.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); if (b.dataset.t === 'sobe') tunelSai(); else { tun.luz = !tun.luz; b.classList.toggle('off', !tun.luz); tone(tun.luz ? 880 : 440, .05, 'triangle', .04); } });
+  tunHud.addEventListener('pointerdown', e => e.stopPropagation());
+  function cavar() {
+    if (tun.cav > 0 || tun.on || estado !== 'lua') return;
+    if (noPlanalto(_P)) { log('🏗️ Aqui é a Base Lunar: não dá para cavar. Siga o mapa 🗺️ até um X vermelho!'); return; }
+    const q = tesPerto(); tun.cav = 1.3; [0, 420, 840].forEach(ms => setTimeout(() => { if (!vivo) return; poeira(_P.x, _P.y, _P.z, 14, '#c9a27a', 2); tone(160 + Math.random() * 40, .08, 'triangle', .05); }, ms));
+    setTimeout(() => { if (!vivo || tun.on) return; if (q) entraTunel(q); else if (Math.random() < .2) ganha(1, '🪨 Achou um diamante escondido! +1 💎', 'Os tesouros grandes ficam embaixo dos X vermelhos 🗺️'); else log('🪨 Só pedrinhas aqui… procure um X vermelho no mapa 🗺️'); }, 1300);
+  }
+  let texRochaT = null;
+  function texRocha() { if (texRochaT) return texRochaT; const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), r = rng(5); x.fillStyle = '#6a4a7a'; x.fillRect(0, 0, 256, 256);
+    for (let k = 0; k < 900; k++) { const v = r(); x.fillStyle = v < .5 ? `rgba(40,20,60,${.1 + r() * .25})` : `rgba(220,190,240,${.06 + r() * .14})`; x.beginPath(); x.arc(r() * 256, r() * 256, 2 + r() * 14, 0, 7); x.fill(); }
+    texRochaT = canvasTex(T, c); texRochaT.wrapS = texRochaT.wrapT = T.RepeatWrapping; return texRochaT; }
+  function montaTunel(q) {
+    const r = rng(1000 + q.i * 77 + Math.floor((tesCav[q.i] || 0) / TES_VOLTA) % 5), S = 3, H = 2.8, cel = new Map(), K = (a, b) => a + ',' + b, DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    const pode = (a, b, de) => !cel.has(K(a, b)) && DIRS.every(([da, db]) => { const k = K(a + da, b + db); return k === de || !cel.has(k); });
+    const anda = (a, b, n, d0) => { const cam = [[a, b]]; let d = d0; for (let s = 0; s < n; s++) { let ok = false; for (let t = 0; t < 14 && !ok; t++) { if (t || r() < .3) d = Math.floor(r() * 4); const na = a + DIRS[d][0], nb = b + DIRS[d][1]; if (pode(na, nb, K(a, b))) { cel.set(K(na, nb), [na, nb]); a = na; b = nb; cam.push([a, b]); ok = true; } } if (!ok) break; } return cam; };
+    cel.set(K(0, 0), [0, 0]); const main = anda(0, 0, 13, 3), fim = main[main.length - 1], baus = [[fim, 8]];
+    for (let k = 0; k < 2 && main.length > 6; k++) { const p = main[3 + Math.floor(r() * (main.length - 5))], br = anda(p[0], p[1], 3, Math.floor(r() * 4)); if (br.length > 2) baus.push([br[br.length - 1], 3]); }
+    const cena = new T.Scene(); cena.background = new T.Color('#0b0714'); cena.fog = new T.Fog('#0b0714', 5, 26); cena.add(new T.AmbientLight('#8a76c0', .55)); cena.add(new T.HemisphereLight('#9a88d0', '#2a1838', .35));
+    const tx = texRocha(), mR = new T.MeshStandardMaterial({ map: tx, color: '#c8b2dc', roughness: .95 }), mC = new T.MeshStandardMaterial({ map: tx, color: '#a88f80', roughness: 1 }), mM = new T.MeshStandardMaterial({ color: '#8a5a2a', roughness: .8 });
+    const gP = new T.PlaneGeometry(S, S), gW = new T.PlaneGeometry(S, H), add = (geo, mat, x, y, z) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); cena.add(m); return m; };
+    for (const [a, b] of cel.values()) { const x = a * S, z = b * S; add(gP, mC, x, 0, z).rotation.x = -Math.PI / 2; add(gP, mR, x, H, z).rotation.x = Math.PI / 2;
+      for (const [da, db] of DIRS) if (!cel.has(K(a + da, b + db))) { const w = add(gW, mR, x + da * S / 2, H / 2, z + db * S / 2); w.rotation.y = Math.atan2(-da, -db);
+        if (r() < .7) { const cor = CRI_CORES[Math.floor(r() * 6)], mc = new T.MeshStandardMaterial({ color: cor, emissive: cor, emissiveIntensity: 1.3, flatShading: true }), off = (r() - .5) * 1.8, py = .3 + r() * 1.9;
+          for (let j = 0; j < 3; j++) { const c = add(new T.OctahedronGeometry(.09 + r() * .1, 0), mc, x + da * (S / 2 - .08) + (db ? off + (r() - .5) * .3 : 0), py + (r() - .5) * .3, z + db * (S / 2 - .08) + (da ? off + (r() - .5) * .3 : 0)); c.scale.y = 1.8; c.rotation.set(r(), r(), r()); tun.cris.push(c); } } }
+      if ((Math.abs(a) + Math.abs(b)) % 2 === 0 && (a || b)) { const ax = cel.has(K(a + 1, b)) || cel.has(K(a - 1, b)); for (const s of [-1, 1]) add(new T.BoxGeometry(.18, H, .18), mM, x + (ax ? 0 : s * (S / 2 - .15)), H / 2, z + (ax ? s * (S / 2 - .15) : 0)); add(new T.BoxGeometry(ax ? .2 : S, .2, ax ? S : .2), mM, x, H - .1, z); }
+      for (let j = 0; j < 3; j++) { const p = add(new T.DodecahedronGeometry(.1 + r() * .14, 0), mC, x + (r() - .5) * 2.4, .05, z + (r() - .5) * 2.4); p.rotation.set(r(), r(), r()); } }
+    /* escada (do lado oposto ao corredor) e a luz que entra pelo buraco */
+    const p1 = main[1] || [0, -1], ex = -p1[0], ez = -p1[1], lx = ex * (S / 2 - .3), lz = ez * (S / 2 - .3), ax = !!ex;
+    for (const s of [-1, 1]) add(new T.BoxGeometry(.07, H + .6, .07), mM, lx + (ax ? 0 : s * .32), (H + .6) / 2, lz + (ax ? s * .32 : 0));
+    for (let k = 0; k < 8; k++) add(new T.BoxGeometry(ax ? .05 : .64, .05, ax ? .64 : .05), mM, lx, .3 + k * .36, lz);
+    add(new T.CylinderGeometry(.9, .9, H, 16, 1, true), new T.MeshBasicMaterial({ color: '#fff3c0', transparent: true, opacity: .13, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }), ex * (S / 2 - .6), H / 2, ez * (S / 2 - .6));
+    add(new T.CircleGeometry(.9, 20), new T.MeshBasicMaterial({ color: '#cfe6ff' }), ex * (S / 2 - .6), H - .02, ez * (S / 2 - .6)).rotation.x = Math.PI / 2;
+    tun.ent = [ex * (S / 2 - .6), ez * (S / 2 - .6)];
+    /* baús */
+    tun.baus = baus.map(([[a, b], n]) => { const g = new T.Group(); g.position.set(a * S, 0, b * S); cena.add(g); const mB = new T.MeshStandardMaterial({ color: '#9a5a22', roughness: .7 }), mO = new T.MeshStandardMaterial({ color: '#ffcf4a', metalness: .7, roughness: .25, emissive: '#6a4a00', emissiveIntensity: .5 });
+      const caixa = new T.Mesh(new T.BoxGeometry(1.1, .6, .75), mB); caixa.position.y = .3; g.add(caixa); for (const s of [-1, 1]) { const f = new T.Mesh(new T.BoxGeometry(.08, .62, .77), mO); f.position.set(s * .38, .3, 0); g.add(f); }
+      const tampa = new T.Group(); tampa.position.set(0, .6, .375); g.add(tampa); const tp = new T.Mesh(new T.CylinderGeometry(.375, .375, 1.1, 16, 1, false, 0, Math.PI), mB); tp.rotation.z = Math.PI / 2; tp.position.z = -.375; tampa.add(tp);
+      const ouroIn = new T.Mesh(new T.SphereGeometry(.4, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), mO); ouroIn.scale.set(1.2, .4, .8); ouroIn.position.y = .55; ouroIn.visible = false; g.add(ouroIn);
+      const sp = new T.Sprite(new T.SpriteMaterial({ map: brilho, color: '#ffd36a', blending: T.AdditiveBlending, transparent: true, depthWrite: false })); sp.scale.setScalar(2.6); sp.position.y = .7; g.add(sp);
+      return { g, tampa, ouroIn, sp, n, aberto: false, a: 0 }; });
+    tun.spot = new T.SpotLight('#fff2d0', 40, 24, .55, .45, 1.2); cena.add(tun.spot, tun.spot.target);
+    tun.cena = cena; tun.cel = cel; tun.S = S; tun.H = H; tun.abertos = 0;
+    tun.x = ex * .2; tun.z = ez * .2; eu.yaw = Math.atan2(-p1[0], -p1[1]); eu.pitch = -.05;
+    atualizaTunHud();
+  }
+  function atualizaTunHud() { tunHud.querySelector('.lua-tunb').textContent = `💰 ${tun.abertos}/${tun.baus.length}`; }
+  function livreT(x, z) { const S = tun.S, r = .32; for (const [a, b] of [[x - r, z - r], [x + r, z - r], [x - r, z + r], [x + r, z + r]]) if (!tun.cel.has(Math.round(a / S) + ',' + Math.round(b / S))) return false; return true; }
+  function entraTunel(q) {
+    flash(1, 350); tone(220, .3, 'sine', .05);
+    setTimeout(() => { if (!vivo) return; tun.q = q; tun.cris = []; montaTunel(q); tun.on = true; tun.saiu = false; tun.cena.add(cam); cam.up.set(0, 1, 0); astro.visible = false; armar(true); armaG.visible = true;
+      $('.lua-mira').hidden = true; barra.hidden = true; tunHud.hidden = false; flash(0, 700);
+      legenda('🔦 Túnel do tesouro!', `Ache ${tun.baus.length} baús cheios de diamantes 💰`); setTimeout(() => legenda(''), 4000); }, 380);
+  }
+  function tunelSai() {
+    if (!tun.on) return; flash(1, 300); tone(620, .12, 'triangle', .04);
+    setTimeout(() => { if (!vivo) return; const q = tun.q; tesCav[q.i] = Date.now(); ls.set(LST, tesCav);
+      lua.add(cam); tun.cena.traverse(o => { o.geometry?.dispose?.(); if (o.material && o.material.map !== texRochaT) o.material.dispose?.(); }); tun.cena = null; tun.on = false; tunHud.hidden = true; $('.lua-mira').hidden = false; barra.hidden = false;
+      const up = upEm(q.pos).clone(), lado = new T.Vector3().crossVectors(up, eixoC).normalize(); _q.copy(q.pos).addScaledVector(lado, 2).addScaledVector(up, .3); eu.x = _q.x; eu.y = _q.y; eu.z = _q.z; eu.vy = 0; eu.yawAnt = eu.yaw;
+      flash(0, 600); legenda(tun.abertos ? `⬆ De volta à superfície com ${tun.abertos} baú(s) aberto(s)!` : '⬆ De volta à superfície', 'Esse X volta a ter tesouro daqui a 10 minutos'); setTimeout(() => legenda(''), 3500); }, 320);
+  }
+  function tunelQuadro(dt, tS) {
+    const fw = (tec.w || tec.arrowup ? 1 : 0) - (tec.s || tec.arrowdown ? 1 : 0) - joy.y, ld = (tec.d ? 1 : 0) - (tec.a ? 1 : 0) + joy.x;
+    if (!travado && !ehToque) eu.yaw += ((tec.arrowleft ? 1 : 0) - (tec.arrowright ? 1 : 0)) * 2 * dt;
+    const fx = -Math.sin(eu.yaw), fz = -Math.cos(eu.yaw), rx = Math.cos(eu.yaw), rz = -Math.sin(eu.yaw), v = 3.2 * dt;
+    let mov = false; if (Math.abs(fw) > .05 || Math.abs(ld) > .05) { mov = true; const dx = (fx * fw + rx * ld) * v, dz = (fz * fw + rz * ld) * v; if (livreT(tun.x + dx, tun.z)) tun.x += dx; if (livreT(tun.x, tun.z + dz)) tun.z += dz; eu.passo += dt * 2.4; if (eu.passo > .5) { eu.passo = 0; tone(120, .03, 'sine', .015); } }
+    const by = mov ? Math.sin(tS * 9) * .04 : 0, cp = Math.cos(eu.pitch); cam.position.set(tun.x, 1.45 + by, tun.z); cam.up.set(0, 1, 0); cam.lookAt(tun.x + fx * cp, 1.45 + by + Math.sin(eu.pitch), tun.z + fz * cp);
+    tun.spot.intensity = tun.luz ? 40 : 0; tun.spot.position.copy(cam.position).addScaledVector(_t.set(rx, 0, rz), .25).y -= .2; tun.spot.target.position.set(tun.x + fx * cp * 4, 1.45 + Math.sin(eu.pitch) * 4, tun.z + fz * cp * 4);
+    armaG.visible = true; armaG.rotation.x = 0;
+    for (const c of tun.cris) c.rotation.y += dt * .3;
+    for (const b of tun.baus) { b.sp.material.opacity = b.aberto ? .25 : .6 + Math.sin(tS * 3) * .3;
+      if (b.aberto) { b.a = Math.min(1, b.a + dt * 2); b.tampa.rotation.x = -b.a * 1.9; continue; }
+      if (Math.hypot(b.g.position.x - tun.x, b.g.position.z - tun.z) < 1.5) { b.aberto = true; b.ouroIn.visible = true; tun.abertos++; atualizaTunHud();
+        nCristais += b.n; LSC2(); legenda(`💰 Baú do tesouro! +${b.n} 💎`, tun.abertos < tun.baus.length ? `Faltam ${tun.baus.length - tun.abertos} baú(s) neste túnel` : 'Você abriu todos! Volte pela escada ⬆'); setTimeout(() => legenda(''), 3200);
+        [523, 659, 784, 1047, 1319].forEach((f, i) => setTimeout(() => tone(f, .12, 'triangle', .05), i * 80)); } }
+    const dE = Math.hypot(tun.x - tun.ent[0], tun.z - tun.ent[1]); if (dE > 2.2) tun.saiu = true; if (tun.saiu && dE < .9) tunelSai();
+  }
+  /* mapa do tesouro (vale para todo mundo, mas os X só aparecem para o caçador) */
+  const mapaEl = document.createElement('div'); mapaEl.className = 'lua-mapa'; mapaEl.hidden = true; mapaEl.innerHTML = '<div><span>🗺️ Mapa do tesouro</span><canvas width="360" height="360"></canvas><button>Fechar</button></div>'; raiz.append(mapaEl);
+  mapaEl.addEventListener('click', e => { e.stopPropagation(); if (e.target.closest('button') || e.target === mapaEl) mapaEl.hidden = true; }); mapaEl.addEventListener('pointerdown', e => e.stopPropagation());
+  let mapaT = 0;
+  function noMapa(Q) { _t.copy(Q).sub(_P); const ang = Math.atan2(_t.dot(_r), _t.dot(eu.f)), dist = R_LUA * dirDe(_P).clone().angleTo(dirDe(Q).clone()); return { ang, dist }; }
+  function desenhaMapa() { const c = mapaEl.querySelector('canvas'), x = c.getContext('2d'), W = 360, C = W / 2, ESC = 165 / 220;
+    x.clearRect(0, 0, W, W); const gr = x.createRadialGradient(C, C, 20, C, C, C); gr.addColorStop(0, '#fbeccb'); gr.addColorStop(1, '#d9b47a'); x.fillStyle = gr; x.beginPath(); x.arc(C, C, C - 2, 0, 7); x.fill();
+    x.strokeStyle = 'rgba(110,70,30,.35)'; x.setLineDash([6, 6]); x.lineWidth = 2; for (const rr of [55, 110, 165]) { x.beginPath(); x.arc(C, C, rr, 0, 7); x.stroke(); } x.setLineDash([]);
+    const pt = (Q, e, cor, tam = 26, txt) => { const { ang, dist } = noMapa(Q), d = Math.min(165, dist * ESC), px = C + Math.sin(ang) * d, py = C - Math.cos(ang) * d; x.font = `${tam}px "Segoe UI Emoji","Apple Color Emoji",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+      if (cor) { x.fillStyle = cor; x.font = `900 ${tam}px Nunito,sans-serif`; } x.fillText(e, px, py); if (txt) { x.fillStyle = '#5a3210'; x.font = '800 12px Nunito,sans-serif'; x.fillText(txt, px, py + tam * .7); } return { px, py, d }; };
+    pt(CEN.clone().add(new T.Vector3(0, R_LUA, 0)), '🚀', null, 24, 'Base'); pt(castelo.centro, '👑', null, 24, 'Castelo'); pt(templo.O, '🏛️', null, 24, 'Templo'); pt(fazenda.O, '🌱', null, 24, 'Fazenda');
+    if (classe === 'cacador') { let melhor = null; for (const q of TES) { const livre = tesLivre(q), p = pt(q.pos, '✕', livre ? '#d01010' : 'rgba(90,60,40,.4)', livre ? 30 : 22); if (livre && (!melhor || p.d < melhor.d)) melhor = p; }
+      if (melhor) { x.strokeStyle = '#d01010'; x.setLineDash([4, 7]); x.lineWidth = 3; x.beginPath(); x.moveTo(C, C); x.lineTo(melhor.px, melhor.py); x.stroke(); x.setLineDash([]); } }
+    x.fillStyle = '#2a6aff'; x.beginPath(); x.moveTo(C, C - 14); x.lineTo(C + 10, C + 10); x.lineTo(C, C + 4); x.lineTo(C - 10, C + 10); x.closePath(); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 2; x.stroke();
+    x.fillStyle = '#5a3210'; x.font = '900 13px Nunito,sans-serif'; x.fillText('você', C, C + 24);
+    x.strokeStyle = '#8a5a2a'; x.lineWidth = 6; x.beginPath(); x.arc(C, C, C - 4, 0, 7); x.stroke(); }
+  function tesQuadro(dt) {
+    const cac = classe === 'cacador' && !tun.on;
+    for (const q of TES) { const livre = tesLivre(q); q.g.visible = cac && q.pos.distanceTo(_P) < 140; for (const m of q.marca) m.visible = livre; q.buraco.visible = !livre; if (livre) q.marca[1].material.opacity = .6 + Math.sin(performance.now() / 300 + q.i) * .3; }
+    if (tun.cav > 0) { tun.cav -= dt; armaG.rotation.x = -Math.abs(Math.sin(tun.cav * 7.2)) * .9; } else if (!tun.on) armaG.rotation.x = 0;
+    tesHud.hidden = !(cac && estado === 'lua'); if (!tesHud.hidden) { let m = null, md = 1e9; for (const q of TES) if (tesLivre(q)) { const d = q.pos.distanceTo(_P); if (d < md) { md = d; m = q; } }
+      if (m) { const { ang, dist } = noMapa(m.pos); tesHud.querySelector('i').style.transform = `rotate(${ang * 180 / Math.PI - 90}deg)`; tesHud.querySelector('span').textContent = dist < 3.6 ? '⛏️ Cave aqui!' : `🗺️ Tesouro · ${Math.round(dist)} m`; }
+      else tesHud.querySelector('span').textContent = '🗺️ Os X voltam logo!'; }
+    if (!mapaEl.hidden) { mapaT -= dt; if (mapaT <= 0) { mapaT = .2; desenhaMapa(); } }
+  }
+
+  /* ---------------- 🌱 Fazenda da Lua: uma estufa onde o teto e as paredes viram chão ---------------- */
+  const SEM = [{ id: 'morango', e: '🍓' }, { id: 'cenoura', e: '🥕' }, { id: 'tomate', e: '🍅' }, { id: 'alface', e: '🥬' }, { id: 'milho', e: '🌽' }, { id: 'abobora', e: '🎃' }];
+  let semente = 0; const FAZ_DUR = 60000, LSF = 'lua_faz_' + usuario;
+  const fazenda = (() => {
+    const L = lugar(D_FAZ), g = L.g, HX = 12, HY = 9, HZ = 9, M = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: .8, ...o });
+    const solo = M('#c4566c', { roughness: .95 }), caminho = M('#b4aec8', { roughness: .7 }), metal = M('#eef1f8', { metalness: .35, roughness: .35 }), neon = new T.MeshBasicMaterial({ color: '#ff5fd8' }), verde = M('#49b85a', { roughness: .6 }), verde2 = M('#7fd66a', { roughness: .6 });
+    const vidro = M('#d8f4ff', { transparent: true, opacity: .16, roughness: .05, metalness: .1, depthWrite: false, side: T.DoubleSide });
+    const add = (geo, mat, x, y, z, pai = g) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); pai.add(m); return m; };
+    /* chão e teto (caminho cinza com linhas de luz rosa), paredes de terra com plantas */
+    add(new T.PlaneGeometry(HX * 2, HZ * 2), caminho, 0, .01, 0).rotation.x = -Math.PI / 2; add(new T.PlaneGeometry(HX * 2, HZ * 2), caminho, 0, HY - .01, 0).rotation.x = Math.PI / 2;
+    for (const y of [.03, HY - .03]) for (const z of [-4, 0, 4]) for (const s of [-1, 1]) add(new T.BoxGeometry(HX - 2.8, .04, .12), neon, s * (HX / 2 + 1.4), y, z);
+    for (const s of [-1, 1]) { add(new T.BoxGeometry(.3, HY, HZ * 2), metal, s * (HX + .15), HY / 2, 0); const pa = add(new T.PlaneGeometry(HZ * 2, HY), solo, s * (HX - .02), HY / 2, 0); pa.rotation.y = -s * Math.PI / 2;
+      for (const y of [1.6, 4.5, 7.4]) add(new T.BoxGeometry(.06, .1, HZ * 2 - .4), neon, s * (HX - .05), y, 0); }
+    add(new T.BoxGeometry(HX * 2 + .6, .3, HZ * 2 + .3), metal, 0, HY + .15, 0);
+    /* paredes de vidro na frente (com a porta) e atrás */
+    add(new T.PlaneGeometry(HX * 2, HY), vidro, 0, HY / 2, HZ); const PW = 1.7, PH = 3.5;
+    for (const s of [-1, 1]) add(new T.PlaneGeometry(HX - PW, HY), vidro, s * (PW + (HX - PW) / 2), HY / 2, -HZ); add(new T.PlaneGeometry(PW * 2, HY - PH), vidro, 0, PH + (HY - PH) / 2, -HZ);
+    for (const s of [-1, 1]) add(new T.BoxGeometry(.18, PH, .18), neon, s * PW, PH / 2, -HZ); add(new T.BoxGeometry(PW * 2 + .18, .18, .18), neon, 0, PH, -HZ);
+    for (const z of [-HZ, HZ]) { for (const x of [-HX, -HX / 2, HX / 2, HX]) add(new T.BoxGeometry(.16, HY, .16), metal, x, HY / 2, z); add(new T.BoxGeometry(HX * 2, .16, .16), metal, 0, HY, z); }
+    const placa = add(new T.PlaneGeometry(7, 1.75), new T.MeshBasicMaterial({ map: textoTex('🌱 FAZENDA DA LUA', 512, 128, '#7a1f4a', '#ffe9f4') }), 0, HY + 1.3, -HZ - .2); placa.rotation.y = Math.PI;
+    const feixe = add(new T.CylinderGeometry(.6, .6, 120, 14, 1, true), new T.MeshBasicMaterial({ color: '#ff7ad8', transparent: true, opacity: .14, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }), 0, HY + 60, 0);
+    /* camas-elásticas: no meio do chão e do teto */
+    const camaM = M('#ff5fb8', { emissive: '#ff2f98', emissiveIntensity: .5 }), molaM = M('#ffe14a', { metalness: .4 });
+    for (const [y, s] of [[0, 1], [HY, -1]]) { const c = add(new T.CylinderGeometry(1.25, 1.25, .12, 28), camaM, 0, y + s * .32, 0); const a = add(new T.TorusGeometry(1.3, .1, 8, 28), molaM, 0, y + s * .36, 0); a.rotation.x = Math.PI / 2;
+      for (let k = 0; k < 6; k++) add(new T.CylinderGeometry(.05, .05, .32, 6), molaM, Math.cos(k * 1.05) * 1.15, y + s * .16, Math.sin(k * 1.05) * 1.15); }
+    /* um robozinho fazendeiro no chão e outro de cabeça para baixo no teto */
+    const robo = (y, s) => { const r = new T.Group(); r.position.set(-1.7, y, 5.2); if (s < 0) r.rotation.z = Math.PI; g.add(r); const laranja = M('#ff9e3d', { roughness: .4 }), esc = M('#2a2a3a');
+      for (const lx of [-.32, .32]) add(new T.BoxGeometry(.22, .28, .9), esc, lx, .14, 0, r); add(new T.BoxGeometry(.8, .6, .7), laranja, 0, .6, 0, r); const cab = add(new T.BoxGeometry(.62, .46, .5), laranja, 0, 1.15, 0, r);
+      add(new T.PlaneGeometry(.46, .3), new T.MeshBasicMaterial({ color: '#16203a' }), 0, 1.16, -.26, r).rotation.y = Math.PI; for (const ex of [-.1, .1]) add(new T.CircleGeometry(.055, 14), new T.MeshBasicMaterial({ color: '#7dfff0' }), ex, 1.18, -.27, r).rotation.y = Math.PI;
+      add(new T.CylinderGeometry(.015, .015, .3, 6), esc, 0, 1.52, 0, r); add(new T.SphereGeometry(.06, 8, 6), new T.MeshBasicMaterial({ color: '#ff5fd8' }), 0, 1.7, 0, r); return { r, cab }; };
+    const robos = [robo(0, 1), robo(HY, -1)];
+    /* plantinhas de enfeite nas beiradas (chão e teto) */
+    { const n = 2 * 4 * 22, im = new T.InstancedMesh(new T.SphereGeometry(.28, 8, 6), verde, n), im2 = new T.InstancedMesh(new T.SphereGeometry(.11, 8, 6), M('#ff3b4e', { roughness: .4 }), n), m4 = new T.Matrix4(), q4 = new T.Quaternion(), sc = new T.Vector3(), p = new T.Vector3(), r = rng(8); let k = 0;
+      for (const [y, s] of [[0, 1], [HY, -1]]) for (const lin of [HZ - .6, -HZ + .6, 100 + HX - .6, 100 - HX + .6]) for (let j = 0; j < 22; j++) { const lado = lin > 50, t = j / 21, x = lado ? lin - 100 : -HX + .8 + t * (HX * 2 - 1.6), z = lado ? -HZ + 1 + t * (HZ * 2 - 2) : lin; if (!lado && z < 0 && Math.abs(x) < PW + .3) { sc.set(0, 0, 0); } else sc.set(1.2 + r() * .5, .8 + r() * .4, 1.2 + r() * .5);
+        p.set(x, y + s * .22, z); m4.compose(p, q4, sc); im.setMatrixAt(k, m4); p.set(x + (r() - .5) * .3, y + s * .45, z + (r() - .5) * .3); m4.compose(p, q4, sc.clone().multiplyScalar(r() < .5 ? 1 : 0)); im2.setMatrixAt(k, m4); k++; }
+      g.add(im, im2); }
+    /* canteiros: 24 no chão, 24 no teto, 6 em cada parede comprida */
+    const camas = [], gCama = new T.BoxGeometry(2.2, .3, 2.2), gBorda = new T.BoxGeometry(2.4, .34, 2.4), bordaM = M('#8a5a3a');
+    const NRM = { chao: [0, 1, 0], teto: [0, -1, 0], xp: [-1, 0, 0], xn: [1, 0, 0] }, _uq = new T.Vector3();
+    const canteiro = (face, x, y, z) => { const grp = new T.Group(); grp.position.set(x, y, z); grp.quaternion.setFromUnitVectors(EIXO_Y, _uq.set(...NRM[face])); g.add(grp);
+      const b = new T.Mesh(gBorda, bordaM); b.position.y = .12; grp.add(b); const c = new T.Mesh(gCama, solo.clone()); c.position.y = .16; grp.add(c); const i = camas.length; c.userData.fi = i; b.userData.fi = i;
+      const sp = new T.Sprite(new T.SpriteMaterial({ transparent: true, depthWrite: false })); sp.scale.setScalar(.8); sp.position.y = 1.9; sp.visible = false; grp.add(sp);
+      camas.push({ i, face, grp, c, sp, planta: null, tipo: '', icone: '', loc: new T.Vector3(x, y, z) }); };
+    for (const [face, y] of [['chao', 0], ['teto', HY]]) for (const z of [-6, -2, 2, 6]) for (const x of [-9.6, -6.8, -4, 4, 6.8, 9.6]) canteiro(face, x, y, z);
+    for (const [face, x] of [['xp', HX], ['xn', -HX]]) for (const y of [2.6, 6.3]) for (const z of [-5.5, 0, 5.5]) canteiro(face, x, y, z);
+    const texIco = {}; const icoTex = e => texIco[e] || (texIco[e] = emojiTex(e, 'rgba(255,255,255,.9)'));
+    let face = 0; const FN = () => [L.up, L.up.clone().negate(), L.ex.clone().negate(), L.ex.clone()];
+    const NW = FN();
+    return { ...L, HX, HY, HZ, camas, robos, feixe, icoTex, dentro: false, get face() { return face; }, PW, PH,
+      up(P, alvo, troca) { const q = L.local(P), den = Math.abs(q.x) < HX && q.y > -.6 && q.y < HY + .2 && Math.abs(q.z) < HZ; this.dentro = den; if (!den) { face = 0; return; }
+        if (troca) { const d = [q.y, HY - q.y, HX - q.x, q.x + HX]; let m = 0; for (let k = 1; k < 4; k++) if (d[k] < d[m]) m = k;
+          if (m !== face && d[m] < d[face] - .7) { const op = (face >> 1) === (m >> 1); face = m; eu.vy = op ? -eu.vy : 0; eu.chao = false; tone(op ? 520 : 700, .14, 'sine', .04); setTimeout(() => tone(op ? 780 : 900, .12, 'sine', .03), 90); } }
+        alvo.copy(NW[face]); },
+      alt(P) { const q = L.local(P); return [q.y, HY - q.y, HX - q.x, q.x + HX][face]; },
+      colide(prev) { const a0 = L.local(prev), a1 = L.local(_q.set(eu.x, eu.y, eu.z));
+        if (!(Math.abs(a1.x) < HX + 2 && a1.y > -2 && a1.y < HY + 2 && Math.abs(a1.z) < HZ + 2)) return;
+        const den = q => Math.abs(q.x) < HX && q.y > -.6 && q.y < HY + .2 && Math.abs(q.z) < HZ, porta = q => Math.abs(q.x) < PW - .3 && q.y < PH - .2 && q.z < -HZ + 1.2;
+        const i0 = den(a0), i1 = den(a1);
+        if (i0 !== i1 && !(porta(a0) && porta(a1) && face === 0)) { eu.x = prev.x; eu.y = prev.y; eu.z = prev.z; if (!i0 && a0.y >= HY - .4) { eu.vy = Math.max(0, eu.vy); eu.chao = true; } return; }
+        if (!i1) return; const m = .35, cl = (v, a, b) => Math.max(a, Math.min(b, v)); let { x, y, z } = a1;
+        x = face < 2 ? cl(x, -HX + m, HX - m) : cl(x, -HX, HX); if (face >= 2) y = cl(y, m, HY - m); else y = cl(y, -.5, HY + .1);
+        z = porta(a1) && face === 0 ? Math.min(z, HZ - m) : cl(z, -HZ + m, HZ - m);
+        if (x !== a1.x || y !== a1.y || z !== a1.z) { L.mundo(x, y, z, _q); eu.x = _q.x; eu.y = _q.y; eu.z = _q.z; } },
+      camDentro(c) { const q = L.local(c), cl = (v, a) => Math.max(-a, Math.min(a, v)); if (!(Math.abs(q.x) < HX + 3 && Math.abs(q.z) < HZ + 3 && q.y > -3 && q.y < HY + 3)) return; L.mundo(cl(q.x, HX - .25), Math.max(.25, Math.min(HY - .25, q.y)), cl(q.z, HZ - .25), c); } };
+  })();
+  /* plantas (cada uma cresce em 1 minuto; regada cresce em dobro) */
+  const MP = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: .55, ...o });
+  const MPL = { folha: MP('#3faa4f'), folha2: MP('#7fd66a'), verm: MP('#ff3b4e', { roughness: .35 }), lar: MP('#ff8a2a', { roughness: .4 }), ama: MP('#ffd23a', { roughness: .4 }), caule: MP('#3d7a35') };
+  const GPL = { folha: new T.SphereGeometry(.22, 10, 8), bola: new T.SphereGeometry(.14, 12, 10), cone: new T.ConeGeometry(.08, .45, 8), caule: new T.CylinderGeometry(.03, .04, 1, 6) };
+  function criaPlanta(id) { const g = new T.Group(), fr = [], add = (geo, mat, x, y, z, sx = 1, sy = 1, sz = 1) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); g.add(m); return m; };
+    if (id === 'alface') { for (let k = 0; k < 8; k++) { const a = k / 8 * 6.28; add(GPL.folha, k % 2 ? MPL.folha2 : MPL.folha, Math.cos(a) * .22, .2, Math.sin(a) * .22, 1.2, .5, .8).rotation.y = -a; } fr.push(add(GPL.folha, MPL.folha2, 0, .3, 0, 1.4, 1.1, 1.4)); }
+    else if (id === 'cenoura') { for (let k = 0; k < 4; k++) { const c = add(GPL.cone, MPL.folha, Math.cos(k * 1.6) * .08, .45, Math.sin(k * 1.6) * .08, 1, 1.4, 1); c.rotation.set(Math.cos(k * 1.6) * .4, 0, Math.sin(k * 1.6) * .4); } const c = add(GPL.cone, MPL.lar, 0, .1, 0, 2.2, .7, 2.2); c.rotation.x = Math.PI; fr.push(c); }
+    else if (id === 'tomate') { add(GPL.caule, MPL.caule, 0, .55, 0, 1, 1.1, 1); for (let k = 0; k < 4; k++) add(GPL.folha, MPL.folha, Math.cos(k * 1.57) * .25, .5 + k * .12, Math.sin(k * 1.57) * .25, 1, .4, .7); for (let k = 0; k < 4; k++) fr.push(add(GPL.bola, MPL.verm, Math.cos(k * 1.57 + .7) * .22, .35 + k * .17, Math.sin(k * 1.57 + .7) * .22)); }
+    else if (id === 'morango') { for (let k = 0; k < 5; k++) add(GPL.folha, MPL.folha, Math.cos(k * 1.26) * .25, .14, Math.sin(k * 1.26) * .25, 1, .35, .8); for (let k = 0; k < 4; k++) { const c = add(GPL.cone, MPL.verm, Math.cos(k * 1.57 + .4) * .32, .16, Math.sin(k * 1.57 + .4) * .32, 1.6, .5, 1.6); c.rotation.x = Math.PI; fr.push(c); } }
+    else if (id === 'milho') { add(GPL.caule, MPL.caule, 0, .8, 0, 1.3, 1.6, 1.3); for (const s of [-1, 1]) add(GPL.folha, MPL.folha, s * .2, .9, 0, 1.6, .25, .5).rotation.z = s * .5; const c = add(new T.CapsuleGeometry(.09, .3, 4, 10), MPL.ama, .14, 1.05, 0); c.rotation.z = -.3; fr.push(c); }
+    else { for (let k = 0; k < 3; k++) add(GPL.folha, MPL.folha, Math.cos(k * 2.1) * .4, .12, Math.sin(k * 2.1) * .4, 1.6, .3, 1.2); fr.push(add(new T.SphereGeometry(.36, 16, 10), MPL.lar, 0, .3, 0, 1, .75, 1)); add(GPL.caule, MPL.caule, 0, .62, 0, 1, .15, 1); }
+    g.position.y = .3; return { g, fr }; }
+  let fazP = {}; /* canteiro → [tipo, plantou, regou (0 = não), quem] */
+  if (!(rede && rede.conectado())) fazP = ls.get(LSF, {}) || {};
+  const progresso = v => { const ag = agoraS(), t0 = v[1], tw = v[2]; return (tw ? (tw - t0) + 2 * Math.max(0, ag - tw) : ag - t0) / FAZ_DUR; };
+  function fazMostra(i) { const c = fazenda.camas[i], v = fazP[i];
+    if (c.planta && (!v || c.tipo !== v[0])) { c.grp.remove(c.planta.g); c.planta = null; c.tipo = ''; }
+    if (v && !c.planta) { c.planta = criaPlanta(v[0]); c.tipo = v[0]; c.grp.add(c.planta.g); }
+    c.c.material.color.set(v && v[2] ? '#8e3348' : '#c4566c'); }
+  const fazSalva = () => { if (!(rede && rede.conectado())) ls.set(LSF, fazP); };
+  function fazAcao(i, pisou) { const v = fazP[i], c = fazenda.camas[i], P = c.grp.getWorldPosition(new T.Vector3()), on = rede && rede.conectado();
+    if (!v) { if (pisou) return; if (classe !== 'fazendeiro') { log('🌱 Só o Fazendeiro 🧑‍🌾 planta. A classe fica na loja do bunker!'); return; }
+      const s = SEM[semente]; fazP[i] = [s.id, agoraS(), 0, usuario]; fazMostra(i); if (on) rede.enviar({ t: 'lua_faz', ev: 'plantar', i, tipo: s.id }); fazSalva(); poeira(P.x, P.y, P.z, 10, '#8e3348', 1.2); tone(500, .08, 'triangle', .04); log(`${s.e} Plantou ${s.id}! Regue 🚿 para crescer mais rápido`); return; }
+    const pr = progresso(v);
+    if (pr >= .97) { delete fazP[i]; fazMostra(i); if (on) rede.enviar({ t: 'lua_faz', ev: 'colher', i }); fazSalva(); const s = SEM.find(x => x.id === v[0]) || SEM[0]; poeira(P.x, P.y, P.z, 18, '#ffd23a', 2); ganha(1, `${s.e} Colheu! +1 💎`, classe === 'fazendeiro' ? 'Plante de novo no canteiro vazio 🌱' : 'Que delícia da Lua!'); return; }
+    if (pisou) return;
+    if (!v[2] && classe === 'fazendeiro') { v[2] = agoraS(); fazMostra(i); if (on) rede.enviar({ t: 'lua_faz', ev: 'regar', i }); fazSalva(); poeira(P.x, P.y, P.z, 16, '#7fd8ff', 1.4); tone(900, .06, 'sine', .04); setTimeout(() => tone(1100, .06, 'sine', .03), 70); log('🚿 Regou! Agora cresce em dobro'); return; }
+    log(`🌱 Crescendo… ${Math.round(Math.min(.99, pr) * 100)}%`); }
+  const rayF = new T.Raycaster();
+  function fazClique() { if (!fazenda.dentro && fazenda.O.distanceTo(_P) > 20) return false; rayF.setFromCamera(travado || ehToque ? _centro : miraNdc, cam); rayF.far = 8;
+    const alvos = []; for (const c of fazenda.camas) { alvos.push(c.c); if (c.planta) alvos.push(c.planta.g); } const h = rayF.intersectObjects(alvos, true)[0]; if (!h) return false;
+    const c = fazenda.camas.find(c => c.c === h.object || (c.planta && c.planta.g.getObjectById(h.object.id))); if (!c) return false; fazAcao(c.i, false); return true; }
+  function fazQuadro(dt, tS) { if (fazenda.O.distanceTo(_P) > 90) return; const faz = classe === 'fazendeiro';
+    for (const c of fazenda.camas) { const v = fazP[c.i]; let ico = '';
+      if (v && c.planta) { const pr = Math.min(1, progresso(v)); c.planta.g.scale.setScalar(2.2 * (.2 + .8 * pr)); for (const f of c.planta.fr) f.visible = pr > .55; if (pr >= .97) { ico = '✨'; c.planta.g.rotation.y = Math.sin(tS * 2 + c.i) * .15; } else if (!v[2] && faz) ico = '💧'; }
+      else if (!v && faz) ico = '🌱';
+      if (ico === '🌱' || ico === '💧') { const F = ['chao', 'teto', 'xp', 'xn'][fazenda.face]; if (!fazenda.dentro || c.face !== F || c.grp.position.distanceTo(fazenda.local(_P)) > 7) ico = ''; }
+      if (ico !== c.icone) { c.icone = ico; c.sp.visible = !!ico; if (ico) c.sp.material.map = fazenda.icoTex(ico), c.sp.material.needsUpdate = true; }
+      if (ico) c.sp.position.y = 1.9 + Math.sin(tS * 3 + c.i) * .12; }
+    fazenda.robos.forEach((r, k) => { r.cab.rotation.y = Math.sin(tS * .8 + k * 2) * .6; });
+    /* pisou num canteiro maduro: colhe; pisou na cama-elástica: pula até o outro lado */
+    if (fazenda.dentro && eu.chao && estado === 'lua') { const q = fazenda.local(_P), F = ['chao', 'teto', 'xp', 'xn'][fazenda.face];
+      const naCama = fazenda.face < 2 && Math.hypot(q.x, q.z) < 1.2;
+      if (naCama && !fazenda.semCama) { fazenda.semCama = true; eu.vy = 5.6; eu.chao = false; [440, 660, 990].forEach((f, i) => setTimeout(() => tone(f, .1, 'sine', .05), i * 60)); }
+      if (!naCama && Math.hypot(q.x, q.z) > 1.6) fazenda.semCama = false;
+      for (const c of fazenda.camas) if (c.face === F && fazP[c.i] && Math.abs(q.x - c.loc.x) < 1.2 && Math.abs(q.y - c.loc.y) < 1.2 && Math.abs(q.z - c.loc.z) < 1.2) { fazAcao(c.i, true); break; } } }
+  for (let i = 0; i < fazenda.camas.length; i++) fazMostra(i);
+  /* um giro suave do "para cima" (inclusive de cabeça para baixo, sem tremer) */
+  function giraUp(dt) { const a = eu.up.angleTo(_up); if (a < 1e-4) return; if (a < .35) { eu.up.lerp(_up, 1 - Math.exp(-dt * 6)).normalize(); return; }
+    _ax.crossVectors(eu.up, _up); if (_ax.lengthSq() < 1e-6) _ax.copy(eu.f); _ax.normalize(); eu.up.applyAxisAngle(_ax, Math.min(a, (a * 3.5 + 1.2) * dt)).normalize(); }
+  function projF() { _t.copy(eu.f).addScaledVector(_up, -eu.f.dot(_up)); if (_t.lengthSq() < .04) { _t.copy(eu.up).addScaledVector(_up, -eu.up.dot(_up)); if (_t.lengthSq() < .04) _t.set(1, 0, 0).addScaledVector(_up, -_up.x); } eu.f.copy(_t.normalize()); }
+
+  /* ---------------- especial de cada classe (tecla X ou o botão da barra) ---------------- */
+  const ESPECIAL = { feiticeiro: ['✨', 'Feitiço', 'Explosão de luz'], medico: ['💖', 'Curar', 'Curar você e a turma'], guardiao: ['🛡️', 'Escudo', 'Escudo de luz'], cacador: ['🗺️', 'Mapa', 'Mapa do tesouro'], fazendeiro: ['🌱', 'Semente', 'Trocar a semente'] };
+  function especial() {
+    if (classe === 'feiticeiro') explosaoLuz(); else if (classe === 'medico') curar(); else if (classe === 'guardiao') escudo();
+    else if (classe === 'cacador') { mapaEl.hidden = !mapaEl.hidden; if (!mapaEl.hidden) { if (document.pointerLockElement) document.exitPointerLock(); mapaT = 0; } tone(700, .06, 'triangle', .04); }
+    else if (classe === 'fazendeiro') { semente = (semente + 1) % SEM.length; log(`${SEM[semente].e} Semente de ${SEM[semente].id} na mão`); tone(760, .05, 'triangle', .04); montaBarra(); }
+  }
+  const DICA_CLASSE = { cacador: ['🗺️ Caçador de tesouros!', 'Abra o mapa 🗺️, ache o X vermelho e cave com a pá ⛏️'], medico: ['🩺 Médico!', 'Suas vidas voltam sozinhas. Toque em 💖 para curar você e os amigos'],
+    guardiao: ['🛡️ Guardião!', 'Vá até o Templo da Lua 🏛️ e proteja o cristal dos ladrões'], fazendeiro: ['🧑‍🌾 Fazendeiro!', 'Vá até a Fazenda da Lua 🌱, plante, regue e colha. Lá o teto vira chão!'] };
   function aventura(dt, tS) {
     const on = estado === 'lua'; hudA.hidden = !(on || estado === 'derrota');
     if (!on) return;
+    tesQuadro(dt); if (tun.on) return;
+    tplQuadro(dt, tS); fazQuadro(dt, tS);
+    if (classe === 'medico' && vidas < 5) { med.regen += dt; if (med.regen > 7) { med.regen = 0; vidas++; hudVidas(); tone(1175, .1, 'sine', .04); log('💗 O médico se cuidou: +1 ❤️'); } } else med.regen = 0;
+    if (esc.t > 0) { esc.t -= dt; invul = Math.max(invul, .1); esc.m.visible = true; esc.m.position.copy(_P).addScaledVector(eu.up, 1); esc.m.material.opacity = .16 + Math.sin(tS * 8) * .06 + (esc.t < 1.5 ? Math.sin(tS * 30) * .08 : 0); } else esc.m.visible = false;
     tempoLua += dt; invul -= dt;
     if (!ataque && !chefe) proxAtaque -= dt;
     if (avOn()) { const ag = performance.now(); if (((!ataque && !chefe && proxAtaque <= 0) || chefe || ataque) && ag - ultTick > (proxAtaque <= 0 || chefe ? 2000 : 15000)) { ultTick = ag; pede('tick'); } }
@@ -1058,14 +1457,15 @@ export function abrirLua(ctx) {
     const peito = _P.clone().addScaledVector(eu.up, .9);
     for (let i = orbes.length - 1; i >= 0; i--) { const o = orbes[i]; o.t += dt; o.m.position.addScaledVector(o.v, dt);
       if (o.t < 99 && dentroBloco(o.m.position)) { poeira(o.m.position.x, o.m.position.y, o.m.position.z, 8, '#ff3fd0', 1.2); o.t = 99; }
+      if (esc.t > 0 && o.t < 99 && o.m.position.distanceTo(peito) < 3.1) { poeira(o.m.position.x, o.m.position.y, o.m.position.z, 8, '#ffe27a', 1.4); o.t = 99; tone(1400, .04, 'triangle', .03); }
       if (o.meu && o.m.position.distanceTo(peito) < .75) { leva(); o.t = 99; }
       if (o.t > 6) { lua.remove(o.m); o.m.material.dispose(); orbes.splice(i, 1); } }
     /* meus tiros (bolhas, luz) */
     for (let i = bolhasT.length - 1; i >= 0; i--) { const b = bolhasT[i]; b.t += dt; b.m.position.addScaledVector(b.v, dt); b.m.rotation.y += dt * 3;
-      if (b.tipo === 'luz' || b.tipo === 'flecha') { let alvo = null, dm = 10; for (const a of aliens) { if (a.preso) continue; const d = a.g.position.distanceTo(b.m.position); if (d < dm) { dm = d; alvo = a; } } if (alvo) b.v.lerp(_t.copy(alvo.g.position).addScaledVector(upEm(alvo.g.position), 1).sub(b.m.position).normalize().multiplyScalar(22), Math.min(1, dt * 3)); }
+      if (b.tipo === 'luz' || b.tipo === 'flecha' || b.tipo === 'lanca') { let alvo = null, dm = 10; for (const a of aliens.concat(tpl.al)) { if (a.preso || a.foge) continue; const d = a.g.position.distanceTo(b.m.position); if (d < dm) { dm = d; alvo = a; } } if (alvo) b.v.lerp(_t.copy(alvo.g.position).addScaledVector(upEm(alvo.g.position), 1).sub(b.m.position).normalize().multiplyScalar(22), Math.min(1, dt * 3)); }
       if (b.t < 99 && acertaEm(b.m.position, b.raio || 1, b.dano || 1)) b.t = 99;
       if (b.t < 99 && dentroBloco(b.m.position)) b.t = 99;
-      if (b.t > 1.6) { lua.remove(b.m); b.m.material.dispose(); if (b.tipo === 'luz') b.m.geometry.dispose(); if (b.tipo === 'flecha') b.m.traverse(o => { o.geometry?.dispose?.(); }); bolhasT.splice(i, 1); } }
+      if (b.t > 1.6) { lua.remove(b.m); b.m.material.dispose(); if (b.tipo === 'luz' || b.tipo === 'terra' || b.tipo === 'tomate') b.m.geometry.dispose(); if (b.tipo === 'flecha' || b.tipo === 'lanca') b.m.traverse(o => { o.geometry?.dispose?.(); }); bolhasT.splice(i, 1); } }
     /* bases: a torre atira em quem chega perto */
     for (const B of bases) { if (B.aberta) continue; B.nucleo.rotation.y += dt * 1.5; const np = B.nucleo.getWorldPosition(_hp), d = np.distanceTo(_P);
       if (d < 18 && !amigoAlien()) { B.cd -= dt; if (B.cd <= 0) { B.cd = 2.4 + Math.random(); atiraOrbe(B.torre.getWorldPosition(new T.Vector3()), 6.5); } } }
@@ -1085,7 +1485,7 @@ export function abrirLua(ctx) {
   }
   function comecaAndar() {
     if (INT) INT.abre(intO);
-    if (rede && rede.conectado()) { rede.enviar({ t: 'lua_ini' }); pede('estado'); atualizaOutros(); }
+    if (rede && rede.conectado()) { rede.enviar({ t: 'lua_ini' }); pede('estado'); atualizaOutros(); rede.enviar({ t: 'lua_faz', ev: 'ini' }); rede.enviar({ t: 'lua_tpl', ev: 'estado' }); }
     estado = 'lua'; $('.lua-topo').hidden = false; barra.hidden = false; $('.lua-mira').hidden = false;
     if (ehToque) { ctl.hidden = false; joyEl.hidden = false; }
     if (!ehToque) { ajuda(true); setTimeout(() => ajuda(false), 14000); } montaBarra();
@@ -1094,12 +1494,14 @@ export function abrirLua(ctx) {
   }
   const _P = new T.Vector3(), _up = new T.Vector3(), _r = new T.Vector3(), _t = new T.Vector3(), camFalsa = new T.PerspectiveCamera();
   function quadroLua(dt, tSeg) {
+    if (tun.on) { tunelQuadro(dt, tSeg); aventura(dt, tSeg); return; }
     const e1 = estado === 'lua';
     let movendo = false;
-    _P.set(eu.x, eu.y, eu.z); upEm(_P, _up); eu.up.lerp(_up, 1 - Math.exp(-dt * 6)).normalize();
+    _P.set(eu.x, eu.y, eu.z); upEm(_P, _up); fazenda.up(_P, _up, e1); giraUp(dt);
     /* para onde olho: gira em volta do "para cima" do lugar onde estou na esfera */
     const dYaw = eu.yaw - eu.yawAnt; eu.yawAnt = eu.yaw; if (dYaw) eu.f.applyAxisAngle(_up, dYaw);
-    eu.f.addScaledVector(_up, -eu.f.dot(_up)).normalize(); _r.crossVectors(eu.f, _up).normalize();
+    projF(); _r.crossVectors(eu.f, _up).normalize();
+    _pv.set(eu.x, eu.y, eu.z);
     if (e1) {
       const fw = (tec.w || tec.arrowup ? 1 : 0) - (tec.s || tec.arrowdown ? 1 : 0) - joy.y, lado = (tec.d ? 1 : 0) - (tec.a ? 1 : 0) + joy.x;
       if (!travado && !ehToque) eu.yaw += ((tec.arrowleft ? 1 : 0) - (tec.arrowright ? 1 : 0)) * 2 * dt;
@@ -1110,7 +1512,7 @@ export function abrirLua(ctx) {
           for (let i = 0; i < n; i++) { if (preso || !bateCorpo(eu.x + sx, eu.z, eu.y)) eu.x += sx; if (preso || !bateCorpo(eu.x, eu.z + sz, eu.y)) eu.z += sz; }
           eu.y = ny; } else { eu.x = nx; eu.y = ny; eu.z = nz; }
         if (eu.chao && !voar) { eu.passo += dt * 2.2; if (eu.passo > .5) { eu.passo = 0; eu.lado = -eu.lado; if (!plan || !colunas.size || chaoEm(eu.x, eu.z, eu.y) === 0) pegada(_P, _up, eu.f, eu.lado); eu.vy = 1.1; eu.chao = false; eu.tAr = -1; tone(150, .03, 'sine', .015); } } }
-      castelo.colide();
+      castelo.colide(); templo.colide();
     }
     /* gravidade da Lua (para o centro da esfera), mochila a jato e voo */
     eu.jato = false;
@@ -1127,10 +1529,11 @@ export function abrirLua(ctx) {
     eu.x += _up.x * eu.vy * dt; eu.y += _up.y * eu.vy * dt; eu.z += _up.z * eu.vy * dt;
     if (eu.chao) eu.comb = Math.min(1, eu.comb + dt * .5);
     _P.set(eu.x, eu.y, eu.z); upEm(_P, _up);
-    const alt = chaoAlt(_P, _up);
+    fazenda.up(_P, _up, false); const alt = fazenda.dentro ? fazenda.alt(_P) : chaoAlt(_P, _up);
     if (alt <= 0) { if (!eu.chao && eu.vy < -1.6) poeira(eu.x, eu.y, eu.z, 8); eu.x -= _up.x * alt; eu.y -= _up.y * alt; eu.z -= _up.z * alt; eu.vy = voar ? Math.max(0, eu.vy) : 0; eu.chao = true;
       if (estado === 'pouso') { poeira(eu.x, eu.y, eu.z, 30); comecaAndar(); } }
     else if (alt > .02) eu.chao = false;
+    fazenda.colide(_pv);
     _P.set(eu.x, eu.y, eu.z);
     if (_P.distanceTo(CEN) > R_LUA + 260) { const d = dirDe(_P).clone(); _P.copy(CEN).addScaledVector(d, R_LUA + 260); eu.x = _P.x; eu.y = _P.y; eu.z = _P.z; eu.vy = Math.min(0, eu.vy); }
     $('.lua-jato i').style.width = Math.round(eu.comb * 100) + '%';
@@ -1141,15 +1544,15 @@ export function abrirLua(ctx) {
     if (astro.visible) { astro.position.copy(_P); orienta(astro, U, eu.f); eu.anda += dt * (movendo && eu.chao ? 9 : 0); animaAstro(EU, movendo, eu.anda, eu.jato || (voar && sobe)); }
     cam.up.copy(U);
     if (orb) { INT.CAM.aplica(camFalsa, _t.set(0, 0, 0), 0, dt); const alvo = _P.clone().addScaledVector(U, 1.1), tras = eu.f.clone().negate().applyAxisAngle(U, INT.CAM.oy);
-      cam.position.copy(alvo).addScaledVector(tras, Math.cos(INT.CAM.op) * INT.CAM.dist).addScaledVector(U, Math.sin(INT.CAM.op) * INT.CAM.dist); cam.lookAt(alvo); }
-    else if (astro.visible) { cam.position.copy(cabeca).addScaledVector(olhar, -3.6).addScaledVector(U, .35); const ac = chaoAlt(cam.position, U); if (ac < .4) cam.position.addScaledVector(U, .4 - ac); cam.lookAt(cabeca.clone().add(olhar)); }
+      cam.position.copy(alvo).addScaledVector(tras, Math.cos(INT.CAM.op) * INT.CAM.dist).addScaledVector(U, Math.sin(INT.CAM.op) * INT.CAM.dist); if (fazenda.dentro) fazenda.camDentro(cam.position); cam.lookAt(alvo); }
+    else if (astro.visible) { cam.position.copy(cabeca).addScaledVector(olhar, -3.6).addScaledVector(U, .35); if (fazenda.dentro) fazenda.camDentro(cam.position); else { const ac = chaoAlt(cam.position, U); if (ac < .4) cam.position.addScaledVector(U, .4 - ac); } cam.lookAt(cabeca.clone().add(olhar)); }
     else { cam.position.copy(cabeca); cam.lookAt(cabeca.clone().add(olhar)); }
     /* amigos: andam até onde o servidor disse; e eu conto onde estou */
     if (e1) {
       for (const u in outros) { const o = outros[u], a = o.alvo; if (!a) continue; const g = o.A.g, k = 1 - Math.exp(-dt * 8), ant = g.position.clone();
         g.position.lerp(a.pos, k); o.f = (o.f || a.f.clone()).lerp(a.f, k); orienta(g, upEm(g.position).clone(), o.f);
-        const mv = ant.distanceTo(g.position) > .02; o.fase += dt * (mv ? 9 : 0); animaAstro(o.A, mv, o.fase, a.jato); if (o.A.classe !== a.classe) vesteClasse(o.A, a.classe); }
-      if (rede && rede.conectado()) { const agora = performance.now(), p = [+eu.x.toFixed(2), +eu.z.toFixed(2), 0], q = [+eu.y.toFixed(2), +eu.f.x.toFixed(3), +eu.f.y.toFixed(3), +eu.f.z.toFixed(3), (eu.jato || (voar && sobe)) ? 1 : 0, CLASSES[classe] ? CLASSES[classe].num : 0], ch = p.concat(q).join(',');
+        const mv = ant.distanceTo(g.position) > .02; o.fase += dt * (mv ? 9 : 0); animaAstro(o.A, mv, o.fase, a.jato); if (o.A.classe !== a.classe) vesteClasse(o.A, a.classe); coracoes(o, classe === 'medico' ? a.vidas : null); }
+      if (rede && rede.conectado()) { const agora = performance.now(), p = [+eu.x.toFixed(2), +eu.z.toFixed(2), 0], q = [+eu.y.toFixed(2), +eu.f.x.toFixed(3), +eu.f.y.toFixed(3), +eu.f.z.toFixed(3), (eu.jato || (voar && sobe)) ? 1 : 0, CLASSES[classe] ? CLASSES[classe].num : 0, vidas], ch = p.concat(q).join(',');
         if (ch !== eu.ultCh && agora - (eu.ultEnv || 0) > 120) { eu.ultCh = ch; eu.ultEnv = agora; rede.enviar({ t: 'pos', z: 'l', p, q }); } }
       if (INT) { let pb = null, pd = 3; for (const u in outros) { const d = outros[u].A.g.position.distanceTo(_P); if (d < pd) { pd = d; pb = u; } } if ((pb || '') !== eu.pertoU) { eu.pertoU = pb || ''; INT.perto(pb ? { u: pb, n: outros[pb].n } : null); } }
     }
@@ -1177,7 +1580,7 @@ export function abrirLua(ctx) {
     const dt = Math.min(.05, (t - ult) / 1000); ult = t;
     prQ(dt);
     if (estado === 'viagem') { quadroViagem(dt); R.render(espaco, cam); }
-    else { quadroLua(dt, t / 1000); R.render(lua, cam); }
+    else { quadroLua(dt, t / 1000); if (tun.on && tun.cena) { cam.updateMatrixWorld(); R.render(tun.cena, cam); } else R.render(lua, cam); }
   }
   raf = requestAnimationFrame(laco);
   tone(120, .6, 'sawtooth', .03);
@@ -1210,6 +1613,16 @@ export function abrirLua(ctx) {
     if (!vivo) return;
     if (m.t === 'online') { if (estado === 'lua') atualizaOutros(); return; }
     if (m.t === 'pos') { const o = outros[m.u]; if (m.z && m.z !== 'l') { if (o) { lua.remove(o.A.g); log(`🚀 ${o.n} voltou para a Terra`); delete outros[m.u]; const n = Object.keys(outros).length, el = $('.lua-gente'); el.hidden = !n; el.textContent = '👥 ' + (n + 1); } return; } if (!o) { atualizaOutros(); return; } if (m.p) o.alvo = alvoDe(m.p, m.q); return; }
+    if (m.t === 'lua_cura') { vidas = 5; hudVidas(); brilhoCura(_P); legenda(`💖 ${nomeDe(m.n, m.de)} cuidou de você!`, 'Vidas cheias de novo'); setTimeout(() => legenda(''), 3200); [880, 1175, 1568].forEach((f, i) => setTimeout(() => tone(f, .12, 'sine', .05), i * 80)); return; }
+    if (m.t === 'lua_faz') { if (m.agora) srvOff = m.agora - Date.now();
+      if (m.ev === 'tudo') { fazP = m.p && typeof m.p === 'object' ? m.p : {}; for (let i = 0; i < fazenda.camas.length; i++) fazMostra(i); return; }
+      if (m.ev === 'p') { const i = +m.i; if (!(i >= 0 && i < fazenda.camas.length)) return; if (m.v) fazP[i] = m.v; else delete fazP[i]; fazMostra(i); return; } return; }
+    if (m.t === 'lua_tpl') { if (m.agora) srvOff = m.agora - Date.now();
+      if (m.ev === 'estado') { tpl.prox = m.prox || 0; tpl.volta = m.volta || 0; templo.temCristal = agoraS() >= tpl.volta; if (m.lad && (!tpl.lad || tpl.lad.id !== m.lad.id)) tplLadroes(m.lad); return; }
+      if (m.ev === 'ladroes') { tplLadroes(m.lad); return; }
+      if (m.ev === 'prende') { if (tpl.lad && tpl.lad.id === m.lid) { const a = tpl.al.find(x => x.id === m.id); if (a) tplPrende(a, m.u === (rede && rede.eu)); } return; }
+      if (m.ev === 'salvo') { tpl.prox = m.prox || 0; tplSalvo(rede && m.u !== rede.eu ? nomeDe(m.n, m.u) : null); return; }
+      if (m.ev === 'roubou') { tpl.prox = m.prox || 0; tplRoubou(m.volta || 0); return; } return; }
     if (m.t === 'lua_mundo') { sincroniza(Array.isArray(m.b) ? m.b : []); return; }
     if (m.t === 'lua_por') { const v = m.b || []; if (IDX[v[3]] != null && poeBloco(v[0], v[1], v[2], IDX[v[3]], v[4], v[5], true, v[6])) tone(700, .03, 'triangle', .015); return; }
     if (m.t === 'lua_tirar') { tiraBloco(m.k); return; }
@@ -1232,7 +1645,7 @@ export function abrirLua(ctx) {
       if (m.ev === 'vitoria') { prox(); hist.etapa = 3; venceChefe(rede && m.u !== rede.eu ? nomeDe(m.n, m.u) : null); return; }
       return; }
   }
-  return { destroi, volta, recebe, _dbg: { R, cena: lua, cam, EU, av: { bases, trocaClasse, explosaoLuz, cristais, comecaAtaque, aliens, atira, prende, leva, castelo, pistas, hist, get chefe() { return chefe; }, get vidas() { return vidas; }, get arma() { return arma; }, set prox(v) { proxAtaque = v; },
+  return { destroi, volta, recebe, _dbg: { R, cena: lua, cam, EU, novas: { templo, fazenda, tpl, TES, tun, cavar, entraTunel, tunelSai, especial, fazAcao, get fazP() { return fazP; }, tesCav, mapaEl, esc, get vidas() { return vidas; }, set vidas(v) { vidas = v; hudVidas(); } }, av: { bases, trocaClasse, explosaoLuz, cristais, comecaAtaque, aliens, atira, prende, leva, castelo, pistas, hist, get chefe() { return chefe; }, get vidas() { return vidas; }, get arma() { return arma; }, set prox(v) { proxAtaque = v; },
     vaiPara(d, alt = 1) { const p = chaoPonto(d.clone().normalize()).addScaledVector(upEm(chaoPonto(d.clone().normalize())), alt); eu.x = p.x; eu.y = p.y; eu.z = p.z; eu.vy = 0; } }, outros, get compartilhada() { return compartilhada; }, get estado() { return estado; }, eu, tec, get voar() { return voar; }, blocos, pula, acao, desfaz, comando, contaGotas, cristais, pegaCristal, get nCristais() { return nCristais; }, get hot() { return hot; },
     setSlot: s => { slot = s; montaBarra(); }, setForma: f => { forma = f; montaBarra(); }, abrePainel, trocaVista, pular: () => { viagem.t0 = performance.now() - (DUR + 1) * 1000; }, irPara: t => { viagem.t0 = performance.now() - t * 1000; } } };
 }
