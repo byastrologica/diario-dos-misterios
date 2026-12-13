@@ -8,7 +8,7 @@ const CSS = `
 .nt-pas span{padding:0 8px;white-space:nowrap}
 .nt.nt-andando .nt-joy,.nt.nt-andando .nt-ctl,.nt.nt-andando .nt-acao{display:none!important}
 .nt-vel{position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.55) 100%);opacity:0;transition:opacity .2s}
-.nt-bino{position:absolute;inset:0;pointer-events:none;z-index:2;display:none;background:radial-gradient(circle at 38% 50%,transparent 21%,#000 22%),radial-gradient(circle at 62% 50%,transparent 21%,#000 22%);background-blend-mode:darken}
+.nt-bino{position:absolute;inset:0;pointer-events:none;z-index:2;display:none}.nt-bino svg{width:100%;height:100%;display:block}
 .nt-cron{position:absolute;right:12px;top:58px;z-index:4;background:rgba(60,20,90,.7);color:#fff;border:2px solid #d8b4ff;border-radius:12px;padding:4px 10px;font:900 18px Nunito,system-ui,sans-serif;display:none}`;
 
 export function criaParque(P) {
@@ -18,6 +18,8 @@ export function criaParque(P) {
   const hud = document.createElement('div'); hud.className = 'nt-pas'; raiz.append(hud);
   const velEl = document.createElement('div'); velEl.className = 'nt-vel'; raiz.append(velEl);
   const binoEl = document.createElement('div'); binoEl.className = 'nt-bino'; raiz.append(binoEl);
+  function binoDesenha() { const w = raiz.clientWidth || innerWidth, h = raiz.clientHeight || innerHeight, r = Math.min(h * .46, w * .27), d = r * .78;
+    binoEl.innerHTML = `<svg viewBox="0 0 ${w} ${h}"><defs><mask id="ntbm"><rect width="${w}" height="${h}" fill="#fff"/><circle cx="${w / 2 - d}" cy="${h / 2}" r="${r}" fill="#000"/><circle cx="${w / 2 + d}" cy="${h / 2}" r="${r}" fill="#000"/></mask><radialGradient id="ntbg"><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient></defs><rect width="${w}" height="${h}" fill="#000" mask="url(#ntbm)"/><circle cx="${w / 2 - d}" cy="${h / 2}" r="${r}" fill="url(#ntbg)"/><circle cx="${w / 2 + d}" cy="${h / 2}" r="${r}" fill="url(#ntbg)"/></svg>`; }
   const cronEl = document.createElement('div'); cronEl.className = 'nt-cron'; raiz.append(cronEl);
   const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), Y = V(0, 1, 0);
   const rng = seed => { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 100000) / 100000; }; };
@@ -58,12 +60,12 @@ export function criaParque(P) {
   const iL0 = idxPerto(PTS[4]), iL1 = idxPerto(PTS[9]), iB = idxPerto(PTS[34]);
   /* física: subida na corrente, depois só a gravidade (com atrito do vento e das rodas) e os freios no fim */
   const VEL = new Float32Array(N); { let v = 2.2; for (let i = 0; i < N; i++) { const s = i * dsR;
-      if (i < iL0) v = 2.4; else if (i < iL1) v = 3.8;
+      if (i < iL0) v = 5.5; else if (i < iL1) v = 7.5;
       else { const a = i > 0 && i < N - 1 ? (PX[(i + 1) * 3 + 1] - PX[(i - 1) * 3 + 1]) / (2 * dsR) : 0; const ac = -G * a - .0009 * v * v - .012 * G; v = Math.sqrt(Math.max(1.2, v * v + 2 * ac * dsR));
         if (i >= iB) v = Math.min(v, Math.sqrt(1.4 * 1.4 + 2 * 5.2 * Math.max(0, LEN - s - 3))); }
       VEL[i] = v; } }
   const TS = new Float32Array(N + 1); for (let i = 0; i < N; i++) TS[i + 1] = TS[i] + dsR / Math.max(.5, VEL[i]);
-  const RIDE = TS[N], PARADA = 14, CICLO = PARADA + RIDE;
+  const RIDE = TS[N], PARADA = 6, CICLO = PARADA + RIDE;
   const sDeTempo = tt => { let a = 0, b = N; while (b - a > 1) { const m = (a + b) >> 1; if (TS[m] <= tt) a = m; else b = m; } const f = (tt - TS[a]) / Math.max(1e-6, TS[a + 1] - TS[a]); return (a + Math.min(1, f)) * dsR; };
   /* inclinação das curvas (como nas montanhas-russas de verdade): mais rápido e mais fechado = mais inclinado */
   const ESQ = new Float32Array(N * 3), CIMA = new Float32Array(N * 3); { const bruto = new Float32Array(N), t0 = V(), t1 = V(), esq = V();
@@ -78,9 +80,9 @@ export function criaParque(P) {
   const novoQ = () => ({ p: V(), f: V(), u: V(), l: V(), v: 0, i: 0 });
   /* trilhos: vigas de madeira laminada com chapa de aço por cima */
   const ponto = (i, la, ve, o) => o.set(PX[i * 3] + ESQ[i * 3] * la + CIMA[i * 3] * ve, PX[i * 3 + 1] + ESQ[i * 3 + 1] * la + CIMA[i * 3 + 1] * ve, PX[i * 3 + 2] + ESQ[i * 3 + 2] * la + CIMA[i * 3 + 2] * ve);
-  function fita(perfil, mat, i0 = 0, i1 = N, fecha = true) { const n = i1 - i0, np = perfil.length, pos = new Float32Array(n * np * 3), uv = new Float32Array(n * np * 2), idx = [], q = V();
+  function fita(perfil, mat, i0 = 0, i1 = N, fecha = true, fp = true) { const n = i1 - i0, np = perfil.length, pos = new Float32Array(n * np * 3), uv = new Float32Array(n * np * 2), idx = [], q = V();
     for (let a = 0; a < n; a++) { const i = (i0 + a) % N; for (let c = 0; c < np; c++) { ponto(i, perfil[c][0], perfil[c][1], q); pos.set([q.x, q.y, q.z], (a * np + c) * 3); uv.set([c / np, a * dsR / 2], (a * np + c) * 2); } }
-    const m = fecha ? n : n - 1; for (let a = 0; a < m; a++) { const b = (a + 1) % n; for (let c = 0; c < np; c++) { const d = (c + 1) % np; idx.push(a * np + c, b * np + c, a * np + d, a * np + d, b * np + c, b * np + d); } }
+    const m = fecha ? n : n - 1; for (let a = 0; a < m; a++) { const b = (a + 1) % n; for (let c = 0; c < (fp ? np : np - 1); c++) { const d = (c + 1) % np; idx.push(a * np + c, b * np + c, a * np + d, a * np + d, b * np + c, b * np + d); } }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('uv', new T.BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); const mm = new T.Mesh(g, mat); mm.receiveShadow = true; parque.add(mm); return mm; }
   const texMad = (base, esc) => { const t = tex(64, 512, (x, w, h) => { x.fillStyle = base; x.fillRect(0, 0, w, h); for (let i = 0; i < 70; i++) { x.fillStyle = `rgba(${esc},${.05 + r1() * .12})`; x.fillRect(0, r1() * h, w, 1 + r1() * 3); } for (let i = 0; i < 8; i++) { x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(0, i * 64, w, 2); } }); t.wrapS = t.wrapT = T.RepeatWrapping; return t; };
   const madTrilho = new T.MeshStandardMaterial({ color: '#b9946a', map: texMad('#c9a57a', '80,50,20'), roughness: .85 });
@@ -97,16 +99,29 @@ export function criaParque(P) {
     const im = barrasMesh(lista, new T.MeshStandardMaterial({ color: '#5a3a22', map: texMad('#6a4528', '30,15,5'), roughness: .9 })); im.castShadow = false; parque.add(im);
     const corr = []; for (let i = iL0; i < iL1 - 6; i += 6) corr.push([ponto(i, 1.9, .55, V()), ponto(i + 6, 1.9, .55, V()), .05]); parque.add(barrasMesh(corr, M('#c8ccd4', { metalness: .6 }))); }
   /* a estrutura de treliça de madeira branca (o "esqueleto" de uma montanha-russa de madeira) */
-  { const lista = [], nos = []; const horiz = V(), q = V();
+  const POSTES = []; { const lista = [], nos = []; const horiz = V(), q = V();
     const pertoDeOutro = (i) => { const x = PX[i * 3], y = PX[i * 3 + 1], z = PX[i * 3 + 2]; for (let j = 0; j < N; j += 2) { let ds = Math.abs(j - i); ds = Math.min(ds, N - ds) * dsR; if (ds < 18) continue; if (PX[j * 3 + 1] < y - 1 && Math.hypot(PX[j * 3] - x, PX[j * 3 + 2] - z) < 3.4) return true; } return false; };
     for (let i = 0; i < N; i += 5) { const y = PX[i * 3 + 1]; if (y < 1.3 || pertoDeOutro(i)) { nos.push(null); continue; }
       horiz.set(ESQ[i * 3], 0, ESQ[i * 3 + 2]).normalize(); const no = { L: [], R: [] };
-      for (const s of [-1, 1]) { const topo = ponto(i, s * .95, -.45, V()), b = .95 + y * .09, base = V(PX[i * 3] + horiz.x * s * b, 0, PX[i * 3 + 2] + horiz.z * s * b); lista.push([base, topo, .22]);
+      for (const s of [-1, 1]) { const topo = ponto(i, s * .95, -.45, V()), b = .95 + y * .09, base = V(PX[i * 3] + horiz.x * s * b, 0, PX[i * 3 + 2] + horiz.z * s * b); lista.push([base, topo, .22]); if (POSTES.length < 9999) POSTES.push([base.clone(), topo.clone(), i]);
         const arr = s < 0 ? no.L : no.R; for (let h = 2.6; h < topo.y - .8; h += 2.6) { const k = h / topo.y; arr.push(V(base.x + (topo.x - base.x) * k, h, base.z + (topo.z - base.z) * k)); } arr.push(topo); }
       const n = Math.min(no.L.length, no.R.length); for (let k = 0; k < n; k++) { lista.push([no.L[k], no.R[k], .14]); if (k + 1 < n) { lista.push([no.L[k], no.R[k + 1], .1]); lista.push([no.R[k], no.L[k + 1], .1]); } }
       nos.push(no); }
     for (let a = 0; a < nos.length; a++) { const A = nos[a], Bn = nos[(a + 1) % nos.length]; if (!A || !Bn) continue; for (const lado of ['L', 'R']) { const n = Math.min(A[lado].length, Bn[lado].length) - 1; for (let k = 0; k < n; k++) if (A[lado][k].distanceTo(Bn[lado][k]) < 4.2) lista.push([A[lado][k], Bn[lado][k], .1]); } }
     const mat = new T.MeshStandardMaterial({ color: '#f1ebe0', map: texMad('#f4eee4', '120,100,80'), roughness: .82 }); parque.add(barrasMesh(lista, mat)); }
+  if (P.mg) { const q = V(), q2 = V(); for (let i = 0; i < N; i += 2) for (const s of [-1, 1]) { ponto(i, s * 1.02, -.4, q); P.mg.luz(q.x, q.y, q.z, P.mg.QUENTE[(i / 2 | 0) % 4], 2.4); }
+    POSTES.forEach(([a, b], k) => { if (k % 2 === 0) P.mg.linha(a, b, .9); }); }
+  /* túnel de madeira no começo da subida (o trenó entra nele antes de subir) */
+  { const i0 = Math.max(0, iL0 - 18), i1 = iL0 + 16, perfil = [], NA = 12; perfil.push([-2.3, null]); perfil.push([-2.3, 2.3]); for (let k = 1; k < NA; k++) { const a = Math.PI - k / NA * Math.PI; perfil.push([Math.cos(a) * 2.3, 2.3 + Math.sin(a) * 1.25]); } perfil.push([2.3, 2.3]); perfil.push([2.3, null]);
+    const mk = (pf, mat, esp) => { const n = i1 - i0 + 1, np = pf.length, pos = new Float32Array(n * np * 3), uv = new Float32Array(n * np * 2), idx = [], q = V();
+      for (let a = 0; a < n; a++) { const i = i0 + a; for (let c = 0; c < np; c++) { const [la, ve] = pf[c]; ponto(i, la * esp, ve == null ? 0 : ve * esp, q); if (ve == null) q.y = 0; pos.set([q.x, q.y, q.z], (a * np + c) * 3); uv.set([c / (np - 1) * 4, a * dsR / 1.2], (a * np + c) * 2); } }
+      for (let a = 0; a < n - 1; a++) for (let c = 0; c < np - 1; c++) { const A = a * np + c, B = (a + 1) * np + c; idx.push(A, B, A + 1, A + 1, B, B + 1); }
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('uv', new T.BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); const m = new T.Mesh(g, mat); m.receiveShadow = true; m.castShadow = true; parque.add(m); return m; };
+    const tabua = tex(256, 256, (x, w, h) => { x.fillStyle = '#7a2a20'; x.fillRect(0, 0, w, h); for (let k = 0; k < 8; k++) { x.fillStyle = k % 2 ? '#8a3226' : '#6e241c'; x.fillRect(0, k * 32, w, 30); x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(0, k * 32 + 30, w, 2); } }); tabua.wrapS = tabua.wrapT = T.RepeatWrapping;
+    mk(perfil, new T.MeshStandardMaterial({ map: tabua, roughness: .8, side: T.DoubleSide }), 1);
+    mk(perfil.slice(1, -1).map(([a, b]) => [a, b + .12]), new T.MeshStandardMaterial({ color: '#f4f7fc', roughness: .9 }), 1.04);
+    if (P.mg) { const q = V(); for (let i = i0; i <= i1; i += 2) for (let k = 2; k < NA - 1; k += 2) { const a = Math.PI - k / NA * Math.PI; ponto(i, Math.cos(a) * 2.15, 2.3 + Math.sin(a) * 1.1, q); P.mg.luz(q.x, q.y, q.z, P.mg.QUENTE[(i + k) % 4], 2.2); }
+      for (const i of [i0, i1]) for (let k = 0; k <= 24; k++) { const a = Math.PI - k / 24 * Math.PI; ponto(i, Math.cos(a) * 2.5, 2.3 + Math.sin(a) * 1.45, q); P.mg.luz(q.x, q.y, q.z, k % 3 ? '#ffcf7a' : '#ff4a2a', 3); } } }
   /* luzinhas de Natal ao longo dos trilhos */
   const NLZ = Math.floor(N / 3) * 2, luzes = new T.InstancedMesh(new T.SphereGeometry(.075, 6, 5), new T.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }), NLZ), corLz = ['#ff3a3a', '#4aff6a', '#ffd23a', '#ffffff', '#5aa8ff'].map(c => new T.Color(c)), baseLz = [];
   { const q = V(), o = new T.Object3D(); let k = 0; for (let i = 0; i < N && k < NLZ; i += 3) for (const s of [-1, 1]) { ponto(i, s * .8, -.12, q); o.position.copy(q); o.updateMatrix(); luzes.setMatrixAt(k, o.matrix); const c = corLz[(i / 3 | 0) % 5]; baseLz.push(c); luzes.setColorAt(k, c); k++; } parque.add(luzes); }
@@ -130,18 +145,39 @@ export function criaParque(P) {
     const frente = add(new T.BoxGeometry(1.42, .9, .25), vermelho, 0, .8, 1.0, g); frente.rotation.x = -.35;
     add(new T.BoxGeometry(1.2, .14, .7), estofado, 0, .72, -.35, g); add(new T.BoxGeometry(1.2, .75, .14), estofado, 0, 1.05, -.78, g); add(new T.CylinderGeometry(.035, .035, 1.1, 8), ouroM, 0, .98, .12, g).rotation.z = Math.PI / 2;
     return g; }
-  function puxador() { const g = new T.Group(); add(new T.BoxGeometry(1.4, .22, 2.6), escuro, 0, .05, 0, g); const rs = [];
-    for (const s of [-1, 1]) { const r = criaRena(s < 0 ? 0 : 2); r.scale.setScalar(.62); r.rotation.y = -Math.PI / 2; r.position.set(s * .42, .12, .1); g.add(r); rs.push(r);
-      const col = add(new T.TorusGeometry(.2, .04, 6, 14), ouroM, s * .42, 1.05, .7, g); col.rotation.x = Math.PI / 2 - .5; }
-    for (const s of [-1, 1]) add(new T.CylinderGeometry(.025, .025, 2.6, 6), ouroM, s * .42, .75, -1.2, g).rotation.x = Math.PI / 2;
-    g.userData.renas = rs; return g; }
-  const CAR = 2.75, NCARROS = 4, trens = [0, 1].map(k => { const g = new T.Group(); parque.add(g); const pux = puxador(); g.add(pux); const cs = []; for (let c = 0; c < NCARROS; c++) { const m = carrinho(); g.add(m); cs.push(m); } g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return { k, g, pux, cs, s: 0, v: 0, tau: 0, q: novoQ() }; });
+  function puxador() { const g = new T.Group(); const marrom = new T.MeshStandardMaterial({ color: '#8a5a32', roughness: .55 }), claro = new T.MeshStandardMaterial({ color: '#e9d6b6', roughness: .7 }), chif = new T.MeshStandardMaterial({ color: '#e2c48e', roughness: .5, metalness: .15 }), preto = new T.MeshStandardMaterial({ color: '#141010', roughness: .2 }), branco = new T.MeshStandardMaterial({ color: '#ffffff', roughness: .3, emissive: '#404040' });
+    /* a frente do trenó: uma proa vermelha baixinha, com a cabeça da rena esculpida na ponta */
+    add(new T.BoxGeometry(1.4, .22, 2.4), escuro, 0, .05, 0, g); add(new T.BoxGeometry(1.4, .5, 1.6), vermelho, 0, .4, -.35, g);
+    const proa = add(new T.CylinderGeometry(.7, .7, .5, 20, 1, false, 0, Math.PI), vermelho, 0, .4, .45, g); proa.rotation.set(Math.PI / 2, Math.PI / 2, 0);
+    for (const s of [-1, 1]) add(new T.BoxGeometry(.06, .06, 2.2), ouroM, s * .71, .66, -.1, g);
+    const pesc = add(new T.CylinderGeometry(.2, .27, .7, 14), marrom, 0, .82, .55, g); pesc.rotation.x = .5;
+    const col = add(new T.TorusGeometry(.25, .05, 8, 18), vermelho, 0, .78, .5, g); col.rotation.x = Math.PI / 2 + .5; for (let k = 0; k < 5; k++) { const a = -1 + k * .5; add(new T.SphereGeometry(.05, 10, 8), ouroM, Math.sin(a) * .27, .72 - Math.cos(a) * .05, .5 + Math.cos(a) * .2, g); }
+    const cab = new T.Group(); cab.position.set(0, 1.15, .8); g.add(cab);
+    const cr = add(new T.SphereGeometry(.3, 22, 16), marrom, 0, 0, 0, cab); cr.scale.set(.95, .9, 1.15);
+    const foc = add(new T.SphereGeometry(.2, 18, 14), claro, 0, -.1, .3, cab); foc.scale.set(1, .8, 1.1); add(new T.SphereGeometry(.07, 12, 10), preto, 0, -.04, .52, cab);
+    for (const s of [-1, 1]) { add(new T.SphereGeometry(.075, 14, 10), branco, s * .14, .08, .22, cab); add(new T.SphereGeometry(.042, 10, 8), preto, s * .15, .085, .285, cab); add(new T.SphereGeometry(.014, 6, 4), new T.MeshBasicMaterial({ color: '#fff' }), s * .14, .11, .32, cab);
+      const ore = add(new T.ConeGeometry(.08, .26, 10), marrom, s * .27, .1, -.02, cab); ore.rotation.z = -s * 1.2; ore.scale.z = .5;
+      /* chifres galhados */
+      const base = V(s * .13, .22, -.05), pts = [base, V(s * .25, .42, -.1), V(s * .32, .62, -.05), V(s * .36, .8, -.12)]; add(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 16, .035, 6), chif, 0, 0, 0, cab);
+      for (const [k, d] of [[1, [s * .12, .12, .06]], [2, [s * .14, .1, -.04]]]) { const p0 = pts[k]; add(new T.TubeGeometry(new T.CatmullRomCurve3([p0, V(p0.x + d[0] * .6, p0.y + d[1] * .6, p0.z + d[2]), V(p0.x + d[0], p0.y + d[1] * 1.4, p0.z + d[2])]), 8, .026, 6), chif, 0, 0, 0, cab); } }
+    const boca = add(new T.TorusGeometry(.06, .012, 6, 12, Math.PI), preto, 0, -.17, .43, cab); boca.rotation.z = Math.PI;
+    g.userData.renas = []; g.userData.cab = cab; return g; }
+  const CAR = 2.75, NCARROS = 4, novoTrem = k => { const g = new T.Group(); parque.add(g); const pux = puxador(); g.add(pux); const cs = []; for (let c = 0; c < NCARROS; c++) { const m = carrinho(); g.add(m); cs.push(m); } g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return { k, g, pux, cs, s: 0, v: 0, tau: 0, q: novoQ() }; }, trens = [0, 1].map(novoTrem), trMeu = novoTrem(2); trMeu.g.visible = false;
   const _qa = novoQ(), _mb = new T.Matrix4();
   const poe = (obj, s) => { quadro(s, _qa); _mb.makeBasis(_qa.l, _qa.u, _qa.f); obj.quaternion.setFromRotationMatrix(_mb); obj.position.copy(_qa.p).addScaledVector(_qa.u, .05); return _qa; };
+  /* o meu trenó: chega na estação assim que a criança pede, e já sai (sem fila e sem espera) */
+  const CHEG = 3.2, PRONTO = 1.2, DCHEG = 12;
+  function tickMeu(dt, t) { const pe = passeio; if (!pe || pe.tipo !== 'mr') { trMeu.g.visible = false; return; } trMeu.g.visible = true;
+    const tau = (performance.now() - pe.t0) / 1000; let s, v = 0;
+    if (tau < CHEG) { const k = tau / CHEG; s = -DCHEG * (1 - k) * (1 - k); v = 2 * DCHEG * (1 - k) / CHEG; pe.fase = 'chega'; }
+    else if (tau < CHEG + PRONTO) { s = 0; pe.fase = 'pronto'; }
+    else { const tt = tau - CHEG - PRONTO; pe.fase = tt >= RIDE ? 'fim' : 'anda'; s = sDeTempo(Math.min(tt, RIDE - 1e-3)); }
+    const q = poe(trMeu.pux, s); const vv = pe.fase === 'anda' ? q.v : v; trMeu.cs.forEach((c, i) => poe(c, s - 2.9 - i * CAR)); trMeu.s = s; trMeu.v = vv; trMeu.pux.userData.cab.rotation.z = Math.sin(t * 3) * .05; }
   const tauDe = k => (((Date.now() / 1000) + k * CICLO / 2) % CICLO + CICLO) % CICLO;
   function tickTrens(dt, t) { for (const tr of trens) { tr.tau = tauDe(tr.k); tr.s = tr.tau < PARADA ? 0 : sDeTempo(tr.tau - PARADA); const q = poe(tr.pux, tr.s); tr.v = tr.tau < PARADA ? 0 : q.v;
       tr.cs.forEach((c, i) => poe(c, tr.s - 2.9 - i * CAR));
-      const gal = Math.min(1, tr.v / 8); tr.pux.userData.renas.forEach((r, i) => { r.position.y = .12 + Math.abs(Math.sin(t * (6 + tr.v * .3) + i * 1.3)) * .16 * gal; r.rotation.z = Math.sin(t * (6 + tr.v * .3) + i) * .12 * gal; if (r.userData.cab) r.userData.cab.rotation.z = Math.sin(t * 4 + i) * .15; }); } }
+      const gal = Math.min(1, tr.v / 8); tr.pux.userData.cab.rotation.z = Math.sin(t * 3 + tr.k) * .06 * (1 - gal * .5); tr.g.visible = !(passeio && passeio.tipo === 'mr'); }
+    tickMeu(dt, t); }
   matCor.map.offset.y = 0;
 
   /* ================= 🎡 Roda-Gigante ================= */
@@ -156,9 +192,13 @@ export function criaParque(P) {
     /* lâmpadas nos aros e raios */
     const pts = []; for (const x of [-2.75, 2.75]) { for (let k = 0; k < 144; k++) { const a = k / 144 * Math.PI * 2; pts.push(V(x, Math.sin(a) * RR, Math.cos(a) * RR)); } for (let k = 0; k < 32; k++) { const a = k / 32 * Math.PI * 2; for (let j = 1; j <= 6; j++) { const r = 2.4 + (RR - 4.8) * j / 6; pts.push(V(x * .97, Math.sin(a) * r, Math.cos(a) * r)); } } }
     const im = new T.InstancedMesh(new T.SphereGeometry(.12, 6, 5), new T.MeshBasicMaterial({ color: '#fff', toneMapped: false }), pts.length), o = new T.Object3D(); pts.forEach((p, i) => { o.position.copy(p); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, new T.Color('#ffd27a')); }); rotor.add(im); roda.userData.lamp = { im, pts };
+    /* luzinhas de Natal nos aros e nos raios (giram junto com a roda) */
+    if (P.mg) { const L2 = [], Q = P.mg.QUENTE; for (const x of [-2.62, 2.62]) { for (const r of [RR + .32, RR - 2.72]) { const n = Math.round(2 * Math.PI * r / .42); for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2; L2.push([x, Math.sin(a) * r, Math.cos(a) * r, Q[k % 4], 2.6]); } }
+        for (let k = 0; k < 32; k++) { const a = k / 32 * Math.PI * 2; for (let r = 2.6; r < RR - 2.6; r += .55) L2.push([x * .55 + (x - x * .55) * (r - 2.2) / (RR - 4.6), Math.sin(a) * r, Math.cos(a) * r, k % 4 === 0 ? '#ff5a3a' : Q[(r * 2 | 0) % 4], 2.2]); } }
+      P.mg.pontosEm(rotor, L2, .34); }
     /* pernas em A dos dois lados */
     const pernas = []; for (const x of [-4.2, 4.2]) { for (const z of [-17, 17]) pernas.push([V(x * 2.3, -RC.y, z), V(x, 0, 0), .55]); for (let h = 6; h < 14; h += 6) { const k = h / RC.y, zz = 17 * (1 - k), xx = x * 2.3 + (x - x * 2.3) * k; pernas.push([V(xx, -RC.y + h, -zz), V(xx, -RC.y + h, zz), .3]); } }
-    roda.add(barrasMesh(pernas, M('#2a2e3a', { metalness: .6, roughness: .4 }), true));
+    roda.add(barrasMesh(pernas, M('#2a2e3a', { metalness: .6, roughness: .4 }), true)); if (P.mg) for (const [a, b] of pernas.slice(0, 2).concat(pernas.slice(4, 6))) P.mg.linha(a.clone().add(RC), b.clone().add(RC), .45);
     for (const x of [-9.6, 9.6]) for (const z of [-17, 17]) solidos.push({ x: RC.x + x, z: RC.z + z, r: .8 });
     /* plataforma de embarque e placa */
     add(new T.BoxGeometry(7, .3, 6), M('#6b4528'), RC.x + 6, .15, RC.z, parque);
@@ -175,7 +215,7 @@ export function criaParque(P) {
     gondolas.push({ i, g, cab }); }
   const angRoda = () => (Date.now() / 1000) / VOLTA * Math.PI * 2;
   function tickRoda(dt, t) { const th = angRoda(); rotor.rotation.x = th; for (const G2 of gondolas) { const a = G2.i / NG * Math.PI * 2 - th; G2.g.position.set(RC.x, RC.y + Math.sin(a) * RR - 3.9, RC.z + Math.cos(a) * RR); G2.cab.rotation.x = Math.sin(t * .9 + G2.i) * .025; G2.a = a; }
-    const L2 = roda.userData.lamp, c = new T.Color(); if ((t * 30 | 0) % 2 === 0) { for (let k = 0; k < L2.pts.length; k++) { const h = ((k / 37) + t * .12) % 1; c.setHSL(h, .9, .62 + .2 * Math.sin(t * 3 + k * .3)); L2.im.setColorAt(k, c); } L2.im.instanceColor.needsUpdate = true; } }
+    const L2 = roda.userData.lamp, c = new T.Color(); if ((t * 30 | 0) % 2 === 0) { for (let k = 0; k < L2.pts.length; k++) { c.set(['#ffcf7a', '#ffb347', '#ff6a3a', '#fff2d8'][k % 4]).multiplyScalar(Math.sin(k * .31 - t * 4) > 0 ? 1.4 : .45); L2.im.setColorAt(k, c); } L2.im.instanceColor.needsUpdate = true; } }
   /* gôndola mais perto do chão agora */
   const gondolaDeBaixo = () => { const th = angRoda(); let i = Math.round((-Math.PI / 2 + th) / (Math.PI * 2) * NG) % NG; return (i + NG) % NG; };
 
@@ -230,7 +270,7 @@ export function criaParque(P) {
     rotulo('⛰️ Serras Geladas', -420, 120, -260);
     rotulo('🌙 a Lua (Mooncraft)', -180, 236, -420);
     rotulo('🎄 Vila do Natal', 0, 34, 0); }
-  function tickLonge(dt, t) { const alto = cam.position.y > 16; longe.visible = alto; if (!alto) return; for (const s of rotulos) s.visible = passeio && passeio.tipo === 'rg';
+  function tickLonge(dt, t) { if (P.morros) P.morros.visible = !(passeio && passeio.tipo === 'mr' && cam.position.y > 9); const alto = cam.position.y > 16 && !(passeio && passeio.tipo === 'mr'); longe.visible = alto; if (!alto) return; for (const s of rotulos) s.visible = false;
     longe.userData.farol.rotation.y = t * .8; longe.userData.balao.position.y = 58 + Math.sin(t * .4) * 3;
     for (const c of longe.userData.cabos) c.cb.forEach((m, k) => { const f = ((t * .012 + k / 4) % 1); m.position.lerpVectors(c.a, c.b, f); m.position.y -= Math.sin(f * Math.PI) * 6; }); }
 
@@ -248,40 +288,56 @@ export function criaParque(P) {
   const meuAssento = () => { const nomes = [usuario, ...Object.keys(outros)].sort(); return Math.max(0, nomes.indexOf(usuario)) % ASSENTOS.length; };
   function mostraHud(html) { hud.innerHTML = html; hud.style.display = html ? 'flex' : 'none'; }
   function comeca(tipo, extra) { audio(); passeio = Object.assign({ tipo, vista: 'dentro', t0: performance.now(), tiro: 0, cineT: 0 }, extra); raiz.classList.add('nt-andando'); fogBase = fogBase ?? cena.fog.density; camO.yaw = 0; camO.pitch = .2; }
-  function termina(px, pz, yaw) { flash(1, 260); setTimeout(() => { passeio = null; raiz.classList.remove('nt-andando'); mostraHud(''); velEl.style.opacity = 0; binoEl.style.display = 'none'; cam.fov = 62; cam.up.set(0, 1, 0); cam.updateProjectionMatrix();
+  function termina(px, pz, yaw) { flash(1, 260); setTimeout(() => { passeio = null; raiz.classList.remove('nt-andando'); mostraHud(''); velEl.style.opacity = 0; binoEl.style.display = 'none'; gondolas.forEach(G3 => { G3.cab.visible = true; }); expo(0); cam.fov = 62; cam.up.set(0, 1, 0); cam.updateProjectionMatrix();
       if (fogBase != null) cena.fog.density = fogBase; fogBase = null; euB.g.visible = !camO.prim; euG.quaternion.identity(); eu.x = px; eu.z = pz; eu.y = 0; eu.vx = eu.vz = 0; eu.yaw = yaw; camO.yaw = yaw; camO.pitch = .2; camO.dReal = null; vol(vento, 0); vol(ronco, 0); flash(0, 500); }, 260); }
   /* montanha-russa */
-  function filaMR() { if (passeio) return; comeca('fila'); passeio.ass = meuAssento(); mostraHud('<span class="nt-fila">🎢 Esperando o trenó…</span><button class="v" data-p="sair">Sair da fila</button>'); dica('🦌 Espere o trenó parar na estação. Você vai sentar no carrinho!', 4500); }
-  function embarca(tr) { flash(1, 200); setTimeout(() => flash(0, 450), 220); passeio.tipo = 'mr'; passeio.tr = tr; passeio.ciclo = Math.floor(((Date.now() / 1000) + tr.k * CICLO / 2) / CICLO); passeio.partiu = false; sino(880, .2, .04); setTimeout(() => sino(1175, .3, .04), 120);
-    hudMR(); dica('🦌 Segure firme! Arraste a tela para olhar em volta.', 4500); }
-  function hudMR() { mostraHud(`<button data-p="vista">📷 ${({ dentro: 'Dentro', fora: 'Por fora', cinema: 'Câmeras' })[passeio.vista]}</button><span class="nt-vinfo">🎢</span><button class="v" data-p="sair" ${passeio.tr && passeio.tr.tau > PARADA - .5 ? 'disabled' : ''}>Descer</button>`); }
+  function filaMR() { if (passeio) return; comeca('mr', { t0: performance.now(), ass: 0, fase: 'chega' }); hudMR(); sino(880, .2, .04); dica('🦌 Olha o trenó chegando na estação!', 2600); }
+  function hudMR() { mostraHud(`<button data-p="vista">📷 ${({ dentro: 'Dentro', fora: 'Por fora', cinema: 'Câmeras' })[passeio.vista]}</button><span class="nt-vinfo">🎢</span><button class="v" data-p="sair">Descer</button>`); }
   /* roda-gigante */
-  function entraRoda() { if (passeio) return; const i = gondolaDeBaixo(); comeca('rg', { g: gondolas[i], th0: angRoda(), mais: false }); flash(1, 200); setTimeout(() => flash(0, 450), 220); camO.yaw = Math.PI / 2; camO.pitch = .35; hudRG(); sino(784, .3, .04);
+  function entraRoda() { if (passeio) return; const i = gondolaDeBaixo(); comeca('rg', { g: gondolas[i], th0: angRoda(), mais: false }); flash(1, 200); setTimeout(() => flash(0, 450), 220); camO.yaw = .5; camO.pitch = .3; hudRG(); sino(784, .3, .04);
     dica('🎡 Lá de cima dá para ver o Bastiland inteiro! Arraste para olhar em volta.', 5500); }
-  function hudRG() { const pe = passeio; mostraHud(`<button data-p="vista">📷 ${({ dentro: 'Dentro', fora: 'Por fora', cinema: 'De longe' })[pe.vista]}</button><button data-p="bino">🔭 ${pe.bino ? 'Normal' : 'Binóculo'}</button><span class="nt-vinfo">🎡</span><button data-p="mais">${pe.mais ? '✔ Mais uma volta' : '🔁 Mais uma volta'}</button><button class="v" data-p="sair">Descer</button>`); }
+  function hudRG() { const pe = passeio; mostraHud(`<button data-p="vista">📷 ${({ dentro: 'Dentro', fora: 'Por fora', cinema: 'De longe' })[pe.vista]}</button><button data-p="bino">🔭 ${pe.bino ? ['', 'Zoom 3x', 'Zoom 6x', 'Zoom 12x'][pe.bino] : 'Binóculo'}</button><span class="nt-vinfo">🎡</span><button data-p="mais">${pe.mais ? '✔ Mais uma volta' : '🔁 Mais uma volta'}</button><button class="v" data-p="sair">Descer</button>`); }
   hud.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !passeio) return; e.stopPropagation(); const k = b.dataset.p; tone(700, .05, 'triangle', .03);
-    if (k === 'sair') { if (passeio.tipo === 'fila') { termina(eu.x, eu.z, eu.yaw); return; } if (passeio.tipo === 'mr') { if (passeio.tr.tau < PARADA - .5) termina(-56.2, 12, Math.PI / 2); return; } if (passeio.tipo === 'rg') { if (Math.sin(passeio.g.a) < -.95) termina(RC.x + 11, RC.z + 1, -Math.PI / 2); else { passeio.desce = true; dica('⬇ Você desce quando a cabine chegar lá embaixo.', 3500); } } return; }
+    if (k === 'sair') { if (passeio.tipo === 'fila') { termina(eu.x, eu.z, eu.yaw); return; } if (passeio.tipo === 'mr') { if (passeio.fase !== 'anda') termina(-56.2, 12, Math.PI / 2); return; } if (passeio.tipo === 'torre') { termina(TOR.x + 4.2, TOR.z, Math.PI / 2); return; } if (passeio.tipo === 'rg') { if (Math.sin(passeio.g.a) < -.95) termina(RC.x + 11, RC.z + 1, -Math.PI / 2); else { passeio.desce = true; dica('⬇ Você desce quando a cabine chegar lá embaixo.', 3500); } } return; }
     if (k === 'vista') { const ord = ['dentro', 'fora', 'cinema']; passeio.vista = ord[(ord.indexOf(passeio.vista) + 1) % 3]; passeio.cineT = 0; passeio.tiro = -1; passeio.tipo === 'mr' ? hudMR() : hudRG(); }
-    if (k === 'bino') { passeio.bino = !passeio.bino; hudRG(); }
+    if (k === 'bino') { passeio.bino = ((passeio.bino || 0) + 1) % 4; if (passeio.bino) { passeio.vista = 'dentro'; binoDesenha(); } passeio.tipo === 'torre' ? hudTorre() : hudRG(); }
     if (k === 'mais') { passeio.mais = !passeio.mais; hudRG(); } });
   hud.addEventListener('pointerdown', e => e.stopPropagation());
   acoes.push({ id: 'mr', p: () => ({ x: -56.5, z: 13 }), r: 4.5, txt: '🎢 Andar no Trenó Relâmpago', ok: () => !passeio && !P.dentro(), faz: filaMR },
     { id: 'rg', p: () => ({ x: RC.x + 11, z: RC.z }), r: 4.5, txt: '🎡 Andar na roda-gigante', ok: () => !passeio && !P.dentro(), faz: entraRoda });
 
+  /* torre do sino: sobe a escada e olha a vila lá de cima (girando a cabeça, como no balão) */
+  const TOR = P.TOR;
+  function entraTorre() { if (passeio || !TOR) return; comeca('torre', {}); flash(1, 200); setTimeout(() => flash(0, 450), 220); camO.yaw = .82; camO.pitch = .4; hudTorre(); sino(988, .3, .04); setTimeout(() => sino(1318, .4, .03), 200);
+    dica('🔔 Você está no alto da Torre do Sino! Arraste a tela para olhar em volta.', 5000); }
+  function hudTorre() { const pe = passeio; mostraHud(`<button data-p="bino">🔭 ${pe.bino ? ['', 'Zoom 3x', 'Zoom 6x', 'Zoom 12x'][pe.bino] : 'Binóculo'}</button><span class="nt-vinfo">🔔 18 m</span><button class="v" data-p="sair">Descer</button>`); }
+  function quadroTorre(dt, t) { const pe = passeio; euB.g.visible = false; eu.x = TOR.x + 3.9; eu.z = TOR.z; eu.y = 0; euG.position.set(TOR.x, 16.5, TOR.z);
+    const olho = _l.set(TOR.x + 3.4, 18.3, TOR.z + 3.4); cam.position.copy(olho); cam.up.set(0, 1, 0); const yaw = camO.yaw, pit = Math.max(-1.2, Math.min(1.1, -(camO.pitch - .2) * 1.2));
+    cam.lookAt(olho.x + Math.sin(yaw) * Math.cos(pit), olho.y + Math.sin(pit), olho.z + Math.cos(yaw) * Math.cos(pit)); cam.fov = pe.bino ? [66, 22, 11, 5.5][pe.bino] : 68; cam.updateProjectionMatrix();
+    binoEl.style.display = pe.bino ? 'block' : 'none'; expo(pe.bino); }
+  if (TOR) { acoes.push({ id: 'subir-torre', p: () => ({ x: TOR.x + 4, z: TOR.z }), r: 2.4, txt: '🔔 Subir na Torre do Sino', ok: () => !passeio && !P.dentro(), faz: entraTorre });
+    const pl = placa('🔔 SUBIR NA TORRE', 2.6, .5, '#7a1222'); pl.position.set(TOR.x + 3.12, 2.9, TOR.z); pl.rotation.y = Math.PI / 2; parque.add(pl);
+    add(new T.BoxGeometry(.12, 2.4, 1.3), M('#3a1a10'), TOR.x + 3.06, 1.2, TOR.z, parque); }
   /* câmera e assento em cada quadro */
   const _qs = novoQ(), _c = V(), _l = V(), _o = V(), _tmp = V(), _mx = new T.Matrix4();
   const CINE_MR = []; for (let k = 0; k < 9; k++) { const s = (k + .4) / 9 * LEN; quadro(s, _qs); const fora = V(_qs.l.x, 0, _qs.l.z).normalize().multiplyScalar(k % 2 ? 13 : -13); CINE_MR.push(V(_qs.p.x + fora.x, Math.max(2, _qs.p.y * .5 + 1.6), _qs.p.z + fora.z)); }
   function olhaLivre(base, cima, lado) { const yo = Math.max(-2.4, Math.min(2.4, camO.yaw)), po = Math.max(-.9, Math.min(.9, camO.pitch - .2)); _o.copy(base).applyAxisAngle(cima, yo); const ld = _tmp.crossVectors(_o, cima).normalize(); _o.applyAxisAngle(ld, -po); return _o; }
-  function quadroMR(dt, t) { const pe = passeio, tr = pe.tr, A = ASSENTOS[pe.ass], sC = tr.s - 2.9 - A.c * CAR, q = quadro(sC, _qs);
-    const ciclo = Math.floor(((Date.now() / 1000) + tr.k * CICLO / 2) / CICLO); if (tr.tau >= PARADA) pe.partiu = true; if (ciclo !== pe.ciclo && pe.partiu) { termina(-56.2, 12, Math.PI / 2); legenda('🎉 Que viagem! Quer ir de novo?'); setTimeout(() => legenda(''), 2600); return; }
-    const sede = _c.copy(q.p).addScaledVector(q.u, .62).addScaledVector(q.l, A.l).addScaledVector(q.f, -.4);
+  function quadroMR(dt, t) { const pe = passeio, tr = trMeu, A = ASSENTOS[0], info = hud.querySelector('.nt-vinfo');
+    if (pe.fase === 'fim') { termina(-56.2, 12, Math.PI / 2); legenda('🎉 Que viagem! Quer ir de novo?'); setTimeout(() => legenda(''), 2600); return; }
+    const bt = hud.querySelector('[data-p="sair"]'); if (bt) bt.disabled = pe.fase === 'anda';
+    if (pe.fase === 'chega') { /* a criança espera na plataforma e vê o trenó chegando */
+      euB.g.visible = true; eu.x = -57.4; eu.z = 13; eu.y = .5; euG.position.set(-57.4, .5, 13); euG.quaternion.setFromAxisAngle(Y, -Math.PI / 2);
+      cam.up.set(0, 1, 0); cam.position.set(-52.2, 3.4, 21.5); const fq = quadro(tr.s, novoQ()); cam.lookAt(fq.p.x * .5 - 57.4 * .5, 1.2, fq.p.z * .5 + 13 * .5); cam.fov = 60; cam.updateProjectionMatrix(); velEl.style.opacity = 0;
+      if (info) info.textContent = '🦌 O trenó está chegando…'; return; }
+    if (!pe.sentou) { pe.sentou = true; flash(1, 160); setTimeout(() => flash(0, 380), 170); sino(1175, .3, .04); dica('🦌 Segure firme! Arraste a tela para olhar em volta.', 3500); }
+    const sC = tr.s - 2.9 - A.c * CAR, q = quadro(sC, _qs);
+    const sede = _c.copy(q.p).addScaledVector(q.u, P.sentado ? .78 : .3).addScaledVector(q.l, A.l).addScaledVector(q.f, -.4);
     eu.x = sede.x; eu.z = sede.z; eu.y = sede.y; euG.position.copy(sede); _mx.makeBasis(q.l, q.u, q.f); euG.quaternion.setFromRotationMatrix(_mx); euG.rotateY(Math.PI);
-    const v = tr.v, kmh = Math.round(v * 3.6), noLift = q.i >= iL0 && q.i < iL1 && tr.tau >= PARADA;
-    const info = hud.querySelector('.nt-vinfo'); if (info) info.textContent = tr.tau < PARADA ? `🚦 Partida em ${Math.ceil(PARADA - tr.tau)}s` : noLift ? `⛓️ Subindo… ${Math.round(q.p.y)} m` : `💨 ${kmh} km/h`;
-    const bt = hud.querySelector('[data-p="sair"]'); if (bt) bt.disabled = tr.tau >= PARADA - .5;
+    const v = tr.v, kmh = Math.round(v * 3.6), noLift = q.i >= iL0 && q.i < iL1 && pe.fase === 'anda';
+    if (info) info.textContent = pe.fase === 'pronto' ? '🚦 Segure firme…' : noLift ? `⛓️ Subindo… ${Math.round(q.p.y)} m` : `💨 ${kmh} km/h`;
     if (pe.vista === 'dentro') { euB.g.visible = false; const olho = _l.copy(sede).addScaledVector(q.u, 1.2); const tremor = Math.min(1, v / 26) * (.025 + .02 * Math.sin(t * 37)); olho.x += (Math.random() - .5) * tremor; olho.y += (Math.random() - .5) * tremor; olho.z += (Math.random() - .5) * tremor;
       cam.position.copy(olho); cam.up.copy(q.u); const dir = olhaLivre(q.f.clone().addScaledVector(q.u, -.08).normalize(), q.u, q.l); cam.lookAt(_tmp.copy(olho).add(dir)); cam.fov = 70 + Math.min(22, v * .8); }
-    else if (pe.vista === 'fora') { euB.g.visible = true; cam.up.set(0, 1, 0); const centro = quadro(tr.s - 6, novoQ()); const alvo = _l.copy(centro.p).addScaledVector(centro.f, -10).addScaledVector(Y, 4.5).addScaledVector(centro.l, 2.5); if (alvo.y < 1.5) alvo.y = 1.5;
+    else if (pe.vista === 'fora') { euB.g.visible = true; cam.up.set(0, 1, 0); const centro = quadro(tr.s - 6, novoQ()); const alvo = _l.copy(centro.p).addScaledVector(centro.f, -9).addScaledVector(Y, 6).addScaledVector(centro.l, 9); if (alvo.y < 2.5) alvo.y = 2.5;
       cam.position.lerp(alvo, pe.tiro < 0 ? 1 : 1 - Math.exp(-dt * 4)); pe.tiro = 1; cam.lookAt(centro.p.x, centro.p.y + 1, centro.p.z); cam.fov = 62 + Math.min(12, v * .4); }
     else { euB.g.visible = true; cam.up.set(0, 1, 0); pe.cineT -= dt; const centro = quadro(tr.s - 6, novoQ()).p; if (pe.cineT <= 0 || pe.tiro < 0) { let b = 0, bd = 1e9; CINE_MR.forEach((c, i) => { const d = c.distanceTo(centro); if (d < bd) { bd = d; b = i; } }); if (b !== pe.cine || pe.tiro < 0) { pe.cine = b; pe.cineT = 3.5; } pe.tiro = 1; }
       cam.position.copy(CINE_MR[pe.cine]); cam.lookAt(centro.x, centro.y + .8, centro.z); const d = cam.position.distanceTo(centro); cam.fov = Math.max(18, Math.min(70, 2 * Math.atan(9 / d) * 180 / Math.PI)); }
@@ -293,17 +349,18 @@ export function criaParque(P) {
     if (q.i === iL1 + 8 && !pe.grito) { pe.grito = 1; legenda('😱 Lá vamos nós!'); setTimeout(() => legenda(''), 1800); } }
   function quadroRG(dt, t) { const pe = passeio, G2 = pe.g, gp = G2.g.position, a = G2.a; const volta = ((angRoda() - pe.th0) / (Math.PI * 2));
     const pertoChao = Math.sin(a) < -.97; if (volta > .9 && pertoChao) { if (pe.mais && !pe.desce) { pe.th0 = angRoda(); pe.mais = false; hudRG(); dica('🎡 Mais uma volta!', 2500); } else { termina(RC.x + 11, RC.z + 1, -Math.PI / 2); return; } } else if (pe.desce && pertoChao && volta > .05) { termina(RC.x + 11, RC.z + 1, -Math.PI / 2); return; }
-    const piso = _c.copy(gp); eu.x = piso.x + .4; eu.z = piso.z; eu.y = piso.y + .1; euG.position.set(piso.x + .5, piso.y + .45, piso.z); euG.quaternion.setFromAxisAngle(Y, Math.PI / 2 + Math.PI);
+    const piso = _c.copy(gp); eu.x = piso.x + .4; eu.z = piso.z; eu.y = piso.y + .1; euG.position.set(piso.x + .5, piso.y + (P.sentado ? .72 : .45), piso.z); euG.quaternion.setFromAxisAngle(Y, Math.PI / 2 + Math.PI);
     const alt = Math.round(gp.y); const info = hud.querySelector('.nt-vinfo'); if (info) info.textContent = `⬆ ${alt} m`;
     cam.up.set(0, 1, 0);
     if (pe.vista === 'dentro') { euB.g.visible = false; const olho = _l.set(piso.x - .2, piso.y + 1.35, piso.z); cam.position.copy(olho); const yaw = camO.yaw, pit = Math.max(-1.1, Math.min(1.1, -(camO.pitch - .2) * 1.2));
-      cam.lookAt(olho.x + Math.sin(yaw) * Math.cos(pit), olho.y + Math.sin(pit), olho.z + Math.cos(yaw) * Math.cos(pit)); cam.fov = pe.bino ? 18 : 66; }
+      cam.lookAt(olho.x + Math.sin(yaw) * Math.cos(pit), olho.y + Math.sin(pit), olho.z + Math.cos(yaw) * Math.cos(pit)); cam.fov = pe.bino ? [66, 22, 11, 5.5][pe.bino] : 66; }
     else if (pe.vista === 'fora') { euB.g.visible = true; const ang = t * .12, alvo = _o.set(gp.x + 14 * Math.cos(ang), gp.y + 1 + Math.sin(t * .2) * 2, gp.z + 14 * Math.sin(ang)); cam.position.lerp(alvo, pe.tiro < 0 ? 1 : 1 - Math.exp(-dt * 3)); pe.tiro = 1; cam.lookAt(gp.x, gp.y + 1.2, gp.z); cam.fov = pe.bino ? 24 : 60; }
     else { euB.g.visible = true; cam.position.set(RC.x - 26, 10, RC.z + 78); cam.lookAt(RC.x, RC.y - 2, RC.z); cam.fov = pe.bino ? 22 : 52; }
-    cam.updateProjectionMatrix(); binoEl.style.display = pe.bino && pe.vista === 'dentro' ? 'block' : 'none';
+    cam.updateProjectionMatrix(); binoEl.style.display = pe.bino && pe.vista === 'dentro' ? 'block' : 'none'; G2.cab.visible = !(pe.bino && pe.vista === 'dentro'); expo(pe.bino);
     if ((t * .25 | 0) !== pe.rang && Math.random() < .3) { pe.rang = t * .25 | 0; tone(180 + Math.random() * 40, .3, 'sine', .006); } }
   /* neblina mais fina lá no alto, para ver longe */
-  function neblina(dt) { if (!passeio || passeio.tipo === 'fila') return; const k = Math.max(0, Math.min(1, (cam.position.y - 5) / 26)); const alvo = (fogBase || .0135) * (1 - k) * (1 - k) + .0007 * k; cena.fog.density += (alvo - cena.fog.density) * Math.min(1, dt * 2); }
+  const EXPO0 = R.toneMappingExposure; function expo(b) { R.toneMappingExposure = EXPO0 * (b ? 1.45 : 1); }
+  function neblina(dt) { if (!passeio || passeio.tipo === 'fila') return; const k = Math.max(0, Math.min(1, (cam.position.y - 5) / 26)); const alvo = passeio.bino ? .00012 : (fogBase || .0135) * (1 - k) * (1 - k) + .0007 * k; cena.fog.density += (alvo - cena.fog.density) * Math.min(1, dt * 2); }
 
   /* ================= 🪞 Casa dos Espelhos ================= */
   const CE = { x: -68, z: -44 };
@@ -323,8 +380,8 @@ export function criaParque(P) {
   L.porta = { x: CE.x + 7.4, z: CE.z, gx: 1, gz: 0 };
   const cx = i => -W / 2 + CEL * (i + .5), cz = j => -D / 2 + CEL * (j + .5);
   L.spawn = { x: cx(0), z: D / 2 - 1.1, yaw: 0 }; L.saiPos = { x: cx(0), z: D / 2 - .7 };
-  L.estacao = { x: cx(NC - 1), z: -D / 2 + .9, txt: '🎉 Você achou a saída!', faz: () => saidaEspelhos() };
-  L.dica = '🪞 Ache a saída do labirinto de espelhos! Cuidado: alguns são de vidro.';
+  L.estacao = null; L.fim = { x: cx(NC - 1), z: -D / 2 + .9 };
+  L.dica = '🪞 Ache a porta verde de SAÍDA lá no fundo do labirinto! Alguns espelhos são de vidro.';
   acoes.push({ id: 'porta-espelhos', p: () => L.porta, r: 2.6, txt: '🚪 Entrar: Casa dos Espelhos', ok: () => !P.dentro() && !passeio, faz: () => P.entra(L) });
   const espelhos = []; let pool = [], rtTam = 0, cubo = null, fallback = null, cronT0 = 0;
   const VERT = 'uniform mat4 textureMatrix; varying vec4 vUv; varying vec2 vLoc; void main(){ vUv = textureMatrix * vec4(position, 1.0); vLoc = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
@@ -347,7 +404,7 @@ export function criaParque(P) {
     const pilha = [[0, NR - 1]]; visto.add('0,' + (NR - 1));
     while (pilha.length) { const [i, j] = pilha[pilha.length - 1]; const viz = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [i + a, j + b]).filter(([a, b]) => a >= 0 && b >= 0 && a < NC && b < NR && !visto.has(a + ',' + b));
       if (!viz.length) { pilha.pop(); continue; } const [a, b] = viz[Math.floor(r() * viz.length)]; abre(i, j, a, b); visto.add(a + ',' + b); pilha.push([a, b]); }
-    for (let k = 0; k < 7; k++) { const i = Math.floor(r() * (NC - 1)), j = Math.floor(r() * NR); abre(i, j, i + 1, j); }
+    for (let k = 0; k < 2; k++) { const i = Math.floor(r() * (NC - 1)), j = Math.floor(r() * NR); abre(i, j, i + 1, j); }
     const paredes = []; /* [x, z, rotY, interna] */
     for (let i = 0; i < NC; i++) for (let j = 0; j < NR; j++) { if (i < NC - 1 && !aberto.has(K(i, j, i + 1, j))) paredes.push([cx(i) + CEL / 2, cz(j), Math.PI / 2, true]); if (j < NR - 1 && !aberto.has(K(i, j, i, j + 1))) paredes.push([cx(i), cz(j) + CEL / 2, 0, true]); }
     for (let i = 0; i < NC; i++) { paredes.push([cx(i), -D / 2, 0, false, 1]); paredes.push([cx(i), D / 2, 0, false, -1]); } for (let j = 0; j < NR; j++) { paredes.push([-W / 2, cz(j), Math.PI / 2, false, 1]); paredes.push([W / 2, cz(j), Math.PI / 2, false, -1]); }
@@ -393,12 +450,12 @@ export function criaParque(P) {
     const livres = pool.filter(rt => !espelhos.some(e => e.rt === rt));
     for (const e of escolhidos) if (!e.rt) { e.rt = livres.pop(); e.mat.uniforms.tDiffuse.value = e.rt.texture; e.m.material = e.mat; }
     for (const e of escolhidos) renderEspelho(e); }
-  L.aoEntrar = () => { cena.fog.color.set('#120a22'); cena.fog.density = .028; hemi.color.set('#d8c8ff'); hemi.groundColor.set('#2a1a40'); hemi.intensity = .9; P.luzInt.color.set('#efe4ff'); P.luzInt.intensity = 26;
+  L.aoEntrar = () => { L.saindo = false; cena.fog.color.set('#120a22'); cena.fog.density = .028; hemi.color.set('#d8c8ff'); hemi.groundColor.set('#2a1a40'); hemi.intensity = .9; P.luzInt.color.set('#efe4ff'); P.luzInt.intensity = 26;
     L.primAntes = camO.prim; camO.prim = true; euB.g.visible = true; cam.layers.disable(1); cam.fov = 70; cam.updateProjectionMatrix(); cronT0 = performance.now(); cronEl.style.display = 'block';
     const cc = L.g.userData.cc; if (cc) { L.g.updateMatrixWorld(); cc.update(R, cena); } };
   L.aoSair = () => { camO.prim = !!L.primAntes; euB.g.visible = !camO.prim; cam.layers.enable(1); cronEl.style.display = 'none'; for (const e of espelhos) { e.rt = null; e.m.material = fallback; } };
   function saidaEspelhos() { const s = (performance.now() - cronT0) / 1000, rec = +(localStorage.getItem('natal_espelhos_' + usuario) || 0); const novo = !rec || s < rec; if (novo) try { localStorage.setItem('natal_espelhos_' + usuario, s.toFixed(1)); } catch (e) {}
-    ganha('doce'); legenda(`🎉 Você saiu do labirinto em ${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}!${novo ? ' Seu recorde! 🏆' : ''}`); setTimeout(() => legenda(''), 4200); P.sai(); }
+    ganha('doce'); const tempo = `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`; P.sai(); sino(1046, .3, .04); setTimeout(() => sino(1318, .4, .04), 160); setTimeout(() => P.fala && P.fala([{ q: '🪞 Casa dos Espelhos', t: `Parabéns! Você achou a porta de <b>SAÍDA</b> do labirinto em <b>${tempo}</b>!${novo ? ' É o seu recorde! 🏆' : ''}<br>Ganhou um doce 🍭` }]), 700); }
 
   /* avatar visível nos espelhos mesmo quando a câmera está nos olhos */
   euB.g.traverse(o => o.layers.set(1)); cam.layers.enable(1); luar.shadow.camera.layers.enable(1);
@@ -407,16 +464,15 @@ export function criaParque(P) {
   function tick(dt, t) { tickTrens(dt, t); tickRoda(dt, t); tickLonge(dt, t); matCor.map.offset.y -= dt * 3.8 / 2;
     if ((t * 20 | 0) % 2 === 0) { const c = new T.Color(); for (let k = 0; k < NLZ; k++) { const on = Math.sin(k * .45 - t * 7) > -.2; c.copy(baseLz[k]).multiplyScalar(on ? 1.25 : .25); luzes.setColorAt(k, c); } luzes.instanceColor.needsUpdate = true; }
     const ce = parque.userData.ce; ce.userData.bulbos.forEach((b, k) => { b.material.opacity = ((k + (t * 8 | 0)) % 3 === 0) ? .95 : .25; });
+    if (P.dentro() === L && L.fim && Math.hypot(eu.x - (L.x + L.fim.x), eu.z - (L.z + L.fim.z)) < 1.1 && !L.saindo) { L.saindo = true; saidaEspelhos(); }
     if (P.dentro() === L) { const s = (performance.now() - cronT0) / 1000; cronEl.textContent = `⏱️ ${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`; }
     /* ronco dos trenós passando perto de quem está a pé */
     if (!passeio && AC) { let melhor = 0; for (const tr of trens) { const d = tr.pux.position.distanceTo(cam.position); melhor = Math.max(melhor, tr.v / 25 * Math.max(0, 1 - d / 45)); } vol(ronco, melhor * .4); vol(vento, 0); } }
   function quadroPasseio(dt, t) { if (!passeio) return false;
-    if (passeio.tipo === 'fila') { const info = hud.querySelector('.nt-fila'); let pronto = null; for (const tr of trens) if (tr.tau < PARADA - 1.2) pronto = tr; if (pronto) { embarca(pronto); return true; }
-      const falta = Math.min(...trens.map(tr => tr.tau < PARADA ? 0 : CICLO - tr.tau)); if (info) info.textContent = `🎢 O trenó chega em ${Math.ceil(falta)}s`; if (Math.hypot(eu.x + 56.5, eu.z - 13) > 9) { termina(eu.x, eu.z, eu.yaw); dica('Você saiu da fila da montanha-russa.', 2500); } return false; }
-    if (passeio.tipo === 'mr') quadroMR(dt, t); else if (passeio.tipo === 'rg') quadroRG(dt, t); neblina(dt); return !!passeio && passeio.tipo !== 'fila'; }
+    if (passeio.tipo === 'mr') quadroMR(dt, t); else if (passeio.tipo === 'rg') quadroRG(dt, t); else if (passeio.tipo === 'torre') quadroTorre(dt, t); neblina(dt); return !!passeio && passeio.tipo !== 'fila'; }
   /* fora do mapa redondo da vila, o parque tem a sua área */
   function limite(p) { if (p.x < -46 && p.x > -142 && p.z > -104 && p.z < 42) { p.x = Math.max(-140, p.x); p.z = Math.max(-102, Math.min(40, p.z)); return true; } return false; }
   function trocaCam() { if (!passeio || passeio.tipo === 'fila') return false; hud.querySelector('[data-p="vista"]')?.click(); return true; }
   function destroi() { pool.forEach(rt => rt.dispose()); if (cubo) cubo.dispose(); try { AC && AC.close(); } catch (e) {} }
-  return { tick, quadroPasseio, preRender, limite, trocaCam, destroi, ocupado: () => !!passeio && passeio.tipo !== 'fila', get passeio() { return passeio; }, _dbg: { TS, iL0, iL1, iB, sDeTempo, trens, gondolas, CICLO, PARADA, LEN, RIDE, VEL, filaMR, entraRoda, espelhos, L, longe, get passeio() { return passeio; } } };
+  return { tick, quadroPasseio, preRender, limite, trocaCam, destroi, ocupado: () => !!passeio && passeio.tipo !== 'fila', get sentado() { return !!passeio && ((passeio.tipo === 'mr' && passeio.fase !== 'chega') || passeio.tipo === 'rg'); }, get passeio() { return passeio; }, _dbg: { entraTorre, trMeu, binoDesenha, TS, iL0, iL1, iB, sDeTempo, trens, gondolas, CICLO, PARADA, LEN, RIDE, VEL, filaMR, entraRoda, espelhos, L, longe, get passeio() { return passeio; } } };
 }
