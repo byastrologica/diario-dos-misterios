@@ -11,7 +11,7 @@ const CSS = `.bk{position:fixed;inset:0;z-index:9000;background:#000;color:#fff;
 .bk-joy i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:#7dff9a}
 @media (pointer:coarse){.bk-joy{display:block}}
 .bk-loja{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,5,25,.6);z-index:5}
-.bk-lj{font-family:Nunito,system-ui,sans-serif;background:#fff8ec;color:#3a2050;border-radius:22px;padding:16px;width:min(460px,92vw);display:flex;flex-direction:column;gap:8px;font-weight:700}
+.bk-lj{font-family:Nunito,system-ui,sans-serif;background:#fff8ec;color:#3a2050;border-radius:22px;padding:16px;width:min(680px,94vw);max-height:calc(100svh - 24px);overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;font-weight:700}.bk-lj h3,.bk-lj p,.bk-ljb{grid-column:1/-1}@media (max-width:520px){.bk-lj{grid-template-columns:1fr}}
 .bk-lj h3{margin:0;display:flex;justify-content:space-between;gap:8px;align-items:center}.bk-lj h3 span{background:#2a1650;color:#7dfff0;border-radius:999px;padding:4px 10px;font-size:14px}.bk-lj p{margin:0;font-size:13px;color:#6a5070}
 .bk-cl{display:flex;align-items:center;gap:10px;border:3px solid var(--c);border-radius:16px;padding:8px 10px;background:#fff}.bk-cl>b{font-size:34px}.bk-cl>div{flex:1;display:flex;flex-direction:column}.bk-cl small{color:#7a6070;font-size:12px}
 .bk-lj button{border:none;border-radius:999px;padding:8px 14px;font:inherit;font-weight:900;background:#8a4dff;color:#fff;cursor:pointer}.bk-lj button:disabled{background:#cfc4d8;cursor:default}
@@ -130,7 +130,11 @@ export function abrirBunker({ T, tone = () => {}, ehToque = false, onSair, usuar
   const CLS = [{ id: 'alien', n: 'Alien', ic: '👽', preco: 50, arma: 'Arma alienígena de luz e som', cor: '#5ef2b4' },
     { id: 'ciborgue', n: 'Ciborgue', ic: '🤖', preco: 100, arma: 'Canhão de bolhas nos dois braços', cor: '#7fd8ff' },
     { id: 'feiticeiro', n: 'Feiticeiro', ic: '🧙', preco: 150, arma: 'Cajado com feitiços de luz', cor: '#c39bff' },
-    { id: 'anjo', n: 'Anjo', ic: '😇', preco: 200, arma: 'Arco de flechas de luz e asas para voar sem cansar', cor: '#ffe9a0' }];
+    { id: 'anjo', n: 'Anjo', ic: '😇', preco: 200, arma: 'Arco de flechas de luz e asas para voar sem cansar', cor: '#ffe9a0' },
+    { id: 'fazendeiro', n: 'Fazendeiro', ic: '🧑‍🌾', preco: 60, arma: 'Planta e colhe na Fazenda da Lua, onde o teto vira chão', cor: '#9fe28a' },
+    { id: 'medico', n: 'Médico', ic: '🩺', preco: 80, arma: 'Cura você e os amigos quando os ETs atacam', cor: '#ffb3d6' },
+    { id: 'cacador', n: 'Caçador de tesouros', ic: '🗺️', preco: 120, arma: 'Pá, mapa e lanterna para achar baús nos túneis', cor: '#ffcf8a' },
+    { id: 'guardiao', n: 'Guardião', ic: '🛡️', preco: 160, arma: 'Lança e escudo para proteger o Templo da Lua', cor: '#ffe27a' }];
   const lsg = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, lss = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const KT = 'lua_cristais_' + usuario, KG = 'lua_gastos_' + usuario, KC = 'lua_classes_' + usuario;
   const saldo = () => Math.max(0, (+lsg(KT, 0) || 0) - (+lsg(KG, 0) || 0));
@@ -138,7 +142,7 @@ export function abrirBunker({ T, tone = () => {}, ehToque = false, onSair, usuar
     caixa(1.3, 2.3, .7, M('#3a1f6e', { roughness: .4, metalness: .3 }), 0, 1.15, 0, maq); caixa(1.36, .16, .76, M('#ff4fd8', { emissive: '#ff2fc0', emissiveIntensity: 1.2 }), 0, 2.36, 0, maq);
     const telaL = tex(256, 320, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#12224a'); g.addColorStop(1, '#2a0f45'); x.fillStyle = g; x.fillRect(0, 0, w, h);
       x.fillStyle = '#ffe14a'; x.font = 'bold 30px sans-serif'; x.textAlign = 'center'; x.fillText('LOJA DE', w / 2, 40); x.fillText('CLASSES', w / 2, 74);
-      CLS.forEach((c, i) => { x.font = '46px "Segoe UI Emoji",sans-serif'; x.fillText(c.ic, 50, 140 + i * 66); x.fillStyle = '#fff'; x.font = 'bold 24px sans-serif'; x.textAlign = 'left'; x.fillText(c.n, 88, 132 + i * 66); x.fillStyle = '#7dfff0'; x.fillText('💎 ' + c.preco, 88, 158 + i * 66); x.fillStyle = '#ffe14a'; x.textAlign = 'center'; }); });
+      CLS.forEach((c, i) => { const cx = i < 4 ? 8 : 132, cy = 96 + (i % 4) * 56; x.textAlign = 'left'; x.font = '32px "Segoe UI Emoji",sans-serif'; x.fillText(c.ic, cx, cy + 34); x.fillStyle = '#fff'; x.font = 'bold 15px sans-serif'; x.fillText(c.n.split(' ')[0], cx + 40, cy + 22); x.fillStyle = '#7dfff0'; x.fillText('💎 ' + c.preco, cx + 40, cy + 42); x.fillStyle = '#ffe14a'; }); });
     const tl = new T.Mesh(new T.PlaneGeometry(1.05, 1.3), new T.MeshBasicMaterial({ map: telaL })); tl.position.set(0, 1.45, .36); maq.add(tl);
     caixa(.5, .08, .2, M('#2a2730'), 0, .6, .38, maq); const luzL = new T.PointLight('#ff4fd8', 3, 4, 1.5); luzL.position.set(0, 2, 1); maq.add(luzL); }
   let lojaAberta = false;
@@ -172,7 +176,7 @@ export function abrirBunker({ T, tone = () => {}, ehToque = false, onSair, usuar
   const DICAS = {
     tv: '📺 <b>Câmeras do espaço!</b> Tem alienígenas rondando a Lua... e um <b>castelo</b> com um rei de coroa 👑. A câmera 4 está vigiando o <b>gira-gira</b> do parque!',
     quadro: '🕵️ <b>Quadro de investigação:</b> fotos de alienígenas ligadas por linhas vermelhas... e <b>todas as pistas levam ao GIRA-GIRA!</b> Será que é por ele que se chega até eles?',
-    loja: ehToque ? '🛒 <b>Loja de classes!</b> Toque no botão 🛒 lá em cima para trocar diamantes 💎 da Lua por uma classe.' : '🛒 <b>Loja de classes!</b> Aperte <b>E</b> (ou o botão 🛒 lá em cima) para trocar diamantes 💎 da Lua por uma classe: 👽 Alien, 🤖 Ciborgue, 🧙 Feiticeiro ou 😇 Anjo.',
+    loja: ehToque ? '🛒 <b>Loja de classes!</b> Toque no botão 🛒 lá em cima para trocar diamantes 💎 da Lua por uma classe.' : '🛒 <b>Loja de classes!</b> Aperte <b>E</b> (ou o botão 🛒 lá em cima) para trocar diamantes 💎 da Lua por uma classe. São 8: 👽 🤖 🧙 😇 🧑‍🌾 🩺 🗺️ 🛡️',
     saida: ehToque ? '⬆ Toque no botão laranja lá em cima para subir a escada e voltar ao piquenique.' : '⬆ Aperte <b>E</b> (ou o botão lá em cima) para subir a escada e voltar ao piquenique.'
   };
   function laco(t) {
