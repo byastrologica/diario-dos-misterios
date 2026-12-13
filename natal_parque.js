@@ -325,6 +325,7 @@ export function criaParque(P) {
   L.spawn = { x: cx(0), z: D / 2 - 1.1, yaw: 0 }; L.saiPos = { x: cx(0), z: D / 2 - .7 };
   L.estacao = { x: cx(NC - 1), z: -D / 2 + .9, txt: '🎉 Você achou a saída!', faz: () => saidaEspelhos() };
   L.dica = '🪞 Ache a saída do labirinto de espelhos! Cuidado: alguns são de vidro.';
+  acoes.push({ id: 'porta-espelhos', p: () => L.porta, r: 2.6, txt: '🚪 Entrar: Casa dos Espelhos', ok: () => !P.dentro() && !passeio, faz: () => P.entra(L) });
   const espelhos = []; let pool = [], rtTam = 0, cubo = null, fallback = null, cronT0 = 0;
   const VERT = 'uniform mat4 textureMatrix; varying vec4 vUv; varying vec2 vLoc; void main(){ vUv = textureMatrix * vec4(position, 1.0); vLoc = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
   const FRAG = `uniform sampler2D tDiffuse; uniform vec3 tint; uniform float modo; uniform vec2 centro; varying vec4 vUv; varying vec2 vLoc;
