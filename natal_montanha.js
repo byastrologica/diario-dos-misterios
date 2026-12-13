@@ -505,7 +505,7 @@ export function criaMontanha(P) {
 
   function tocaMusica() {
     if (!somOn()) return;
-    try { if (!musica) { musica = new Audio('audio/montanha-encantada.mp3'); musica.loop = true; musica.preload = 'auto'; }
+    try { if (!musica) { musica = new Audio('montanha-encantada.mp3'); musica.loop = true; musica.preload = 'auto'; }
       musica.volume = 0; musica.currentTime = 0; const pr = musica.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {}
   }
   function paraMusica() { if (musica) { try { musica.pause(); } catch (e) {} } }
