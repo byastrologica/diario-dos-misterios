@@ -110,9 +110,9 @@ export function abrirNatal(ctx) {
   const cv = raiz.querySelector('canvas');
   const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
   const prQ = globalThis.prAuto ? globalThis.prAuto(R, 1.75) : (R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)), () => {});
-  R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.15;
+  R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.3;
   R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
-  const cena = new T.Scene(); cena.fog = new T.FogExp2('#24365e', .0135);
+  const cena = new T.Scene(); cena.fog = new T.FogExp2('#4a5f96', .0095);
   const cam = new T.PerspectiveCamera(62, 1, .1, 900);
   const tam = () => { const w = raiz.clientWidth, h = raiz.clientHeight; R.setSize(w, h, false); cam.aspect = w / Math.max(1, h); cam.updateProjectionMatrix(); fogosCv.width = w; fogosCv.height = h; };
   const fogosCv = $('.nt-fogos'); const ro = new ResizeObserver(tam); ro.observe(raiz);
@@ -145,7 +145,7 @@ export function abrirNatal(ctx) {
         else { x.fillStyle = '#000'; x.fillRect(cx - ww / 2, top - 4, ww * .22, hh + 4); x.fillRect(cx + ww / 2 - ww * .22, top - 4, ww * .22, hh + 4); x.fillRect(cx - 2, top - ww / 2, 4, hh + ww / 2); x.fillRect(cx - ww / 2, top + hh * .45 - 2, ww, 4); } } };
     const map = texDe(T, 256, 256, (x, w, h) => fz(x, w, h, false)), em = texDe(T, 256, 256, (x, w, h) => fz(x, w, h, true));
     repete(map); repete(em); return new T.MeshStandardMaterial({ map, emissiveMap: em, emissive: '#ffffff', emissiveIntensity: 1.25, roughness: .85 }); }
-  const fachadas = [fachada('#8e3b2c', '#5a2a22', 0), fachada('#6d3a2e', '#3e2620', 1), fachada('#9a5a3a', '#5c3a28', 0), fachada('#5e4a3e', '#3a2e28', 1)];
+  const fachadas = [fachada('#b8362c', '#6a1e18', 0), fachada('#2f7a46', '#1c4a2a', 1), fachada('#efe7d8', '#b8ae9c', 0), fachada('#c43a2e', '#6a2018', 1)];
   const telhado = M('#e9eff9', { roughness: .65 }), beiral = M('#2b2622'), pedra = M('#8d8f98', { roughness: .9 }), pedraEsc = M('#5d6170'), madeira = M('#6b4528'), dourado = M('#d7a640', { metalness: .75, roughness: .3 }), ferro = M('#1c1e24', { metalness: .6, roughness: .45 });
   const brilhoT = texDe(T, 64, 64, (x, w) => { const g = x.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.25, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, w); }, false);
   const halo = (cor, s, x, y, z, pai = cena, op = .8) => { const sp = new T.Sprite(new T.SpriteMaterial({ map: brilhoT, color: cor, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false })); sp.scale.set(s, s, 1); sp.position.set(x, y, z); pai.add(sp); return sp; };
@@ -156,12 +156,12 @@ export function abrirNatal(ctx) {
   const MGP = { T, R, cena, cam, raiz, tone, solidos, placa: (txt, w, h, fundo) => placa(txt, w, h, '#ffe9b0', fundo, new T.Group()), rotuloNome: (a, b) => rotuloNome(a, b) }; const MG = criaMagia(MGP); let semDu = 0;
 
   /* ---------- céu, lua, luzes ---------- */
-  const ceuT = texDe(T, 1024, 512, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#050a1c'); g.addColorStop(.42, '#122450'); g.addColorStop(.5, '#2a4378'); g.addColorStop(.56, '#3c5487'); g.addColorStop(1, '#3c5487'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  const ceuT = texDe(T, 1024, 512, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0c1a44'); g.addColorStop(.38, '#24448a'); g.addColorStop(.48, '#4a6aae'); g.addColorStop(.56, '#6a86c0'); g.addColorStop(1, '#6a86c0'); x.fillStyle = g; x.fillRect(0, 0, w, h);
     for (let i = 0; i < 900; i++) { const y = r0() * h * .48, a = .3 + r0() * .7; x.fillStyle = `rgba(255,255,255,${a * (1 - y / (h * .5))})`; const s = r0() < .06 ? 2 : 1; x.fillRect(r0() * w, y, s, s); } });
   const ceu = new T.Mesh(new T.SphereGeometry(600, 48, 24), new T.MeshBasicMaterial({ map: ceuT, side: T.BackSide, fog: false, depthWrite: false })); cena.add(ceu);
   const luaC = halo('#dfe8ff', 60, -180, 210, -420, cena, .9); luaC.material.fog = false; const luaD = new T.Mesh(new T.CircleGeometry(15, 40), new T.MeshBasicMaterial({ color: '#f4f6ff', fog: false })); luaD.position.set(-180, 210, -421); luaD.lookAt(0, 0, 0); cena.add(luaD);
-  const hemi = new T.HemisphereLight('#8aa3e0', '#1c2238', .75); cena.add(hemi);
-  const luar = new T.DirectionalLight('#b9cbff', 1.35); luar.position.set(-30, 50, -40); luar.castShadow = true; luar.shadow.mapSize.set(2048, 2048);
+  const hemi = new T.HemisphereLight('#c8d6ff', '#5a5470', 1.35); cena.add(hemi);
+  const luar = new T.DirectionalLight('#dfe6ff', 1.7); luar.position.set(-30, 50, -40); luar.castShadow = true; luar.shadow.mapSize.set(2048, 2048);
   Object.assign(luar.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 1, far: 140 }); luar.shadow.bias = -.0006; cena.add(luar); cena.add(luar.target);
 
   /* ---------- chão, ruas, morros e pinheiros ---------- */
@@ -170,8 +170,8 @@ export function abrirNatal(ctx) {
   rua(0, 22, 9, 40); rua(0, -8, 9, 30); rua(14, 0, 9, 22, Math.PI / 2); rua(-14, 0, 9, 22, Math.PI / 2);
   { const p = add(new T.CircleGeometry(15, 48), M('#ffffff', { map: (() => { const t = texRua.clone(); t.needsUpdate = true; t.repeat.set(3, 3); return t; })(), roughness: .95 }), 0, .025, 0, cena, false); p.rotation.x = -Math.PI / 2; p.receiveShadow = true; }
   /* morros em volta (fecham a vila) */
-  const morroM = M('#e4ebf7', { roughness: .95, flatShading: true });
-  for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, oeste = Math.cos(a) < -.35 && Math.sin(a) < .55, r = 118 + r0() * 30 + (oeste ? 52 : 0), s = 22 + r0() * 26, baixo = Math.sin(a) > .25 && Math.cos(a) > -.3 ? .38 : 1; const m = add(new T.IcosahedronGeometry(1, 2), morroM, Math.cos(a) * r, -s * .25, Math.sin(a) * r, cena, false); m.scale.set(s * 1.6, s * (.5 + r0() * .5) * baixo, s * 1.3); m.rotation.y = r0() * 6; }
+  const morroM = M('#e4ebf7', { roughness: .95, flatShading: true }); const morros = new T.Group(); cena.add(morros);
+  for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, oeste = Math.cos(a) < -.35 && Math.sin(a) < .55, r = 118 + r0() * 30 + (oeste ? 52 : 0), s = 22 + r0() * 26, baixo = Math.sin(a) > .25 && Math.cos(a) > -.3 ? .38 : 1; let rr2 = r; if (Math.sin(a) > .2) rr2 = Math.max(r, (80 + s * 1.6) / Math.sin(a)); const m = add(new T.IcosahedronGeometry(1, 2), morroM, Math.cos(a) * rr2, -s * .25, Math.sin(a) * rr2, cena, false); m.scale.set(s * 1.6, s * (.5 + r0() * .5) * baixo, s * 1.3); m.rotation.y = r0() * 6; morros.attach(m); }
   /* pinheiros nevados (instanciados) */
   const pinGeo = new T.ConeGeometry(1, 2.6, 9), neveGeo = new T.ConeGeometry(.62, 1.1, 9), troncoGeo = new T.CylinderGeometry(.14, .2, .8, 6);
   const pinM = M('#1b3b2c', { roughness: .9 }), neveM = M('#eef3fb', { roughness: .8 }), troncoM = M('#4a3020');
@@ -259,7 +259,6 @@ export function abrirNatal(ctx) {
     add(new T.BoxGeometry(9.5, .5, 2.4), corTrem, .3, .95, 0, loco);
     const farol = add(new T.CylinderGeometry(.42, .42, .6, 18), friso, 5.35, 3.5, 0, loco); farol.rotation.z = Math.PI / 2; add(new T.CircleGeometry(.36, 20), B('#fff8d8', { toneMapped: false }), 5.66, 3.5, 0, loco, false).rotation.y = Math.PI / 2;
     halo('#fff2c0', 5, 5.9, 3.5, 0, loco, .9);
-    const feixe = new T.Mesh(new T.ConeGeometry(4, 26, 24, 1, true), new T.MeshBasicMaterial({ color: '#fff3c8', transparent: true, opacity: .07, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide })); feixe.rotation.z = Math.PI / 2; feixe.position.set(18.8, 3.5, 0); loco.add(feixe);
     const limpa = new T.Shape(); limpa.moveTo(0, 0); limpa.lineTo(1.4, 0); limpa.lineTo(0, 1.1); limpa.closePath(); const lg = new T.ExtrudeGeometry(limpa, { depth: 2.2, bevelEnabled: false }); lg.translate(0, 0, -1.1); add(lg, M('#7a1418', { metalness: .4 }), 5.1, .15, 0, loco);
     for (const x of [-2.6, -.6, 1.4]) for (const s of [-1, 1]) { const w = add(new T.CylinderGeometry(.85, .85, .2, 22), roda, x, .85, s * 1.15, loco); w.rotation.x = Math.PI / 2; }
     for (const x of [3.5, 4.4]) for (const s of [-1, 1]) { const w = add(new T.CylinderGeometry(.45, .45, .18, 16), roda, x, .5, s * 1.15, loco); w.rotation.x = Math.PI / 2; }
@@ -270,7 +269,7 @@ export function abrirNatal(ctx) {
     if (i > 0) for (const s of [-1, 1]) { add(new T.PlaneGeometry(8.6, 1.05), B('#d89a48', { toneMapped: false }), 0, 2.75, s * 1.41, v, false).rotation.y = s > 0 ? 0 : Math.PI; for (let k = 0; k < 7; k++) add(new T.BoxGeometry(.12, 1.1, .04), corVag, -3.6 + k * 1.2, 2.75, s * 1.43, v, false); }
     add(new T.BoxGeometry(10.05, .12, 2.85), friso, 0, 1.55, 0, v, false); add(new T.BoxGeometry(10.05, .12, 2.85), friso, 0, 3.25, 0, v, false);
     for (const x of [-3.6, 3.6]) for (const s of [-1, 1]) { const w = add(new T.CylinderGeometry(.45, .45, .2, 16), roda, x, .55, s * 1.15, v); w.rotation.x = Math.PI / 2; } }
-  halo('#ffbd6a', 26, -14, 2.8, 0, trem, .25);
+  
   /* fumaça/vapor */
   const fumT = texDe(T, 128, 128, (x, w) => { const g = x.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); g.addColorStop(0, 'rgba(235,238,245,.9)'); g.addColorStop(.6, 'rgba(210,215,228,.35)'); g.addColorStop(1, 'rgba(200,205,220,0)'); x.fillStyle = g; x.fillRect(0, 0, w, w); }, false);
   const fumacas = []; const fumaca = (x, y, z, s = 1.2, vx = 0, vy = 1.2, vida = 4) => { let f = fumacas.find(q => q.v <= 0); if (!f) { if (fumacas.length > 140) return; const sp = new T.Sprite(new T.SpriteMaterial({ map: fumT, transparent: true, depthWrite: false, opacity: 0 })); cena.add(sp); f = { sp }; fumacas.push(f); }
@@ -292,6 +291,8 @@ export function abrirNatal(ctx) {
   [[-1.2, -1.2], [1.2, -1.2], [-1.2, 1.2], [1.2, 1.2]].forEach(([x, z], i) => { const s = new T.Group(); s.position.set(x, 19.8, z); torre.add(s); add(new T.CylinderGeometry(.35, .85, 1.3, 20, 1, true), M('#d9a43c', { metalness: .85, roughness: .25, side: T.DoubleSide, emissive: corSino[i], emissiveIntensity: .05 }), 0, -.65, 0, s); sinosT.push(s); });
   { const r = add(new T.CircleGeometry(1.5, 32), new T.MeshStandardMaterial({ map: relogio, emissiveMap: relogio, emissive: '#fff', emissiveIntensity: .8 }), 0, 13, 3.03, torre, false); halo('#fff0c8', 5, 0, 13, 3.2, torre, .35); }
   add(new T.BoxGeometry(1.6, 2.6, .2), M('#3a1a10'), 0, 1.3, 3.05, torre); solidos.push({ x: TOR.x, z: TOR.z, w: 6.4, d: 6.4 });
+  { const W3 = (x, y, z) => new T.Vector3(TOR.x + x, y, TOR.z + z), Q = MG.QUENTE; for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { MG.linha(W3(sx * 3.08, .3, sz * 3.08), W3(sx * 3.08, 15.9, sz * 3.08), .3); MG.linha(W3(sx * 3.05, 16.1, sz * 3.05), W3(sx * 3.05, 21.3, sz * 3.05), .3); MG.linha(W3(sx * 3.5, 21.55, sz * 3.5), W3(0, 28.4, 0), .3, MG.QUENTE, 2.8); }
+    for (const y of [16.5, 21.5]) for (const [a, b] of [[[-1, -1], [1, -1]], [[1, -1], [1, 1]], [[1, 1], [-1, 1]], [[-1, 1], [-1, -1]]]) MG.linha(W3(a[0] * 3.35, y, a[1] * 3.35), W3(b[0] * 3.35, y, b[1] * 3.35), .28, ['#ff3a2a', '#ffcf7a', '#3aff6a', '#ffcf7a']); }
   /* ---------- estábulo das renas ---------- */
   const EST = { x: -40, z: 22 };
   const estab = new T.Group(); estab.position.set(EST.x, 0, EST.z); estab.rotation.y = Math.PI / 2; cena.add(estab);
@@ -380,10 +381,11 @@ export function abrirNatal(ctx) {
 
   /* ---------- pegadas que mostram o caminho ---------- */
   const pegT = texDe(T, 64, 64, (x, w) => { x.clearRect(0, 0, w, w); const g = x.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.beginPath(); x.ellipse(w / 2, w * .58, w * .26, w * .34, 0, 0, 7); x.fill(); for (const [a, b] of [[.3, .2], [.5, .14], [.7, .2]]) { x.beginPath(); x.arc(a * w, b * w + 4, 6, 0, 7); x.fill(); } }, false);
-  const NPEG = 140, pegadas = new T.InstancedMesh(new T.PlaneGeometry(.55, .55).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: pegT, color: '#b48cff', transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }), NPEG);
+  const NPEG = 140, pegadas = new T.InstancedMesh(new T.PlaneGeometry(.75, .75).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: pegT, color: '#ffffff', transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 }), NPEG); pegadas.renderOrder = 2; let pegCor = new T.Color('#7a3aff');
   pegadas.count = 0; cena.add(pegadas);
-  function marcaCaminho(pts, cor) { const o = new T.Object3D(); let n = 0; for (let s = 0; s < pts.length - 1; s++) { const [ax, az] = pts[s], [bx, bz] = pts[s + 1], L = Math.hypot(bx - ax, bz - az), ang = Math.atan2(bx - ax, bz - az); for (let d = 0; d < L && n < NPEG; d += 1.3) { const k = d / L, lado = (n % 2 ? 1 : -1) * .22; o.position.set(ax + (bx - ax) * k + Math.cos(ang) * lado, .04, az + (bz - az) * k - Math.sin(ang) * lado); o.rotation.set(0, ang, 0); o.updateMatrix(); pegadas.setMatrixAt(n++, o.matrix); } }
-    pegadas.count = n; pegadas.instanceMatrix.needsUpdate = true; pegadas.material.color.set(cor); }
+  function marcaCaminho(pts, cor) { const o = new T.Object3D(); let n = 0; for (let s = 0; s < pts.length - 1; s++) { const [ax, az] = pts[s], [bx, bz] = pts[s + 1], L = Math.hypot(bx - ax, bz - az), ang = Math.atan2(bx - ax, bz - az); for (let d = 0; d < L && n < NPEG; d += 1.3) { const k = d / L, lado = (n % 2 ? 1 : -1) * .22; o.position.set(ax + (bx - ax) * k + Math.cos(ang) * lado, .07, az + (bz - az) * k - Math.sin(ang) * lado); o.rotation.set(0, ang, 0); o.updateMatrix(); pegadas.setMatrixAt(n++, o.matrix); } }
+    pegadas.count = n; pegadas.instanceMatrix.needsUpdate = true; pegCor = new T.Color(cor).offsetHSL(0, .2, -.18); for (let i = 0; i < n; i++) pegadas.setColorAt(i, pegCor); if (pegadas.instanceColor) pegadas.instanceColor.needsUpdate = true; }
+  function pegadasBrilham(t) { if (!pegadas.count || !pegadas.instanceColor) return; const c = new T.Color(), n = pegadas.count, onda = (t * 9) % (n + 12); for (let i = 0; i < n; i++) { const d = Math.abs(i - onda); c.copy(pegCor).lerp(new T.Color('#ffffff'), d < 3 ? (1 - d / 3) * .7 : 0); pegadas.setColorAt(i, c); } pegadas.instanceColor.needsUpdate = true; }
   /* coluna de luz no próximo objetivo */
   const farolObj = new T.Mesh(new T.CylinderGeometry(1.2, 1.2, 40, 24, 1, true), new T.MeshBasicMaterial({ color: '#ffd77a', transparent: true, opacity: .12, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false })); farolObj.position.y = 20; cena.add(farolObj);
 
@@ -425,7 +427,7 @@ export function abrirNatal(ctx) {
     { t: 'Natal salvo! Procure as 12 estrelas douradas escondidas', alvo: () => { const e = estrelas.find(q => q.g.visible); return e ? null : null; }, pista: 'O Ranzinza só queria um amigo. Agora ele vem para a festa!' }];
   const objEl = $('.nt-obj');
   function atualizaObjetivo() { if (dentro) { objInt(); return; } const P = PISTAS[Math.min(S.etapa, PISTAS.length - 1)]; objEl.hidden = false; objEl.querySelector('span').textContent = (S.etapa >= 8 ? '⭐ ' : '🔎 ') + P.t;
-    if (S.etapa === 1) marcaCaminho([[2, 36], [2, 8], [12, 6], [24, -6], [30, -20]], '#b48cff'); else if (S.etapa === 4) marcaCaminho([[-34, 22], [-20, 18], [8, 14], [26, 14]], '#ffd29a'); else if (S.etapa === 5) marcaCaminho([[0, -14], [0, -30], [0, -46]], '#9fe6ff'); else pegadas.count = 0;
+    if (S.etapa === 1) marcaCaminho([[2, 36], [2, 8], [12, 3], [25, 3], [28, -8], [30, -22]], '#9a5aff'); else if (S.etapa === 4) marcaCaminho([[-34, 22], [-20, 18], [8, 14], [26, 14]], '#ffd29a'); else if (S.etapa === 5) marcaCaminho([[0, -14], [0, -30], [0, -46]], '#9fe6ff'); else pegadas.count = 0;
     letrasG.forEach(l => { l.g.visible = S.etapa === 4 && !S.letras.includes(l.L); }); relamp.visible = S.etapa >= 4; if (S.etapa >= 5) { relamp.visible = false; renas[7].visible = true; }
     portaGelo.visible = S.etapa < 6; const iS = solidos.indexOf(SOL_PORTA); if (S.etapa >= 6 && iS >= 0) solidos.splice(iS, 1);
     gaiola.visible = S.etapa < 7; LANT.forEach(l => { const on = S.lanternas.includes(l.i) || S.etapa >= 7; l.vid.material.color.set(on ? '#ffcf6a' : '#334455'); l.h.material.opacity = on ? .9 : 0; });
@@ -822,8 +824,9 @@ export function abrirNatal(ctx) {
     for (let i = colet.length - 1; i >= 0; i--) { const c = colet[i]; if (c.L !== L) continue; c.m.rotation.y = t * 2 + c.f; c.m.position.y = c.y + Math.sin(t * 3 + c.f) * .12;
       if (Math.hypot(c.x - eu.x, c.z - eu.z) < 1.25) { L.g.remove(c.m); colet.splice(i, 1); c.aoPegar && c.aoPegar(); } } }
   mostraCol();
-  Object.assign(MGP, { acoes, eu, dentro: () => dentro, ocupado: () => !!painel || !!(PQ && PQ.ocupado && PQ.ocupado()), meuNome, ia: ctx.ia || null, fumaca }); MG.pista(LAGO); MG.montaLuzes(); try { MG.geloEspelho(LAGO, LAGO.malha); } catch (e) {} MG.criaNPCs();
-  PQ = criaParque({ T, cena, cam, R, add, M, B, halo, tone, sino, dica, legenda, flash, log, raiz, toque, criaRena, rotuloNome, solidos, acoes, eu, euG, euB, camO, usuario, rede, outros, ganha, hemi, luar, LG, luzInt, somOn: ctx.somOn, dentro: () => dentro, sai: () => sai(), entra: L => entra(L) });
+  Object.assign(MGP, { vira: (x, z) => { const y = Math.atan2(x - eu.x, z - eu.z); eu.yaw = y + Math.PI; camO.yaw = eu.yaw; }, acoes, eu, dentro: () => dentro, ocupado: () => !!painel || !!(PQ && PQ.ocupado && PQ.ocupado()), meuNome, ia: ctx.ia || null, fumaca }); MG.pista(LAGO); MG.criaNPCs(); MG.criaCriancas(100);
+  PQ = criaParque({ mg: MG, TOR, morros, fala: l => fala(l), sentado: !!(ctx.av && ctx.av.sentado), T, cena, cam, R, add, M, B, halo, tone, sino, dica, legenda, flash, log, raiz, toque, criaRena, rotuloNome, solidos, acoes, eu, euG, euB, camO, usuario, rede, outros, ganha, hemi, luar, LG, luzInt, somOn: ctx.somOn, dentro: () => dentro, sai: () => sai(), entra: L => entra(L) });
+  MG.montaLuzes(); try { MG.geloEspelho(LAGO, LAGO.malha); } catch (e) {}
 
   function derretePorta() { const t0 = performance.now(); musiquinha([[523, 0], [784, 200], [1047, 400, .8]]); const f = () => { const k = (performance.now() - t0) / 1600; portaGelo.scale.y = Math.max(.01, 1 - k); portaGelo.position.y = 3.5 * portaGelo.scale.y; if (Math.random() < .5) fumaca(FORT.x + (Math.random() - .5) * 5, 1 + Math.random() * 3, FORT.z + 15, 1.6, 0, .8, 2); if (k < 1) requestAnimationFrame(f); else { fala([{ q: '🧊 Fortaleza de Gelo', t: 'A porta derreteu! Lá dentro... o <b>Papai Noel</b> está preso numa gaiola de gelo!' }, { q: 'Pipo (pelo rádio)', t: 'Acendam as <b>3 lanternas</b> em volta: o calorzinho derrete a gaiola!' }], () => avanca(6, PISTAS[6].pista)); } }; f(); }
   function derreteGaiola() { const t0 = performance.now(); const f = () => { const k = (performance.now() - t0) / 1800; gaiola.scale.setScalar(Math.max(.01, 1 - k)); if (Math.random() < .6) fumaca(FORT.x + 4 + (Math.random() - .5) * 3, 1 + Math.random() * 3, FORT.z - 4, 1.4, 0, 1, 2); if (k < 1) requestAnimationFrame(f); else {
@@ -943,7 +946,7 @@ export function abrirNatal(ctx) {
     if ((tec[' '] || pulaT) && eu.y <= 0 && !parado) { eu.vy = 5.2; tone(520, .08, 'triangle', .02); } pulaT = false; if (!passeando) { eu.vy -= 14 * dt; eu.y = Math.max(0, eu.y + eu.vy * dt); if (eu.y <= 0) eu.vy = 0; }
     eu.modo = eu.y > .05 ? 'pular' : vel > .5 ? (gelo ? 'patinar' : 'andar') : 'parado';
     if (vel > .5 && !gelo) { passo += dt * vel; if (passo > 1.4) { passo = 0; tone(90 + Math.random() * 30, .05, 'triangle', .008); } }
-    if (!passeando) { euG.position.set(eu.x, eu.y, eu.z); euG.rotation.y = eu.yaw + Math.PI; } if (!euB.fake && ctx.av && ctx.av.anima) ctx.av.anima(euB, t, eu.modo === 'patinar' ? 'dancar' : eu.modo === 'pular' ? 'pular' : eu.modo);
+    if (!passeando) { euG.position.set(eu.x, eu.y, eu.z); euG.rotation.y = eu.yaw + Math.PI; } if (!euB.fake && ctx.av && ctx.av.anima) ctx.av.anima(euB, t, eu.modo === 'patinar' ? 'dancar' : eu.modo === 'pular' ? 'pular' : eu.modo); if (passeando && PQ.sentado && ctx.av && ctx.av.sentado) ctx.av.sentado(euB, t);
     if (!passeando) { if (eu.modo === 'patinar') euG.rotation.z = Math.sin(t * 3) * .12; else euG.rotation.z = 0; }
     /* câmera em 3ª pessoa (ou 1ª) */
     if (!passeando) { if (!arr && vel > 1.2 && !camO.prim) { let d = eu.yaw - camO.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); camO.yaw += d * dt * .8; }
@@ -979,7 +982,7 @@ export function abrirNatal(ctx) {
     if (rede && rede.conectado()) { const ag = performance.now(), p = [+eu.x.toFixed(2), +eu.z.toFixed(2), +eu.y.toFixed(2)], q = [+eu.yaw.toFixed(2), { parado: 0, andar: 1, pular: 2, patinar: 3 }[eu.modo] || 0, S.etapa, S.estrelas.length, Object.values(S.col || {}).reduce((a, b) => a + (+b || 0), 0), bolaMarca, 0, 'natal'], ck = p.concat(q).join(',');
       if (ck !== ultCh && ag - ultEnv > 110) { rede.enviar({ t: 'pos', z: 'n', p, q }); ultCh = ck; ultEnv = ag; } }
     if (finalT >= 0) finalT += dt;
-    MG.tick(dt, t); prQ(dt); PQ.preRender(); MG.render(); fogos(dt); }
+    MG.tick(dt, t); pegadasBrilham(t); if (!passeando) MG.camConversa(cam, dt); prQ(dt); PQ.preRender(); MG.render(); fogos(dt); }
   let passo = 0;
   raf = requestAnimationFrame(laco);
 
