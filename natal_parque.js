@@ -349,7 +349,10 @@ export function criaParque(P) {
     if (q.i === iL1 + 8 && !pe.grito) { pe.grito = 1; legenda('😱 Lá vamos nós!'); setTimeout(() => legenda(''), 1800); } }
   function quadroRG(dt, t) { const pe = passeio, G2 = pe.g, gp = G2.g.position, a = G2.a; const volta = ((angRoda() - pe.th0) / (Math.PI * 2));
     const pertoChao = Math.sin(a) < -.97; if (volta > .9 && pertoChao) { if (pe.mais && !pe.desce) { pe.th0 = angRoda(); pe.mais = false; hudRG(); dica('🎡 Mais uma volta!', 2500); } else { termina(RC.x + 11, RC.z + 1, -Math.PI / 2); return; } } else if (pe.desce && pertoChao && volta > .05) { termina(RC.x + 11, RC.z + 1, -Math.PI / 2); return; }
-    const piso = _c.copy(gp); eu.x = piso.x + .4; eu.z = piso.z; eu.y = piso.y + .1; euG.position.set(piso.x + .5, piso.y + (P.sentado ? .72 : .45), piso.z); euG.quaternion.setFromAxisAngle(Y, Math.PI / 2 + Math.PI);
+    const piso = _c.copy(gp); eu.x = piso.x + .4; eu.z = piso.z; eu.y = piso.y + .1;
+    /* sentado no banco de trás da cabine, de frente para o meio (o banco fica em z -.7, com o tampo em +.73) */
+    if (P.sentado) { euG.position.set(piso.x + .35, piso.y + .82, piso.z - .62); euG.quaternion.setFromAxisAngle(Y, Math.PI); }
+    else { euG.position.set(piso.x + .5, piso.y + .45, piso.z); euG.quaternion.setFromAxisAngle(Y, Math.PI / 2 + Math.PI); }
     const alt = Math.round(gp.y); const info = hud.querySelector('.nt-vinfo'); if (info) info.textContent = `⬆ ${alt} m`;
     cam.up.set(0, 1, 0);
     if (pe.vista === 'dentro') { euB.g.visible = false; const olho = _l.set(piso.x - .2, piso.y + 1.35, piso.z); cam.position.copy(olho); const yaw = camO.yaw, pit = Math.max(-1.1, Math.min(1.1, -(camO.pitch - .2) * 1.2));
