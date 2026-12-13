@@ -1,4 +1,5 @@
 import { criaParque } from './natal_parque.js';
+import { criaMagia } from './natal_magia.js';
 /* Vila do Natal: uma vila de tijolos numa noite de neve, com trem a vapor, árvore gigante, fábrica de brinquedos,
    torre do sino, estábulo das renas, lago congelado e a fortaleza de gelo do Ranzinza.
    História: o Ranzinza (um bichinho de neve peludo e emburrado) sequestrou o Papai Noel. As crianças seguem as pistas
@@ -150,6 +151,9 @@ export function abrirNatal(ctx) {
   const halo = (cor, s, x, y, z, pai = cena, op = .8) => { const sp = new T.Sprite(new T.SpriteMaterial({ map: brilhoT, color: cor, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false })); sp.scale.set(s, s, 1); sp.position.set(x, y, z); pai.add(sp); return sp; };
   const placa = (txt, w, h, cor = '#ffe9b0', fundo = '#3a0f14', pai = cena, fs = 64) => { const t = texDe(T, 1024, Math.round(1024 * h / w), (x, W, H) => { x.fillStyle = fundo; x.fillRect(0, 0, W, H); x.strokeStyle = '#e8c77a'; x.lineWidth = 14; x.strokeRect(10, 10, W - 20, H - 20); x.font = `900 ${fs * W / 512}px Georgia,"Times New Roman",serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.shadowColor = cor; x.shadowBlur = 24; x.fillStyle = cor; x.fillText(txt, W / 2, H / 2 + 4); });
     const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: '#ffffff', emissiveIntensity: .9, roughness: .6 })); pai.add(m); return m; };
+  const solidos = []; /* {x,z,w,d} caixas e {x,z,r} círculos */
+  /* a magia: brilho das luzes, luzinhas, duendes e Papai Noel realistas */
+  const MGP = { T, R, cena, cam, raiz, tone, solidos, placa: (txt, w, h, fundo) => placa(txt, w, h, '#ffe9b0', fundo, new T.Group()), rotuloNome: (a, b) => rotuloNome(a, b) }; const MG = criaMagia(MGP); let semDu = 0;
 
   /* ---------- céu, lua, luzes ---------- */
   const ceuT = texDe(T, 1024, 512, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#050a1c'); g.addColorStop(.42, '#122450'); g.addColorStop(.5, '#2a4378'); g.addColorStop(.56, '#3c5487'); g.addColorStop(1, '#3c5487'); x.fillStyle = g; x.fillRect(0, 0, w, h);
@@ -176,10 +180,10 @@ export function abrirNatal(ctx) {
   const nP = pinheiros.length, iPin = new T.InstancedMesh(pinGeo, pinM, nP * 3), iNev = new T.InstancedMesh(neveGeo, neveM, nP * 3), iTr = new T.InstancedMesh(troncoGeo, troncoM, nP);
   { const o = new T.Object3D(); pinheiros.forEach(([x, z, s, ry], i) => { o.rotation.set(0, ry, 0); o.position.set(x, .4 * s, z); o.scale.setScalar(s); o.updateMatrix(); iTr.setMatrixAt(i, o.matrix);
       for (let k = 0; k < 3; k++) { const kk = 1 - k * .24; o.position.set(x, s * (1.5 + k * 1.15), z); o.scale.set(s * kk * 1.25, s * kk, s * kk * 1.25); o.updateMatrix(); iPin.setMatrixAt(i * 3 + k, o.matrix); o.position.y += s * .78 * kk; o.scale.set(s * kk * 1.05, s * kk * .85, s * kk * 1.05); o.updateMatrix(); iNev.setMatrixAt(i * 3 + k, o.matrix); } });
-    for (const m of [iPin, iNev, iTr]) { m.castShadow = true; m.receiveShadow = true; cena.add(m); } }
+    for (const m of [iPin, iNev, iTr]) { m.castShadow = true; m.receiveShadow = true; cena.add(m); }
+    pinheiros.filter(([x, z]) => Math.hypot(x, z) < 82 || Math.abs(x) < 50 && z > 30).slice(0, 60).forEach(([x, z, s]) => MG.pinheiro(x, z, s)); }
 
   /* ---------- prédios ---------- */
-  const solidos = []; /* {x,z,w,d} caixas e {x,z,r} círculos */
   function predio(x, z, w, d, h, est = 0, giro = 0) { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = giro; cena.add(g);
     const corpo = add(caixaUV(T, w, h, d, 4, 3.3), fachadas[est % fachadas.length], 0, h / 2, 0, g); corpo.material = [fachadas[est % 4], fachadas[est % 4], pedraEsc, pedraEsc, fachadas[est % 4], fachadas[est % 4]];
     add(new T.BoxGeometry(w + .5, .3, d + .5), beiral, 0, h + .15, 0, g); add(new T.BoxGeometry(w + .2, .5, d + .2), pedra, 0, .25, 0, g);
@@ -191,7 +195,7 @@ export function abrirNatal(ctx) {
     add(new T.BoxGeometry(1.3, 2.2, .12), M('#3a1a12'), 0, 1.1, d / 2 + .06, g); add(new T.BoxGeometry(1.6, .25, .2), beiral, 0, 2.3, d / 2 + .1, g);
     const guirl = add(new T.TorusGeometry(.32, .09, 8, 18), M('#1f5a32'), 0, 1.5, d / 2 + .16, g); add(new T.SphereGeometry(.07, 8, 6), M('#c4242f'), 0, 1.2, d / 2 + .2, g);
     halo('#ffb860', 1.6, .95, 2.1, d / 2 + .3, g, .7);
-    const giroA = Math.abs(Math.sin(giro)) > .5; solidos.push({ x, z, w: giroA ? d + .4 : w + .4, d: giroA ? w + .4 : d + .4 }); return g; }
+    const giroA = Math.abs(Math.sin(giro)) > .5; solidos.push({ x, z, w: giroA ? d + .4 : w + .4, d: giroA ? w + .4 : d + .4 }); MG.casa(g, w, d, h); return g; }
   const texTijoloM = M('#ffffff', { map: repete(texTijolo('#7a3a2c', '#4a2a22'), 1, 1) });
   const chamines = [];
   /* praça: anel de casas em volta */
@@ -206,13 +210,13 @@ export function abrirNatal(ctx) {
   const arvM = M('#ffffff', { map: agulhas, roughness: .9 }); add(new T.CylinderGeometry(.6, .9, 3, 10), M('#3c2616'), 0, 1.5, 0, arvore);
   const NIV = 7; for (let k = 0; k < NIV; k++) { const f = k / NIV, r = 6.2 * (1 - f * .82), hh = 4.2 - f * 1.4, y = 2.4 + k * 2.05; add(new T.ConeGeometry(r, hh, 22, 1, true), arvM, 0, y + hh / 2, 0, arvore); const nv = add(new T.ConeGeometry(r * .97, hh * .35, 22, 1, true), M('#eef3fb', { transparent: true, opacity: .55 }), 0, y + hh * .9, 0, arvore, false); }
   /* luzinhas piscando */
-  const NB = 520, bulbos = new T.InstancedMesh(new T.SphereGeometry(.09, 8, 6), B('#ffffff', { toneMapped: false }), NB), corB = ['#ffcf5a', '#ff4a3a', '#5ad1ff', '#7dff8a', '#ff8ad8', '#fff3cf'], baseB = [];
+  const NB = 520, bulbos = new T.InstancedMesh(new T.SphereGeometry(.09, 8, 6), B('#ffffff', { toneMapped: false }), NB), corB = ['#ffcf5a', '#ffb347', '#ff6a3a', '#ffd9a0', '#ffc060', '#fff3cf'], baseB = [];
   { const o = new T.Object3D(), c = new T.Color(); for (let i = 0; i < NB; i++) { const f = Math.pow(r0(), .8), y = 2.6 + f * 14, r = 6.0 * (1 - (y - 2.4) / 16.5) * (.86 + .1 * ((y * 2) % 1)) + .1, a = r0() * Math.PI * 2; o.position.set(Math.cos(a) * r, y, Math.sin(a) * r); o.updateMatrix(); bulbos.setMatrixAt(i, o.matrix); c.set(corB[i % corB.length]); baseB.push(c.clone()); bulbos.setColorAt(i, c); } arvore.add(bulbos); }
   /* festão dourado em espiral e estrela */
   { const pts = []; for (let i = 0; i <= 260; i++) { const k = i / 260, y = 2.8 + k * 13.5, r = 5.3 * (1 - (y - 2.4) / 16.5) * (.86 + .1 * ((y * 2) % 1)) + .15, a = k * Math.PI * 2 * 6.5; pts.push(new T.Vector3(Math.cos(a) * r, y, Math.sin(a) * r)); } add(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 400, .07, 6), M('#e8c060', { metalness: .8, roughness: .25, emissive: '#6a4a10', emissiveIntensity: .5 }), 0, 0, 0, arvore, false); }
   const est = new T.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? .45 : 1.05, a = i / 10 * Math.PI * 2 + Math.PI / 2; i ? est.lineTo(Math.cos(a) * r, Math.sin(a) * r) : est.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
   const estrela = add(new T.ExtrudeGeometry(est, { depth: .25, bevelEnabled: true, bevelSize: .06, bevelThickness: .06 }), M('#ffd84a', { emissive: '#ffc020', emissiveIntensity: 1.4, metalness: .6, roughness: .3 }), 0, 17.9, 0, arvore, false);
-  halo('#ffd76a', 6, 0, 18, 0, arvore, .85);
+  halo('#ffd76a', 6, 0, 18, 0, arvore, .85); MG.arvoreLuzes(arvore);
   const luzArv = new T.PointLight('#ffb35a', 60, 30, 1.6); luzArv.position.set(0, 7, 0); arvore.add(luzArv);
   /* presentes embaixo */
   { const cs = ['#a3162a', '#1f5a32', '#d8b04a', '#2a4a8a', '#f2efe6']; for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2 + r0() * .2, r = 3.6 + r0() * 1.6, s = .5 + r0() * .5; const p = add(new T.BoxGeometry(s, s * .8, s), M(cs[i % 5], { roughness: .5 }), Math.cos(a) * r, s * .4, Math.sin(a) * r, arvore); p.rotation.y = r0() * 3;
@@ -221,7 +225,9 @@ export function abrirNatal(ctx) {
 
   /* ---------- postes de luz ---------- */
   const postes = [[-5.5, 8], [5.5, 8], [-5.5, 22], [5.5, 22], [-5.5, 36], [5.5, 36], [-5.5, -10], [5.5, -10], [-5.5, -20], [5.5, -20], [10, -5.5], [20, -5.5], [10, 5.5], [20, 5.5], [-10, -5.5], [-20, -5.5], [-10, 5.5], [-20, 5.5]];
-  for (const [x, z] of postes) { add(new T.CylinderGeometry(.08, .13, 4.2, 8), ferro, x, 2.1, z); add(new T.BoxGeometry(.42, .55, .42), ferro, x, 4.45, z); add(new T.BoxGeometry(.32, .42, .32), B('#ffd9a0', { toneMapped: false }), x, 4.45, z, cena, false); add(new T.ConeGeometry(.36, .3, 4), ferro, x, 4.9, z).rotation.y = Math.PI / 4; halo('#ffbf6a', 2.4, x, 4.45, z, cena, .75); solidos.push({ x, z, r: .3 }); }
+  for (const [x, z] of postes) { add(new T.CylinderGeometry(.08, .13, 4.2, 8), ferro, x, 2.1, z); add(new T.BoxGeometry(.42, .55, .42), ferro, x, 4.45, z); add(new T.BoxGeometry(.32, .42, .32), B('#ffd9a0', { toneMapped: false }), x, 4.45, z, cena, false); add(new T.ConeGeometry(.36, .3, 4), ferro, x, 4.9, z).rotation.y = Math.PI / 4; halo('#ffbf6a', 2.4, x, 4.45, z, cena, .75); solidos.push({ x, z, r: .3 }); MG.poste(x, z); }
+  for (const [x, z] of postes) { if (x === 5.5) MG.varal(new T.Vector3(-5.5, 4.6, z), new T.Vector3(5.5, 4.6, z), 1.1); if (z === 5.5) MG.varal(new T.Vector3(x, 4.6, -5.5), new T.Vector3(x, 4.6, 5.5), 1.1); }
+  for (const [a, b] of [[[5.5, 8], [5.5, 22]], [[5.5, 22], [5.5, 36]], [[-5.5, 8], [-5.5, 22]], [[-5.5, 22], [-5.5, 36]], [[5.5, -10], [5.5, -20]], [[-5.5, -10], [-5.5, -20]], [[10, 5.5], [20, 5.5]], [[10, -5.5], [20, -5.5]], [[-10, 5.5], [-20, 5.5]], [[-10, -5.5], [-20, -5.5]], [[5.5, 8], [10, 5.5]], [[-5.5, 8], [-10, 5.5]], [[5.5, -10], [10, -5.5]], [[-5.5, -10], [-10, -5.5]]]) MG.varal(new T.Vector3(a[0], 4.6, a[1]), new T.Vector3(b[0], 4.6, b[1]), .9);
 
   /* ---------- estação e trem a vapor ---------- */
   const ZT = 50; /* trilhos ao longo de x */
@@ -300,7 +306,7 @@ export function abrirNatal(ctx) {
   solidos.push({ x: EST.x + 5, z: EST.z, w: 1, d: 23 }, { x: EST.x, z: EST.z - 11, w: 10.5, d: 1 }, { x: EST.x, z: EST.z + 11, w: 10.5, d: 1 });
   /* ---------- lago congelado ---------- */
   const LAGO = { x: 40, z: 14, r: 13 };
-  { const gelo = add(new T.CircleGeometry(LAGO.r, 64), new T.MeshStandardMaterial({ color: '#a9d6f2', roughness: .08, metalness: .35, envMapIntensity: 1 }), LAGO.x, .04, LAGO.z, cena, false); gelo.rotation.x = -Math.PI / 2; gelo.receiveShadow = true;
+  { const gelo = add(new T.CircleGeometry(LAGO.r, 64), new T.MeshStandardMaterial({ color: '#a9d6f2', roughness: .08, metalness: .35, envMapIntensity: 1 }), LAGO.x, .04, LAGO.z, cena, false); gelo.rotation.x = -Math.PI / 2; gelo.receiveShadow = true; LAGO.malha = gelo;
     const riscos = texDe(T, 512, 512, (x, w) => { x.clearRect(0, 0, w, w); x.strokeStyle = 'rgba(255,255,255,.35)'; for (let i = 0; i < 70; i++) { x.lineWidth = .5 + r0() * 1.5; x.beginPath(); const a = r0() * 6.28, rr = 60 + r0() * 180; x.arc(w / 2, w / 2, rr, a, a + .4 + r0() * 1.2); x.stroke(); } }, false);
     const rs = add(new T.CircleGeometry(LAGO.r, 64), new T.MeshBasicMaterial({ map: riscos, transparent: true, depthWrite: false }), LAGO.x, .05, LAGO.z, cena, false); rs.rotation.x = -Math.PI / 2;
     const borda = add(new T.TorusGeometry(LAGO.r + .3, .45, 8, 64), M('#eef3fb'), LAGO.x, 0, LAGO.z, cena, false); borda.rotation.x = Math.PI / 2; }
@@ -325,15 +331,9 @@ export function abrirNatal(ctx) {
 
   /* ---------- personagens (originais) ---------- */
   function rosto(g, y, z, pele = '#f2c7a0', esc = .14) { add(new T.SphereGeometry(.36, 20, 16), M(pele, { roughness: .6 }), 0, y, 0, g); for (const s of [-1, 1]) { add(new T.SphereGeometry(.07, 10, 8), M('#ffffff', { roughness: .2 }), s * .13, y + .05, z, g); add(new T.SphereGeometry(.04, 8, 6), M('#1a1410'), s * .13, y + .05, z + .045, g); } add(new T.SphereGeometry(.06, 8, 6), M('#e89a80'), 0, y - .04, z + .03, g); }
-  function criaNoel() { const g = new T.Group(); const verm = M('#b3141f', { roughness: .7 }), pelo = M('#f6f3ec', { roughness: .95 });
-    add(new T.CylinderGeometry(.55, .75, 1.3, 20), verm, 0, .95, 0, g); add(new T.TorusGeometry(.62, .1, 8, 24), pelo, 0, .35, 0, g).rotation.x = Math.PI / 2; add(new T.CylinderGeometry(.6, .6, .16, 20), M('#1c1612'), 0, 1.05, 0, g); add(new T.BoxGeometry(.22, .2, .05), dourado, 0, 1.05, .6, g);
-    rosto(g, 1.95, .33); add(new T.SphereGeometry(.34, 18, 14), pelo, 0, 1.68, .16, g).scale.set(1, 1.2, .8); add(new T.SphereGeometry(.12, 10, 8), pelo, -.1, 1.88, .3, g); add(new T.SphereGeometry(.12, 10, 8), pelo, .1, 1.88, .3, g);
-    add(new T.ConeGeometry(.36, .7, 18), verm, 0, 2.45, -.05, g).rotation.x = -.35; add(new T.TorusGeometry(.33, .08, 8, 20), pelo, 0, 2.18, 0, g).rotation.x = Math.PI / 2; add(new T.SphereGeometry(.12, 10, 8), pelo, 0, 2.72, -.3, g);
-    for (const s of [-1, 1]) { const b = add(new T.CylinderGeometry(.13, .15, .8, 10), verm, s * .68, 1.2, 0, g); b.rotation.z = s * .4; add(new T.SphereGeometry(.13, 10, 8), M('#1c1612'), s * .82, .85, 0, g); add(new T.BoxGeometry(.26, .2, .4), M('#1c1612'), s * .22, .12, .05, g); }
-    return g; }
-  function criaDuende(cor = '#2f7a3a') { const g = new T.Group(); add(new T.CylinderGeometry(.28, .4, .7, 14), M(cor), 0, .55, 0, g); add(new T.CylinderGeometry(.42, .42, .1, 14), M('#7a1418'), 0, .3, 0, g);
-    rosto(g, 1.15, .32, '#e6a882'); for (const s of [-1, 1]) { const o = add(new T.ConeGeometry(.08, .3, 8), M('#e6a882'), s * .38, 1.2, 0, g); o.rotation.z = -s * 1.2; add(new T.CylinderGeometry(.07, .07, .35, 8), M('#7a1418'), s * .14, .1, 0, g); }
-    const ch = new T.Group(); ch.position.y = 1.36; g.add(ch); add(new T.TorusGeometry(.33, .07, 8, 20), M('#f2efe6'), 0, .04, 0, ch).rotation.x = Math.PI / 2; const cn = add(new T.ConeGeometry(.33, .8, 16), M('#b3141f'), 0, .42, -.08, ch); cn.rotation.x = -.45; add(new T.SphereGeometry(.09, 8, 6), M('#f2efe6'), 0, .72, -.36, ch); g.userData.chapeu = ch; return g; }
+  /* Papai Noel e duendes realistas (natal_magia.js) */
+  function criaNoel() { return MG.criaNoel(); }
+  function criaDuende(cor = '#2f7a3a') { return MG.criaDuende(cor, ++semDu); }
   /* Ranzinza: bola de pelo azul-lilás, olhos enormes, sobrancelhas bravas, chifrinhos de gelo e cachecol */
   function criaRanzinza() { const g = new T.Group(); const pelo = M('#c3cdf6', { roughness: 1, emissive: '#3a4a90', emissiveIntensity: .25 }), peloEsc = M('#9fb0ea', { roughness: 1, emissive: '#2a3a80', emissiveIntensity: .2 });
     const corpoG = new T.IcosahedronGeometry(.95, 5), p = corpoG.attributes.position, v = new T.Vector3(), rr = rng(9); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const k = 1 + (Math.sin(v.x * 17) * Math.sin(v.y * 19) * Math.sin(v.z * 15)) * .07 + rr() * .05; v.multiplyScalar(k); p.setXYZ(i, v.x, v.y, v.z); } corpoG.computeVertexNormals();
@@ -359,7 +359,7 @@ export function abrirNatal(ctx) {
     const s = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, depthWrite: false })); s.scale.set(2.2, .41, 1); return s; }
   /* elenco */
   const pipo = criaDuende('#2f7a3a'); pipo.position.set(4.5, 0, ZT - 4.5); pipo.rotation.y = Math.PI * .85; cena.add(pipo); { const r = rotuloNome('Pipo, o duende'); r.position.y = 2.6; pipo.add(r); }
-  const duendes = []; [[-8, 4, '#2f5a8a'], [8, -3, '#7a3a8a'], [26, -22, '#2f7a3a'], [-27, -23, '#8a6a2a'], [-34, 16, '#2f7a3a'], [34, 6, '#8a2a3a']].forEach(([x, z, c]) => { const d = criaDuende(c); d.position.set(x, 0, z); d.rotation.y = r0() * 6; cena.add(d); duendes.push(d); });
+  const duendes = []; [[-8, 4, '#2f5a8a'], [8, -3, '#7a3a8a'], [26, -22, '#2f7a3a'], [-27, -23, '#8a6a2a'], [-34, 16, '#2f7a3a'], [34, 6, '#8a2a3a']].forEach(([x, z, c]) => { const d = criaDuende(c); d.position.set(x, 0, z); d.rotation.y = r0() * 6; cena.add(d); d.visible = false; duendes.push(d); });
   const noel = criaNoel(); noel.position.set(4, 0, -4); fort.add(noel); noel.rotation.y = -.6;
   const ranz = criaRanzinza(); ranz.position.set(-6, 1.2, -6); fort.add(ranz); ranz.rotation.y = .3; { const lz = new T.PointLight('#cfe6ff', 10, 8, 1.6); lz.position.set(-4, 4, -2); fort.add(lz); }
   const renas = []; for (let i = 0; i < 8; i++) { const r = criaRena(i); r.position.set(-9.3 + i * 2.65, 0, -2.6); r.rotation.y = -Math.PI / 2; estab.add(r); r.visible = i < 7; renas.push(r); }
@@ -822,6 +822,7 @@ export function abrirNatal(ctx) {
     for (let i = colet.length - 1; i >= 0; i--) { const c = colet[i]; if (c.L !== L) continue; c.m.rotation.y = t * 2 + c.f; c.m.position.y = c.y + Math.sin(t * 3 + c.f) * .12;
       if (Math.hypot(c.x - eu.x, c.z - eu.z) < 1.25) { L.g.remove(c.m); colet.splice(i, 1); c.aoPegar && c.aoPegar(); } } }
   mostraCol();
+  Object.assign(MGP, { acoes, eu, dentro: () => dentro, ocupado: () => !!painel || !!(PQ && PQ.ocupado && PQ.ocupado()), meuNome, ia: ctx.ia || null, fumaca }); MG.pista(LAGO); MG.montaLuzes(); try { MG.geloEspelho(LAGO, LAGO.malha); } catch (e) {} MG.criaNPCs();
   PQ = criaParque({ T, cena, cam, R, add, M, B, halo, tone, sino, dica, legenda, flash, log, raiz, toque, criaRena, rotuloNome, solidos, acoes, eu, euG, euB, camO, usuario, rede, outros, ganha, hemi, luar, LG, luzInt, somOn: ctx.somOn, dentro: () => dentro, sai: () => sai(), entra: L => entra(L) });
 
   function derretePorta() { const t0 = performance.now(); musiquinha([[523, 0], [784, 200], [1047, 400, .8]]); const f = () => { const k = (performance.now() - t0) / 1600; portaGelo.scale.y = Math.max(.01, 1 - k); portaGelo.position.y = 3.5 * portaGelo.scale.y; if (Math.random() < .5) fumaca(FORT.x + (Math.random() - .5) * 5, 1 + Math.random() * 3, FORT.z + 15, 1.6, 0, .8, 2); if (k < 1) requestAnimationFrame(f); else { fala([{ q: '🧊 Fortaleza de Gelo', t: 'A porta derreteu! Lá dentro... o <b>Papai Noel</b> está preso numa gaiola de gelo!' }, { q: 'Pipo (pelo rádio)', t: 'Acendam as <b>3 lanternas</b> em volta: o calorzinho derrete a gaiola!' }], () => avanca(6, PISTAS[6].pista)); } }; f(); }
@@ -925,13 +926,13 @@ export function abrirNatal(ctx) {
       const lx = trem.position.x + 13; if (Math.random() < dt * (18 - 14 * k)) fumaca(lx + 3.8, 5.3, ZT, 2, -2 * (1 - k), 2.2, 4);
       cam.position.set(lx + 13 - k * 18, 2.6 + (1 - k) * 2.5, ZT + 11 + k * 3); cam.lookAt(lx - 3 - k * 7, 2.4, ZT - 1); if (k >= 1) setTimeout(chega, 600); if (k > .6) legenda('Próxima parada: <b>Vila do Natal</b>!');
       luar.position.set(cam.position.x - 30, 50, cam.position.z - 40); luar.target.position.set(cam.position.x, 0, cam.position.z);
-      prQ(dt); R.render(cena, cam); fogos(dt); return; }
+      prQ(dt); MG.render(); fogos(dt); return; }
     if (Math.random() < dt * 1.2) fumaca(trem.position.x + 16.8, 5.3, ZT, 1.6, 0, 1.4, 4);
 
     /* brinquedos do parque (andam no relógio) e o passeio de quem está num deles */
     PQ.tick(dt, t); const passeando = PQ.quadroPasseio(dt, t);
     /* andar */
-    const parado = !!painel || passeando;
+    const parado = !!painel || passeando || MG.conversando();
     let ix = ((tec.d || tec.arrowright) ? 1 : 0) - ((tec.a || tec.arrowleft) ? 1 : 0) + joy.x, iz = ((tec.s || tec.arrowdown) ? 1 : 0) - ((tec.w || tec.arrowup) ? 1 : 0) + joy.y;
     if (parado) ix = iz = 0; const im = Math.min(1, Math.hypot(ix, iz)), gelo = noGelo(eu.x, eu.z), vmax = (tec.shift ? 6.2 : 4.4);
     const cy = Math.cos(camO.yaw), sy = Math.sin(camO.yaw), wx = ix * cy + iz * sy, wz = -ix * sy + iz * cy;
@@ -978,12 +979,12 @@ export function abrirNatal(ctx) {
     if (rede && rede.conectado()) { const ag = performance.now(), p = [+eu.x.toFixed(2), +eu.z.toFixed(2), +eu.y.toFixed(2)], q = [+eu.yaw.toFixed(2), { parado: 0, andar: 1, pular: 2, patinar: 3 }[eu.modo] || 0, S.etapa, S.estrelas.length, Object.values(S.col || {}).reduce((a, b) => a + (+b || 0), 0), bolaMarca, 0, 'natal'], ck = p.concat(q).join(',');
       if (ck !== ultCh && ag - ultEnv > 110) { rede.enviar({ t: 'pos', z: 'n', p, q }); ultCh = ck; ultEnv = ag; } }
     if (finalT >= 0) finalT += dt;
-    prQ(dt); PQ.preRender(); R.render(cena, cam); fogos(dt); }
+    MG.tick(dt, t); prQ(dt); PQ.preRender(); MG.render(); fogos(dt); }
   let passo = 0;
   raf = requestAnimationFrame(laco);
 
   function sair() { destroi(); onSair && onSair({ etapa: S.etapa }); }
-  function destroi() { try { PQ && PQ.destroi(); } catch (e) {} cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener('keydown', kd, true); document.removeEventListener('keyup', ku); if (INT) try { INT.fecha(intO); } catch (e) {}
+  function destroi() { try { PQ && PQ.destroi(); MG.destroi(); } catch (e) {} cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener('keydown', kd, true); document.removeEventListener('keyup', ku); if (INT) try { INT.fecha(intO); } catch (e) {}
     cena.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); }); R.dispose(); try { R.forceContextLoss(); } catch (e) {} raiz.remove(); }
-  return { recebe, destroi, _dbg: { get PQ() { return PQ; }, S, eu, camO, cena, cam, R, outros, acoes, chega, entra, sai, LG, get dentro() { return dentro; }, colet, ganha, get estado() { return estado; }, atualizaObjetivo, final, jogoFabrica, jogoSinos, jogoPalavra, get acaoPerto() { return acaoPerto; }, fala, abrePainel, fechaPainel, salva, trem, solidos } };
+  return { recebe, destroi, _dbg: { MG, get PQ() { return PQ; }, S, eu, camO, cena, cam, R, outros, acoes, chega, entra, sai, LG, get dentro() { return dentro; }, colet, ganha, get estado() { return estado; }, atualizaObjetivo, final, jogoFabrica, jogoSinos, jogoPalavra, get acaoPerto() { return acaoPerto; }, fala, abrePainel, fechaPainel, salva, trem, solidos } };
 }
