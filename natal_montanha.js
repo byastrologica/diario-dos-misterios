@@ -12,7 +12,7 @@ const CSS = `
 export function criaMontanha(P) {
   const { T, cena, cam, R, add, M, B, halo, tone, dica, legenda, flash, raiz, acoes, eu, euG, euB, camO, solidos } = P;
   const somOn = P.somOn || (() => true);
-  const MX = 54, MZ = -58;              /* onde a montanha fica na vila */
+  const MX = 54, MZ = -70;              /* onde a montanha fica na vila */
   const AGUA = .22;                    /* altura da água */
   const OLHO = 1.05;                   /* altura dos olhos sobre a água */
   const DUR = 95;                      /* o passeio inteiro, em segundos (a música tem 1:18) */
@@ -96,6 +96,25 @@ export function criaMontanha(P) {
 
   /* a montanha fecha a passagem: a criança não entra a pé */
   solidos.push({ x: MX - 2, z: MZ - 2, r: 16 }, { x: MX + EST.x, z: MZ + EST.z + 1, w: 16, d: 3 });
+
+  /* ---------------- placas no caminho e um farol no alto, para achar de longe ---------------- */
+  (function achaOCaminho() {
+    const txt = tex(512, 128, (x, w, h) => { x.fillStyle = '#f6ecd2'; x.fillRect(0, 0, w, h);
+      x.fillStyle = '#7a3b16'; x.font = '900 46px Nunito,system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText('MONTANHA ENCANTADA', w / 2, 44); x.font = '900 40px Nunito,system-ui,sans-serif'; x.fillText('passeio de barco  ➜', w / 2, 95); });
+    for (const [px, pz, ry] of [[22, -16, -.9], [52, -26, -.2], [56, -48, .1]]) {
+      const g = new T.Group(); g.position.set(px, 0, pz); g.rotation.y = ry; cena.add(g);
+      add(new T.CylinderGeometry(.16, .18, 3.4, 10), M('#6a4426'), 0, 1.7, 0, g);
+      const pl = add(new T.BoxGeometry(4.4, 1.15, .18), M('#8a5a30'), 0, 3.1, 0, g);
+      add(new T.PlaneGeometry(4.1, 1.02), new T.MeshBasicMaterial({ map: txt, transparent: true }), 0, 3.1, .11, g);
+      halo('#ffd98a', 2.4, 0, 3.1, .3, g, .45);
+      tapados.push(g);
+    }
+    /* o farol: uma luzinha alta em cima da montanha */
+    const farol = add(new T.SphereGeometry(.7, 14, 10), EMI('#ffe9b0', 2.6), 0, 19.5, 0, foraG);
+    halo('#ffd98a', 14, 0, 19.5, 0, foraG, .7);
+    anima.push(t => { farol.material.emissiveIntensity = 1.8 + Math.sin(t * 1.6) * 1; });
+  })();
 
   /* ---------------- o interior: água, chão e paredes ---------------- */
   const canal = add(new T.PlaneGeometry(52, 58), new T.MeshStandardMaterial({ color: '#10212e', roughness: .12, metalness: .5 }), -1, AGUA, -1, dentroG, false); canal.rotation.x = -Math.PI / 2;
