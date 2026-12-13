@@ -1371,7 +1371,7 @@ export function abrirLua(ctx) {
     if (!v) { if (pisou) return; if (classe !== 'fazendeiro') { log('🌱 Só o Fazendeiro 🧑‍🌾 planta. A classe fica na loja do bunker!'); return; }
       const s = SEM[semente]; fazP[i] = [s.id, agoraS(), 0, usuario]; fazMostra(i); if (on) rede.enviar({ t: 'lua_faz', ev: 'plantar', i, tipo: s.id }); fazSalva(); poeira(P.x, P.y, P.z, 10, '#8e3348', 1.2); tone(500, .08, 'triangle', .04); log(`${s.e} Plantou ${s.id}! Regue 🚿 para crescer mais rápido`); return; }
     const pr = progresso(v);
-    if (pr >= .97) { delete fazP[i]; fazMostra(i); if (on) rede.enviar({ t: 'lua_faz', ev: 'colher', i }); fazSalva(); const s = SEM.find(x => x.id === v[0]) || SEM[0]; poeira(P.x, P.y, P.z, 18, '#ffd23a', 2); ganha(1, `${s.e} Colheu! +1 💎`, classe === 'fazendeiro' ? 'Plante de novo no canteiro vazio 🌱' : 'Que delícia da Lua!'); return; }
+    if (pr >= .97) { delete fazP[i]; fazMostra(i); if (on) rede.enviar({ t: 'lua_faz', ev: 'colher', i }); fazSalva(); const s = SEM.find(x => x.id === v[0]) || SEM[0]; poeira(P.x, P.y, P.z, 18, '#ffd23a', 2); const n = classe === 'fazendeiro' ? 2 : 1; ganha(n, `${s.e} Colheu! +${n} 💎`, classe === 'fazendeiro' ? 'Plante de novo no canteiro vazio 🌱' : 'Que delícia da Lua!'); return; }
     if (pisou) return;
     if (!v[2] && classe === 'fazendeiro') { v[2] = agoraS(); fazMostra(i); if (on) rede.enviar({ t: 'lua_faz', ev: 'regar', i }); fazSalva(); poeira(P.x, P.y, P.z, 16, '#7fd8ff', 1.4); tone(900, .06, 'sine', .04); setTimeout(() => tone(1100, .06, 'sine', .03), 70); log('🚿 Regou! Agora cresce em dobro'); return; }
     log(`🌱 Crescendo… ${Math.round(Math.min(.99, pr) * 100)}%`); }
