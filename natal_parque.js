@@ -270,7 +270,7 @@ export function criaParque(P) {
     rotulo('⛰️ Serras Geladas', -420, 120, -260);
     rotulo('🌙 a Lua (Mooncraft)', -180, 236, -420);
     rotulo('🎄 Vila do Natal', 0, 34, 0); }
-  function tickLonge(dt, t) { if (P.morros) P.morros.visible = !(passeio && passeio.tipo === 'mr' && cam.position.y > 9); const alto = cam.position.y > 16 && !(passeio && passeio.tipo === 'mr'); longe.visible = alto; if (!alto) return; for (const s of rotulos) s.visible = false;
+  function tickLonge(dt, t) { if (P.morros) { const esc = !!(passeio && passeio.tipo === 'mr' && cam.position.y > 9); if (esc !== !!P.morros.userData.esc) { P.morros.userData.esc = esc; P.morros.visible = !esc; } } const alto = cam.position.y > 16 && !(passeio && passeio.tipo === 'mr'); longe.visible = alto; if (!alto) return; for (const s of rotulos) s.visible = false;
     longe.userData.farol.rotation.y = t * .8; longe.userData.balao.position.y = 58 + Math.sin(t * .4) * 3;
     for (const c of longe.userData.cabos) c.cb.forEach((m, k) => { const f = ((t * .012 + k / 4) % 1); m.position.lerpVectors(c.a, c.b, f); m.position.y -= Math.sin(f * Math.PI) * 6; }); }
 
