@@ -12,7 +12,7 @@ const CSS = `
 export function criaMontanha(P) {
   const { T, cena, cam, R, add, M, B, halo, tone, dica, legenda, flash, raiz, acoes, eu, euG, euB, camO, solidos } = P;
   const somOn = P.somOn || (() => true);
-  const MX = 54, MZ = -70;              /* onde a montanha fica na vila */
+  const MX = -58, MZ = -83, S = .7;     /* no Parque das Renas, logo à direita de quem entra pelo portão; S = escala da montanha */
   const AGUA = .22;                    /* altura da água */
   const OLHO = 1.05;                   /* altura dos olhos sobre a água */
   const DUR = 95;                      /* o passeio inteiro, em segundos (a música tem 1:18) */
@@ -26,7 +26,7 @@ export function criaMontanha(P) {
 
   /* ---------------- o caminho do barco ---------------- */
   /* coordenadas locais: a montanha ocupa x -22..18, z -16..22; a estação fica ao sul, em z 27 */
-  const PTS = [[0, 31], [0, 24.5], [6, 21.5], [12, 19], [15.5, 17],
+  const PTS = [[0, 27.2], [0, 24.5], [6, 21.5], [12, 19], [15.5, 17],
     [16, 15.5], [10, 15.5], [3, 15.5], [-5, 15.5], [-12, 15.5], [-16, 15.5],
     [-18.6, 13], [-18.6, 9.5], [-16, 6.5], [-9, 6.5], [-2, 6.5], [5, 6.5], [12, 6.5], [16, 6.5],
     [18.6, 3.5], [18.6, .5], [16, -2.5], [9, -2.5], [2, -2.5], [-5, -2.5], [-12, -2.5], [-16, -2.5],
@@ -48,9 +48,9 @@ export function criaMontanha(P) {
   const EMI = (c, i = 1) => new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: i, roughness: .5 });
 
   /* ---------------- raiz da montanha ---------------- */
-  const G = new T.Group(); G.position.set(MX, 0, MZ); cena.add(G);
+  const G = new T.Group(); G.position.set(MX, 0, MZ); G.scale.setScalar(S); cena.add(G);
   const dentroG = new T.Group(); dentroG.visible = false; G.add(dentroG);
-  const foraG = new T.Group(); G.add(foraG);   /* a rocha e o mato: somem enquanto o barco está lá dentro */   /* o interior só liga no passeio */
+  const foraG = new T.Group(); foraG.scale.y = 1.8; G.add(foraG);   /* a rocha e o mato: somem enquanto o barco está lá dentro */   /* o interior só liga no passeio */
   const anima = [];                                                         /* funções (t, dt) dos bonecos */
   const luzes = [];                                                         /* {luz, u0, u1} acende perto da cena */
 
@@ -58,8 +58,10 @@ export function criaMontanha(P) {
   const rocha = [M('#9a7d55', { roughness: .95, flatShading: true }), M('#8a6f4c', { roughness: .95, flatShading: true }), M('#6f5a3e', { roughness: 1, flatShading: true })];
   function pico(x, z, r, h, m, giro) { const g = new T.Mesh(new T.ConeGeometry(r, h, 7 + (r | 0) % 3, 2), rocha[m]); g.material = rocha[m]; g.position.set(x, h / 2 - .6, z); g.rotation.y = giro; g.castShadow = g.receiveShadow = true;
     const pg = g.geometry.attributes.position; for (let i = 0; i < pg.count; i++) { const y = pg.getY(i); if (y < h / 2 - .1) { pg.setX(i, pg.getX(i) * (1 + Math.sin(i * 2.7) * .16)); pg.setZ(i, pg.getZ(i) * (1 + Math.cos(i * 1.9) * .16)); pg.setY(i, y + Math.sin(i * 4.1) * .5); } } pg.needsUpdate = true; g.geometry.computeVertexNormals(); foraG.add(g); return g; }
+  const neveTopo = M('#f6f9ff', { roughness: .85, flatShading: true });
   /* três volumes desiguais, como diz o guia, e mais alguns menores para quebrar a silhueta */
   pico(-4, 2, 19, 17, 0, .3); pico(9, -6, 14, 12.5, 1, 1.1); pico(-12, -6, 12, 9.5, 2, 2.2);
+  for (const [x, z, r, h] of [[-4, 2, 19, 17], [9, -6, 14, 12.5], [-12, -6, 12, 9.5]]) { const k = .3; const c = add(new T.ConeGeometry(r * k * 1.05, h * k, 8), neveTopo, x, h - .6 - h * k / 2 + .05, z, foraG); c.rotation.y = x; }
   pico(6, 12, 9, 7, 1, .7); pico(-15, 10, 7.5, 6, 2, 1.8); pico(14, 6, 7, 5.5, 0, 2.6); pico(-6, -14, 8, 6.5, 1, .4); pico(11, -13, 6, 5, 2, 1.2);
   /* vegetação rente à base */
   for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, r = 27 + Math.sin(i * 3.3) * 2.6, x = Math.cos(a) * r, z = Math.sin(a) * r * .95 - 1;
@@ -70,9 +72,9 @@ export function criaMontanha(P) {
     sa.rotation.x = -Math.PI / 2; sa.position.set(-27, AGUA, -23); G.add(sa); })();
   /* a bacia de água na frente, com as guias baixas */
   const aguaMat = new T.MeshStandardMaterial({ color: '#2f6f86', roughness: .18, metalness: .35, transparent: true, opacity: .92 });
-  const bacia = add(new T.CircleGeometry(9, 34), aguaMat, 0, AGUA, 28, G, false); bacia.rotation.x = -Math.PI / 2;
+  const bacia = add(new T.PlaneGeometry(4.6, 6.5), aguaMat, 0, AGUA, 24.3, G, false); bacia.rotation.x = -Math.PI / 2;
   const guia = M('#cbbfa2');
-  for (const s of [-1, 1]) for (let i = 0; i < 5; i++) add(new T.BoxGeometry(.4, .5, 2.6), guia, s * 3 + s * Math.max(0, i - 2) * .7, AGUA + .12, 24.5 + i * 2.2, G);
+  for (const s of [-1, 1]) add(new T.BoxGeometry(.5, .6, 6.5), guia, s * 2.55, AGUA + .1, 24.3, G);
 
   /* ---------------- a estação ---------------- */
   const EST = { x: 0, z: 31 };
@@ -84,31 +86,48 @@ export function criaMontanha(P) {
     const nome = 'MONTANHA ENCANTADA', cs = ['#c62828', '#1565c0', '#2e7d32', '#ef6c00', '#6a1b9a'];
     const lg = x.measureText(nome).width; let X = (w - lg) / 2; for (let i = 0; i < nome.length; i++) { x.fillStyle = cs[i % 5]; const c = nome[i]; x.textAlign = 'left'; x.fillText(c, X, h / 2 + 4); X += x.measureText(c).width; } }), transparent: true }), EST.x, 4.12, EST.z - 3.17, G);
   /* corrimãos da fila */
-  for (const z of [EST.z + 2.4, EST.z + 3.6]) for (let i = -5; i <= 5; i++) add(new T.CylinderGeometry(.06, .06, 1), M('#d8cdb4'), i * 1.3, .9, z, G);
-  for (const z of [EST.z + 2.4, EST.z + 3.6]) { const b = add(new T.BoxGeometry(13, .1, .1), M('#d8cdb4'), 0, 1.35, z, G); b.castShadow = false; }
+  for (const s of [-1, 1]) { for (let i = 1; i <= 5; i++) add(new T.CylinderGeometry(.06, .06, 1), M('#d8cdb4'), s * i * 1.3, .9, EST.z + 3.4, G); const b = add(new T.BoxGeometry(5.4, .1, .1), M('#d8cdb4'), s * 3.95, 1.35, EST.z + 3.4, G); b.castShadow = false; }
   /* plataforma de embarque, bem na beira da água */
   add(new T.BoxGeometry(5.5, .3, 2.4), M('#8a6a44'), EST.x, .45, EST.z - 4.6, G);
   halo('#ffd98a', 3.2, EST.x, 1.6, EST.z - 4.6, G, .5);
 
   /* coisas da vila (árvores, enfeites) que ficaram dentro da montanha: somem enquanto o passeio corre */
   const tapados = [];
-  (function achaTapados() { for (const o of cena.children) { if (o === G || o.isLight || o.isCamera || !(o.isMesh || o.isGroup)) continue; tapados.push(o); } })();
+  
 
   /* a montanha fecha a passagem: a criança não entra a pé */
-  solidos.push({ x: MX - 2, z: MZ - 2, r: 16 }, { x: MX + EST.x, z: MZ + EST.z + 1, w: 16, d: 3 });
+  /* a rocha é sólida; o túnel de entrada também (a criança entra de barco, não a pé) */
+  for (const [x, z, r] of [[-4, 2, 17], [9, -6, 12], [-12, -6, 10], [6, 12, 8], [-15, 10, 6.5], [14, 6, 6], [-6, -14, 7], [11, -13, 5]]) solidos.push({ x: MX + x * S, z: MZ + z * S, r: r * S });
+  solidos.push({ x: MX, z: MZ + 22 * S, w: 7 * S, d: 8 * S });
+  /* onde embarcar: um círculo dourado no chão, na frente da estação, com uma placa */
+  const EMB = { x: 0, z: EST.z + 6.2 };
+  const anel = add(new T.RingGeometry(1.5, 1.95, 40), new T.MeshBasicMaterial({ color: '#ffd36a', transparent: true, opacity: .85, toneMapped: false, side: T.DoubleSide }), EMB.x, .06, EMB.z, G, false); anel.rotation.x = -Math.PI / 2;
+  const miolo = add(new T.CircleGeometry(1.5, 40), new T.MeshBasicMaterial({ color: '#ffe9b0', transparent: true, opacity: .22, toneMapped: false }), EMB.x, .05, EMB.z, G, false); miolo.rotation.x = -Math.PI / 2;
+  { const pl = new T.Group(); pl.position.set(EMB.x + 3, 0, EMB.z + .6); pl.rotation.y = -.35; G.add(pl); add(new T.CylinderGeometry(.12, .14, 2.6, 8), M('#6a4426'), 0, 1.3, 0, pl);
+    add(new T.PlaneGeometry(2.6, .9), new T.MeshBasicMaterial({ map: tex(512, 176, (x, w, h) => { x.fillStyle = '#7a1f12'; x.fillRect(0, 0, w, h); x.strokeStyle = '#ffd36a'; x.lineWidth = 10; x.strokeRect(6, 6, w - 12, h - 12); x.fillStyle = '#fff3d6'; x.font = '900 64px Nunito,system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('🚣 EMBARQUE', w / 2, h / 2 + 3); }) }), 0, 2.3, .08, pl); }
+  const brilhaAnel = t => { anel.material.opacity = .55 + Math.sin(t * 3) * .3; };
 
   /* ---------------- placas no caminho e um farol no alto, para achar de longe ---------------- */
   (function achaOCaminho() {
     const txt = tex(512, 128, (x, w, h) => { x.fillStyle = '#f6ecd2'; x.fillRect(0, 0, w, h);
-      x.fillStyle = '#7a3b16'; x.font = '900 46px Nunito,system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-      x.fillText('MONTANHA ENCANTADA', w / 2, 44); x.font = '900 40px Nunito,system-ui,sans-serif'; x.fillText('passeio de barco  ➜', w / 2, 95); });
-    for (const [px, pz, ry] of [[22, -16, -.9], [52, -26, -.2], [56, -48, .1]]) {
+      x.fillStyle = '#7a3b16'; x.font = '900 40px Nunito,system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText('MONTANHA ENCANTADA', w / 2, 44, w - 24); x.font = '900 40px Nunito,system-ui,sans-serif'; x.fillText('passeio de barco  ➜', w / 2, 95); });
+    /* caminho iluminado de lampiões, do portão do parque até a estação */
+    const CAM = [[-53, -3], [-53, -22], [-54, -40], [-57, -52]]; const lampM = EMI('#ffd98a', 2.4), posteM = M('#2a2a30', { metalness: .5, roughness: .4 });
+    for (let k = 0; k < CAM.length - 1; k++) { const [ax, az] = CAM[k], [bx, bz] = CAM[k + 1], n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 6)); for (let i = 0; i < n; i++) { const f = i / n, x0 = ax + (bx - ax) * f, z0 = az + (bz - az) * f, nx = -(bz - az), nz = bx - ax, nl = Math.hypot(nx, nz) || 1;
+        for (const s of [-1, 1]) { const px = x0 + nx / nl * 1.8 * s, pz = z0 + nz / nl * 1.8 * s; const lp = new T.Group(); lp.position.set(px, 0, pz); cena.add(lp); add(new T.CylinderGeometry(.06, .08, 1.5, 8), posteM, 0, .75, 0, lp); add(new T.SphereGeometry(.17, 12, 8), lampM, 0, 1.6, 0, lp); halo('#ffd98a', 1.4, 0, 1.6, 0, lp, .4); } } }
+    /* o arco de entrada */
+    { const ar = new T.Group(); ar.position.set(-53.5, 0, -30); ar.rotation.y = 0; cena.add(ar); const madeira = M('#7a3b16');
+      for (const s of [-1, 1]) add(new T.BoxGeometry(.5, 5, .5), madeira, s * 2.8, 2.5, 0, ar);
+      add(new T.BoxGeometry(6.6, 1.3, .35), madeira, 0, 5.2, 0, ar);
+      for (const lado of [.19, -.19]) { const pl = add(new T.PlaneGeometry(6.2, 1.1), new T.MeshBasicMaterial({ map: txt, transparent: true }), 0, 5.2, lado, ar); if (lado < 0) pl.rotation.y = Math.PI; }
+      for (let k = 0; k <= 12; k++) { const lz = add(new T.SphereGeometry(.09, 8, 6), EMI(['#ff4a2a', '#ffd36a', '#3aff6a', '#4aa8ff'][k % 4], 3), -3.2 + k * 6.4 / 12, 5.95, 0, ar); } }
+    for (const [px, pz, ry] of [[-26, 5.5, Math.PI / 2], [-49.6, -4, Math.PI / 2], [-50.5, -40, 0]]) {
       const g = new T.Group(); g.position.set(px, 0, pz); g.rotation.y = ry; cena.add(g);
       add(new T.CylinderGeometry(.16, .18, 3.4, 10), M('#6a4426'), 0, 1.7, 0, g);
       const pl = add(new T.BoxGeometry(4.4, 1.15, .18), M('#8a5a30'), 0, 3.1, 0, g);
       add(new T.PlaneGeometry(4.1, 1.02), new T.MeshBasicMaterial({ map: txt, transparent: true }), 0, 3.1, .11, g);
       halo('#ffd98a', 2.4, 0, 3.1, .3, g, .45);
-      tapados.push(g);
     }
     /* o farol: uma luzinha alta em cima da montanha */
     const farol = add(new T.SphereGeometry(.7, 14, 10), EMI('#ffe9b0', 2.6), 0, 19.5, 0, foraG);
@@ -120,21 +139,26 @@ export function criaMontanha(P) {
   const canal = add(new T.PlaneGeometry(52, 58), new T.MeshStandardMaterial({ color: '#10212e', roughness: .12, metalness: .5 }), -1, AGUA, -1, dentroG, false); canal.rotation.x = -Math.PI / 2;
   const pisoR = add(new T.PlaneGeometry(56, 62), M('#2b2117', { roughness: 1 }), -1, -.4, -1, dentroG, false); pisoR.rotation.x = -Math.PI / 2;
   /* paredes de rocha em volta, e um teto escuro */
-  const pared = M('#3a2d20', { roughness: 1, flatShading: true });
+  const pared = M('#6e5236', { roughness: .95, flatShading: true, emissive: '#2a1a0e', emissiveIntensity: .6 });
   /* paredes: norte com o vão da entrada, leste com o vão da boca */
   for (const [x, z, w, d] of [[-15, 24.5, 20, 2], [13.5, 24.5, 17, 2], [0, -26, 52, 2], [21.5, -3, 2, 54],
     [-23.5, 2, 2, 44], [-23.5, -27.5, 2, 5]]) add(new T.BoxGeometry(w, 13, d), pared, x, 6, z, dentroG);
-  const teto = add(new T.PlaneGeometry(50, 54), M('#140f0a', { roughness: 1 }), -1, 11, -1, dentroG, false); teto.rotation.x = Math.PI / 2;
+  const teto = add(new T.PlaneGeometry(50, 54), new T.MeshBasicMaterial({ map: tex(1024, 1024, (x, w, h) => { x.fillStyle = '#141638'; x.fillRect(0, 0, w, h); for (let i = 0; i < 700; i++) { const r = Math.random(); x.fillStyle = r > .9 ? '#ffe9b0' : '#dfe6ff'; x.globalAlpha = .4 + Math.random() * .6; x.beginPath(); x.arc(Math.random() * w, Math.random() * h, r > .97 ? 3 : 1.4, 0, 7); x.fill(); } }), toneMapped: true }), -1, 9.5, -1, dentroG, false); teto.rotation.x = Math.PI / 2;
   /* divisórias entre os corredores, para cada cena ter o seu fundo */
   /* o fundo de cada faixa separa uma cena da outra */
-  for (const [z, x0, x1] of [[22.7, -22, 5], [13.7, -22, 20], [4.6, -22, 20], [-4.3, -22, 20], [-13.4, -22, 20]])
+  for (const [z, x0, x1] of [[22.7, -22, -1.5], [13.7, -14.2, 22], [4.6, -24, 14.2], [-4.3, -14.2, 22], [-13.4, -24, 14.2]])
     add(new T.BoxGeometry(x1 - x0, 9, .5), pared, (x0 + x1) / 2, 4.5, z, dentroG);
-  dentroG.add(new T.HemisphereLight('#7a6f98', '#2e2216', .5));
+  dentroG.add(new T.HemisphereLight('#ffe6c8', '#4a3020', .85)); dentroG.add(new T.AmbientLight('#ffd9b0', .18));
 
   /* o túnel da entrada, para o vão não deixar ver a vila */
-  for (const [x, z, w, d] of [[8.5, 25, 17, 1.4], [3.5, 18.5, 7, 1.4]]) add(new T.BoxGeometry(w, 9, d), pared, x, 4.5, z, dentroG);
+  for (const [x, z, w, d] of [[12.5, 25, 17, 1.4], [3.5, 18.5, 7, 1.4]]) add(new T.BoxGeometry(w, 9, d), pared, x, 4.5, z, dentroG);
   add(new T.BoxGeometry(17, 1.2, 8, 1), pared, 8.5, 8.6, 21.5, dentroG);
 
+  /* lampiões ao longo do canal, como num passeio de verdade: o caminho nunca fica no escuro */
+  { const N2 = 90, lm = new T.InstancedMesh(new T.SphereGeometry(.13, 10, 8), new T.MeshBasicMaterial({ color: '#ffd27a', toneMapped: false }), N2 * 2), m4 = new T.Matrix4(), q = new T.Vector3(), tg = new T.Vector3(); let k = 0;
+    for (let i = 0; i < N2; i++) { const u = .03 + i / N2 * .9; curva.getPointAt(u, q); curva.getTangentAt(u, tg); for (const s of [-1, 1]) { m4.makeTranslation(q.x - tg.z * 1.9 * s, AGUA + .55, q.z + tg.x * 1.9 * s); lm.setMatrixAt(k++, m4); } }
+    lm.count = k; dentroG.add(lm);
+    for (let i = 0; i < 16; i++) { const u = .05 + i / 16 * .88; curva.getPointAt(u, q); const l = new T.PointLight('#ffcf8a', 3.5, 9, 1.4); l.position.set(q.x, 2.6, q.z); dentroG.add(l); } }
   /* ---------------- bonecos ---------------- */
   /* um boneco simples: corpo, cabeça, dois braços. Devolve as partes que se mexem. */
   function boneco(x, z, o = {}) {
@@ -169,7 +193,7 @@ export function criaMontanha(P) {
   (function fabrica() {
     const z0 = 21.4, y0 = 0;
     /* parede listrada de azul e branco, ao fundo */
-    const par = add(new T.PlaneGeometry(26, 8), new T.MeshStandardMaterial({ map: tex(256, 128, (x, w, h) => { for (let i = 0; i < 16; i++) { x.fillStyle = i % 2 ? '#acc9d6' : '#f8e8ca'; x.fillRect(i * w / 16, 0, w / 16, h); } }, [3, 1]), roughness: .9 }), -8, 4, z0 + .9, dentroG, false);
+    const par = add(new T.PlaneGeometry(21, 8), new T.MeshStandardMaterial({ map: tex(256, 128, (x, w, h) => { for (let i = 0; i < 16; i++) { x.fillStyle = i % 2 ? '#acc9d6' : '#f8e8ca'; x.fillRect(i * w / 16, 0, w / 16, h); } }, [3, 1]), roughness: .9 }), -11, 4, z0 + .9, dentroG, false);
     /* o relógio gigante */
     const rel = add(new T.CylinderGeometry(2.1, 2.1, .3, 24), M('#2a2016'), -2, 5.2, z0 + 1.2, dentroG); rel.rotation.x = Math.PI / 2;
     for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; add(new T.CylinderGeometry(.15, .15, .1, 10), EMI('#f8e8ca', .7), -2 + Math.sin(a) * 1.6, 5.2 + Math.cos(a) * 1.6, z0 + 1, dentroG).rotation.x = Math.PI / 2; }
@@ -218,8 +242,8 @@ export function criaMontanha(P) {
   /* ================= cena 2: a aldeia e a fazendinha ================= */
   (function aldeia() {
     const z0 = 11.4;
-    const fundo = add(new T.PlaneGeometry(22, 7), new T.MeshBasicMaterial({ map: tex(256, 96, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#9fc4e8'); g.addColorStop(.6, '#7fa7cf'); g.addColorStop(1, '#5d7fa6'); x.fillStyle = g; x.fillRect(0, 0, w, h);
-      x.fillStyle = '#50708f'; for (let i = 0; i < 6; i++) { const bx = i * 46 - 10; x.beginPath(); x.moveTo(bx, h); x.lineTo(bx + 30, h - 34 - (i % 3) * 12); x.lineTo(bx + 62, h); x.fill(); } }), toneMapped: false }), -10, 3.5, z0 + 1.6, dentroG, false);
+    const fundo = add(new T.PlaneGeometry(18, 7), new T.MeshBasicMaterial({ map: tex(256, 96, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#9fc4e8'); g.addColorStop(.6, '#7fa7cf'); g.addColorStop(1, '#5d7fa6'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+      x.fillStyle = '#50708f'; for (let i = 0; i < 6; i++) { const bx = i * 46 - 10; x.beginPath(); x.moveTo(bx, h); x.lineTo(bx + 30, h - 34 - (i % 3) * 12); x.lineTo(bx + 62, h); x.fill(); } }), toneMapped: false }), -5, 3.5, z0 + 1.6, dentroG, false);
     add(new T.PlaneGeometry(22, 5), M('#3f7a38'), -10, 0, z0 - 1.1, dentroG, false).rotation.x = -Math.PI / 2;
     /* duas casinhas de vigas */
     function casa(x, z, w, c) { const g = new T.Group(); g.position.set(x, 0, z); dentroG.add(g);
@@ -498,6 +522,22 @@ export function criaMontanha(P) {
     for (let i = 0; i < 5; i++) add(new T.BoxGeometry(1.2, .12, .5), M('#4a2e1a'), 0, AGUA + .58, 1.5 - i * .8, barco);
   })();
 
+  /* ================= o canal livre ================= */
+  /* nada de cenário em cima do caminho do barco: o que encosta no canal é empurrado para o lado,
+     para a criança ver as cenas passando ao lado e nunca atravessar bonecos ou paredes */
+  (function desobstrui() { const amostras = []; for (let i = 0; i <= 500; i++) { const u = i / 500; amostras.push([curva.getPointAt(u), curva.getTangentAt(u)]); }
+    const LIVRE = 1.55, bb = new T.Box3(), c = new T.Vector3();
+    const invade = () => { for (const [p] of amostras) { const dx = Math.max(bb.min.x - p.x, 0, p.x - bb.max.x), dz = Math.max(bb.min.z - p.z, 0, p.z - bb.max.z); if (Math.hypot(dx, dz) < LIVRE) return p; } return null; };
+    const perto = p => { let m = null, md = 1e9; for (const a of amostras) { const d = (a[0].x - p.x) ** 2 + (a[0].z - p.z) ** 2; if (d < md) { md = d; m = a; } } return m; };
+    dentroG.updateMatrixWorld(true); const inv = new T.Matrix4().copy(dentroG.matrixWorld).invert();
+    for (const o of [...dentroG.children]) { if (o.isLight || o.isInstancedMesh || o === canal || o === pisoR || o === teto) continue;
+      bb.setFromObject(o).applyMatrix4(inv); if (bb.isEmpty()) continue; const sz = bb.getSize(c);
+      if (sz.x > 12 || sz.z > 12 || sz.y > 8) continue;            /* paredes e divisórias ficam onde estão */
+      if (bb.max.y < AGUA + .35 || bb.min.y > AGUA + 2.9) continue;   /* o que está no alto ou debaixo d'água não atrapalha */
+      for (let it = 0; it < 14; it++) { const hit = invade(); if (!hit) break; const [p, tg] = perto(hit); bb.getCenter(c);
+        let nx = -tg.z, nz = tg.x; if ((c.x - p.x) * nx + (c.z - p.z) * nz < 0) { nx = -nx; nz = -nz; }
+        o.position.x += nx * .45; o.position.z += nz * .45; o.updateMatrixWorld(true); bb.setFromObject(o).applyMatrix4(inv); } } })();
+
   /* ================= o passeio ================= */
   let passeio = null, fogBase = null, hemiBase = null, musica = null;
   const EXPO0 = R.toneMappingExposure;
@@ -513,6 +553,7 @@ export function criaMontanha(P) {
   function embarca() {
     if (passeio) return;
     passeio = { u: 0, t0: performance.now(), vista: 'dentro', fim: 0 };
+    tapados.length = 0; for (const o of cena.children) { if (o === G || o.isLight || o.isCamera || o === cam) continue; if (o.visible) tapados.push(o); }
     dentroG.visible = true;
     fogBase = fogBase ?? cena.fog.density; hemiBase = hemiBase ?? (P.hemi ? P.hemi.intensity : null);
     raiz.classList.add('nt-andando');
@@ -529,9 +570,9 @@ export function criaMontanha(P) {
       paraMusica(); luzes.forEach(z => z.l.intensity = 0);
       if (fogBase != null) cena.fog.density = fogBase;
       if (hemiBase != null && P.hemi) P.hemi.intensity = hemiBase;
-      R.toneMappingExposure = EXPO0; cam.fov = 62; cam.up.set(0, 1, 0); cam.updateProjectionMatrix();
+      R.toneMappingExposure = EXPO0; cam.fov = 62; cam.near = .1; cam.up.set(0, 1, 0); cam.updateProjectionMatrix();
       euB.g.visible = !camO.prim;
-      eu.x = MX + EST.x + 2.5; eu.z = MZ + EST.z - 3.4; eu.y = 0; eu.yaw = Math.PI;
+      eu.x = MX + EMB.x * S; eu.z = MZ + EMB.z * S + 2.2; eu.y = 0; eu.yaw = 0; euG.scale.setScalar(1);
       camO.yaw = eu.yaw; flash(0, 420);
       legenda('🎉 Que passeio! Quer entrar de novo?'); setTimeout(() => legenda(''), 2800);
     }, 300);
@@ -551,36 +592,36 @@ export function criaMontanha(P) {
     barco.rotation.z = Math.sin(t * 1.1) * .012;
     /* a criança vai sentada no barco */
     const mundo = _p.set(p.x, 0, p.z).applyMatrix4(G.matrixWorld);
-    euG.position.set(mundo.x, AGUA + (P.sentado ? .62 : .35), mundo.z);
+    euG.scale.setScalar(S); euG.position.set(mundo.x, (AGUA + (P.sentado ? .62 : .35)) * S, mundo.z);
     euG.rotation.y = barco.rotation.y + Math.PI;
     /* neblina e luz: dentro da montanha fica escuro */
     const dentroMont = pe.u > U.entra && pe.u < U.fora;
     if (foraG.visible === dentroMont) { foraG.visible = !dentroMont; for (const o of tapados) o.visible = !dentroMont; }
     cena.fog.density += ((dentroMont ? .0016 : (fogBase || .0095)) - cena.fog.density) * Math.min(1, dt * 2);
-    if (P.hemi) P.hemi.intensity += ((dentroMont ? .18 : hemiBase) - P.hemi.intensity) * Math.min(1, dt * 2);
-    R.toneMappingExposure += ((dentroMont ? EXPO0 * 1.08 : EXPO0) - R.toneMappingExposure) * Math.min(1, dt * 2);
+    if (P.hemi) P.hemi.intensity += ((dentroMont ? .45 : hemiBase) - P.hemi.intensity) * Math.min(1, dt * 2);
+    R.toneMappingExposure += ((dentroMont ? EXPO0 * .92 : EXPO0) - R.toneMappingExposure) * Math.min(1, dt * 2);
     /* as luzes das cenas acendem conforme o barco chega perto */
     for (const z of luzes) { const d = Math.hypot(z.l.position.x - p.x, z.l.position.z - p.z),
         naFaixa = Math.max(0, Math.min(1, (4.6 - Math.abs(p.z - z.faixa)) / 2)),
-        k = Math.max(0, Math.min(1, (20 - d) / 9)) * Math.min(1, d / 7) * naFaixa; z.k = k; z.l.intensity += (z.i * k - z.l.intensity) * Math.min(1, dt * 2.2); }
+        k = Math.max(0, Math.min(1, (20 - d) / 9)) * Math.min(1, d / 7) * naFaixa; z.k = k; z.l.intensity += (z.i * 1.25 * Math.max(.3, k) - z.l.intensity) * Math.min(1, dt * 2.2); }
     /* câmera */
     barco.visible = pe.vista !== 'dentro';
     if (pe.vista === 'dentro') {
       euB.g.visible = false;
-      const pc = pos(Math.max(0, pe.u - .006));
+      const pc = pos(pe.u);
       const olho = _q.set(0, AGUA + OLHO, 0).add(pc).applyMatrix4(G.matrixWorld);
       cam.position.copy(olho);
       /* a câmera vira um pouco para a cena mais perto, como quem olha o show passar */
-      let alvoX = p.x + f.x * 6, alvoZ = p.z + f.z * 6, mk = 0;
+      const pf = pos(Math.min(1, pe.u + 3.6 / LEN)); let alvoX = pf.x, alvoZ = pf.z, mk = 0;
       for (const z of luzes) { /* só conta a cena que está à frente ou ao lado, nunca a que já passou */
         const dx = z.l.position.x - p.x, dz = z.l.position.z - p.z; if (dx * f.x + dz * f.z < -3) continue;
-        const kk = (z.k || 0); if (kk > mk) { mk = kk; alvoX = p.x + f.x * 6 + (dx - f.x * 6) * .6 * kk; alvoZ = p.z + f.z * 6 + (dz - f.z * 6) * .6 * kk; } }
+        const kk = (z.k || 0); if (kk > mk) { mk = kk; alvoX = pf.x + (z.l.position.x - pf.x) * .4 * kk; alvoZ = pf.z + (z.l.position.z - pf.z) * .4 * kk; } }
       const yaw = Math.atan2(alvoX - p.x, alvoZ - p.z) + camO.yaw * .9, pit = Math.max(-.8, Math.min(.8, camO.pitch - .2));
       cam.lookAt(olho.x + Math.sin(yaw) * Math.cos(pit) * 6, olho.y + Math.sin(pit) * 6, olho.z + Math.cos(yaw) * Math.cos(pit) * 6);
-      cam.fov = 65;
+      cam.fov = 70; cam.near = .05;
     } else {
       euB.g.visible = true;
-      const al = _o.set(p.x - f.x * 5.5 - f.z * 3.2, AGUA + 3.1, p.z - f.z * 5.5 + f.x * 3.2).applyMatrix4(G.matrixWorld);
+      const pa = pos(Math.max(0, pe.u - 4.2 / LEN)); const al = _o.set(pa.x, AGUA + 2.5, pa.z).applyMatrix4(G.matrixWorld);
       cam.position.lerp(al, 1 - Math.exp(-dt * 3));
       const alvo = _q.set(p.x, AGUA + .9, p.z).applyMatrix4(G.matrixWorld);
       cam.lookAt(alvo); cam.fov = 58;
@@ -600,7 +641,7 @@ export function criaMontanha(P) {
   /* ---------------- o relógio dos bonecos ---------------- */
   function tick(dt, t) {
     if (legT > 0) { legT -= dt; if (legT <= 0) legEl.classList.remove('on'); }
-    if (!passeio) return;
+    brilhaAnel(t); if (!passeio) return;
     for (const f of anima) f(t, dt);
   }
 
@@ -608,7 +649,7 @@ export function criaMontanha(P) {
     if (b.dataset.m === 'sair') { termina(); return; }
     passeio.vista = passeio.vista === 'dentro' ? 'fora' : 'dentro'; hudMostra(); });
 
-  acoes.push({ id: 'montanha', p: () => ({ x: MX + EST.x + 2.5, z: MZ + EST.z - 3.4 }), r: 4.5,
+  acoes.push({ id: 'montanha', p: () => ({ x: MX + EMB.x * S, z: MZ + EMB.z * S }), r: 2.8,
     txt: '🏔️ Entrar na Montanha Encantada', ok: () => !passeio && !P.dentro(), faz: embarca });
 
   function limite(p) { return false; }
