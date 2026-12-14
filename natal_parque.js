@@ -29,6 +29,21 @@ export function criaParque(P) {
   const placa = (txt, w, h, fundo = '#3a0f14', cor = '#ffe9b0', borda = '#e8c77a') => { const W = 1024, H = Math.round(W * h / w); const t = tex(W, H, (x) => { x.fillStyle = fundo; x.fillRect(0, 0, W, H); x.strokeStyle = borda; x.lineWidth = 16; x.strokeRect(10, 10, W - 20, H - 20);
       let fs = H * .6; x.font = `900 ${fs}px Nunito,"Segoe UI Emoji",sans-serif`; const tw = x.measureText(txt).width; if (tw > W - 80) { fs *= (W - 80) / tw; x.font = `900 ${fs}px Nunito,"Segoe UI Emoji",sans-serif`; } x.fillStyle = cor; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, W / 2, H / 2 + 4); });
     return new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: '#ffffff', emissiveIntensity: .95, roughness: .6, side: T.DoubleSide })); };
+  /* letreiro dos brinquedos, no mesmo estilo dos arcos da Ilha do Piquenique (Velhas Lembranças):
+     caixa roxa-escura, moldura colorida, texto branco brilhando e lâmpadas piscando em volta, dos dois lados */
+  const letreiros = [], lampG = new T.SphereGeometry(.06, 8, 6), _lc = new T.Color();
+  function letreiro(txt, w, h, cor = '#ff5fa2') { const g = new T.Group(), W = 1024, H = Math.max(96, Math.round(W * h / w));
+    const t = tex(W, H, x => { x.fillStyle = '#1b1030'; x.fillRect(0, 0, W, H); x.strokeStyle = cor; x.lineWidth = Math.max(10, H * .09); x.strokeRect(H * .07, H * .07, W - H * .14, H - H * .14);
+      let fs = Math.min(H * .56, 150); x.font = `900 ${fs}px Nunito,"Segoe UI Emoji",sans-serif`; while (x.measureText(txt).width > W - H * .5 && fs > 20) { fs -= 3; x.font = `900 ${fs}px Nunito,"Segoe UI Emoji",sans-serif`; }
+      x.textAlign = 'center'; x.textBaseline = 'middle'; x.shadowColor = cor; x.shadowBlur = H * .14; x.fillStyle = '#fff'; x.fillText(txt, W / 2, H / 2 + 3); x.shadowBlur = 0; x.fillText(txt, W / 2, H / 2 + 3); });
+    const face = new T.MeshBasicMaterial({ map: t }), lado = M('#2a1840', { roughness: .6 });
+    add(new T.BoxGeometry(w, h, .14), [lado, lado, lado, lado, face, face], 0, 0, 0, g);
+    const n = Math.max(6, Math.round(w / .36)), lamp = new T.InstancedMesh(lampG, new T.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }), (n + 1) * 4), m4 = new T.Matrix4(); let k = 0;
+    for (let i = 0; i <= n; i++) { const x = -w / 2 + i * w / n; for (const y of [h / 2 + .05, -h / 2 - .05]) for (const z of [-.08, .08]) { m4.makeTranslation(x, y, z); lamp.setMatrixAt(k, m4); lamp.setColorAt(k, _lc.set('#ffffff')); k++; } }
+    lamp.userData.grupo = Array.from({ length: k }, (_, j) => Math.floor(j / 4) % 4); g.add(lamp); letreiros.push(lamp); return g; }
+  function arcoBrinquedo(larg, txt, cor, alt = 4.2) { const g = new T.Group(), c = M(cor, { emissive: cor, emissiveIntensity: .25, roughness: .45 }), esc = M('#2a1840', { roughness: .6 });
+    for (const sx of [-1, 1]) { const x = sx * larg / 2; add(new T.CylinderGeometry(.14, .18, alt, 12), c, x, alt / 2, 0, g); add(new T.CylinderGeometry(.2, .23, .18, 12), esc, x, .09, 0, g); add(new T.SphereGeometry(.2, 12, 10), c, x, alt + .1, 0, g); }
+    const lt = letreiro(txt, larg + .3, Math.min(1.1, (larg + .3) * .22), cor); lt.position.y = alt - .45; g.add(lt); return g; }
   /* barras de madeira (instanciadas): de um ponto a outro */
   const _q = new T.Quaternion(), _m = new T.Matrix4(), _s = V(), _d = V(), _p = V();
   function barrasMesh(lista, mat, sombra = false) { const im = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), mat, Math.max(1, lista.length));
@@ -39,14 +54,11 @@ export function criaParque(P) {
   { const cam2 = add(new T.PlaneGeometry(30, 6), M('#c9d2e2', { roughness: .95 }), -38, .03, -2, parque, false); cam2.rotation.x = -Math.PI / 2; cam2.receiveShadow = true;
     const madeira = M('#5a3a22'), ouro = M('#d7a640', { metalness: .7, roughness: .3 });
     for (const s of [-1, 1]) { add(new T.CylinderGeometry(.45, .55, 9, 12), M('#b3141f', { roughness: .5 }), -52, 4.5, -2 + s * 5, parque); add(new T.SphereGeometry(.7, 14, 10), ouro, -52, 9.4, -2 + s * 5, parque); halo('#ffcf7a', 3, -52, 9.4, -2 + s * 5, parque, .8); }
-    add(new T.BoxGeometry(1, 1.6, 11.4), madeira, -52, 8.4, -2, parque);
-    const pl = placa('🦌 PARQUE DAS RENAS', 11, 1.5, '#7a1222'); pl.position.set(-51.4, 8.4, -2); pl.rotation.y = Math.PI / 2; parque.add(pl);
-    const pl2 = pl.clone(); pl2.position.x = -52.6; pl2.rotation.y = -Math.PI / 2; parque.add(pl2);
-    for (let k = 0; k < 22; k++) { const z = -2 - 5.6 + k * 11.2 / 21; halo(['#ff4a3a', '#5aff7a', '#ffd25a', '#7ab8ff'][k % 4], .7, -51.35, 9.3, z, parque, .9); }
+    const pl = letreiro('🦌 PARQUE DAS RENAS', 9, 1.6, '#ff5fa2'); pl.position.set(-52, 8.4, -2); pl.rotation.y = Math.PI / 2; parque.add(pl);
     solidos.push({ x: -52, z: 3, r: .7 }, { x: -52, z: -7, r: .7 });
     /* placas de direção */
     const g = new T.Group(); g.position.set(-47, 0, 4.6); parque.add(g); add(new T.CylinderGeometry(.08, .1, 3, 8), madeira, 0, 1.5, 0, g);
-    [['🎢 Trenó Relâmpago ➜', 2.7, -Math.PI / 2 + .9], ['🎡 Roda-Gigante ➜', 2.15, -Math.PI / 2 - .6], ['🪞 Casa dos Espelhos ➜', 1.6, -Math.PI / 2 - .25]].forEach(([t, y, r]) => { const p = placa(t, 2.6, .5, '#fff4d8', '#5a2a10', '#8a5a2a'); p.position.set(0, y, 0); p.rotation.y = r; g.add(p); });
+    [['🎢 Trenó Relâmpago ➜', 2.7, -Math.PI / 2 + .9], ['🎡 Roda-Gigante ➜', 2.15, -Math.PI / 2 - .6], ['🪞 Casa dos Espelhos ➜', 1.6, -Math.PI / 2 - .25], ['🏔️ Montanha Encantada ➜', 1.05, -Math.PI / 2 - .1]].forEach(([t, y, r]) => { const p = placa(t, 2.6, .5, '#fff4d8', '#5a2a10', '#8a5a2a'); p.position.set(0, y, 0); p.rotation.y = r; g.add(p); });
     /* postes de luz pelo parque */
     for (const [x, z] of [[-60, -10], [-72, -14], [-60, 30], [-76, -36], [-64, -58], [-96, -12], [-100, 30], [-120, 34], [-118, -40]]) { add(new T.CylinderGeometry(.08, .12, 4, 8), M('#1c1e24', { metalness: .6 }), x, 2, z, parque); add(new T.SphereGeometry(.28, 10, 8), B('#fff1c8'), x, 4.1, z, parque, false); halo('#ffd08a', 2.6, x, 4.1, z, parque, .7); } }
 
@@ -131,7 +143,8 @@ export function criaParque(P) {
     for (const z of [1, 7, 13, 19, 25]) for (const x of [-63, -54.8]) add(new T.CylinderGeometry(.18, .2, 5.2, 10), mad, x, 2.6, z, parque);
     const sh = new T.Shape(); sh.moveTo(-5.2, 0); sh.lineTo(5.2, 0); sh.lineTo(0, 2.6); sh.closePath(); const tg = new T.ExtrudeGeometry(sh, { depth: 26, bevelEnabled: false }); add(tg, telha, -58.9, 5.2, 0, parque);
     const tg2 = new T.ExtrudeGeometry(sh, { depth: 26.2, bevelEnabled: false }); const nv = add(tg2, neve, -58.9, 5.45, -.1, parque); nv.scale.set(.96, .5, 1);
-    const pl = placa('🦌 TRENÓ RELÂMPAGO', 9, 1.4, '#7a1222'); pl.position.set(-54.2, 6.6, 13); pl.rotation.y = Math.PI / 2; parque.add(pl);
+    const pl = letreiro('🎢 TRENÓ RELÂMPAGO', 9, 1.4, '#ffd23a'); pl.position.set(-54.2, 6.6, 13); pl.rotation.y = Math.PI / 2; parque.add(pl);
+    { const a = arcoBrinquedo(3.6, '🎢 TRENÓ RELÂMPAGO', '#ffd23a'); a.position.set(-52.8, 0, 13); a.rotation.y = Math.PI / 2; parque.add(a); }
     for (let k = 0; k < 30; k++) halo(['#ff4a3a', '#5aff7a', '#ffd25a'][k % 3], .6, -54.6, 5.25, 0 + k * 26 / 29, parque, .9);
     const lz = new T.PointLight('#ffcf8a', 30, 22, 1.6); lz.position.set(-57, 4.4, 13); parque.add(lz);
     for (const z of [1, 25]) solidos.push({ x: -58.9, z, w: 9, d: .6 }); solidos.push({ x: -60, z: 13, w: 2.2, d: 22 }); }
@@ -202,7 +215,8 @@ export function criaParque(P) {
     for (const x of [-9.6, 9.6]) for (const z of [-17, 17]) solidos.push({ x: RC.x + x, z: RC.z + z, r: .8 });
     /* plataforma de embarque e placa */
     add(new T.BoxGeometry(7, .3, 6), M('#6b4528'), RC.x + 6, .15, RC.z, parque);
-    const pl = placa('🎡 RODA-GIGANTE', 7, 1.3, '#1f4a7a'); pl.position.set(RC.x + 9.6, 3.4, RC.z); pl.rotation.y = Math.PI / 2; parque.add(pl); add(new T.BoxGeometry(.2, 3.4, .2), M('#2a2e3a'), RC.x + 9.6, 1.7, RC.z + 3.2, parque); add(new T.BoxGeometry(.2, 3.4, .2), M('#2a2e3a'), RC.x + 9.6, 1.7, RC.z - 3.2, parque);
+    const pl = letreiro('🎡 RODA-GIGANTE', 7, 1.3, '#5ff0ff'); pl.position.set(RC.x + 9.6, 3.4, RC.z); pl.rotation.y = Math.PI / 2; parque.add(pl);
+    { const a = arcoBrinquedo(3.6, '🎡 RODA-GIGANTE', '#5ff0ff'); a.position.set(RC.x + 13.5, 0, RC.z); a.rotation.y = Math.PI / 2; parque.add(a); } add(new T.BoxGeometry(.2, 3.4, .2), M('#2a2e3a'), RC.x + 9.6, 1.7, RC.z + 3.2, parque); add(new T.BoxGeometry(.2, 3.4, .2), M('#2a2e3a'), RC.x + 9.6, 1.7, RC.z - 3.2, parque);
     }
   /* as cabines (sempre em pé, balançando um pouquinho) */
   const CORES_G = ['#c4242f', '#2f8a3a', '#d7a640', '#2a5ab0', '#f2efe6', '#9a3ab0'];
@@ -316,7 +330,7 @@ export function criaParque(P) {
     cam.lookAt(olho.x + Math.sin(yaw) * Math.cos(pit), olho.y + Math.sin(pit), olho.z + Math.cos(yaw) * Math.cos(pit)); cam.fov = pe.bino ? [66, 22, 11, 5.5][pe.bino] : 68; cam.updateProjectionMatrix();
     binoEl.style.display = pe.bino ? 'block' : 'none'; expo(pe.bino); }
   if (TOR) { acoes.push({ id: 'subir-torre', p: () => ({ x: TOR.x + 4, z: TOR.z }), r: 2.4, txt: '🔔 Subir na Torre do Sino', ok: () => !passeio && !P.dentro(), faz: entraTorre });
-    const pl = placa('🔔 SUBIR NA TORRE', 2.6, .5, '#7a1222'); pl.position.set(TOR.x + 3.12, 2.9, TOR.z); pl.rotation.y = Math.PI / 2; parque.add(pl);
+    const pl = letreiro('🔔 SUBIR NA TORRE', 2.6, .55, '#7ee07e'); pl.position.set(TOR.x + 3.12, 2.9, TOR.z); pl.rotation.y = Math.PI / 2; parque.add(pl);
     add(new T.BoxGeometry(.12, 2.4, 1.3), M('#3a1a10'), TOR.x + 3.06, 1.2, TOR.z, parque); }
   /* câmera e assento em cada quadro */
   const _qs = novoQ(), _c = V(), _l = V(), _o = V(), _tmp = V(), _mx = new T.Matrix4();
@@ -376,7 +390,7 @@ export function criaParque(P) {
     const prata = tex(128, 256, (c, w, h) => { const gr = c.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#e9eef8'); gr.addColorStop(.35, '#8a96b0'); gr.addColorStop(.5, '#f8fbff'); gr.addColorStop(.7, '#7a86a0'); gr.addColorStop(1, '#dfe6f4'); c.fillStyle = gr; c.fillRect(0, 0, w, h); });
     for (const x of [-4.6, -2.3, 2.3, 4.6]) { const p = add(new T.PlaneGeometry(1.9, 3.6), new T.MeshStandardMaterial({ map: prata, metalness: .9, roughness: .12, emissive: '#3a3a5a', emissiveIntensity: .4 }), x, 2.6, 6.02, g); add(new T.BoxGeometry(2.1, 3.8, .08), ouro, x, 2.6, 6.0, g); }
     add(new T.BoxGeometry(2.4, 3.2, .1), M('#1a0a2a'), 0, 1.6, 6.03, g);
-    const pl = placa('🪞 CASA DOS ESPELHOS', 13, 2, '#1a0a30', '#ffe9b0', '#ff9ad0'); pl.position.set(0, 6.4, 6.08); g.add(pl);
+    const pl = letreiro('🪞 CASA DOS ESPELHOS', 13, 2, '#ff9ad0'); pl.position.set(0, 6.4, 6.16); g.add(pl);
     const bulbos = []; for (let k = 0; k < 40; k++) { const f = k / 40, x = f < .5 ? -6.6 + f * 2 * 13.2 : 6.6 - (f - .5) * 2 * 13.2, y = f < .5 ? 7.5 : 5.3; bulbos.push(halo('#ffd27a', .7, x, y, 6.15, g, .9)); } g.userData.bulbos = bulbos; parque.userData.ce = g;
     solidos.push({ x: CE.x, z: CE.z, w: 12.4, d: 18.4 }); }
   const L = LG.espelhos, CEL = 2.4, NC = 8, NR = 6, W = NC * CEL, D = NR * CEL, H = 3.1;
@@ -464,7 +478,7 @@ export function criaParque(P) {
   euB.g.traverse(o => o.layers.set(1)); cam.layers.enable(1); luar.shadow.camera.layers.enable(1);
 
   /* ================= laço ================= */
-  function tick(dt, t) { tickTrens(dt, t); tickRoda(dt, t); tickLonge(dt, t); matCor.map.offset.y -= dt * 3.8 / 2;
+  function tick(dt, t) { for (const lm of letreiros) { const gr = lm.userData.grupo; for (let j = 0; j < gr.length; j++) lm.setColorAt(j, _lc.setHSL((t * .35 + gr[j] / 4) % 1, .95, .62)); lm.instanceColor.needsUpdate = true; } tickTrens(dt, t); tickRoda(dt, t); tickLonge(dt, t); matCor.map.offset.y -= dt * 3.8 / 2;
     if ((t * 20 | 0) % 2 === 0) { const c = new T.Color(); for (let k = 0; k < NLZ; k++) { const on = Math.sin(k * .45 - t * 7) > -.2; c.copy(baseLz[k]).multiplyScalar(on ? 1.25 : .25); luzes.setColorAt(k, c); } luzes.instanceColor.needsUpdate = true; }
     const ce = parque.userData.ce; ce.userData.bulbos.forEach((b, k) => { b.material.opacity = ((k + (t * 8 | 0)) % 3 === 0) ? .95 : .25; });
     if (P.dentro() === L && L.fim && Math.hypot(eu.x - (L.x + L.fim.x), eu.z - (L.z + L.fim.z)) < 1.1 && !L.saindo) { L.saindo = true; saidaEspelhos(); }
@@ -477,5 +491,5 @@ export function criaParque(P) {
   function limite(p) { if (p.x < -46 && p.x > -142 && p.z > -104 && p.z < 42) { p.x = Math.max(-140, p.x); p.z = Math.max(-102, Math.min(40, p.z)); return true; } return false; }
   function trocaCam() { if (!passeio || passeio.tipo === 'fila') return false; hud.querySelector('[data-p="vista"]')?.click(); return true; }
   function destroi() { pool.forEach(rt => rt.dispose()); if (cubo) cubo.dispose(); try { AC && AC.close(); } catch (e) {} }
-  return { tick, quadroPasseio, preRender, limite, trocaCam, destroi, ocupado: () => !!passeio && passeio.tipo !== 'fila', get sentado() { return !!passeio && ((passeio.tipo === 'mr' && passeio.fase !== 'chega') || passeio.tipo === 'rg'); }, get passeio() { return passeio; }, _dbg: { entraTorre, trMeu, binoDesenha, TS, iL0, iL1, iB, sDeTempo, trens, gondolas, CICLO, PARADA, LEN, RIDE, VEL, filaMR, entraRoda, espelhos, L, longe, get passeio() { return passeio; } } };
+  return { letreiro, arcoBrinquedo, tick, quadroPasseio, preRender, limite, trocaCam, destroi, ocupado: () => !!passeio && passeio.tipo !== 'fila', get sentado() { return !!passeio && ((passeio.tipo === 'mr' && passeio.fase !== 'chega') || passeio.tipo === 'rg'); }, get passeio() { return passeio; }, _dbg: { entraTorre, trMeu, binoDesenha, TS, iL0, iL1, iB, sDeTempo, trens, gondolas, CICLO, PARADA, LEN, RIDE, VEL, filaMR, entraRoda, espelhos, L, longe, get passeio() { return passeio; } } };
 }
