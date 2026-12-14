@@ -833,7 +833,7 @@ export function abrirNatal(ctx) {
   if (ctx.somSet) ctx.somSet(true); mostraSom();
   raiz.addEventListener('pointerdown', acordaAudio, { passive: true });
   document.addEventListener('keydown', acordaAudio, { passive: true, once: true });
-  MT = criaMontanha({ letreiro: PQ.letreiro, arco: PQ.arcoBrinquedo, T, cena, cam, R, add, M, B, halo, tone, dica, legenda, flash, raiz, acoes, eu, euG, euB, camO, solidos, hemi, sentado: !!(ctx.av && ctx.av.sentado), somOn: ctx.somOn, dentro: () => dentro });
+  MT = criaMontanha({ luar, letreiro: PQ.letreiro, arco: PQ.arcoBrinquedo, T, cena, cam, R, add, M, B, halo, tone, dica, legenda, flash, raiz, acoes, eu, euG, euB, camO, solidos, hemi, sentado: !!(ctx.av && ctx.av.sentado), somOn: ctx.somOn, dentro: () => dentro });
   MG.montaLuzes(); try { MG.geloEspelho(LAGO, LAGO.malha); } catch (e) {}
 
   function derretePorta() { const t0 = performance.now(); musiquinha([[523, 0], [784, 200], [1047, 400, .8]]); const f = () => { const k = (performance.now() - t0) / 1600; portaGelo.scale.y = Math.max(.01, 1 - k); portaGelo.position.y = 3.5 * portaGelo.scale.y; if (Math.random() < .5) fumaca(FORT.x + (Math.random() - .5) * 5, 1 + Math.random() * 3, FORT.z + 15, 1.6, 0, .8, 2); if (k < 1) requestAnimationFrame(f); else { fala([{ q: '🧊 Fortaleza de Gelo', t: 'A porta derreteu! Lá dentro... o <b>Papai Noel</b> está preso numa gaiola de gelo!' }, { q: 'Pipo (pelo rádio)', t: 'Acendam as <b>3 lanternas</b> em volta: o calorzinho derrete a gaiola!' }], () => avanca(6, PISTAS[6].pista)); } }; f(); }
