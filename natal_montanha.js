@@ -12,7 +12,7 @@ const CSS = `
 export function criaMontanha(P) {
   const { T, cena, cam, R, add, M, B, halo, tone, dica, legenda, flash, raiz, acoes, eu, euG, euB, camO, solidos } = P;
   const somOn = P.somOn || (() => true);
-  const MX = -58, MZ = -83, S = .7;     /* no Parque das Renas, logo à direita de quem entra pelo portão; S = escala da montanha */
+  const MX = -58, MZ = -86, S = .7;     /* no Parque das Renas, logo à direita de quem entra pelo portão; S = escala da montanha */
   const AGUA = .22;                    /* altura da água */
   const OLHO = 1.05;                   /* altura dos olhos sobre a água */
   const DUR = 95;                      /* o passeio inteiro, em segundos (a música tem 1:18) */
@@ -103,9 +103,41 @@ export function criaMontanha(P) {
   const EMB = { x: 0, z: EST.z + 6.2 };
   const anel = add(new T.RingGeometry(1.5, 1.95, 40), new T.MeshBasicMaterial({ color: '#ffd36a', transparent: true, opacity: .85, toneMapped: false, side: T.DoubleSide }), EMB.x, .06, EMB.z, G, false); anel.rotation.x = -Math.PI / 2;
   const miolo = add(new T.CircleGeometry(1.5, 40), new T.MeshBasicMaterial({ color: '#ffe9b0', transparent: true, opacity: .22, toneMapped: false }), EMB.x, .05, EMB.z, G, false); miolo.rotation.x = -Math.PI / 2;
-  { const pl = new T.Group(); pl.position.set(EMB.x + 3, 0, EMB.z + .6); pl.rotation.y = -.35; G.add(pl); add(new T.CylinderGeometry(.12, .14, 2.6, 8), M('#6a4426'), 0, 1.3, 0, pl);
-    add(new T.PlaneGeometry(2.6, .9), new T.MeshBasicMaterial({ map: tex(512, 176, (x, w, h) => { x.fillStyle = '#7a1f12'; x.fillRect(0, 0, w, h); x.strokeStyle = '#ffd36a'; x.lineWidth = 10; x.strokeRect(6, 6, w - 12, h - 12); x.fillStyle = '#fff3d6'; x.font = '900 64px Nunito,system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('🚣 EMBARQUE', w / 2, h / 2 + 3); }) }), 0, 2.3, .08, pl); }
-  const brilhaAnel = t => { anel.material.opacity = .55 + Math.sin(t * 3) * .3; };
+  /* ================= a entrada majestosa ================= */
+  const LET = P.letreiro, piscam = [];
+  (function portal() { const cr = M('#f3e6c8', { roughness: .6 }), vermelho = M('#c4242f', { roughness: .45 }), ouro = M('#e7b850', { metalness: .8, roughness: .28 }), azul = M('#2a4fa8', { roughness: .5 });
+    const Z = EST.z + 10.5, TX = 8.2;
+    for (const sx of [-1, 1]) solidos.push({ x: MX + sx * TX * S, z: MZ + Z * S, r: 1.9 * S }, { x: MX + sx * (TX - 1.45) * S, z: MZ + Z * S, r: .8 * S });
+    /* duas torres de castelo, com telhado vermelho pontudo, faixas douradas, janelinhas acesas e bandeiras */
+    for (const sx of [-1, 1]) { const x = sx * TX; add(new T.CylinderGeometry(1.45, 1.65, 11, 18), cr, x, 5.5, Z, G, true);
+      for (const y of [1, 5.2, 9.6]) add(new T.TorusGeometry(1.52, .11, 8, 24), ouro, x, y, Z, G).rotation.x = Math.PI / 2;
+      for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; add(new T.BoxGeometry(.6, .6, .6), cr, x + Math.cos(a) * 1.45, 11.3, Z + Math.sin(a) * 1.45, G); }
+      add(new T.ConeGeometry(1.9, 4.6, 18), vermelho, x, 13.6, Z, G, true); add(new T.SphereGeometry(.28, 12, 10), ouro, x, 16, Z, G);
+      add(new T.CylinderGeometry(.05, .05, 2, 6), ouro, x, 17, Z, G); const ban = add(new T.PlaneGeometry(1.3, .7), M(sx < 0 ? '#2a4fa8' : '#2e7d32', { side: T.DoubleSide }), x + .68, 17.6, Z, G); piscam.push(t => { ban.rotation.y = Math.sin(t * 3 + x) * .35; });
+      for (const y of [3.2, 7.4]) add(new T.BoxGeometry(.55, 1.1, .1), EMI('#ffcf7a', 1.6), x, y, Z + 1.6, G); }
+    /* o grande arco entre as torres, com lâmpadas que piscam por dentro */
+    const arco = add(new T.TorusGeometry(TX - 1.45, .55, 12, 40, Math.PI), vermelho, 0, 6.2, Z, G, true);
+    add(new T.TorusGeometry(TX - 2.05, .14, 8, 40, Math.PI), ouro, 0, 6.2, Z + .3, G);
+    for (const sx of [-1, 1]) add(new T.BoxGeometry(1.1, 6.2, 1.1), vermelho, sx * (TX - 1.45), 3.1, Z, G, true);
+    const NB = 34, bl = new T.InstancedMesh(new T.SphereGeometry(.13, 8, 6), new T.MeshBasicMaterial({ color: '#fff', toneMapped: false }), NB * 2), m4 = new T.Matrix4(), cl = new T.Color();
+    for (let k = 0; k < NB; k++) { const a = k / (NB - 1) * Math.PI; for (const dz of [-.62, .62]) { m4.makeTranslation(Math.cos(a) * (TX - 1.45), 6.2 + Math.sin(a) * (TX - 1.45), Z + dz); bl.setMatrixAt(k * 2 + (dz > 0 ? 1 : 0), m4); bl.setColorAt(k * 2 + (dz > 0 ? 1 : 0), cl.set('#fff')); } }
+    G.add(bl); piscam.push(t => { for (let k = 0; k < NB * 2; k++) bl.setColorAt(k, cl.setHSL((t * .35 + ((k >> 1) % 4) / 4) % 1, .95, .62)); bl.instanceColor.needsUpdate = true; });
+    /* o letreiro, no estilo dos brinquedos do parque */
+    if (LET) { const lt = LET('🏔️ MONTANHA ENCANTADA', 15, 2.3, '#ffd23a'); lt.position.set(0, 14.6, Z); G.add(lt); }
+    /* estrela dourada no alto do arco */
+    const est = new T.Shape(); for (let k = 0; k < 10; k++) { const r = k % 2 ? .55 : 1.3, a = k / 10 * Math.PI * 2 + Math.PI / 2; k ? est.lineTo(Math.cos(a) * r, Math.sin(a) * r) : est.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+    const st = add(new T.ExtrudeGeometry(est, { depth: .25, bevelEnabled: false }), EMI('#ffd23a', 1.8), 0, 17.2, Z - .12, G); piscam.push(t => { st.rotation.y = Math.sin(t * .8) * .5; });
+    /* bandeirolas das torres até o telhado da estação */
+    const corB = ['#c4242f', '#ffd23a', '#2e7d32', '#2a4fa8', '#ff8fd0'];
+    for (const sx of [-1, 1]) { const a = new T.Vector3(sx * TX, 10.6, Z), b = new T.Vector3(sx * 6.5, 4.8, EST.z + 4.4); for (let k = 0; k < 9; k++) { const f = (k + .5) / 9, p = a.clone().lerp(b, f); p.y -= Math.sin(f * Math.PI) * .9;
+        const tri = new T.Shape(); tri.moveTo(-.3, 0); tri.lineTo(.3, 0); tri.lineTo(0, -.6); add(new T.ShapeGeometry(tri), M(corB[k % 5], { side: T.DoubleSide }), p.x, p.y, p.z, G).rotation.y = Math.PI / 2; } }
+    /* tapete vermelho com bordas douradas, do arco até o círculo de embarque */
+    const tap = add(new T.PlaneGeometry(3.6, Z - EMB.z + 2), M('#a3162a', { roughness: .9 }), 0, .04, (Z + EMB.z) / 2 + 1, G, false); tap.rotation.x = -Math.PI / 2;
+    for (const sx of [-1, 1]) { const b = add(new T.PlaneGeometry(.25, Z - EMB.z + 2), M('#e7b850'), sx * 1.9, .05, (Z + EMB.z) / 2 + 1, G, false); b.rotation.x = -Math.PI / 2; }
+    /* placa de embarque */
+    if (LET) { const pl = LET('🚣 EMBARQUE AQUI', 3.4, .75, '#7ee07e'); pl.position.set(EMB.x + 3.2, 2.4, EMB.z); pl.rotation.y = -.35; G.add(pl); add(new T.CylinderGeometry(.12, .14, 2.2, 8), M('#2a1840'), EMB.x + 3.2, 1.1, EMB.z, G); }
+  })();
+  const brilhaAnel = t => { anel.material.opacity = .55 + Math.sin(t * 3) * .3; for (const f of piscam) f(t); };
 
   /* ---------------- placas no caminho e um farol no alto, para achar de longe ---------------- */
   (function achaOCaminho() {
@@ -113,21 +145,15 @@ export function criaMontanha(P) {
       x.fillStyle = '#7a3b16'; x.font = '900 40px Nunito,system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
       x.fillText('MONTANHA ENCANTADA', w / 2, 44, w - 24); x.font = '900 40px Nunito,system-ui,sans-serif'; x.fillText('passeio de barco  ➜', w / 2, 95); });
     /* caminho iluminado de lampiões, do portão do parque até a estação */
-    const CAM = [[-53, -3], [-53, -22], [-54, -40], [-57, -52]]; const lampM = EMI('#ffd98a', 2.4), posteM = M('#2a2a30', { metalness: .5, roughness: .4 });
+    const CAM = [[-53, -3], [-53, -22], [-54, -40], [-57, -55]]; const lampM = EMI('#ffd98a', 2.4), posteM = M('#2a2a30', { metalness: .5, roughness: .4 });
     for (let k = 0; k < CAM.length - 1; k++) { const [ax, az] = CAM[k], [bx, bz] = CAM[k + 1], n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 6)); for (let i = 0; i < n; i++) { const f = i / n, x0 = ax + (bx - ax) * f, z0 = az + (bz - az) * f, nx = -(bz - az), nz = bx - ax, nl = Math.hypot(nx, nz) || 1;
         for (const s of [-1, 1]) { const px = x0 + nx / nl * 1.8 * s, pz = z0 + nz / nl * 1.8 * s; const lp = new T.Group(); lp.position.set(px, 0, pz); cena.add(lp); add(new T.CylinderGeometry(.06, .08, 1.5, 8), posteM, 0, .75, 0, lp); add(new T.SphereGeometry(.17, 12, 8), lampM, 0, 1.6, 0, lp); halo('#ffd98a', 1.4, 0, 1.6, 0, lp, .4); } } }
-    /* o arco de entrada */
-    { const ar = new T.Group(); ar.position.set(-53.5, 0, -30); ar.rotation.y = 0; cena.add(ar); const madeira = M('#7a3b16');
-      for (const s of [-1, 1]) add(new T.BoxGeometry(.5, 5, .5), madeira, s * 2.8, 2.5, 0, ar);
-      add(new T.BoxGeometry(6.6, 1.3, .35), madeira, 0, 5.2, 0, ar);
-      for (const lado of [.19, -.19]) { const pl = add(new T.PlaneGeometry(6.2, 1.1), new T.MeshBasicMaterial({ map: txt, transparent: true }), 0, 5.2, lado, ar); if (lado < 0) pl.rotation.y = Math.PI; }
-      for (let k = 0; k <= 12; k++) { const lz = add(new T.SphereGeometry(.09, 8, 6), EMI(['#ff4a2a', '#ffd36a', '#3aff6a', '#4aa8ff'][k % 4], 3), -3.2 + k * 6.4 / 12, 5.95, 0, ar); } }
-    for (const [px, pz, ry] of [[-26, 5.5, Math.PI / 2], [-49.6, -4, Math.PI / 2], [-50.5, -40, 0]]) {
+    /* o arco do caminho e as placas, no estilo dos brinquedos do parque */
+    if (P.arco) { const ar = P.arco(5.4, '🏔️ MONTANHA ENCANTADA', '#ffd23a', 4.6); ar.position.set(-53.5, 0, -30); cena.add(ar); }
+    for (const [px, pz, ry] of [[-26, 5.5, Math.PI / 2], [-50.5, -40, 0]]) {
       const g = new T.Group(); g.position.set(px, 0, pz); g.rotation.y = ry; cena.add(g);
-      add(new T.CylinderGeometry(.16, .18, 3.4, 10), M('#6a4426'), 0, 1.7, 0, g);
-      const pl = add(new T.BoxGeometry(4.4, 1.15, .18), M('#8a5a30'), 0, 3.1, 0, g);
-      add(new T.PlaneGeometry(4.1, 1.02), new T.MeshBasicMaterial({ map: txt, transparent: true }), 0, 3.1, .11, g);
-      halo('#ffd98a', 2.4, 0, 3.1, .3, g, .45);
+      add(new T.CylinderGeometry(.14, .16, 2.6, 10), M('#2a1840'), 0, 1.3, 0, g);
+      if (LET) { const pl = LET('🏔️ MONTANHA ENCANTADA ➜', 4.6, 1, '#ffd23a'); pl.position.y = 3.05; g.add(pl); }
     }
     /* o farol: uma luzinha alta em cima da montanha */
     const farol = add(new T.SphereGeometry(.7, 14, 10), EMI('#ffe9b0', 2.6), 0, 19.5, 0, foraG);
@@ -148,17 +174,19 @@ export function criaMontanha(P) {
   /* o fundo de cada faixa separa uma cena da outra */
   for (const [z, x0, x1] of [[22.7, -22, -1.5], [13.7, -14.2, 22], [4.6, -24, 14.2], [-4.3, -14.2, 22], [-13.4, -24, 14.2]])
     add(new T.BoxGeometry(x1 - x0, 9, .5), pared, (x0 + x1) / 2, 4.5, z, dentroG);
-  dentroG.add(new T.HemisphereLight('#ffe6c8', '#4a3020', .85)); dentroG.add(new T.AmbientLight('#ffd9b0', .18));
+  
 
   /* o túnel da entrada, para o vão não deixar ver a vila */
   for (const [x, z, w, d] of [[12.5, 25, 17, 1.4], [3.5, 18.5, 7, 1.4]]) add(new T.BoxGeometry(w, 9, d), pared, x, 4.5, z, dentroG);
   add(new T.BoxGeometry(17, 1.2, 8, 1), pared, 8.5, 8.6, 21.5, dentroG);
 
+  /* só 4 lâmpadas de verdade lá dentro: elas vão para as cenas mais perto do barco (mais leve no celular) */
+  const POOL = [0, 1, 2, 3].map(() => { const l = new T.PointLight('#ffffff', 0, 16, 1); dentroG.add(l); return l; });
   /* lampiões ao longo do canal, como num passeio de verdade: o caminho nunca fica no escuro */
-  { const N2 = 90, lm = new T.InstancedMesh(new T.SphereGeometry(.13, 10, 8), new T.MeshBasicMaterial({ color: '#ffd27a', toneMapped: false }), N2 * 2), m4 = new T.Matrix4(), q = new T.Vector3(), tg = new T.Vector3(); let k = 0;
-    for (let i = 0; i < N2; i++) { const u = .03 + i / N2 * .9; curva.getPointAt(u, q); curva.getTangentAt(u, tg); for (const s of [-1, 1]) { m4.makeTranslation(q.x - tg.z * 1.9 * s, AGUA + .55, q.z + tg.x * 1.9 * s); lm.setMatrixAt(k++, m4); } }
-    lm.count = k; dentroG.add(lm);
-    for (let i = 0; i < 16; i++) { const u = .05 + i / 16 * .88; curva.getPointAt(u, q); const l = new T.PointLight('#ffcf8a', 3.5, 9, 1.4); l.position.set(q.x, 2.6, q.z); dentroG.add(l); } }
+  /* luzinhas no alto das paredes (longe da câmera): marcam o caminho sem ofuscar */
+  { const N2 = 70, lm = new T.InstancedMesh(new T.SphereGeometry(.09, 8, 6), new T.MeshBasicMaterial({ color: '#ffcf7a', toneMapped: false }), N2 * 2), m4 = new T.Matrix4(), q = new T.Vector3(), tg = new T.Vector3(); let k = 0;
+    for (let i = 0; i < N2; i++) { const u = .04 + i / N2 * .88; curva.getPointAt(u, q); curva.getTangentAt(u, tg); for (const s2 of [-1, 1]) { m4.makeTranslation(q.x - tg.z * 3.2 * s2, 4.2 + (i % 2) * .25, q.z + tg.x * 3.2 * s2); lm.setMatrixAt(k++, m4); } }
+    lm.count = k; dentroG.add(lm); }
   /* ---------------- bonecos ---------------- */
   /* um boneco simples: corpo, cabeça, dois braços. Devolve as partes que se mexem. */
   function boneco(x, z, o = {}) {
@@ -185,7 +213,7 @@ export function criaMontanha(P) {
 
   /* uma luz de cena, que só acende quando o barco se aproxima */
   const FAIXAS = [15.5, 6.5, -2.5, -11.5, -20.5];   /* o z de cada corredor do canal */
-  function luzCena(cor, inten, x, y, z, dist) { const l = new T.PointLight(cor, 0, dist || 16, 1); l.position.set(x, y, z); dentroG.add(l);
+  function luzCena(cor, inten, x, y, z, dist) { const l = { position: new T.Vector3(x, y, z), intensity: 0, color: new T.Color(cor), distance: dist || 16 };
     let faixa = FAIXAS[0]; for (const f of FAIXAS) if (f < z && (faixa >= z || f > faixa)) faixa = f;
     luzes.push({ l, i: inten, faixa }); return l; }
 
@@ -532,7 +560,7 @@ export function criaMontanha(P) {
     dentroG.updateMatrixWorld(true); const inv = new T.Matrix4().copy(dentroG.matrixWorld).invert();
     for (const o of [...dentroG.children]) { if (o.isLight || o.isInstancedMesh || o === canal || o === pisoR || o === teto) continue;
       bb.setFromObject(o).applyMatrix4(inv); if (bb.isEmpty()) continue; const sz = bb.getSize(c);
-      if (sz.x > 12 || sz.z > 12 || sz.y > 8) continue;            /* paredes e divisórias ficam onde estão */
+      if (sz.x > 12 || sz.z > 12) continue;            /* paredes e divisórias ficam onde estão */
       if (bb.max.y < AGUA + .35 || bb.min.y > AGUA + 2.9) continue;   /* o que está no alto ou debaixo d'água não atrapalha */
       for (let it = 0; it < 14; it++) { const hit = invade(); if (!hit) break; const [p, tg] = perto(hit); bb.getCenter(c);
         let nx = -tg.z, nz = tg.x; if ((c.x - p.x) * nx + (c.z - p.z) * nz < 0) { nx = -nx; nz = -nz; }
@@ -567,7 +595,7 @@ export function criaMontanha(P) {
     flash(1, 260);
     setTimeout(() => {
       passeio = null; dentroG.visible = false; foraG.visible = true; for (const o of tapados) o.visible = true; raiz.classList.remove('nt-andando'); mostraHud(''); legEl.classList.remove('on');
-      paraMusica(); luzes.forEach(z => z.l.intensity = 0);
+      paraMusica(); luzes.forEach(z => z.l.intensity = 0); POOL.forEach(l => { l.intensity = 0; });
       if (fogBase != null) cena.fog.density = fogBase;
       if (hemiBase != null && P.hemi) P.hemi.intensity = hemiBase;
       R.toneMappingExposure = EXPO0; cam.fov = 62; cam.near = .1; cam.up.set(0, 1, 0); cam.updateProjectionMatrix();
@@ -598,12 +626,13 @@ export function criaMontanha(P) {
     const dentroMont = pe.u > U.entra && pe.u < U.fora;
     if (foraG.visible === dentroMont) { foraG.visible = !dentroMont; for (const o of tapados) o.visible = !dentroMont; }
     cena.fog.density += ((dentroMont ? .0016 : (fogBase || .0095)) - cena.fog.density) * Math.min(1, dt * 2);
-    if (P.hemi) P.hemi.intensity += ((dentroMont ? .45 : hemiBase) - P.hemi.intensity) * Math.min(1, dt * 2);
+    if (P.hemi) P.hemi.intensity += ((dentroMont ? 1.25 : hemiBase) - P.hemi.intensity) * Math.min(1, dt * 2);
     R.toneMappingExposure += ((dentroMont ? EXPO0 * .92 : EXPO0) - R.toneMappingExposure) * Math.min(1, dt * 2);
     /* as luzes das cenas acendem conforme o barco chega perto */
     for (const z of luzes) { const d = Math.hypot(z.l.position.x - p.x, z.l.position.z - p.z),
         naFaixa = Math.max(0, Math.min(1, (4.6 - Math.abs(p.z - z.faixa)) / 2)),
-        k = Math.max(0, Math.min(1, (20 - d) / 9)) * Math.min(1, d / 7) * naFaixa; z.k = k; z.l.intensity += (z.i * 1.25 * Math.max(.3, k) - z.l.intensity) * Math.min(1, dt * 2.2); }
+        k = Math.max(0, Math.min(1, (20 - d) / 9)) * naFaixa; z.k = k; z.l.intensity += (z.i * k - z.l.intensity) * Math.min(1, dt * 2.2); }
+    { const top = luzes.filter(z => z.l.intensity > .5).sort((a, b) => b.l.intensity - a.l.intensity); POOL.forEach((l, i) => { const z = top[i]; if (!z) { l.intensity = 0; return; } l.position.copy(z.l.position); l.color.copy(z.l.color); l.distance = z.l.distance * S * 1.3; l.intensity = z.l.intensity * S * .9; }); }
     /* câmera */
     barco.visible = pe.vista !== 'dentro';
     if (pe.vista === 'dentro') {
