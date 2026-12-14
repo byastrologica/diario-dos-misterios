@@ -526,11 +526,165 @@ export function criaMontanha(P) {
     anima.push(t => { let n = 0; for (let j = 0; j < NJ; j++) for (const s of [-1, 1]) { const x0 = -9 + j * 1.4; for (let k = 0; k < 10; k++) { const f = ((t * .9 + k / 10 + j * .13) % 1); m4.makeTranslation(x0 + f * .6, AG + Math.sin(f * Math.PI) * 1.6, s * (2.6 - f * 1.5)); gotas.setMatrixAt(n++, m4); } } gotas.instanceMatrix.needsUpdate = true; });
     foco(S2, 0, 1, -3); foco(S2, 6, 1, 3); }
 
+  /* ================= o encanto: cada cena cheia de doces gigantes, flores que brilham, luzinhas e um céu colorido ================= */
+  (function encanto() {
+    const CORES = { entrada: ['#ff4fa3', '#ffd23a', '#5ad1ff', '#b46bff'], fabrica: ['#ff5fa8', '#ffd23a', '#6fdcff', '#ff8a3a'], aldeia: ['#ff7aa8', '#ffe066', '#8be37a', '#7ab8ff'],
+      mina: ['#ff4f6a', '#ffb03a', '#5ae0ff', '#c46bff'], floresta: ['#7aff9a', '#ff6fd1', '#5ae0ff', '#ffe066'], tunel: ['#ff4fa3', '#5ad1ff', '#ffd23a', '#b46bff'],
+      parque: ['#ff4f8a', '#ffd23a', '#4fd8ff', '#a66bff'], banda: ['#ff5a5a', '#ffd23a', '#5ab0ff', '#7aff9a'], despedida: ['#ff9ac0', '#9ad8ff', '#ffe08a', '#c79aff'], saida: ['#ff7aa8', '#ffe066', '#7ab8ff', '#b46bff'] };
+    const QTD = { entrada: { pir: 8, ben: 3, cog: 16, flor: 60, doce: 44, vaga: 50, estrela: 18 },
+      fabrica: { pir: 14, ben: 8, cog: 4, flor: 36, doce: 64, estrela: 16 },
+      aldeia: { pir: 9, ben: 3, cog: 6, flor: 120, doce: 34, estrela: 14, vaga: 24 },
+      mina: { cristal: 70, cog: 10, doce: 30, flor: 12 },
+      floresta: { pir: 6, cog: 34, flor: 100, doce: 24, vaga: 70, estrela: 12 },
+      tunel: {},
+      parque: { pir: 14, ben: 5, flor: 44, doce: 56, balao: 20, estrela: 14 },
+      banda: { pir: 9, ben: 3, flor: 34, doce: 44, balao: 24, estrela: 16, presente: 8 },
+      despedida: { pir: 9, ben: 8, flor: 34, doce: 54, presente: 16, estrela: 18 },
+      saida: { pir: 7, flor: 90, ben: 2 } };
+    const M4 = () => new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), V1 = new T.Vector3(), V2 = new T.Vector3();
+    const mat = (x, y, z, rx, ry, rz, sx, sy = sx, sz = sx) => M4().compose(V1.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz)), V2.set(sx, sy, sz));
+    function inst(geo2, m, lista, pai, cores, solto) { if (!lista.length) return null; const im = new T.InstancedMesh(geo2, m, lista.length);
+      lista.forEach((mm, k) => { im.setMatrixAt(k, mm); if (cores) im.setColorAt(k, cores[k]); }); if (solto) im.frustumCulled = false; pai.add(im); return im; }
+    const BRILHO = () => new T.MeshBasicMaterial({ color: '#ffffff', toneMapped: false });
+    const C = c => new T.Color(c);
+
+    /* geometrias únicas */
+    const gDisco = G0('disco', () => { const q = new T.CylinderGeometry(1, 1, .14, 40); q.rotateX(Math.PI / 2); return q; });
+    const gPau = G0('pau', () => { const q = new T.CylinderGeometry(.045, .045, 1, 8); q.translate(0, .5, 0); return q; });
+    const gBen = G0('ben', () => { const p2 = []; for (let k = 0; k <= 10; k++) p2.push(new T.Vector3(0, k * .1, 0)); for (let k = 1; k <= 12; k++) { const a = k / 12 * Math.PI; p2.push(new T.Vector3(.22 - Math.cos(a) * .22, 1 + Math.sin(a) * .22, 0)); } return new T.TubeGeometry(new T.CatmullRomCurve3(p2), 60, .065, 10); });
+    const gChap = G0('chap', () => new T.SphereGeometry(1, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2));
+    const gHaste = G0('haste', () => { const q = new T.CylinderGeometry(.5, .7, 1, 8); q.translate(0, .5, 0); return q; });
+    const gTulipa = G0('tulipa', () => { const q = new T.ConeGeometry(1, 1.3, 7, 1, true); q.rotateX(Math.PI); q.translate(0, .65, 0); return q; });
+    const gMiolo = G0('miolo', () => new T.SphereGeometry(1, 10, 8));
+    const gEstrela = G0('estrela', () => { const s = new T.Shape(); for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2 + Math.PI / 2, r = k % 2 ? .45 : 1; k ? s.lineTo(Math.cos(a) * r, Math.sin(a) * r) : s.moveTo(Math.cos(a) * r, Math.sin(a) * r); } const q = new T.ExtrudeGeometry(s, { depth: .25, bevelEnabled: false }); q.translate(0, 0, -.125); return q; });
+    const gFio = G0('fio', () => { const q = new T.CylinderGeometry(.008, .008, 1, 4); q.translate(0, .5, 0); return q; });
+    const gBola = G0('bola', () => new T.SphereGeometry(1, 16, 12));
+    const gCaixa = G0('caixa', () => new T.BoxGeometry(1, 1, 1));
+    const gCristal = G0('cristal', () => new T.OctahedronGeometry(1, 0));
+
+    /* texturas */
+    const TX = {};
+    const texPir = (a, b) => TX['p' + a + b] || (TX['p' + a + b] = pinta(256, 256, (x, w, h) => { x.fillStyle = a; x.fillRect(0, 0, w, h); x.translate(w / 2, h / 2); x.lineCap = 'round';
+      x.strokeStyle = b; x.lineWidth = 17; x.beginPath(); for (let t = 0; t < 30; t += .05) x.lineTo(Math.cos(t) * t * 4.1, Math.sin(t) * t * 4.1); x.stroke();
+      x.strokeStyle = '#ffffff'; x.lineWidth = 5; x.beginPath(); for (let t = .4; t < 29; t += .05) x.lineTo(Math.cos(t) * (t * 4.1 + 10), Math.sin(t) * (t * 4.1 + 10)); x.stroke(); x.setTransform(1, 0, 0, 1, 0, 0);
+      const gr = x.createRadialGradient(w * .34, h * .3, 4, w * .34, h * .3, w * .5); gr.addColorStop(0, 'rgba(255,255,255,.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, w, h); }));
+    const texBen = pinta(64, 64, (x, w, h) => { x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h); x.fillStyle = '#e8243a'; x.beginPath(); x.moveTo(0, 0); x.lineTo(w * .45, 0); x.lineTo(w, h * .55); x.lineTo(w, h); x.lineTo(w * .55, h); x.lineTo(0, h * .45); x.fill(); x.fillStyle = '#e8243a'; x.beginPath(); x.moveTo(0, h * .9); x.lineTo(w * .1, h); x.lineTo(0, h); x.fill(); }, [14, 1]);
+    const texPinta = pinta(128, 64, (x, w, h) => { x.fillStyle = '#c8c8c8'; x.fillRect(0, 0, w, h); x.fillStyle = '#ffffff'; for (let k = 0; k < 14; k++) { x.beginPath(); x.arc((k * 37) % w, 8 + (k * 23) % (h * .55), 4 + k % 3 * 2, 0, 7); x.fill(); } });
+    const texBrilho = pinta(256, 64, (x, w, h) => { x.fillStyle = '#000'; x.fillRect(0, 0, w, h); for (let k = 0; k < 90; k++) { const px = Math.random() * w, py = Math.random() * h, r = 1 + Math.random() * 2.2; const gr = x.createRadialGradient(px, py, 0, px, py, r * 3); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(px - r * 3, py - r * 3, r * 6, r * 6); } }, [6, 1]);
+    const mBrilhoAgua = new T.MeshBasicMaterial({ map: texBrilho, color: '#a8ecff', transparent: true, blending: T.AdditiveBlending, depthWrite: false, opacity: .75, toneMapped: false });
+    anima.push((t, dt) => { texBrilho.offset.x -= dt * .05; texBrilho.offset.y = Math.sin(t * .4) * .1; });
+    const mPau = SM('#fbf6ee', { roughness: .35 }), mBen = new T.MeshStandardMaterial({ map: texBen, roughness: .28, emissive: '#ffffff', emissiveMap: texBen, emissiveIntensity: .35 });
+    const mHaste = SM('#3da35a', { roughness: .6 }), mCaule = SM('#f6eedc', { roughness: .6 });
+
+    function ceu(pal, rnd) { return pinta(1024, 512, (x, w, h) => {
+      const gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#22104a'); gr.addColorStop(.5, '#311664'); gr.addColorStop(1, '#162a6e'); x.fillStyle = gr; x.fillRect(0, 0, w, h);
+      x.globalCompositeOperation = 'lighter';
+      for (let k = 0; k < 12; k++) { const px = rnd() * w, py = rnd() * h, r = 90 + rnd() * 200, c = C(pal[k % 4]); const g2 = x.createRadialGradient(px, py, 0, px, py, r);
+        g2.addColorStop(0, `rgba(${c.r * 255 | 0},${c.g * 255 | 0},${c.b * 255 | 0},.42)`); g2.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g2; x.fillRect(px - r, py - r, r * 2, r * 2); }
+      for (let k = 0; k < 7; k++) { const px = rnd() * w, py = rnd() * h; x.strokeStyle = pal[k % 4]; x.globalAlpha = .45; x.lineWidth = 7; x.beginPath(); for (let t = 0; t < 14; t += .08) x.lineTo(px + Math.cos(t) * t * 6, py + Math.sin(t) * t * 6); x.stroke(); }
+      x.globalAlpha = 1;
+      for (let k = 0; k < 700; k++) { x.fillStyle = `rgba(255,255,255,${.3 + rnd() * .7})`; const s = rnd() < .9 ? 1.5 : 3; x.fillRect(rnd() * w, rnd() * h, s, s); }
+      for (let k = 0; k < 40; k++) { const px = rnd() * w, py = rnd() * h, r = 6 + rnd() * 12; x.fillStyle = 'rgba(255,255,240,.95)'; x.beginPath(); x.moveTo(px, py - r); x.lineTo(px + r * .18, py - r * .18); x.lineTo(px + r, py); x.lineTo(px + r * .18, py + r * .18); x.lineTo(px, py + r); x.lineTo(px - r * .18, py + r * .18); x.lineTo(px - r, py); x.lineTo(px - r * .18, py - r * .18); x.fill(); }
+      x.globalCompositeOperation = 'source-over'; }); }
+    function bandeirinhas(pal) { return pinta(1024, 80, (x, w, h) => { x.clearRect(0, 0, w, h);
+      for (let fila = 0; fila < 2; fila++) { const y0 = 6 + fila * 34; x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 2; x.beginPath();
+        for (let px = 0; px <= w; px += 4) x.lineTo(px, y0 + Math.sin(px / w * Math.PI * 6 + fila) * 6); x.stroke();
+        for (let k = 0; k < 40; k++) { const px = k * w / 40 + fila * 12, yy = y0 + Math.sin(px / w * Math.PI * 6 + fila) * 6; x.fillStyle = pal[(k + fila) % 4]; x.beginPath(); x.moveTo(px, yy); x.lineTo(px + 22, yy); x.lineTo(px + 11, yy + 26); x.fill();
+          x.fillStyle = 'rgba(255,255,255,.9)'; x.beginPath(); x.arc(px + 11, yy + 9, 3, 0, 7); x.fill(); } } }); }
+
+    const _c = new T.Box3(), _a = new T.Vector3(), _z = new T.Vector3();
+    for (const S2 of salas) {
+      const nome = S2.nome, q = QTD[nome], pal = CORES[nome], g = S2.g; if (!q) continue;
+      let semente = 7919 * (S2.i + 3); const rnd = () => (semente = (semente * 16807) % 2147483647) / 2147483647;
+      const teto = nome === 'mina' ? 3.3 : 5.2, comParede = nome !== 'tunel' && nome !== 'saida';
+      const X0 = nome === 'saida' ? -10 : -7.5, X1 = nome === 'saida' ? 11 : 7.5, ZMAX = nome === 'saida' ? 4.3 : 4.65;
+      /* o que já existe na cena: nada de doce em cima dos bonecos */
+      g.updateWorldMatrix(true, true); const obst = [];
+      g.traverse(o => { if (!o.isMesh || o.isInstancedMesh) return; const b = new T.Box3().setFromObject(o); const sz = b.getSize(_a); if (Math.max(sz.x, sz.z) > 6.5 || (sz.y < .05 && b.max.y < .12)) return; obst.push(b); });
+      const ocup = [];
+      const livre = (x, z, r, y0, y1, chao2 = true) => { if (chao2) for (const o of ocup) if (Math.hypot(o.x - x, o.z - z) < o.r + r) return false;
+        _a.set(x - r, y0, z - r); _z.set(x + r, y1, z + r); g.localToWorld(_a); g.localToWorld(_z); _c.makeEmpty(); _c.expandByPoint(_a); _c.expandByPoint(_z);
+        for (const b of obst) if (b.intersectsBox(_c)) return false; return true; };
+      const acha = (z0, z1, r, y0, y1, chao2 = true) => { for (let k = 0; k < 40; k++) { const x = X0 + rnd() * (X1 - X0), s = rnd() < .5 ? -1 : 1, z = s * (z0 + rnd() * (z1 - z0));
+        if (livre(x, z, r, y0, y1, chao2)) { if (chao2) ocup.push({ x, z, r }); return { x, z, s }; } } return null; };
+      const cor = k => C(pal[k % 4]);
+
+      /* céu pintado no teto, bandeirinhas no alto das paredes e brilhinhos na água */
+      if (comParede && nome !== 'mina') mk(G0('ceuP', () => new T.PlaneGeometry(SALA + 1, 10.4)), new T.MeshBasicMaterial({ map: ceu(pal, rnd), color: '#e6e6e6' }), 0, teto - .03, 0, g, Math.PI / 2);
+      if (comParede) { const bt = bandeirinhas(pal); for (const s of [-1, 1]) mk(G0('band', () => new T.PlaneGeometry(SALA + .6, 1.1)), new T.MeshBasicMaterial({ map: bt, transparent: true, toneMapped: false, side: T.DoubleSide }), 0, teto - .62, s * 4.83, g, 0, s < 0 ? 0 : Math.PI); }
+      if (nome !== 'saida') mk(G0('brA', () => new T.PlaneGeometry(SALA + .6, 1.5)), mBrilhoAgua, 0, AG + .015, 0, g, -Math.PI / 2);
+
+      /* luzinhas: na mureta do canal e penduradas em guirlanda nas paredes (piscam em roda) */
+      const lp = []; const lc = [];
+      for (const s of [-1, 1]) for (let x = -8; x <= 8.01; x += .36) { lp.push(mat(x, .35, s * .93, 0, 0, 0, .05)); lc.push(cor(lp.length)); }
+      if (comParede) for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const xa = -8 + k * 16 / 3; for (let j = 0; j <= 16; j++) { const f = j / 16, x = xa + f * 16 / 3; lp.push(mat(x, teto - .5 - Math.sin(f * Math.PI) * .55, s * 4.7, 0, 0, 0, .065)); lc.push(cor(lp.length)); } }
+      const lamp = inst(esf(1), BRILHO(), lp, g, lc);
+      if (lamp) { let passo = 0, ac = 0; anima.push((t, dt) => { if (!g.visible) return; ac += dt; if (ac < .28) return; ac = 0; passo++; const c3 = new T.Color();
+        for (let k = 0; k < lp.length; k++) { lamp.setColorAt(k, (k + passo) % 5 === 0 ? c3.set('#ffffff') : c3.set(pal[(k + (passo >> 1)) % 4])); } lamp.instanceColor.needsUpdate = true; }); }
+
+      /* pirulitos gigantes no fundo, virados para o barco */
+      if (q.pir) { const pares = [[pal[0], '#ffffff'], [pal[2], pal[1]]]; const discos = [[], []], paus = [];
+        for (let k = 0; k < q.pir; k++) { const r = .38 + rnd() * .42, hp = 1.4 + rnd() * 2.2; const p = acha(3.3, ZMAX - r * .3, r * .7, 0, hp + r); if (!p) continue;
+          paus.push(mat(p.x, 0, p.z, 0, 0, 0, 1, hp, 1)); discos[k % 2].push(mat(p.x, hp + r * .85, p.z, rnd() * .3 - .15, (rnd() - .5) * 1.1, rnd() * 6, r)); }
+        pares.forEach((pp, k) => { const tx = texPir(pp[0], pp[1]); inst(gDisco, new T.MeshStandardMaterial({ map: tx, emissive: '#ffffff', emissiveMap: tx, emissiveIntensity: .55, roughness: .25 }), discos[k], g); });
+        inst(gPau, mPau, paus, g); }
+
+      /* bengalas doces */
+      if (q.ben) { const L = []; for (let k = 0; k < q.ben; k++) { const e = 1 + rnd() * 1.3; const p = acha(1.7, ZMAX - .3, .3, 0, e * 1.45); if (!p) continue; L.push(mat(p.x, 0, p.z, 0, rnd() * 6.28, (rnd() - .5) * .15, e)); } inst(gBen, mBen, L, g); }
+
+      /* cogumelos que brilham */
+      if (q.cog) { const hs = [], cs = [], cc = []; for (let k = 0; k < q.cog; k++) { const e = rnd() < .3 ? .9 + rnd() * .9 : .25 + rnd() * .4; const p = acha(1.25, ZMAX - .2, .3 * e + .05, 0, e * 1.1); if (!p) continue;
+          hs.push(mat(p.x, 0, p.z, 0, 0, 0, .18 * e, .8 * e, .18 * e)); cs.push(mat(p.x, .78 * e, p.z, (rnd() - .5) * .2, rnd() * 6, (rnd() - .5) * .2, .42 * e, .3 * e, .42 * e)); cc.push(cor(k)); }
+        inst(gHaste, mCaule, hs, g); inst(gChap, new T.MeshBasicMaterial({ map: texPinta, toneMapped: false }), cs, g, cc); }
+
+      /* flores: baixinhas na beira e gigantes perto da parede */
+      if (q.flor) { const hs = [], ts = [], tc = [], mi = []; for (let k = 0; k < q.flor; k++) { const gig = rnd() < .22, h2 = gig ? 1.1 + rnd() * .9 : .25 + rnd() * .45, cab = gig ? .28 + rnd() * .14 : .09 + rnd() * .05;
+          const p = gig ? acha(2.6, ZMAX - .2, cab, 0, h2 + cab) : acha(1.2, ZMAX - .1, cab * .8, 0, h2 + cab); if (!p) continue;
+          const inc = (rnd() - .5) * .25; hs.push(mat(p.x, 0, p.z, inc, 0, 0, gig ? .07 : .03, h2, gig ? .07 : .03)); ts.push(mat(p.x, h2 * Math.cos(inc) - cab * .2, p.z + Math.sin(inc) * h2, 0, rnd() * 6, 0, cab)); tc.push(cor(k + (gig ? 1 : 0)));
+          mi.push(mat(p.x, h2 * Math.cos(inc) + cab * .45, p.z + Math.sin(inc) * h2, 0, 0, 0, cab * .35)); }
+        inst(gHaste, mHaste, hs, g); inst(gTulipa, new T.MeshBasicMaterial({ toneMapped: false, side: T.DoubleSide }), ts, g, tc); inst(gMiolo, LUZ('#fff3a0'), mi, g); }
+
+      /* balas e jujubas na beira do canal */
+      if (q.doce) { const L = [], cc = []; for (let k = 0; k < q.doce; k++) { const e = .09 + rnd() * .1; const p = acha(1.14, 2.4, e, 0, e); if (!p) continue; L.push(mat(p.x, 0, p.z, 0, rnd() * 6, 0, e, e * 1.2, e)); cc.push(cor(k)); }
+        inst(gChap, new T.MeshStandardMaterial({ roughness: .15, emissive: '#2a2a2a' }), L, g, cc); }
+
+      /* cristais coloridos (na mina): no chão, nas paredes e pendurados no teto */
+      if (q.cristal) { const L = [], cc = []; for (let k = 0; k < q.cristal; k++) { const e = .12 + rnd() * .22, alto = e * (2.2 + rnd() * 1.6); let p;
+          if (k % 3 === 2) { p = acha(1.4, ZMAX, e, teto - alto * 2, teto, false); if (!p) continue; L.push(mat(p.x, teto - alto * .9, p.z, Math.PI + (rnd() - .5) * .4, rnd() * 6, (rnd() - .5) * .4, e, alto, e)); }
+          else { p = acha(1.3, ZMAX, e, 0, alto * 2); if (!p) continue; L.push(mat(p.x, alto * .7, p.z, (rnd() - .5) * .5, rnd() * 6, (rnd() - .5) * .5, e, alto, e)); }
+          cc.push(cor(k)); }
+        inst(gCristal, new T.MeshBasicMaterial({ toneMapped: false, transparent: true, opacity: .88 }), L, g, cc); }
+
+      /* presentes empilhados */
+      if (q.presente) { const L = [], cc = [], fitas = []; for (let k = 0; k < q.presente; k++) { const e = .35 + rnd() * .35; const p = acha(2.2, ZMAX - .3, e * .75, 0, e * 2); if (!p) continue; const ry = rnd() * 1.5;
+          L.push(mat(p.x, e / 2, p.z, 0, ry, 0, e)); cc.push(cor(k)); fitas.push(mat(p.x, e / 2, p.z, 0, ry, 0, e * 1.02, e * 1.02, e * .16), mat(p.x, e / 2, p.z, 0, ry, 0, e * .16, e * 1.02, e * 1.02));
+          if (rnd() < .5) { const e2 = e * .6; L.push(mat(p.x, e + e2 / 2, p.z, 0, ry + .5, 0, e2)); cc.push(cor(k + 1)); fitas.push(mat(p.x, e + e2 / 2, p.z, 0, ry + .5, 0, e2 * 1.02, e2 * 1.02, e2 * .16)); } }
+        inst(gCaixa, new T.MeshStandardMaterial({ roughness: .4, emissive: '#222222' }), L, g, cc); inst(gCaixa, SM('#ffe07a', { metalness: .5, roughness: .3, emissive: '#5a4400' }), fitas, g); }
+
+      /* estrelas penduradas no céu, girando devagar */
+      if (q.estrela && comParede) { const L = [], fios = [], cc = [], dados = []; for (let k = 0; k < q.estrela; k++) { const e = .16 + rnd() * .24, y = teto - .9 - rnd() * 1.1, x = X0 + rnd() * (X1 - X0), z = (rnd() * 2 - 1) * 4.2;
+          if (!livre(x, z, e, y - e, teto, false)) continue; dados.push({ x, y, z, e, f: rnd() * 6 }); L.push(mat(x, y, z, 0, 0, 0, e)); fios.push(mat(x, y + e, z, 0, 0, 0, 1, teto - y - e, 1)); cc.push(cor(k)); }
+        const im = inst(gEstrela, BRILHO(), L, g, cc, true); inst(gFio, LUZ('#fff6d8'), fios, g);
+        if (im) anima.push(t => { if (!g.visible) return; dados.forEach((d, k) => im.setMatrixAt(k, mat(d.x, d.y + Math.sin(t * .9 + d.f) * .06, d.z, 0, t * .7 + d.f, 0, d.e))); im.instanceMatrix.needsUpdate = true; }); }
+
+      /* balões flutuando */
+      if (q.balao) { const dados = [], cc = []; for (let k = 0; k < q.balao; k++) { const e = .2 + rnd() * .14, y = 2.2 + rnd() * (teto - 3.2); const p = acha(1.6, ZMAX - .3, e, y - 1, y + e, false); if (!p) continue; dados.push({ x: p.x, y, z: p.z, e, f: rnd() * 6 }); cc.push(cor(k)); }
+        const bl = inst(gBola, new T.MeshStandardMaterial({ roughness: .18, metalness: .1, emissive: '#303030' }), dados.map(d => mat(d.x, d.y, d.z, 0, 0, 0, d.e, d.e * 1.18, d.e)), g, cc, true);
+        const fi = inst(gFio, LUZ('#ffffff'), dados.map(d => mat(d.x, d.y - 1.1, d.z, 0, 0, 0, 1, 1, 1)), g, null, true);
+        if (bl) anima.push(t => { if (!g.visible) return; dados.forEach((d, k) => { const yy = d.y + Math.sin(t * 1.3 + d.f) * .12, xx = d.x + Math.sin(t * .7 + d.f) * .06; bl.setMatrixAt(k, mat(xx, yy, d.z, 0, 0, Math.sin(t + d.f) * .1, d.e, d.e * 1.18, d.e)); fi.setMatrixAt(k, mat(xx, yy - d.e * 1.15 - 1, d.z, 0, 0, 0, 1, 1, 1)); }); bl.instanceMatrix.needsUpdate = fi.instanceMatrix.needsUpdate = true; }); }
+
+      /* vaga-lumes */
+      if (q.vaga) { const dados = []; for (let k = 0; k < q.vaga; k++) dados.push({ x: X0 + rnd() * (X1 - X0), y: .5 + rnd() * 2.6, z: (rnd() < .5 ? -1 : 1) * (1.3 + rnd() * 3.2), f: rnd() * 6, v: .4 + rnd() * .6 });
+        const vg = inst(esf(1), LUZ('#d8ff7a'), dados.map(d => mat(d.x, d.y, d.z, 0, 0, 0, .035)), g, null, true);
+        anima.push(t => { if (!g.visible) return; dados.forEach((d, k) => { const pisca = .02 + .025 * (Math.sin(t * 3 * d.v + d.f) * .5 + .5); vg.setMatrixAt(k, mat(d.x + Math.sin(t * d.v + d.f) * .5, d.y + Math.sin(t * d.v * 1.3 + d.f) * .3, d.z + Math.cos(t * d.v * .8 + d.f) * .3, 0, 0, 0, pisca)); }); vg.instanceMatrix.needsUpdate = true; }); }
+    }
+  })();
+
   /* posições das luzes e dos focos, já no sistema do interior */
   for (const s2 of salas) { s2.g.updateMatrix(); for (const p of s2.focos) { p.applyMatrix4(s2.g.matrix); focos.push({ p, i: s2.i }); } for (const sp of s2.spots) { sp.p.applyMatrix4(s2.g.matrix); spots.push(Object.assign(sp, { sala: s2.i })); } }
 
   /* a água escura nas curvas entre as salas (no escuro, refletindo a luz que vem das portas) */
-  { const N = 900, posA = [], idx = []; const q = new T.Vector3(), tg = new T.Vector3(); for (let i = 0; i <= N; i++) { const u = i / N; curva.getPointAt(u, q); curva.getTangentAt(u, tg); for (const s of [-1, 1]) posA.push(q.x - tg.z * .82 * s, AG - .01, q.z + tg.x * .82 * s); }
+  { const N = 900, posA = [], idx = []; const q = new T.Vector3(), tg = new T.Vector3(); for (let i = 0; i <= N; i++) { const u = i / N; curva.getPointAt(u, q); curva.getTangentAt(u, tg); for (const s of [-1, 1]) posA.push(q.x - tg.z * .82 * s, AG - .035, q.z + tg.x * .82 * s); }
     for (let i = 0; i < N; i++) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } const gg = new T.BufferGeometry(); gg.setAttribute('position', new T.Float32BufferAttribute(posA, 3)); gg.setIndex(idx); gg.computeVertexNormals();
     dentroG.add(new T.Mesh(gg, SM('#0a2028', { roughness: .3, side: T.DoubleSide }))); }
 
@@ -604,15 +758,15 @@ export function criaMontanha(P) {
     /* o barco e a criança sentada nele */
     barco.position.set(p.x, Math.sin(t * 1.6) * .025, p.z); barco.rotation.y = Math.atan2(f.x, f.z); barco.rotation.z = Math.sin(t * 1.1) * .01;
     dentroG.updateMatrixWorld(); const mundo = _p.set(p.x, 0, p.z).applyMatrix4(dentroG.matrixWorld);
-    euG.scale.setScalar(1); euG.position.set(mundo.x, AG + (P.sentado ? .44 : .2), mundo.z); euG.rotation.y = barco.rotation.y + Math.PI;
+    euG.scale.setScalar(1); euG.position.set(mundo.x, AG + (P.sentado ? .44 : .2), mundo.z); euG.rotation.y = barco.rotation.y;   /* sentado olhando para a frente, para as cenas */
     /* troca de sala: nome da cena e o clima (escuro lá dentro, claro na saída) */
     if (si !== salaAtual && si >= 0) { salaAtual = si; conta(TITULO[NOMES[si]], 3.6); tone(1046, .07, 'sine', .03); }
     salas.forEach(s2 => { s2.g.visible = Math.abs(s2.i - (salaAtual < 0 ? 0 : salaAtual)) <= 1; });
     const fora = salaAtual === 9;
     const k = Math.min(1, dt * 1.5);
-    if (P.hemi) P.hemi.intensity += ((fora ? 1.3 : .85) - P.hemi.intensity) * k;
+    if (P.hemi) P.hemi.intensity += ((fora ? 1.3 : 1) - P.hemi.intensity) * k;
     if (P.luar) P.luar.intensity += ((fora ? 1.2 : 0) - P.luar.intensity) * k;
-    cena.fog.density += ((fora ? .008 : .035) - cena.fog.density) * k; cena.fog.color.lerp(fora ? CEU : ESCURO, k);
+    cena.fog.density += ((fora ? .008 : .026) - cena.fog.density) * k; cena.fog.color.lerp(fora ? CEU : ESCURO, k);
     if (cena.background && cena.background.isColor) cena.background.lerp(fora ? CEU : ESCURO, k);
     R.toneMappingExposure += ((fora ? EXPO0 : EXPO0 * 1.05) - R.toneMappingExposure) * k;
     /* as 4 lâmpadas vão para as cenas mais perto do barco */
