@@ -457,9 +457,9 @@ export function criaParque(P) {
     const pe = vc.projectionMatrix.elements; RP.qq.set((Math.sign(RP.clip.x) + pe[8]) / pe[0], (Math.sign(RP.clip.y) + pe[9]) / pe[5], -1, (1 + pe[10]) / pe[14]); RP.clip.multiplyScalar(2 / RP.clip.dot(RP.qq));
     pe[2] = RP.clip.x; pe[6] = RP.clip.y; pe[10] = RP.clip.z + 1 - .003; pe[14] = RP.clip.w;
     m.visible = false; const rtAnt = R.getRenderTarget(), sh = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false; R.setRenderTarget(e.rt); R.clear(); R.render(cena, vc); R.setRenderTarget(rtAnt); R.shadowMap.autoUpdate = sh; m.visible = true; return true; }
-  function preRender() { if (P.dentro() !== L || !espelhos.length) return; cam.updateMatrixWorld(); const quer = Math.max(256, Math.min(1024, Math.round(R.domElement.height * .6 / 64) * 64));
+  function preRender() { if (P.dentro() !== L || !espelhos.length) return; cam.updateMatrixWorld(); const quer = Math.max(256, Math.min(P.leve ? 512 : 1024, Math.round(R.domElement.height * .6 / 64) * 64));
     if (quer !== rtTam) { pool.forEach(rt => rt.dispose()); pool = []; rtTam = quer; for (const e of espelhos) { e.rt = null; e.m.material = fallback; } }
-    const MAX = toque ? 4 : 6; while (pool.length < MAX) pool.push(new T.WebGLRenderTarget(rtTam, rtTam, { samples: 0 }));
+    const MAX = P.leve ? 1 : toque ? 4 : 6; while (pool.length < MAX) pool.push(new T.WebGLRenderTarget(rtTam, rtTam, { samples: 0 }));
     RP.pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); RP.frus.setFromProjectionMatrix(RP.pm);
     const cand = []; for (const e of espelhos) { e.m.getWorldPosition(RP.esf.center); const d = RP.esf.center.distanceTo(cam.position); if (d > 10) continue; RP.nor.set(0, 0, 1).applyQuaternion(e.m.getWorldQuaternion(_q)); if (_tmp.subVectors(cam.position, RP.esf.center).dot(RP.nor) <= 0) continue; if (!RP.frus.intersectsSphere(RP.esf)) continue; cand.push([d, e]); }
     cand.sort((a, b) => a[0] - b[0]); const escolhidos = new Set(cand.slice(0, MAX).map(c => c[1]));
