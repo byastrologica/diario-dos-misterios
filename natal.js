@@ -111,10 +111,13 @@ export function abrirNatal(ctx) {
   document.body.append(raiz);
   const $ = s => raiz.querySelector(s);
   const cv = raiz.querySelector('canvas');
-  const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
-  const prQ = globalThis.prAuto ? globalThis.prAuto(R, 1.75) : (R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)), () => {});
+  /* modo leve (celular e tablet): sem sombras, sem o brilho borrado, só 4 lâmpadas de verdade e coisas pequenas somem de longe.
+     Dá para forçar com localStorage natal_qual = 'leve' ou 'bonito'. */
+  const LEVE = (() => { try { const q = localStorage.getItem('natal_qual'); if (q) return q === 'leve'; } catch (e) {} return toque; })();
+  const R = new T.WebGLRenderer({ canvas: cv, antialias: !LEVE, powerPreference: 'high-performance' });
+  const prQ = globalThis.prAuto ? globalThis.prAuto(R, LEVE ? 1 : 1.75) : (R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)), () => {});
   R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.3;
-  R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+  R.shadowMap.enabled = !LEVE; R.shadowMap.type = T.PCFSoftShadowMap;
   const cena = new T.Scene(); cena.fog = new T.FogExp2('#4a5f96', .0095);
   const cam = new T.PerspectiveCamera(62, 1, .1, 900);
   const tam = () => { const w = raiz.clientWidth, h = raiz.clientHeight; R.setSize(w, h, false); cam.aspect = w / Math.max(1, h); cam.updateProjectionMatrix(); fogosCv.width = w; fogosCv.height = h; };
@@ -156,7 +159,7 @@ export function abrirNatal(ctx) {
     const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: '#ffffff', emissiveIntensity: .9, roughness: .6 })); pai.add(m); return m; };
   const solidos = []; /* {x,z,w,d} caixas e {x,z,r} círculos */
   /* a magia: brilho das luzes, luzinhas, duendes e Papai Noel realistas */
-  const MGP = { T, R, cena, cam, raiz, tone, solidos, placa: (txt, w, h, fundo) => placa(txt, w, h, '#ffe9b0', fundo, new T.Group()), rotuloNome: (a, b) => rotuloNome(a, b) }; const MG = criaMagia(MGP); let semDu = 0;
+  const MGP = { leve: LEVE, T, R, cena, cam, raiz, tone, solidos, placa: (txt, w, h, fundo) => placa(txt, w, h, '#ffe9b0', fundo, new T.Group()), rotuloNome: (a, b) => rotuloNome(a, b) }; const MG = criaMagia(MGP); let semDu = 0;
 
   /* ---------- céu, lua, luzes ---------- */
   const ceuT = texDe(T, 1024, 512, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0c1a44'); g.addColorStop(.38, '#24448a'); g.addColorStop(.48, '#4a6aae'); g.addColorStop(.56, '#6a86c0'); g.addColorStop(1, '#6a86c0'); x.fillStyle = g; x.fillRect(0, 0, w, h);
@@ -828,12 +831,12 @@ export function abrirNatal(ctx) {
       if (Math.hypot(c.x - eu.x, c.z - eu.z) < 1.25) { L.g.remove(c.m); colet.splice(i, 1); c.aoPegar && c.aoPegar(); } } }
   mostraCol();
   Object.assign(MGP, { vira: (x, z) => { const y = Math.atan2(x - eu.x, z - eu.z); eu.yaw = y + Math.PI; camO.yaw = eu.yaw; }, acoes, eu, dentro: () => dentro, ocupado: () => !!painel || !!(PQ && PQ.ocupado && PQ.ocupado()) || !!(MT && MT.ocupado()), meuNome, ia: ctx.ia || null, fumaca }); MG.pista(LAGO); MG.criaNPCs(); MG.criaCriancas(100);
-  PQ = criaParque({ mg: MG, TOR, morros, fala: l => fala(l), sentado: !!(ctx.av && ctx.av.sentado), T, cena, cam, R, add, M, B, halo, tone, sino, dica, legenda, flash, log, raiz, toque, criaRena, rotuloNome, solidos, acoes, eu, euG, euB, camO, usuario, rede, outros, ganha, hemi, luar, LG, luzInt, somOn: ctx.somOn, dentro: () => dentro, sai: () => sai(), entra: L => entra(L) });
+  PQ = criaParque({ leve: LEVE, mg: MG, TOR, morros, fala: l => fala(l), sentado: !!(ctx.av && ctx.av.sentado), T, cena, cam, R, add, M, B, halo, tone, sino, dica, legenda, flash, log, raiz, toque, criaRena, rotuloNome, solidos, acoes, eu, euG, euB, camO, usuario, rede, outros, ganha, hemi, luar, LG, luzInt, somOn: ctx.somOn, dentro: () => dentro, sai: () => sai(), entra: L => entra(L) });
   /* o som da vila começa ligado; o 🔔 do topo desliga */
   if (ctx.somSet) ctx.somSet(true); mostraSom();
   raiz.addEventListener('pointerdown', acordaAudio, { passive: true });
   document.addEventListener('keydown', acordaAudio, { passive: true, once: true });
-  MT = criaMontanha({ luar, letreiro: PQ.letreiro, arco: PQ.arcoBrinquedo, T, cena, cam, R, add, M, B, halo, tone, dica, legenda, flash, raiz, acoes, eu, euG, euB, camO, solidos, hemi, sentado: !!(ctx.av && ctx.av.sentado), somOn: ctx.somOn, dentro: () => dentro });
+  MT = criaMontanha({ leve: LEVE, luar, letreiro: PQ.letreiro, arco: PQ.arcoBrinquedo, T, cena, cam, R, add, M, B, halo, tone, dica, legenda, flash, raiz, acoes, eu, euG, euB, camO, solidos, hemi, sentado: !!(ctx.av && ctx.av.sentado), somOn: ctx.somOn, dentro: () => dentro });
   MG.montaLuzes(); try { MG.geloEspelho(LAGO, LAGO.malha); } catch (e) {}
 
   function derretePorta() { const t0 = performance.now(); musiquinha([[523, 0], [784, 200], [1047, 400, .8]]); const f = () => { const k = (performance.now() - t0) / 1600; portaGelo.scale.y = Math.max(.01, 1 - k); portaGelo.position.y = 3.5 * portaGelo.scale.y; if (Math.random() < .5) fumaca(FORT.x + (Math.random() - .5) * 5, 1 + Math.random() * 3, FORT.z + 15, 1.6, 0, .8, 2); if (k < 1) requestAnimationFrame(f); else { fala([{ q: '🧊 Fortaleza de Gelo', t: 'A porta derreteu! Lá dentro... o <b>Papai Noel</b> está preso numa gaiola de gelo!' }, { q: 'Pipo (pelo rádio)', t: 'Acendam as <b>3 lanternas</b> em volta: o calorzinho derrete a gaiola!' }], () => avanca(6, PISTAS[6].pista)); } }; f(); }
@@ -916,7 +919,35 @@ export function abrirNatal(ctx) {
 
   /* ---------- laço ---------- */
   let raf = 0, tAnt = performance.now(), t = 0, acaoPerto = null; const _v = new T.Vector3(), _w = new T.Vector3();
+  /* ---------- modo leve: lâmpadas "de mentira" e coisas pequenas que somem de longe ---------- */
+  const LV = { pool: [], virt: [], malhas: [], tCol: 0, tCul: 0, v: new T.Vector3(), c: new T.Vector3(), cand: [] };
+  function modoLeve(dt) {
+    LV.tCol -= dt; LV.tCul -= dt;
+    if (LV.tCol <= 0) { LV.tCol = 3; LV.malhas.length = 0;
+      while (LV.pool.length < 4) { const l = new T.PointLight('#ffffff', 0, 10, 1.5); l.userData.lvPool = 1; l.userData.src = null; cena.add(l); LV.pool.push(l); }
+      cena.traverse(o => {
+        if (o.isPointLight && !o.userData.lvPool && !o.userData.lvVirt) {
+          /* a lâmpada original continua existindo (o jogo mexe nela), mas não entra na conta do desenho: uma das 4 do "pool" faz o papel dela */
+          o.userData.lvVirt = 1; o.userData.lvVis = o.visible; Object.defineProperty(o, 'visible', { get: () => false, set: v => { o.userData.lvVis = v; }, configurable: true }); LV.virt.push(o); }
+        else if (o.isMesh && !o.isSkinnedMesh) LV.malhas.push(o); }); }
+    /* as 4 lâmpadas vão para as luzes acesas mais fortes perto da câmera */
+    const cp = cam.position, cand = LV.cand; cand.length = 0;
+    for (const l of LV.virt) { if (!l.userData.lvVis || !(l.intensity > 0)) continue; let p = l.parent, ok = true; while (p) { if (!p.visible) { ok = false; break; } p = p.parent; } if (!ok) continue;
+      const w = new T.Vector3().setFromMatrixPosition(l.matrixWorld), d = w.distanceTo(cp); if (l.distance > 0 && d > l.distance + 20) continue; cand.push({ l, w, s: l.intensity / (1 + d * d * .03) }); }
+    cand.sort((a, b) => b.s - a.s); const top = cand.slice(0, 4), usadas = new Set();
+    for (const pl of LV.pool) { const o = top.find(c => c.l === pl.userData.src); if (o) usadas.add(o); else pl.userData.src = null; }
+    for (const pl of LV.pool) { if (!pl.userData.src) { const o = top.find(c => !usadas.has(c)); if (o) { usadas.add(o); pl.userData.src = o.l; pl.intensity = 0; } } }
+    for (const pl of LV.pool) { const o = top.find(c => c.l === pl.userData.src); const alvo = o ? o.l.intensity : 0;
+      if (o) { pl.position.copy(o.w); pl.color.copy(o.l.color); pl.distance = o.l.distance; pl.decay = o.l.decay; } pl.intensity += (alvo - pl.intensity) * Math.min(1, dt * 6); }
+    /* o que é pequeno e está longe não é desenhado (volta sozinho quando chega perto) */
+    if (LV.tCul <= 0) { LV.tCul = .25;
+      for (const m of LV.malhas) { let bs; if (m.isInstancedMesh) { if (!m.boundingSphere) m.computeBoundingSphere(); bs = m.boundingSphere; } else { const g = m.geometry; if (!g) continue; if (!g.boundingSphere) g.computeBoundingSphere(); bs = g.boundingSphere; }
+        if (!bs || !(bs.radius >= 0)) continue; LV.c.copy(bs.center).applyMatrix4(m.matrixWorld); const r = bs.radius * m.matrixWorld.getMaxScaleOnAxis(), d = LV.c.distanceTo(cp);
+        const longe = r < 30 && (d - r > 120 || d > r * 45 + 8);
+        if (longe) { if (m.userData.lvM === undefined) { m.userData.lvM = m.layers.mask; m.layers.mask = 0; } } else if (m.userData.lvM !== undefined) { m.layers.mask = m.userData.lvM; delete m.userData.lvM; } } }
+  }
   function laco(agora) { raf = requestAnimationFrame(laco); const dt = Math.min(.05, (agora - tAnt) / 1000); tAnt = agora; t += dt;
+    if (LEVE) modoLeve(dt);
     /* luzinhas da árvore piscando */
     { const c = new T.Color(); for (let k = 0; k < 24; k++) { const i = Math.random() * NB | 0; c.copy(baseB[i]).multiplyScalar(.35 + Math.random() * 1.2); bulbos.setColorAt(i, c); } bulbos.instanceColor.needsUpdate = true; estrela.rotation.y = Math.sin(t * .6) * .4; }
     /* fumaça das chaminés e do trem */
