@@ -44,7 +44,7 @@ export function criaMagia(P) {
       final.uniforms.t.value = cenaRT.texture; nv.forEach((n, k) => { final.uniforms['b' + k].value = n.a.texture; }); passa(final, null); }
     function destroi() { if (cenaRT) cenaRT.dispose(); nv.forEach(n => { n.a.dispose(); n.b.dispose(); }); }
     return { render, destroi, final }; })();
-  let semBloom = false;
+  let semBloom = !!P.leve;   /* no modo leve (celular) o brilho borrado fica desligado */
   function render() { if (bloom && !semBloom) { try { bloom.render(); return; } catch (e) { semBloom = true; console.warn('bloom', e); } } R.setRenderTarget(null); R.render(cena, cam); }
 
   /* ================= luzinhas (pontos que brilham) ================= */
