@@ -5082,6 +5082,26 @@ const ZOOM_NOTE=()=>matchMedia('(pointer:fine) and (max-height:900px)').matches?
 function prAuto(R,max,f=1){const toque=matchMedia('(pointer:coarse)').matches,teto=Math.min(devicePixelRatio||1,toque?Math.min(max,1.3):max)*f,piso=(toque?.7:1)*f;let pr=teto,n=0,acc=0;R.setPixelRatio(pr);
  return dt=>{if(!(dt>0)||dt>.25||document.hidden)return;acc+=dt;n++;if(acc<2)return;const fps=n/acc;n=0;acc=0;if(fps<45&&pr>piso){pr=Math.max(piso,+(pr-.15).toFixed(2));R.setPixelRatio(pr)}}}
 globalThis.prAuto=prAuto;
+/* modo leve (celular e tablet): só 4 lâmpadas de verdade, que vão para as luzes acesas mais perto, e coisas pequenas e longe não são desenhadas.
+   Dá para forçar com localStorage natal_qual = 'leve' ou 'bonito'. As coisas escondidas ficam na camada 30 (os cliques continuam achando). */
+const LEVE3D=(()=>{try{const q=localStorage.getItem('natal_qual');if(q)return q==='leve'}catch(e){}return matchMedia('(pointer:coarse)').matches})();
+function leve3D(T,cena,cam){if(!LEVE3D)return()=>{};const pool=[],virt=[],malhas=[],cand=[],C=new T.Vector3();let tCol=0,tCul=0;
+ return dt=>{tCol-=dt;tCul-=dt;
+  if(tCol<=0){tCol=3;malhas.length=0;while(pool.length<4){const l=new T.PointLight('#ffffff',0,10,1.6);l.userData.lvPool=1;l.userData.src=null;cena.add(l);pool.push(l)}
+   cena.traverse(o=>{if(o.isPointLight&&!o.userData.lvPool&&!o.userData.lvVirt){o.userData.lvVirt=1;o.userData.lvVis=o.visible;Object.defineProperty(o,'visible',{get:()=>false,set:v=>{o.userData.lvVis=v},configurable:true});virt.push(o)}
+    else if(o.isMesh&&!o.isSkinnedMesh)malhas.push(o)})}
+  const cp=cam.getWorldPosition(new T.Vector3());cand.length=0;
+  for(const l of virt){if(!l.userData.lvVis||!(l.intensity>0))continue;let p=l.parent,ok=true;while(p){if(!p.visible){ok=false;break}p=p.parent}if(!ok)continue;
+   const w=new T.Vector3().setFromMatrixPosition(l.matrixWorld),d=w.distanceTo(cp);if(l.distance>0&&d>l.distance+20)continue;cand.push({l,w,s:l.intensity/(1+d*d*.03)})}
+  cand.sort((a,b)=>b.s-a.s);const top=cand.slice(0,4),us=new Set();
+  for(const pl of pool){const o=top.find(c=>c.l===pl.userData.src);if(o)us.add(o);else pl.userData.src=null}
+  for(const pl of pool)if(!pl.userData.src){const o=top.find(c=>!us.has(c));if(o){us.add(o);pl.userData.src=o.l;pl.intensity=0}}
+  for(const pl of pool){const o=top.find(c=>c.l===pl.userData.src),alvo=o?o.l.intensity:0;if(o){pl.position.copy(o.w);pl.color.copy(o.l.color);pl.distance=o.l.distance;pl.decay=o.l.decay}pl.intensity+=(alvo-pl.intensity)*Math.min(1,dt*6)}
+  if(tCul<=0){tCul=.25;for(const m of malhas){let bs;if(m.isInstancedMesh){if(!m.boundingSphere)m.computeBoundingSphere();bs=m.boundingSphere}else{const g=m.geometry;if(!g)continue;if(!g.boundingSphere)g.computeBoundingSphere();bs=g.boundingSphere}
+   if(!bs||!(bs.radius>=0))continue;C.copy(bs.center).applyMatrix4(m.matrixWorld);const r=bs.radius*m.matrixWorld.getMaxScaleOnAxis(),d=C.distanceTo(cp);
+   const longe=r<30&&(d-r>120||d>r*45+8);
+   if(longe){if(m.userData.lvM===undefined){m.userData.lvM=m.layers.mask;m.layers.mask=1<<30}}else if(m.userData.lvM!==undefined){m.layers.mask=m.userData.lvM;delete m.userData.lvM}}}}}
+globalThis.LEVE3D=LEVE3D;globalThis.leve3D=leve3D;
 /* celular: os emojis ficam guardados num botão 😊 */
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.memotg');if(t){e.stopPropagation();const m=t.parentElement,ab=m.classList.toggle('aberto');t.textContent=ab?'✕':'😊';return}const em=e.target.closest&&e.target.closest('.memo [data-emo]');if(em)setTimeout(()=>{const m=em.parentElement;m.classList.remove('aberto');const tg=m.querySelector('.memotg');if(tg)tg.textContent='😊'},60)},true);
 function intPainel(){let d=$('#intpainel');if(!INT_ATUAL||INT_ATUAL.oculto){if(d)d.remove();return}
@@ -5607,7 +5627,7 @@ function mundoBase(T,cena,opt={}){
   const[hx,hz]=MUNDO_PE[e.t];return Object.assign({},e,{g,rot,hx,hz,perto:false})});
  return{M,add,caixa,cil,sombra,est,W,D,noite,portas,QUADROS,desenhaQuadros,assentos}}
 function mundoCria(T,Z,wrap){
- const R=new T.WebGLRenderer({antialias:!matchMedia('(pointer:coarse)').matches||devicePixelRatio<2,powerPreference:'high-performance'});const prQ=prAuto(R,1.6,ZOOM_NOTE());R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
+ const R=new T.WebGLRenderer({antialias:!LEVE3D&&(!matchMedia('(pointer:coarse)').matches||devicePixelRatio<2),powerPreference:'high-performance'});const prQ=prAuto(R,LEVE3D?1:1.6,ZOOM_NOTE());let lvQ=null;R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
  wrap.innerHTML='';wrap.appendChild(R.domElement);R.domElement.className='mcanvas';
  const hud=document.createElement('div');hud.className='mhud';wrap.appendChild(hud);
  const cena=new T.Scene();cena.background=new T.Color('#1a1024');cena.fog=new T.Fog('#2a1a30',16,34);
@@ -5707,7 +5727,7 @@ function mundoCria(T,Z,wrap){
  const cv=R.domElement;cv.style.touchAction='none';
  cv.addEventListener('pointerdown',e=>{if(viagem)return;olhar={id:e.pointerId,x:e.clientX,y:e.clientY,mov:0};cv.setPointerCapture(e.pointerId)});
  cv.addEventListener('pointermove',e=>{if(!olhar||olhar.id!==e.pointerId)return;const dx=e.clientX-olhar.x,dy=e.clientY-olhar.y;olhar.x=e.clientX;olhar.y=e.clientY;olhar.mov+=Math.abs(dx)+Math.abs(dy);eu.yaw-=dx*.005;eu.pitch=Math.max(-.6,Math.min(.5,eu.pitch-dy*.004))});
- const ray=new T.Raycaster(),vec=new T.Vector2();
+ const ray=new T.Raycaster(),vec=new T.Vector2();ray.layers.enable(30);
  cv.addEventListener('pointerup',e=>{if(!olhar)return;const clique=olhar.mov<8;olhar=null;if(!clique||menu)return;const r=cv.getBoundingClientRect();vec.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(vec,cam);
   if(eu.z>=cabo.pisoIlhas){
    const hit=ray.intersectObjects(cabo.destinos.map(I=>I.g),true)[0];
@@ -5893,7 +5913,7 @@ function mundoCria(T,Z,wrap){
    b.fase+=dt;if(b.acaoT>0){b.acaoT-=dt;if(b.acaoT<=0)b.acao=''}if(naCab)avSentado(b.B,b.fase,b.acao);else avAnima(b.B,b.fase,andando?'andar':b.acao||'parado');
    if(b.bolha){b.bolhaT-=dt;b.bolha.position.y=2.25+Math.sin(tempo*3)*.03;if(b.bolhaT<=0){g.remove(b.bolha);b.bolha=null}}}
   if(dicaT>0){dicaT-=dt;if(dicaT<=0)$h('#mdica').classList.add('some')}
-  portas.anima(tempo,dt,eu);atualizaEspelho(!!(tec.w||tec.s||tec.arrowup||tec.arrowdown||Math.abs(joy.y)>.08));prQ(dt);R.render(cena,cam)}
+  portas.anima(tempo,dt,eu);atualizaEspelho(!!(tec.w||tec.s||tec.arrowup||tec.arrowdown||Math.abs(joy.y)>.08));(lvQ||(lvQ=leve3D(T,cena,cam)))(dt);prQ(dt);R.render(cena,cam)}
  const intO={balao(u,n,x){const b=bonecos[u];if(!b)return false;intBalao(T,b.g,n,x);return true},meuBalao(x){intBalao(T,meuB.g,'Você',x)},podeT:()=>!menu};intAbre(intO);
  raf=requestAnimationFrame(laco);
  cam.position.set(eu.x,1.5,eu.z);cam.rotation.set(eu.pitch,eu.yaw,0);
@@ -6318,7 +6338,7 @@ function vlSubMundo(T){
 }
 /* o parque em 3D */
 function vlCria(T,wrap){
- const R=new T.WebGLRenderer({antialias:!matchMedia('(pointer:coarse)').matches||devicePixelRatio<2,powerPreference:'high-performance'});const prQ=prAuto(R,1.6,ZOOM_NOTE());R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.1;
+ const R=new T.WebGLRenderer({antialias:!LEVE3D&&(!matchMedia('(pointer:coarse)').matches||devicePixelRatio<2),powerPreference:'high-performance'});const prQ=prAuto(R,LEVE3D?1:1.6,ZOOM_NOTE());let lvQ=null;R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.1;
  wrap.innerHTML='';wrap.appendChild(R.domElement);R.domElement.className='mcanvas';document.body.classList.add('mundo-on','vl-on');
  const hud=document.createElement('div');hud.className='mhud';wrap.appendChild(hud);
  const cena=new T.Scene();cena.fog=new T.Fog('#bfe3ff',40,120);
@@ -6981,7 +7001,7 @@ function vlCria(T,wrap){
  cv.addEventListener('pointermove',e=>{if(!olhar||olhar.id!==e.pointerId)return;const dx=e.clientX-olhar.x,dy=e.clientY-olhar.y;olhar.x=e.clientX;olhar.y=e.clientY;olhar.mov+=Math.abs(dx)+Math.abs(dy);
   if(brincando?.b===balaoAt||brincando?.b===subAt){brincando.angulo-=dx*.005;brincando.inclinacao=Math.max(-.84,Math.min(.65,brincando.inclinacao-dy*.004));return}
   eu.yaw-=dx*.005;eu.pitch=Math.max(-.6,Math.min(.6,eu.pitch-dy*.004))});
- const ray=new T.Raycaster(),vec=new T.Vector2();
+ const ray=new T.Raycaster(),vec=new T.Vector2();ray.layers.enable(30);
  cv.addEventListener('pointerup',e=>{if(!olhar)return;const clique=olhar.mov<8;olhar=null;if(!clique||menu||brincando)return;const r=cv.getBoundingClientRect();vec.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(vec,cam);
   const hits=ray.intersectObjects(interacoes.map(x=>x.g).concat([portaV],barcosModelo.map(x=>x.g)),true);if(!hits.length){irAte();return}let o=hits[0].object;while(o&&o!==portaV&&!o.userData.barco&&!interacoes.some(x=>x.g===o))o=o.parent;
   const brinquedo=o?.userData.barco||interacoes.find(x=>x.g===o&&(x.ride||x.sorvete||x.garrafa||x.manut));if(brinquedo){if(Math.hypot(eu.x-brinquedo.x,eu.z-brinquedo.z)<brinquedo.alcance)abre(brinquedo);else toast('Chegue mais perto para interagir.');return}
@@ -7463,7 +7483,7 @@ function vlCria(T,wrap){
   {let pb=null,pd=2.8;const ox=brincando?cam.position.x:eu.x,oz=brincando?cam.position.z:eu.z;for(const u in bon){const g=bon[u].g,d=Math.hypot(g.position.x-ox,g.position.z-oz);if(d<pd){pd=d;pb=u}}if((pb||'')!==pertoIntV){pertoIntV=pb||'';intPerto(pb?{u:pb,n:bon[pb].nomeTxt}:null)}}
   animaBon(dt);sinc();
   if(dicaT>0){dicaT-=dt;if(dicaT<=0)$h('#mdica').classList.add('some')}
-  prQ(dt);R.render(brincando?.b===subAt?subMundo.cena:cena,cam)}
+  (lvQ||(lvQ=leve3D(T,cena,cam)))(dt);prQ(dt);R.render(brincando?.b===subAt?subMundo.cena:cena,cam)}
  /* outras pessoas passeando no parque: mesma ideia do salão */
  const bon={};let ultPos='',ultEnvio=0;
  function vlBoneco(p){const g=new T.Group();const B=avMontar(T,avLimpa(p.av,p.u),p.c||'#7c6cff');g.add(B.g);const nome=mundoRotulo(T,salaNome(p.n,p.u),'#7ef0ff');nome.material.depthTest=true;nome.scale.set(1.3,.32,1);nome.position.set(0,1.9,0);g.add(nome);cena.add(g);
