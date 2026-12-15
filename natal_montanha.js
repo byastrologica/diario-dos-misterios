@@ -541,6 +541,7 @@ export function criaMontanha(P) {
       banda: { pir: 9, ben: 3, flor: 34, doce: 44, balao: 24, estrela: 16, presente: 8 },
       despedida: { pir: 9, ben: 8, flor: 34, doce: 54, presente: 16, estrela: 18 },
       saida: { pir: 7, flor: 90, ben: 2 } };
+    if (P.leve) for (const k in QTD) for (const j in QTD[k]) QTD[k][j] = Math.round(QTD[k][j] * .55);   /* no celular, um pouco menos */
     const M4 = () => new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), V1 = new T.Vector3(), V2 = new T.Vector3();
     const mat = (x, y, z, rx, ry, rz, sx, sy = sx, sz = sx) => M4().compose(V1.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz)), V2.set(sx, sy, sz));
     function inst(geo2, m, lista, pai, cores, solto) { if (!lista.length) return null; const im = new T.InstancedMesh(geo2, m, lista.length);
@@ -612,12 +613,20 @@ export function criaMontanha(P) {
       /* céu pintado no teto, bandeirinhas no alto das paredes e brilhinhos na água */
       if (comParede && nome !== 'mina') mk(G0('ceuP', () => new T.PlaneGeometry(SALA + 1, 10.4)), new T.MeshBasicMaterial({ map: ceu(pal, rnd), color: '#e6e6e6' }), 0, teto - .03, 0, g, Math.PI / 2);
       if (comParede) { const bt = bandeirinhas(pal); for (const s of [-1, 1]) mk(G0('band', () => new T.PlaneGeometry(SALA + .6, 1.1)), new T.MeshBasicMaterial({ map: bt, transparent: true, toneMapped: false, side: T.DoubleSide }), 0, teto - .62, s * 4.83, g, 0, s < 0 ? 0 : Math.PI); }
+      /* as paredes do fim da sala também ganham o céu colorido, e a passagem vira um portal de luzinhas */
+      if (comParede) { const mf = new T.MeshBasicMaterial({ map: ceu(pal, rnd), color: '#d8d8d8' });
+        for (const xe of [-1, 1]) { const xp = xe * (SALA / 2 + .18), ry = xe < 0 ? Math.PI / 2 : -Math.PI / 2;
+          for (const s of [-1, 1]) mk(G0('fimL' + teto, () => new T.PlaneGeometry(3.75, teto)), mf, xp, teto / 2, s * 3.17, g, 0, ry);
+          mk(G0('fimT' + teto, () => new T.PlaneGeometry(2.6, teto - 2.78)), mf, xp, (teto + 2.78) / 2, 0, g, 0, ry); } }
       if (nome !== 'saida') mk(G0('brA', () => new T.PlaneGeometry(SALA + .6, 1.5)), mBrilhoAgua, 0, AG + .015, 0, g, -Math.PI / 2);
 
       /* luzinhas: na mureta do canal e penduradas em guirlanda nas paredes (piscam em roda) */
       const lp = []; const lc = [];
       for (const s of [-1, 1]) for (let x = -8; x <= 8.01; x += .36) { lp.push(mat(x, .35, s * .93, 0, 0, 0, .05)); lc.push(cor(lp.length)); }
       if (comParede) for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const xa = -8 + k * 16 / 3; for (let j = 0; j <= 16; j++) { const f = j / 16, x = xa + f * 16 / 3; lp.push(mat(x, teto - .5 - Math.sin(f * Math.PI) * .55, s * 4.7, 0, 0, 0, .065)); lc.push(cor(lp.length)); } }
+      if (comParede) for (const xe of [-1, 1]) { const xp = xe * (SALA / 2 + .12);
+        for (const s of [-1, 1]) for (let y = .45; y < 2.7; y += .3) { lp.push(mat(xp, y, s * 1.33, 0, 0, 0, .06)); lc.push(cor(lp.length)); }
+        for (let z = -1.33; z <= 1.34; z += .3) { lp.push(mat(xp, 2.75, z, 0, 0, 0, .06)); lc.push(cor(lp.length)); } }
       const lamp = inst(esf(1), BRILHO(), lp, g, lc);
       if (lamp) { let passo = 0, ac = 0; anima.push((t, dt) => { if (!g.visible) return; ac += dt; if (ac < .28) return; ac = 0; passo++; const c3 = new T.Color();
         for (let k = 0; k < lp.length; k++) { lamp.setColorAt(k, (k + passo) % 5 === 0 ? c3.set('#ffffff') : c3.set(pal[(k + (passo >> 1)) % 4])); } lamp.instanceColor.needsUpdate = true; }); }
