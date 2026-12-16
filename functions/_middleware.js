@@ -49,6 +49,15 @@ async function poeSessao(resp, env, u, salvar) {
   resp.headers.append('Set-Cookie', `basti_sess=${u}.${sig}; Path=/api/sala; Secure; HttpOnly; SameSite=Strict; Max-Age=2592000`);
   if (salvar && nomeOk(u)) resp.headers.append('Set-Cookie', `basti_c_${u}=${sig}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=${ANO}`);
 }
+// Página de quem saiu da conta (logoff): não pede senha sozinha; o botão "Entrar" pede.
+const paginaFora = () => new Response(
+  `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bastiland</title>
+<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#14102a;color:#fff;font-family:Nunito,system-ui,sans-serif;text-align:center">
+<div style="padding:28px"><div style="font-size:64px">👋</div><h1 style="margin:8px 0">Você saiu do Bastiland</h1>
+<p style="opacity:.8;font-size:18px">Seu progresso ficou guardado.<br>Para jogar de novo, toque em Entrar e digite o nome e a senha.</p>
+<a href="/entrar" style="display:inline-block;margin-top:14px;padding:14px 34px;border-radius:999px;background:#ffd23a;color:#2a1600;font-weight:900;font-size:20px;text-decoration:none">Entrar</a></div></body>`,
+  { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+const apaga = n => `${n}=; Path=/; Secure; SameSite=Lax; Max-Age=0`;
 const vai = (para, cab) => { const r = new Response(null, { status: 302, headers: { Location: para, 'Cache-Control': 'no-store' } }); (cab || []).forEach(c => r.headers.append('Set-Cookie', c)); return r; };
 
 export async function onRequest(ctx) {
@@ -86,6 +95,33 @@ export async function onRequest(ctx) {
     const u = k.slice(8);
     if (nomeOk(u) && usuarios.has(u) && ck[k] === await assinatura(env, u)) salvas.push(u);
   }
+  // Saiu da conta (logoff): nada de entrar sozinho com a senha guardada pelo navegador ou com cookies antigos.
+  // /entrar responde "senha, por favor" uma vez (o navegador esquece a senha velha e pergunta) e aceita a que for digitada.
+  const fora = ck.basti_fora || '';
+  if (fora) {
+    if (url.pathname === '/entrar' && fora === 'pedindo' && basico) {
+      const r = vai('/', [apaga('basti_fora'), `basti_ativo=${basico}; Path=/; Secure; SameSite=Lax; Max-Age=${ANO}`]);
+      await poeSessao(r, env, basico, true);
+      return r;
+    }
+    if (url.pathname === '/entrar') {
+      const r = pedirLogin('Digite o nome e a senha para entrar. <a href="/">Voltar</a>');
+      r.headers.append('Set-Cookie', `basti_fora=pedindo; Path=/; Secure; SameSite=Lax; Max-Age=${ANO}`);
+      return r;
+    }
+    if (url.pathname === '/' || url.pathname === '/index.html' || url.pathname === '/logoff') return paginaFora();
+    return new Response('sem login', { status: 401, headers: { 'Cache-Control': 'no-store' } });
+  }
+  // Sair da conta: apaga todas as contas salvas neste aparelho e mostra a página de quem saiu.
+  if (url.pathname === '/logoff') {
+    const r = paginaFora();
+    for (const k in ck) if (k.startsWith('basti_c_')) r.headers.append('Set-Cookie', `${k}=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0`);
+    ['basti_ativo', 'basti_user', 'basti_livre'].forEach(n => r.headers.append('Set-Cookie', apaga(n)));
+    r.headers.append('Set-Cookie', 'basti_sess=; Path=/api/sala; Secure; HttpOnly; SameSite=Strict; Max-Age=0');
+    r.headers.append('Set-Cookie', `basti_fora=1; Path=/; Secure; SameSite=Lax; Max-Age=${ANO}`);
+    return r;
+  }
+  if (url.pathname === '/entrar') return vai('/');
   if (basico && !salvas.includes(basico)) salvas.push(basico);
   const ativo = String(ck.basti_ativo || '').toLowerCase();
   const user = ativo && salvas.includes(ativo) ? ativo : basico || (salvas.length === 1 ? salvas[0] : '');
