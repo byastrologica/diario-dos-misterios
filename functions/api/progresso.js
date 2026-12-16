@@ -26,7 +26,12 @@ export async function onRequestPost(ctx) {
   if (!t || !p.d || typeof p.d !== 'object' || !p.d.player) return json(400, { erro: 'sem progresso' });
   if (p.d.settings) delete p.d.settings.key; // chave de IA nunca vai para a nuvem
   // não deixa um aparelho com progresso mais antigo apagar um mais novo
-  try { const ant = JSON.parse((await KV.get(`progresso:${eu}`)) || '{}'); if (ant.t && ant.t > t && !p.forca) return json(409, { erro: 'tem progresso mais novo na nuvem', t: ant.t }); } catch (e) {}
+  // não deixa um aparelho com progresso mais antigo (ou com menos pontos) apagar o que está na nuvem
+  try {
+    const ant = JSON.parse((await KV.get(`progresso:${eu}`)) || '{}');
+    if (!p.forca && ant.t && ant.t > t) return json(409, { erro: 'tem progresso mais novo na nuvem', t: ant.t });
+    if (!p.forca && ant.d && (+ant.d.points || 0) > (+p.d.points || 0)) return json(409, { erro: 'a nuvem tem mais pontos', t: ant.t });
+  } catch (e) {}
   await KV.put(`progresso:${eu}`, JSON.stringify({ t, d: p.d }));
   return json(200, { ok: true, t });
 }
