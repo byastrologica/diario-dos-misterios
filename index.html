@@ -977,20 +977,50 @@ function fresh(){return{v:1,player:null,secrets:genSecrets(),pages:{},points:0,s
 function load(){let out=fresh();try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);const f=fresh();out=Object.assign(f,o,{settings:Object.assign(f.settings,o.settings||{})})}}catch(e){}
  try{const c=JSON.parse(localStorage.getItem(CFGKEY)||'null');if(c&&c.key&&!out.settings.key){out.settings.key=c.key;out.settings.model=c.model||out.settings.model}else if(out.settings.key&&!c)localStorage.setItem(CFGKEY,JSON.stringify({key:out.settings.key,model:out.settings.model}))}catch(e){}return out}
 let S=load();
-function save(){if(S.player)S.salvoEm=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}nuvemAgenda();
+/* só marca "salvo agora" quando algo mudou de verdade (abrir o jogo não pode fazer um aparelho antigo parecer o mais novo) */
+const semHora=()=>{const a=S.salvoEm;S.salvoEm=0;const x=JSON.stringify(S);S.salvoEm=a;return x};let SALVO_SIG=semHora();
+function save(){if(S.player){const x=semHora();if(x!==SALVO_SIG){SALVO_SIG=x;S.salvoEm=Date.now()}}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}nuvemAgenda();
  if(!VISITA&&PID&&S.player&&!PICKING){try{let e=PERF.list.find(p=>p.id===PID);if(!e){e={id:PID};PERF.list.push(e)}let novo='';try{novo=sessionStorage.getItem('dm-new')}catch(x){}if(UNICO)S.player.login=LOGIN_USER;else if(!S.player.login&&LOGIN_USER&&novo===PID)S.player.login=LOGIN_USER;Object.assign(e,{nick:S.player.nick,name:S.player.name,color:S.player.color,pts:S.points,login:S.player.login||e.login||''});localStorage.setItem(PKEY,JSON.stringify(PERF))}catch(e){}}}
 /* ----- Progresso na nuvem: a mesma conta continua de qualquer aparelho ----- */
-const NUVEM={ult:0,env:0,timer:0,ok:0};
-function nuvemEnvia(){if(!UNICO||VISITA||!S.player||PICKING)return;clearTimeout(NUVEM.timer);NUVEM.timer=0;const t=S.salvoEm||0;if(!t||t<=NUVEM.ult)return;NUVEM.env=Date.now();
- const d=JSON.parse(JSON.stringify(S));if(d.settings)delete d.settings.key;
- try{fetch('/api/progresso',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t,d}),keepalive:true}).then(r=>{if(r.ok){NUVEM.ult=t;NUVEM.ok=Date.now()}else if(r.status===409)nuvemBusca()}).catch(()=>{})}catch(e){}}
+const NUVEM={ult:0,env:0,timer:0,ok:0,extSig:''};
+/* o que os mundos 3D guardam à parte (Vila Natal, Mar, Lua, Velhas Lembranças) também vai para a nuvem */
+const EXTRA_RE=/^(natal_|mar_|lua_|vl_hist_)/;
+function extrasColeta(){const o={};if(!LOGIN_USER)return o;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!EXTRA_RE.test(k)||k==='natal_qual'||!k.toLowerCase().endsWith('_'+LOGIN_USER))continue;o[k]=localStorage.getItem(k)}}catch(e){}return o}
+function extrasJunta(a,b,k){/* a = deste aparelho, b = da nuvem: junta sem perder nada */
+ if(typeof a==='number'&&typeof b==='number')return /^natal_espelhos_/.test(k)?Math.min(a,b):Math.max(a,b);
+ if(typeof a==='boolean'||typeof b==='boolean')return !!(a||b);
+ if(Array.isArray(a)&&Array.isArray(b)){if(a.length===b.length)return a;if(a.every(x=>x===null||typeof x!=='object')&&b.every(x=>x===null||typeof x!=='object'))return [...new Set([...b,...a])];return JSON.stringify(a).length>=JSON.stringify(b).length?a:b}
+ if(a&&b&&typeof a==='object'&&typeof b==='object'){const o=Object.assign({},b,a);for(const q in o)if(q in a&&q in b)o[q]=extrasJunta(a[q],b[q],k);return o}
+ return a===undefined||a===null?b:a}
+function extrasMescla(loc,nuv){const o=Object.assign({},nuv||{});for(const k in loc){if(!(k in o)){o[k]=loc[k];continue}if(o[k]===loc[k])continue;try{o[k]=JSON.stringify(extrasJunta(JSON.parse(loc[k]),JSON.parse(o[k]),k))}catch(e){o[k]=loc[k]}}return o}
+const sigDe=o=>{const ks=Object.keys(o||{}).sort();return ks.map(k=>k+'='+o[k]).join('\n')};
+async function nuvemEnvia(forca){if(!UNICO||VISITA||!S.player||PICKING)return;clearTimeout(NUVEM.timer);NUVEM.timer=0;
+ const ex=extrasColeta(),es=sigDe(ex);let t=S.salvoEm||0;
+ if(!forca&&t&&t<=NUVEM.ult&&es===NUVEM.extSig)return;
+ if(forca||!t||es!==NUVEM.extSig&&t<=NUVEM.ult){t=Date.now();S.salvoEm=t;SALVO_SIG=semHora();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+ NUVEM.env=Date.now();const d=JSON.parse(JSON.stringify(S));if(d.settings)delete d.settings.key;d.extras=ex;
+ const body=JSON.stringify({t,d,forca:!!forca});
+ /* "keepalive" só aceita até 64 KB: progresso grande vai pelo envio normal (antes ele falhava calado) */
+ try{const r=await fetch('/api/progresso',{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:body.length<60000});
+  if(r.ok){NUVEM.ult=t;NUVEM.extSig=es;NUVEM.ok=Date.now();return true}if(r.status===409)nuvemBusca()}catch(e){}return false}
 function nuvemAgenda(){if(!UNICO||VISITA||NUVEM.timer)return;const espera=Math.max(60000,180000-(Date.now()-NUVEM.env));NUVEM.timer=setTimeout(nuvemEnvia,espera)}
-async function nuvemBusca(){if(!UNICO||VISITA)return;try{const r=await fetch('/api/progresso',{cache:'no-store'});if(!r.ok)return;const v=await r.json(),local=S.player?(S.salvoEm||0):0;
- if(v&&v.t&&v.d&&v.d.player&&v.t>local+2000){/* a nuvem tem progresso mais novo: traz para este aparelho (guarda uma cópia do que havia aqui) */
-  try{localStorage.setItem(KEY+'-antes-da-nuvem',JSON.stringify(S))}catch(e){}
-  const novo=Object.assign(fresh(),v.d);novo.settings=Object.assign(fresh().settings,v.d.settings||{},{key:S.settings.key||'',model:S.settings.model});novo.salvoEm=v.t;
-  localStorage.setItem(KEY,JSON.stringify(novo));try{sessionStorage.setItem('dm-nuvem','1')}catch(e){}location.reload();return}
- NUVEM.ult=(v&&v.t)||0;NUVEM.ok=NUVEM.ult?Date.now():0;if(S.player&&local>NUVEM.ult)nuvemEnvia()}catch(e){}}
+async function nuvemBusca(){if(!UNICO||VISITA)return;try{const r=await fetch('/api/progresso',{cache:'no-store'});if(!r.ok)return;const v=await r.json();
+ const temNuv=!!(v&&v.t&&v.d&&v.d.player),exLoc=extrasColeta(),exNuv=(temNuv&&v.d.extras)||{};
+ if(!temNuv){NUVEM.ult=0;if(S.player)nuvemEnvia(true);return}
+ /* quem tem mais pontos ganha o cartão (pontos nunca diminuem); empate: o salvo mais recente. Os mundos 3D são juntados. */
+ const ptL=S.player?(+S.points||0):-1,ptN=+v.d.points||0,tL=S.player?(S.salvoEm||0):0;
+ const nuvemGanha=!S.player||ptN>ptL||ptN===ptL&&v.t>tL+2000;
+ const exM=extrasMescla(exLoc,exNuv);let mudouAqui=false;
+ for(const k in exM)if(exLoc[k]!==exM[k]){try{localStorage.setItem(k,exM[k]);mudouAqui=true}catch(e){}}
+ if(nuvemGanha){try{if(S.player)localStorage.setItem(KEY+'-antes-da-nuvem',JSON.stringify(S))}catch(e){}
+  const dd=Object.assign({},v.d);delete dd.extras;const novo=Object.assign(fresh(),dd);novo.settings=Object.assign(fresh().settings,v.d.settings||{},{key:S.settings.key||'',model:S.settings.model});novo.salvoEm=v.t;
+  S=novo;SALVO_SIG=semHora();localStorage.setItem(KEY,JSON.stringify(S));mudouAqui=true}
+ const localMaisNovo=!nuvemGanha&&(ptL>ptN||tL>v.t+2000);NUVEM.ult=localMaisNovo?0:Math.max(v.t,S.salvoEm||0);NUVEM.extSig=sigDe(exNuv);
+ /* se este aparelho tinha algo que a nuvem não tinha, manda a versão juntada */
+ if(localMaisNovo||sigDe(exM)!==sigDe(exNuv))await nuvemEnvia(true);
+ if(mudouAqui){try{sessionStorage.setItem('dm-nuvem','1')}catch(e){}location.reload();return}
+ NUVEM.ok=Date.now()}catch(e){}}
+setInterval(()=>{if(UNICO&&!VISITA&&!document.hidden&&S.player)nuvemEnvia()},90000);
 ['visibilitychange','pagehide'].forEach(ev=>addEventListener(ev,()=>{if(ev==='pagehide'||document.visibilityState==='hidden')nuvemEnvia()}));
 if(UNICO&&!VISITA)setTimeout(nuvemBusca,0);
 function addLog(t){S.log.unshift({t:Date.now(),text:t});S.log=S.log.slice(0,200);save();trail('marco',t)}
